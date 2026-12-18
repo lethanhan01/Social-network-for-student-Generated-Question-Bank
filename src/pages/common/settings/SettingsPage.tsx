@@ -61,10 +61,10 @@ export default function SettingsPage() {
   const [params, setParams] = useSearchParams()
   const active = tabs.find((tab) => tab.key === params.get('tab'))?.key ?? 'appearance'
   return (
-    <Page>
+    <Page className="max-w-5xl space-y-4">
       <PageHeader eyebrow={t('eyebrow')} title={t('settings.title')} description={t('settings.description')} />
       <section className="grid gap-3 lg:grid-cols-4">
-        <nav className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch" aria-label={t('settings.title')}>
+        <nav className="flex flex-wrap gap-1 lg:flex-col lg:items-stretch lg:self-start lg:rounded-xl lg:bg-surface-card lg:p-2 lg:shadow-sm" aria-label={t('settings.title')}>
           {tabs.map(({ key, icon: Icon }) => (
             <Button
               key={key}

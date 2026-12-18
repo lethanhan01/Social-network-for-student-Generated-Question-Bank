@@ -27,12 +27,13 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload: UpdateProfileRequest) => userService.updateMyProfile(payload),
-    onSuccess: (updated) => {
+    onSuccess: (updated, payload) => {
+      const avatar = updated.avatar_url === undefined ? payload.avatar_url : updated.avatar_url
       const current = useAuthStore.getState().user
       if (current) useAuthStore.getState().setUser({ ...current,
         fullName: updated.full_name ?? current.fullName,
-        avatarUrl: updated.avatar_url ?? current.avatarUrl,
-        avatar_url: updated.avatar_url ?? current.avatar_url,
+        avatarUrl: avatar === undefined ? current.avatarUrl : avatar || null,
+        avatar_url: avatar === undefined ? current.avatar_url : avatar || null,
         cover_url: updated.cover_url ?? current.cover_url,
       })
       queryClient.setQueryData(queryKeys.users.profile('me'), updated)

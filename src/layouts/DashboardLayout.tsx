@@ -44,7 +44,7 @@ export default function DashboardLayout() {
             'flex-1 w-full min-w-0',
             isMessagesRoute
               ? 'p-0 h-full min-h-0 overflow-hidden flex flex-col'
-              : 'px-4 sm:px-6 py-6 pb-20 md:pb-6'
+              : 'px-2 sm:px-5 py-3 sm:py-4 pb-20 md:pb-6'
           )}
         >
           <ErrorBoundary>

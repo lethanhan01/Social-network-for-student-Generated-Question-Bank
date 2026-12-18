@@ -49,14 +49,15 @@
 .portal-notification {
   width: 100%;
   height: auto;
-  min-height: 6rem;
+  min-height: 5rem;
   display: flex;
   justify-content: flex-start;
   align-items: flex-start;
   gap: 1rem;
   border-radius: 0;
-  padding: 1.25rem;
+  padding: 0.875rem 1rem;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 47.99rem) {
   .portal-conversations {

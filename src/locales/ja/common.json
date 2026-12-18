@@ -588,6 +588,8 @@
     "peer_rule_notice": "友達申請は学生同士、または教員同士のみ可能です。",
     "updateSuccess": "プロフィールを更新しました！",
     "editTitle": "プロフィールを編集",
+    "resetAvatarFailed": "以前の画像が残っています。もう一度お試しください。",
+    "resetAvatar": "初期画像に戻す",
     "fullNameLabel": "氏名",
     "genderLabel": "性別",
     "genderMale": "男性",
@@ -647,6 +649,7 @@
   },
   "common": {
     "search": "検索",
+    "suggestions": "検索候補",
     "searchPlaceholder": "SQB HUSTで検索",
     "cancel": "キャンセル",
     "collapse": "折りたたむ",

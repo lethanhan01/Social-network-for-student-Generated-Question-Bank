@@ -72,12 +72,12 @@ export default function ProfilePage() {
   const posts = postsQuery.data?.pages.flatMap((page) => page.items ?? []) ?? []
 
   return (
-    <section className="max-w-4xl mx-auto space-y-3">
+    <section className="max-w-5xl mx-auto space-y-4">
       {/* Cover and Header Profile Card */}
       <Card as="section" padding="none" className="social-card overflow-hidden">
         {/* Cover photo banner */}
         {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Cover photo container] */}
-        <div className="h-28 sm:h-40 bg-gradient-to-r from-action-accent/30 via-action-accent/10 to-surface-elevated relative">
+        <div className="h-32 sm:h-48 bg-gradient-to-r from-action-accent/30 via-action-accent/10 to-surface-elevated relative">
           {profile.cover_url ? (
             <Image src={profile.cover_url} alt="Cover" className="w-full h-full object-cover" />
           ) : null}
@@ -93,7 +93,7 @@ export default function ProfilePage() {
               name={profile.full_name || 'HUST'}
               fallback={(profile.full_name || 'H').charAt(0).toUpperCase()}
               size="lg"
-              className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 ring-4 ring-surface-card bg-surface-card"
+              className="w-20 h-20 sm:w-28 sm:h-28 shrink-0 ring-4 ring-surface-card bg-action-accent-soft text-action-accent border-line-accent-subtle"
             />
             {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Name and badges container] */}
             <div className="min-w-0 space-y-1 pt-10 sm:pt-12">

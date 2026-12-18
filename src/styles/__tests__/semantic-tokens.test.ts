@@ -73,14 +73,14 @@ describe('P4-07: Semantic Design Tokens Test Suite', () => {
     expect(rootScope).toBeDefined()
 
     // Key baseline anchors from Phase 0 Oracle
-    expect(rootScope['--rogym-green']).toBe('#06c384')
-    expect(rootScope['--rogym-teal']).toBe('#42e09e')
-    expect(rootScope['--rogym-bg-base']).toBe('#080e0b')
-    expect(rootScope['--rogym-bg-card']).toBe('#0f1c16')
+    expect(rootScope['--rogym-green']).toBe('#0866e4')
+    expect(rootScope['--rogym-teal']).toBe('#80baff')
+    expect(rootScope['--rogym-bg-base']).toBe('#18191a')
+    expect(rootScope['--rogym-bg-card']).toBe('#242526')
     expect(rootScope['--rogym-text-primary']).toBe('#ffffff')
-    expect(rootScope['--rogym-text-secondary']).toBe('#bbcabf')
+    expect(rootScope['--rogym-text-secondary']).toBe('#e4e6eb')
     expect(rootScope['--rogym-border-subtle']).toBe('#ffffff12')
-    expect(rootScope['--rogym-border-teal-focus']).toBe('#42e09e')
+    expect(rootScope['--rogym-border-teal-focus']).toBe('#80baff')
     expect(rootScope['--rogym-error']).toBe('#ff6b6b')
 
     // Every --rogym-* token in compat.css must resolve to a valid non-empty value (no unresolved var())

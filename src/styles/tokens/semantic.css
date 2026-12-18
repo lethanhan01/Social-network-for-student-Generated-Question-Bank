@@ -19,7 +19,7 @@
     --color-surface-card-hover: var(--primitive-dark-bg-card-hover);
     --color-surface-card-inset: var(--primitive-dark-bg-card-darker);
     --color-surface-elevated: var(--primitive-dark-bg-elevated);
-    --color-surface-elevated-accent: var(--primitive-green-950);
+    --color-surface-elevated-accent: var(--primitive-brand-night);
     --color-surface-inverse: var(--primitive-white);
     --color-surface-glass: var(--primitive-dark-bg-glass);
     --color-surface-overlay: var(--primitive-dark-bg-overlay);
@@ -40,22 +40,22 @@
     --color-line-default: var(--primitive-dark-border-white-dim);
     --color-line-strong: var(--primitive-dark-border-white-button);
     --color-line-hover: var(--primitive-dark-border-white-hover);
-    --color-line-accent-subtle: var(--primitive-teal-border-dim);
-    --color-line-accent-hover: var(--primitive-teal-border-hover);
-    --color-line-focus: var(--primitive-teal-400);
+    --color-line-accent-subtle: var(--primitive-brand-wash);
+    --color-line-accent-hover: var(--primitive-brand-border);
+    --color-line-focus: var(--primitive-brand-bright);
 
     /* Actions & Brand (Bản sắc & Tương tác) */
-    --color-action-primary: var(--primitive-green-500);
-    --color-action-primary-hover: var(--primitive-green-400);
-    --color-action-primary-fg: var(--primitive-green-800);
-    --color-action-primary-fg-strong: var(--primitive-green-900);
-    --color-action-primary-soft: var(--primitive-green-soft);
-    --color-action-primary-soft-border: var(--primitive-green-soft-border);
-    --color-action-accent: var(--primitive-teal-400);
-    --color-action-accent-soft: var(--primitive-teal-soft);
-    --color-accent: var(--primitive-teal-400);
-    --color-accent-soft: var(--primitive-teal-soft);
-    --color-focus-ring: var(--primitive-teal-400);
+    --color-action-primary: var(--primitive-brand-solid);
+    --color-action-primary-hover: var(--primitive-brand-hover);
+    --color-action-primary-fg: var(--primitive-white);
+    --color-action-primary-fg-strong: var(--primitive-white);
+    --color-action-primary-soft: var(--primitive-brand-wash);
+    --color-action-primary-soft-border: var(--primitive-brand-border);
+    --color-action-accent: var(--primitive-brand-bright);
+    --color-action-accent-soft: var(--primitive-brand-wash);
+    --color-accent: var(--primitive-brand-bright);
+    --color-accent-soft: var(--primitive-brand-wash);
+    --color-focus-ring: var(--primitive-brand-bright);
 
     /* Status: Success */
     --color-status-success-solid: var(--primitive-green-500);
@@ -131,7 +131,7 @@
     --color-surface-card-hover: var(--primitive-light-bg-card-hover);
     --color-surface-card-inset: var(--primitive-light-bg-base);
     --color-surface-elevated: var(--primitive-light-bg-elevated);
-    --color-surface-elevated-accent: var(--primitive-green-light-bg);
+    --color-surface-elevated-accent: var(--primitive-brand-pale);
     --color-surface-inverse: var(--primitive-light-text-primary);
     --color-surface-glass: var(--primitive-light-bg-glass);
     --color-surface-overlay: var(--primitive-light-bg-overlay);
@@ -152,22 +152,22 @@
     --color-line-default: var(--primitive-light-border-default);
     --color-line-strong: var(--primitive-light-border-strong);
     --color-line-hover: var(--primitive-light-border-hover);
-    --color-line-accent-subtle: var(--primitive-teal-300);
-    --color-line-accent-hover: var(--primitive-teal-500);
-    --color-line-focus: var(--primitive-teal-600);
+    --color-line-accent-subtle: var(--primitive-brand-pale);
+    --color-line-accent-hover: var(--primitive-brand-solid);
+    --color-line-focus: var(--primitive-brand-ink);
 
     /* Actions & Brand Light */
-    --color-action-primary: var(--primitive-green-700);
-    --color-action-primary-hover: var(--primitive-green-800);
+    --color-action-primary: var(--primitive-brand-solid);
+    --color-action-primary-hover: var(--primitive-brand-hover);
     --color-action-primary-fg: var(--primitive-white);
     --color-action-primary-fg-strong: var(--primitive-white);
-    --color-action-primary-soft: var(--primitive-green-light-bg);
-    --color-action-primary-soft-border: var(--primitive-green-light-border);
-    --color-action-accent: var(--primitive-teal-600);
-    --color-action-accent-soft: var(--primitive-teal-300);
-    --color-accent: var(--primitive-teal-600);
-    --color-accent-soft: var(--primitive-teal-300);
-    --color-focus-ring: var(--primitive-teal-600);
+    --color-action-primary-soft: var(--primitive-brand-pale);
+    --color-action-primary-soft-border: var(--primitive-brand-border);
+    --color-action-accent: var(--primitive-brand-ink);
+    --color-action-accent-soft: var(--primitive-brand-pale);
+    --color-accent: var(--primitive-brand-ink);
+    --color-accent-soft: var(--primitive-brand-pale);
+    --color-focus-ring: var(--primitive-brand-ink);
 
     /* Status: Success Light */
     --color-status-success-solid: var(--primitive-green-600);

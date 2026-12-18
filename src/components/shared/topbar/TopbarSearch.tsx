@@ -2,7 +2,8 @@ import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Form, SearchInput } from '@/components/ui/forms'
+import { SuggestedSearch } from './SuggestedSearch'
+import { Form } from '@/components/ui/forms'
 import { ButtonLink } from '@/components/ui/actions'
 
 export function TopbarSearch() {
@@ -30,16 +31,12 @@ export function TopbarSearch() {
           onSubmit={handleSubmit}
           noValidate
           aria-label={t('common.search')}
-          className="flex items-center"
+          className="flex w-60 items-center 2xl:w-72"
         >
-          <SearchInput
+          <SuggestedSearch
             value={query}
             onChange={setQuery}
-            onSearch={() => handleSubmit()}
-            placeholder={t('common.searchPlaceholder')}
-            size="sm"
-            aria-label={t('common.searchPlaceholder')}
-            className="w-48 2xl:w-64"
+            label={t('common.searchPlaceholder')}
           />
         </Form>
       </div>

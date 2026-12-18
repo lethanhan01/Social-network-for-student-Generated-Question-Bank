@@ -65,16 +65,16 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
   }
 
   return (
-    <aside aria-label={t('messengerTitle')} className="w-full md:w-64 xl:w-72 flex flex-col h-full bg-surface-card border-r border-line-subtle shrink-0">
+    <aside aria-label={t('messengerTitle')} className="w-full md:w-72 xl:w-80 flex flex-col h-full bg-surface-card border-r border-line-subtle shrink-0">
       <header className="p-3 pb-2 flex items-center justify-between gap-2 shrink-0">
-        <Heading level={1} className="text-xl font-bold text-fg-primary tracking-tight">
+        <Heading level={1} className="text-2xl font-bold text-fg-primary tracking-tight">
           {t('messengerTitle')}
         </Heading>
         {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Header actions flex buttons row] */}
         <div className="flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label={t('options')} className="w-9 h-9 p-0 rounded-full text-fg-muted hover:text-fg-primary">
+              <Button variant="ghost" size="sm" aria-label={t('options')} className="w-11 h-11 p-0 rounded-full text-fg-muted hover:text-fg-primary">
                 <MoreHorizontal size={18} />
               </Button>
             </DropdownMenuTrigger>
@@ -85,7 +85,7 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="sm" onClick={onOpenNewChat} aria-label={t('newMessage')} className="w-9 h-9 p-0 rounded-full text-fg-muted hover:text-fg-primary">
+          <Button variant="ghost" size="sm" onClick={onOpenNewChat} aria-label={t('newMessage')} className="w-11 h-11 p-0 rounded-full text-fg-muted hover:text-fg-primary">
             <SquarePen size={18} />
           </Button>
         </div>
@@ -129,7 +129,7 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
                 onClick={() => onSelectConversation(cid)}
                 className={cn(
                   'w-full flex items-center justify-between gap-3 p-2.5 rounded-xl text-left min-h-16 h-auto transition-colors my-0.5',
-                  isActive ? 'bg-surface-card-hover border-line-accent-subtle shadow-xs' : 'hover:bg-surface-card-hover'
+                  isActive ? 'bg-action-accent-soft border-line-accent-subtle' : 'hover:bg-surface-card-hover'
                 )}
               >
                 {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Avatar and chat preview container] */}
@@ -146,7 +146,7 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
                     </div>
                     {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Snippet and unread status row] */}
                     <div className="flex items-center justify-between gap-2 mt-0.5">
-                      <p className={cn('text-xs truncate', hasUnread ? 'font-semibold text-fg-primary' : 'text-fg-muted')}>{renderSnippet(c)}</p>
+                      <p className={cn('text-sm truncate', hasUnread ? 'font-semibold text-fg-primary' : 'text-fg-muted')}>{renderSnippet(c)}</p>
                       {renderStatusIndicator(hasUnread, c.muted)}
                     </div>
                     {timestamp ? <time dateTime={timestamp} className="text-xs text-fg-muted">{formatDateTime(timestamp)}</time> : null}

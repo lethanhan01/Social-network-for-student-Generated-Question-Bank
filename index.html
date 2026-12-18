@@ -15,8 +15,8 @@
       (function () {
         try {
           var stored = localStorage.getItem('rogym-theme');
-          var theme = stored ? JSON.parse(stored).state.theme : 'dark';
-          var resolved = theme || 'dark';
+          var theme = stored ? JSON.parse(stored).state.theme : 'light';
+          var resolved = theme || 'light';
           if (theme === 'system') {
             var isDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
             resolved = isDark ? 'dark' : 'light';
@@ -24,8 +24,8 @@
           document.documentElement.dataset.theme = resolved;
           document.documentElement.style.colorScheme = resolved;
         } catch {
-          document.documentElement.dataset.theme = 'dark';
-          document.documentElement.style.colorScheme = 'dark';
+          document.documentElement.dataset.theme = 'light';
+          document.documentElement.style.colorScheme = 'light';
         }
       })();
     </script>
