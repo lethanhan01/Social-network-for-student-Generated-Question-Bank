@@ -27,20 +27,21 @@ export function PostCardActions({
 
   return (
     /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Inline action buttons group] */
-    <div className="flex items-center gap-1">
+    <div className="grid grid-cols-3 border-t border-line-subtle pt-1">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             disabled={disabled}
             variant="ghost"
             size="sm"
-            className={`justify-center gap-1.5 px-2.5 text-xs min-h-11 ${
-              localReacted ? 'text-action-accent font-bold' : ''
+            className={`w-full justify-center gap-1 px-1 text-sm font-semibold text-fg-secondary min-h-11 ${
+              localReacted ? 'text-action-accent bg-action-accent-soft font-bold' : 'text-fg-primary'
             }`}
-            leftIcon={<ThumbsUp size={16} />}
+            aria-pressed={localReacted}
+            leftIcon={<ThumbsUp size={20} strokeWidth={2.25} fill={localReacted ? 'currentColor' : 'none'} />}
           >
             {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Responsive label hidden on narrow mobile] */}
-            <span className="sr-only sm:not-sr-only">
+            <span className="truncate">
               {localReacted ? t('reaction.reacted') : t('reaction.like')}
             </span>
           </Button>
@@ -51,21 +52,21 @@ export function PostCardActions({
         >
           <DropdownMenuItem
             onClick={() => onReact('LIKE')}
-            className="p-2 rounded-full hover:bg-surface-elevated"
+            className="min-h-11 min-w-11 justify-center rounded-full hover:bg-surface-elevated"
             aria-label="Thích"
           >
             <ThumbsUp size={18} className="text-action-accent" />
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => onReact('LOVE')}
-            className="p-2 rounded-full hover:bg-surface-elevated"
+            className="min-h-11 min-w-11 justify-center rounded-full hover:bg-surface-elevated"
             aria-label="Yêu thích"
           >
             <Heart size={18} className="text-tone-danger" />
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => onReact('WOW')}
-            className="p-2 rounded-full hover:bg-surface-elevated"
+            className="min-h-11 min-w-11 justify-center rounded-full hover:bg-surface-elevated"
             aria-label="Bất ngờ"
           >
             <Smile size={18} className="text-tone-warning" />
@@ -77,22 +78,22 @@ export function PostCardActions({
         variant="ghost"
         size="sm"
         onClick={onToggleComments}
-        className="justify-center gap-1.5 px-2.5 text-xs min-h-11"
-        leftIcon={<MessageSquare size={16} />}
+        className="w-full justify-center gap-1 px-1 text-sm font-semibold text-fg-secondary min-h-11"
+        leftIcon={<MessageSquare size={19} />}
       >
         {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Responsive label hidden on narrow mobile] */}
-        <span className="sr-only sm:not-sr-only">{t('post.comment')}</span>
+        <span className="truncate">{t('post.comment')}</span>
       </Button>
 
       <Button
         variant="ghost"
         size="sm"
         onClick={onShare}
-        className="justify-center gap-1.5 px-2.5 text-xs min-h-11"
-        leftIcon={<Share2 size={16} />}
+        className="w-full justify-center gap-1 px-1 text-sm font-semibold text-fg-secondary min-h-11"
+        leftIcon={<Share2 size={19} />}
       >
         {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Responsive label hidden on narrow mobile] */}
-        <span className="sr-only sm:not-sr-only">{t('post.share')}</span>
+        <span className="truncate">{t('post.share')}</span>
       </Button>
     </div>
   )

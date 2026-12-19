@@ -1,6 +1,6 @@
 .social-feed-layout {
   display: grid;
-  grid-template-columns: minmax(0, 42.5rem);
+  grid-template-columns: minmax(0, 40rem);
   justify-content: center;
   align-items: start;
   gap: 0.75rem;
@@ -12,7 +12,8 @@
 }
 
 .social-card {
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 3px var(--color-line-subtle);
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
 }
@@ -24,24 +25,35 @@
 
 .social-post-copy {
   font-size: 0.9375rem;
-  line-height: 1.45;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 1024px) {
   .social-feed-layout {
-    grid-template-columns: minmax(0, 16rem) minmax(0, 42.5rem);
-    gap: 1rem;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 40rem);
+    gap: 1.5rem;
   }
 }
 
 @media (min-width: 1280px) {
   .social-feed-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 42.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40rem) minmax(0, 1fr);
   }
 
   .social-feed-sidebar {
     width: 100%;
-    max-width: 17.5rem;
+    max-width: 19rem;
     justify-self: center;
+  }
+}
+
+.sqb-logo {
+  filter: brightness(0) saturate(100%) invert(30%) sepia(90%) saturate(2490%) hue-rotate(204deg) brightness(95%);
+}
+
+@media (max-width: 359px) {
+  header .sqb-logo {
+    max-width: 3rem;
   }
 }

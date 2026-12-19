@@ -16,12 +16,12 @@ describe('Phase 0 Oracle: CSS Token Computed Snapshot (P0-02)', () => {
     const computedTokens = resolveCssVariables(rawTokens, ':root')
 
     // Verify key core tokens are properly resolved to hex/string values
-    expect(computedTokens[':root']['--rogym-green']).toBe('#06c384')
-    expect(computedTokens[':root']['--rogym-teal']).toBe('#42e09e')
-    expect(computedTokens[':root']['--primary']).toBe('#06c384')
-    expect(computedTokens[':root']['--background']).toBe('#080e0b')
+    expect(computedTokens[':root']['--rogym-green']).toBe('#0866e4')
+    expect(computedTokens[':root']['--rogym-teal']).toBe('#80baff')
+    expect(computedTokens[':root']['--primary']).toBe('#0866e4')
+    expect(computedTokens[':root']['--background']).toBe('#18191a')
     expect(computedTokens[':root']['--border-teal-focus']).toBeUndefined() // check correct name
-    expect(computedTokens[':root']['--rogym-border-teal-focus']).toBe('#42e09e')
+    expect(computedTokens[':root']['--rogym-border-teal-focus']).toBe('#80baff')
 
     // Snapshot Oracle lock: Đảm bảo 100% token gốc của Phase 0 không bị thay đổi giá trị
     const legacyScope: TokenMap = {}

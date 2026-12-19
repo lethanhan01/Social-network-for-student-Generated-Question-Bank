@@ -51,7 +51,7 @@ export type SearchContainerVariantsProps = VariantProps<typeof searchContainerVa
  */
 export const searchFieldVariants = cva(
   [
-    'w-full bg-surface-card border rounded-xl text-fg-primary placeholder:text-fg-muted',
+    'w-full bg-surface-base border rounded-full text-fg-primary placeholder:text-fg-muted',
     'transition-colors duration-150 outline-hidden font-body',
     'focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 focus-visible:border-action-primary',
     'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface-sunken',

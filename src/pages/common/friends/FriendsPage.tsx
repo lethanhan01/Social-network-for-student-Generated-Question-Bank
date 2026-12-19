@@ -67,14 +67,14 @@ export default function FriendsPage() {
   }
   return (
     <Page className="max-w-5xl space-y-3">
-      <header className="space-y-1 pb-3 border-b border-line-subtle">
+      <header className="space-y-1 px-1">
         <Heading level={1} className="text-2xl font-bold tracking-tight">
           {t('social.connectionsTitle')}
         </Heading>
         <p className="text-sm text-fg-muted">{t('social.connectionsSubtitle')}</p>
       </header>
       <Tabs value={tab} onValueChange={(value) => setParams({ tab: value })} variant="pills" className="space-y-3">
-        <TabsList aria-label={t('social.connectionsTitle')} className="max-w-full overflow-x-auto">
+        <TabsList aria-label={t('social.connectionsTitle')} className="max-w-full overflow-x-auto rounded-xl bg-surface-card p-1 shadow-sm">
           {TABS.map((value) => {
             const Icon = TAB_ICONS[value]
             return (

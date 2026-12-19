@@ -11,35 +11,35 @@
  */
 export const TOKEN_COLORS = {
   // Brand (@deprecated)
-  green: '#06c384', // @deprecated -> --color-action-primary
-  greenHover: '#08d891', // @deprecated -> --color-action-primary-hover
-  teal: '#42e09e', // @deprecated -> --color-accent
-  greenDark: '#00492f', // @deprecated -> --color-action-primary-fg
-  greenDeeper: '#003d28', // @deprecated -> --color-action-primary-fg-strong
+  green: '#0866e4', // @deprecated -> --color-action-primary
+  greenHover: '#0757c5', // @deprecated -> --color-action-primary-hover
+  teal: '#80baff', // @deprecated -> --color-accent
+  greenDark: '#ffffff', // @deprecated -> --color-action-primary-fg
+  greenDeeper: '#ffffff', // @deprecated -> --color-action-primary-fg-strong
 
   // Soft tints (@deprecated)
-  greenSoft: '#06c38414', // @deprecated -> --color-action-primary-soft
-  greenSoftBorder: '#06c38438', // @deprecated -> --color-action-primary-soft-border
-  tealSoft: '#42e09e1f', // @deprecated -> --color-action-accent-soft
+  greenSoft: '#4599ff26', // @deprecated -> --color-action-primary-soft
+  greenSoftBorder: '#4599ff66', // @deprecated -> --color-action-primary-soft-border
+  tealSoft: '#4599ff26', // @deprecated -> --color-action-accent-soft
   amberSoft: '#f59e0b14', // @deprecated -> --color-status-warning-bg
   amberSoftBorder: '#f59e0b38', // @deprecated -> --color-status-warning-border
 
   // Backgrounds (@deprecated)
-  bgBase: '#080e0b', // @deprecated -> --color-surface-base
-  bgDeep: '#030907', // @deprecated -> --color-surface-sunken
-  bgDeepAlt: '#040d08', // @deprecated -> --color-surface-sunken-alt
-  bgCard: '#0f1c16', // @deprecated -> --color-surface-card
-  bgCardHover: '#132218', // @deprecated -> --color-surface-card-hover
-  bgCardDarker: '#0b1610', // @deprecated -> --color-surface-card-inset
-  bgElevated: '#1a2520', // @deprecated -> --color-surface-elevated
-  bgElevatedGreen: '#1a3326', // @deprecated -> --color-surface-elevated-accent
+  bgBase: '#18191a', // @deprecated -> --color-surface-base
+  bgDeep: '#111315', // @deprecated -> --color-surface-sunken
+  bgDeepAlt: '#101215', // @deprecated -> --color-surface-sunken-alt
+  bgCard: '#242526', // @deprecated -> --color-surface-card
+  bgCardHover: '#303134', // @deprecated -> --color-surface-card-hover
+  bgCardDarker: '#202122', // @deprecated -> --color-surface-card-inset
+  bgElevated: '#3a3b3c', // @deprecated -> --color-surface-elevated
+  bgElevatedGreen: '#193354', // @deprecated -> --color-surface-elevated-accent
   bgLight: '#ffffff', // @deprecated -> --color-surface-inverse
-  bgGlass: '#0c1611d1', // @deprecated -> --color-surface-glass
+  bgGlass: '#242526ef', // @deprecated -> --color-surface-glass
 
   // Text (@deprecated)
   textPrimary: '#ffffff', // @deprecated -> --color-fg-primary
-  textSecondary: '#bbcabf', // @deprecated -> --color-fg-secondary
-  textMuted: '#8ab89c', // @deprecated -> --color-fg-muted
+  textSecondary: '#e4e6eb', // @deprecated -> --color-fg-secondary
+  textMuted: '#b0b3b8', // @deprecated -> --color-fg-muted
   textDim: '#ffffff73', // @deprecated -> --color-fg-subtle
   textFaint: '#ffffff40', // @deprecated -> --color-fg-disabled
   textOnLight: '#0a0f0e', // @deprecated -> --color-fg-on-inverse
@@ -52,8 +52,8 @@ export const TOKEN_COLORS = {
   borderWhiteDim: '#ffffff1a', // @deprecated -> --color-line-default
   borderWhiteButton: '#ffffff73', // @deprecated -> --color-line-strong
   borderWhiteHover: '#ffffff', // @deprecated -> --color-line-hover
-  borderTealDim: '#42e09e1a', // @deprecated -> --color-line-accent-subtle
-  borderTealHover: '#42e09e66', // @deprecated -> --color-line-accent-hover
+  borderTealDim: '#4599ff26', // @deprecated -> --color-line-accent-subtle
+  borderTealHover: '#4599ff66', // @deprecated -> --color-line-accent-hover
 } as const
 
 /**

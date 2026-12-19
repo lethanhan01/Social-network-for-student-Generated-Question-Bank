@@ -42,18 +42,23 @@ export function EditProfileModal({ isOpen, profile, onClose }: Readonly<EditProf
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const avatarSrc = avatarPreview || profile.avatar_url || undefined
+  const [removeAvatar, setRemoveAvatar] = useState(false)
+  const avatarSrc = removeAvatar ? undefined : avatarPreview || profile.avatar_url || undefined
   const coverSrc = coverPreview || profile.cover_url || ''
   const updateMutation = useUpdateProfileMutation()
 
   useEffect(() => () => {
     if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+  }, [avatarPreview])
+
+  useEffect(() => () => {
     if (coverPreview) URL.revokeObjectURL(coverPreview)
-  }, [avatarPreview, coverPreview])
+  }, [coverPreview])
 
   function handleAvatarChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
+    setRemoveAvatar(false)
     setAvatarFile(file)
     setAvatarPreview(URL.createObjectURL(file))
   }
@@ -74,15 +79,19 @@ export function EditProfileModal({ isOpen, profile, onClose }: Readonly<EditProf
     setLoading(true)
     try {
       const { avatarUrl, coverUrl } = await uploadProfileMedia(avatarFile, coverFile)
-      await updateMutation.mutateAsync({
+      const saved = await updateMutation.mutateAsync({
         full_name: fullName.trim(),
         bio: bio.trim(),
         gender: gender || undefined,
-        avatar_url: avatarUrl ?? profile.avatar_url,
+        avatar_url: removeAvatar ? '' : avatarUrl ?? profile.avatar_url,
         cover_url: coverUrl ?? profile.cover_url,
         date_of_birth: dateOfBirth || undefined,
         timezone,
       })
+      if (removeAvatar && saved.avatar_url) {
+        setError(t('profile.resetAvatarFailed'))
+        return
+      }
       toast.success(t('profile.updateSuccess'))
       onClose()
     } catch (cause) {
@@ -123,7 +132,7 @@ export function EditProfileModal({ isOpen, profile, onClose }: Readonly<EditProf
               fallback={fullName.charAt(0).toUpperCase()}
               size="hero"
               tone="accent"
-              className="ring-4 ring-surface-card bg-surface-card"
+              className="ring-4 ring-surface-card bg-action-accent-soft text-action-accent border-line-accent-subtle"
             />
             {/* rogym-convention-exempt: NO_RAW_FORM_ELEMENTS [Hidden native file input for avatar selection] */}
             <input type="file" ref={fileInputRef} onChange={handleAvatarChange} accept="image/*" className="hidden" aria-label={t('profile.edit_profile')} disabled={loading} />
@@ -139,6 +148,22 @@ export function EditProfileModal({ isOpen, profile, onClose }: Readonly<EditProf
               <Camera size={16} />
             </Button>
           </div>
+          {avatarSrc && (
+            <Button
+              variant="ghost"
+              type="button"
+              disabled={loading}
+              className="ml-4 min-h-11 text-action-accent"
+              onClick={() => {
+                setAvatarFile(null)
+                setAvatarPreview(null)
+                setRemoveAvatar(true)
+                if (fileInputRef.current) fileInputRef.current.value = ''
+              }}
+            >
+              {t('profile.resetAvatar')}
+            </Button>
+          )}
         </Card>
 
         <FormField label={t('profile.fullNameLabel')} required>

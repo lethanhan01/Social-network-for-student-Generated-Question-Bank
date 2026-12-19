@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/actions/Button'
 import { SubmitButton } from '@/components/ui/actions/SubmitButton'
 import { Form } from '@/components/ui/forms/Form'
 import { FormField } from '@/components/ui/forms/FormField'
-import { SearchInput } from '@/components/ui/forms/SearchInput'
+import { SuggestedSearch } from '@/components/shared/topbar/SuggestedSearch'
 import {
   useInfiniteSearchQuery,
   useRecordSearchMutation,
@@ -23,9 +23,11 @@ import { useDebounceValue } from '@/hooks/useDebounce'
 const TYPES: SearchType[] = ['ALL', 'USER', 'POST', 'QUESTION', 'SESSION', 'SUBJECT']
 function SearchBox({
   keyword,
+  type,
   onSearch,
   onChange,
 }: Readonly<{
+  type: SearchType
   keyword: string
   onSearch: (value: string) => void
   onChange: (value: string) => void
@@ -37,12 +39,12 @@ function SearchBox({
   }
   return (
     <Form onSubmit={submit} noValidate className="flex gap-2">
-      <FormField className="flex-1">
-        <SearchInput
-          aria-label={t('search.placeholder')}
+      <FormField className="min-w-0 flex-1">
+        <SuggestedSearch
+          type={type}
           value={keyword}
           onChange={onChange}
-          placeholder={t('search.placeholder')}
+          label={t('search.placeholder')}
         />
       </FormField>
       <SubmitButton>{t('social.searchSubmit')}</SubmitButton>
@@ -83,6 +85,7 @@ export default function SearchPage() {
         <p className="text-sm text-text-muted">{t('social.searchSubtitle')}</p>
       </header>
       <SearchBox
+        type={type}
         keyword={keyword}
         onChange={(value) => update(value)}
         onSearch={(value) => update(value, true)}

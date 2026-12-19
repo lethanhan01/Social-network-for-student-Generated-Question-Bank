@@ -8,18 +8,20 @@ const subjects = [{ subject_id: 1, code: 'IT4409', name: 'Công nghệ Web' }]
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((user) => {
-    localStorage.setItem('sqb-auth-storage', JSON.stringify({ state: {
+    sessionStorage.setItem('sqb-auth-storage', JSON.stringify({ state: {
       user: { ...user, fullName: user.full_name, roles: ['STUDENT'] }, token: 'layout-test',
       isAuthenticated: true,
     }, version: 0 }))
     localStorage.setItem('gym-locale', 'vi')
-    localStorage.setItem('rogym-theme', JSON.stringify({ state: { theme: 'dark' }, version: 0 }))
   }, profile)
   await page.routeWebSocket('**/ws/**', (socket) => socket.close())
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     let data = { items: [], pagination: { has_next: false } }
     if (path.endsWith('/users/me')) data = profile
+    else if (path.endsWith('/search')) data = {
+      items: [{ user: { user_id: 2, full_name: 'Trần Tuấn Anh' } }], pagination: { has_next: false },
+    }
     else if (path.endsWith('/users/2')) data = {
       user_id: 2, full_name: 'Trần Tuấn Anh', role: 'STUDENT', bio: 'Cùng học Công nghệ Web.',
     }
@@ -53,7 +55,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('Feed stays responsive with the header, subject filter and friend sidebar', async ({ page }) => {
+test('Feed stays responsive with the header, reaction menu and friend sidebar', async ({ page }) => {
   for (const width of [375, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/feed')
@@ -70,7 +72,7 @@ test('Feed stays responsive with the header, subject filter and friend sidebar',
       await expect(sidebars.nth(1)).toBeVisible()
       const columns = await page.locator('.social-feed-layout').evaluate((element) =>
         getComputedStyle(element).gridTemplateColumns.split(' ').map(Number.parseFloat))
-      expect(columns[1]).toBe(680)
+      expect(columns[1]).toBe(640)
       expect(columns[0]).toBeCloseTo(columns[2], 0)
     } else await expect(sidebars.nth(1)).toBeHidden()
     const posts = page.locator('.social-card').filter({ has: page.locator('.social-post-copy') })
@@ -80,22 +82,24 @@ test('Feed stays responsive with the header, subject filter and friend sidebar',
     expect(second.y - first.y - first.height).toBeCloseTo(12, 0)
     await page.screenshot({ path: test.info().outputPath(`feed-${width}.png`), fullPage: true })
   }
-  await page.getByRole('button', { name: 'Môn học của tôi' }).click()
-  await expect(page).toHaveURL(/tab=MY_SUBJECTS/)
-  await expect(page.getByText('Mọi người cùng thảo luận bài tập Công nghệ Web nhé!')).toBeVisible()
+  const like = page.getByRole('button', { name: 'Thích', exact: true }).first()
+  await expect(like).toHaveCSS('opacity', '1')
+  await like.click()
+  await expect(page.getByRole('menuitem', { name: 'Thích', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Menu người dùng' }).click()
   await expect(page.getByRole('menuitem', { name: 'Hồ sơ cá nhân' })).toBeVisible()
   await expect(page.getByRole('menu').getByRole('radiogroup')).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Chuyển sang giao diện sáng' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.screenshot({ path: test.info().outputPath('feed-light.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Chuyển sang giao diện tối' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.screenshot({ path: test.info().outputPath('feed-dark.png'), fullPage: true })
   await page.getByRole('button', { name: 'Menu người dùng' }).click()
   await page.getByRole('menuitem', { name: 'Cài đặt hệ thống' }).click()
   await page.getByRole('combobox', { name: 'Ngôn ngữ hiển thị' }).click()
   await page.getByRole('option', { name: '日本語' }).click()
   await page.getByRole('link', { name: 'SQB HUST', exact: true }).click()
-  await expect(page.getByRole('button', { name: '履修科目', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '学習フィード＆アクティビティ' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
@@ -137,4 +141,40 @@ test('Profile actions and conversation information fit on desktop and mobile', a
     await expect(details).toBeHidden()
     await expect(title).toBeFocused()
   }
+})
+
+test('Suggestions, clear and direct profile navigation', async ({ page, isMobile }) => {
+  await page.goto(isMobile ? '/search' : '/feed')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  const input = page.getByRole('searchbox').first()
+  await input.fill('Tuấn')
+  const suggestions = page.getByRole('navigation', { name: 'Gợi ý tìm kiếm' })
+  await expect(suggestions).toBeVisible()
+  if (!isMobile) await expect(page).toHaveURL(/feed$/)
+  const clear = page.getByRole('button', { name: 'Xóa tìm kiếm' })
+  await expect(clear).toHaveCount(1)
+  await clear.click()
+  await expect(input).toHaveValue('')
+  await expect(suggestions).toBeHidden()
+  await input.fill('Tuấn')
+  await suggestions.getByRole('link', { name: 'Trần Tuấn Anh' }).click()
+  await expect(page).toHaveURL(/profile\/2$/)
+})
+
+test('Reset uploaded avatar and persist the empty value', async ({ page }) => {
+  let avatar = '/old.png'
+  await page.route('**/users/me', async route => {
+    if (route.request().method() === 'PUT') avatar = route.request().postDataJSON().avatar_url
+    await route.fulfill({ json: { code: 200, data: { ...profile, avatar_url: avatar } } })
+  })
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Chỉnh sửa hồ sơ', exact: true }).click()
+  const modal = page.getByRole('dialog')
+  await modal.getByText('Dùng ảnh mặc định').click()
+  await modal.getByText('Lưu thay đổi').click()
+  await expect(modal).toBeHidden()
+  expect(avatar).toBe('')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: profile.full_name })).toBeVisible()
+  await expect(page.locator('img[src="/old.png"]')).toHaveCount(0)
 })
