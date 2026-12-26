@@ -5,7 +5,7 @@ import {
   Box,
   Button,
   Group,
-  NativeSelect,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -50,7 +50,7 @@ export function GroupSettingsModal({
   const me = members.data?.find((member) => member.user_id === userId)
   const canManage = me?.role === 'CHIEF' || me?.role === 'VILLAGE_ELDER'
   const [invitees, setInvitees] = useState<PickedUser[]>([])
-  const [successor, setSuccessor] = useState('')
+  const [successor, setSuccessor] = useState<string | null>(null)
   const [action, setAction] = useState<GroupAction | null>(null)
   const [error, setError] = useState('')
 
@@ -227,21 +227,20 @@ export function GroupSettingsModal({
       ) : null}
 
       {me?.role === 'CHIEF' ? (
-        <NativeSelect
+        <Select
           id="portal-groupsettingsmodal-0"
           label={t('group.successor')}
           aria-label={t('group.successor')}
+          placeholder={t('group.chooseSuccessor')}
+          clearable
           value={successor}
-          onChange={(e) => setSuccessor(e.currentTarget.value)}
-          data={[
-            { value: '', label: t('group.chooseSuccessor') },
-            ...(members.data ?? [])
-              .filter((m) => m.user_id !== userId)
-              .map((m) => ({
-                value: String(m.user_id),
-                label: m.full_name ?? String(m.user_id),
-              })),
-          ]}
+          onChange={setSuccessor}
+          data={(members.data ?? [])
+            .filter((m) => m.user_id !== userId)
+            .map((m) => ({
+              value: String(m.user_id),
+              label: m.full_name ?? String(m.user_id),
+            }))}
         />
       ) : null}
 

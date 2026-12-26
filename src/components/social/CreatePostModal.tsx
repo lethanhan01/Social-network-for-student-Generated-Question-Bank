@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Group, Modal, NativeSelect, Stack, Text, Textarea } from '@mantine/core'
+import { Box, Button, Group, Modal, Select, Stack, Text, Textarea } from '@mantine/core'
 import { schemaResolver, useForm } from '@mantine/form'
 import { z } from 'zod'
 import { uploadMultipleMedia } from '@/services/media-upload.service'
@@ -20,7 +20,7 @@ interface CreatePostModalProps {
 
 interface CreatePostFormValues {
   content: string
-  subjectId: string
+  subjectId: string | null
   visibility: PostVisibility
   postType: 'SOCIAL_POST' | 'LEARNING_VIDEO'
 }
@@ -40,7 +40,7 @@ export function CreatePostModal({
     () =>
       z.object({
         content: z.string().max(2000),
-        subjectId: z.string(),
+        subjectId: z.string().nullable(),
         visibility: z.enum(['PUBLIC', 'FRIENDS', 'ONLY_ME']),
         postType: z.enum(['SOCIAL_POST', 'LEARNING_VIDEO']),
       }),
@@ -51,7 +51,7 @@ export function CreatePostModal({
     mode: 'uncontrolled',
     initialValues: {
       content: '',
-      subjectId: '',
+      subjectId: null,
       visibility: 'PUBLIC',
       postType: 'SOCIAL_POST',
     },
@@ -90,15 +90,12 @@ export function CreatePostModal({
     }
   }
 
-  const subjectOptions = [
-    { value: '', label: t('feed.createPost.selectSubject') },
-    ...subjects
-      .filter((subject) => subject.subject_id)
-      .map((subject) => ({
-        value: String(subject.subject_id),
-        label: `${subject.code} · ${subject.name}`,
-      })),
-  ]
+  const subjectOptions = subjects
+    .filter((subject) => subject.subject_id)
+    .map((subject) => ({
+      value: String(subject.subject_id),
+      label: `${subject.code} · ${subject.name}`,
+    }))
 
   const contentError = form.errors.content
 
@@ -119,9 +116,10 @@ export function CreatePostModal({
       >
         <Stack gap="md">
           {authorRole === 'LECTURER' || authorRole === 'ADMIN' ? (
-            <NativeSelect
+            <Select
               label={t('social.postType')}
               aria-label={t('social.postType')}
+              allowDeselect={false}
               disabled={busy}
               data={[
                 { value: 'SOCIAL_POST', label: t('social.discussion') },
@@ -132,18 +130,21 @@ export function CreatePostModal({
             />
           ) : null}
 
-          <NativeSelect
+          <Select
             label={t('feed.createPost.subject')}
             aria-label={t('feed.createPost.selectSubject')}
+            placeholder={t('feed.createPost.selectSubject')}
+            clearable
             disabled={busy}
             data={subjectOptions}
             key={form.key('subjectId')}
             {...form.getInputProps('subjectId')}
           />
 
-          <NativeSelect
+          <Select
             label={t('feed.createPost.visibility')}
             aria-label={t('feed.createPost.selectVisibility')}
+            allowDeselect={false}
             disabled={busy}
             data={(['PUBLIC', 'FRIENDS', 'ONLY_ME'] as const).map((value) => ({
               value,

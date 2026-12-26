@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Divider, SimpleGrid, Stack, Switch } from '@mantine/core'
-import { TimeInput } from '@mantine/dates'
+import { TimePicker } from '@mantine/dates'
 import { useForm, schemaResolver } from '@mantine/form'
 import { z } from 'zod'
 import { useUpdatePushMutation } from '@/hooks/queries/usePortalQuery'
@@ -77,15 +77,17 @@ export function QuietHoursForm({ initial }: Readonly<{ initial?: QuietHoursDto }
         />
 
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" maw={480}>
-          <TimeInput
+          <TimePicker
             label={t('push.start')}
             aria-label={t('push.start')}
+            withDropdown
             key={form.key('start')}
             {...form.getInputProps('start')}
           />
-          <TimeInput
+          <TimePicker
             label={t('push.end')}
             aria-label={t('push.end')}
+            withDropdown
             key={form.key('end')}
             {...form.getInputProps('end')}
           />

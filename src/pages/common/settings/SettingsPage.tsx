@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   Container,
-  NativeSelect,
+  Select,
   Paper,
   SegmentedControl,
   Stack,
@@ -68,15 +68,16 @@ function AppearanceSettings() {
         />
       </Stack>
 
-      <NativeSelect
+      <Select
         id="portal-settingspage-language"
         label={t('settings.language')}
         aria-label={t('settings.language')}
         maw={320}
+        allowDeselect={false}
         value={currentLanguage.startsWith('ja') ? 'ja' : 'vi'}
-        onChange={(e) =>
-          void changeLanguage(e.currentTarget.value === 'ja' ? 'ja' : 'vi')
-        }
+        onChange={(value) => {
+          if (value) void changeLanguage(value === 'ja' ? 'ja' : 'vi')
+        }}
         data={[
           { value: 'vi', label: t('settings.languages.vi') },
           { value: 'ja', label: t('settings.languages.ja') },

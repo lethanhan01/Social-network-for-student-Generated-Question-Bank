@@ -4,7 +4,7 @@ import {
   Avatar,
   Divider,
   Group,
-  NativeSelect,
+  Select,
   Paper,
   Stack,
   Text,
@@ -86,9 +86,10 @@ export function GroupMembers({
               </Group>
 
               {me?.role === 'CHIEF' && other ? (
-                <NativeSelect
+                <Select
                   id={`group-role-${member.user_id}`}
                   aria-label={t('group.roleFor', { name: member.full_name })}
+                  allowDeselect={false}
                   value={member.role ?? 'VILLAGER'}
                   disabled={busy}
                   data={(['CHIEF', 'VILLAGE_ELDER', 'VILLAGER'] as const).map(
@@ -97,8 +98,7 @@ export function GroupMembers({
                       label: t(`group.roles.${value}`),
                     })
                   )}
-                  onChange={(event) => {
-                    const value = event.currentTarget.value
+                  onChange={(value) => {
                     const role = (
                       ['CHIEF', 'VILLAGE_ELDER', 'VILLAGER'] as const
                     ).find((item) => item === value)

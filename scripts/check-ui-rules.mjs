@@ -96,6 +96,19 @@ const JSX_HARDCODED_PX_RE =
 
 const RAW_HTML_CONTAINER_TAGS = new Set(['div', 'span'])
 
+const NATIVE_WRAPPER_MANTINE_TAGS = new Map([
+  ['NativeSelect', 'Select'],
+  ['TimeInput', 'TimePicker'],
+])
+
+const NATIVE_DATE_TIME_INPUT_TYPES = new Set([
+  'date',
+  'time',
+  'datetime-local',
+  'month',
+  'week',
+])
+
 const REDUNDANT_DEFAULT_VARIANTS = new Map([
   ['Button', 'filled'],
   ['ActionIcon', 'filled'],
@@ -367,6 +380,49 @@ function getLineNumberFromIndex(source, index) {
     if (source[i] === '\n') line += 1
   }
   return line
+}
+
+function findNativeControlMantineTags(content, filePath, ext) {
+  const scriptKind = ext === '.tsx' ? ts.ScriptKind.TSX : ts.ScriptKind.JSX
+  const sf = ts.createSourceFile(
+    filePath,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind
+  )
+  const results = []
+
+  function visit(node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tagName = node.tagName.getText(sf)
+      const replacement = NATIVE_WRAPPER_MANTINE_TAGS.get(tagName)
+      if (replacement) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        results.push({
+          line: line + 1,
+          message: `<${tagName}> renders a native browser control; use Mantine <${replacement}> instead.`,
+        })
+      } else if (tagName === 'TextInput') {
+        for (const attr of node.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) continue
+          if (attr.name.getText(sf) !== 'type') continue
+          const val = extractStaticJsxAttrValue(attr)
+          if (typeof val === 'string' && NATIVE_DATE_TIME_INPUT_TYPES.has(val)) {
+            const { line } = sf.getLineAndCharacterOfPosition(attr.getStart(sf))
+            results.push({
+              line: line + 1,
+              message: `<TextInput type="${val}"> renders a native browser picker; use @mantine/dates (DateInput, DateTimePicker, or TimePicker) instead.`,
+            })
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+
+  visit(sf)
+  return results
 }
 
 function findRawHtmlJsxTags(content, filePath, ext) {
@@ -904,6 +960,14 @@ export function analyzeSource(content, filePath, options = {}) {
           `Raw HTML element <${tagName}> is forbidden; use the Mantine v9 equivalent component.`
         )
       }
+    }
+
+    for (const { line: lineNum, message } of findNativeControlMantineTags(
+      content,
+      normalizedPath,
+      ext
+    )) {
+      report(lineNum, 'SEM-HTML-004', message)
     }
   }
 

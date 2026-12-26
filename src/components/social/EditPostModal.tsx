@@ -6,7 +6,7 @@ import {
   FileButton,
   Group,
   Modal,
-  NativeSelect,
+  Select,
   Paper,
   Stack,
   Text,
@@ -126,9 +126,10 @@ export function EditPostModal({
             {...form.getInputProps('content')}
           />
 
-          <NativeSelect
+          <Select
             label={t('feed.createPost.visibility')}
             aria-label={t('feed.createPost.visibility')}
+            allowDeselect={false}
             disabled={busy}
             data={(['PUBLIC', 'FRIENDS', 'ONLY_ME'] as const).map((value) => ({
               value,

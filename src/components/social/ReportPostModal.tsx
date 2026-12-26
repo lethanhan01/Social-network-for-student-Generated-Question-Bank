@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconFlag } from '@tabler/icons-react'
-import { Box, Button, Group, NativeSelect, Paper, Stack, Text, Textarea, ThemeIcon } from '@mantine/core'
+import { Box, Button, Group, Paper, Select, Stack, Text, Textarea, ThemeIcon } from '@mantine/core'
 import { schemaResolver, useForm } from '@mantine/form'
 import { z } from 'zod'
 import { PortalDialog } from '@/components/portal/PortalDialog'
@@ -108,10 +108,11 @@ function ReportForm({
         onSubmit={form.onSubmit((values) => void handleSubmit(values))}
       >
         <Stack gap="md">
-          <NativeSelect
+          <Select
             label={t('report.reason')}
             aria-label={t('report.reason')}
             withAsterisk
+            allowDeselect={false}
             disabled={mutation.isPending}
             data={reasons.map((value) => ({
               value,

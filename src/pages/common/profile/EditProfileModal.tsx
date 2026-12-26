@@ -11,11 +11,12 @@ import {
   Group,
   Image,
   Modal,
-  NativeSelect,
+  Select,
   Stack,
   Textarea,
   TextInput,
 } from '@mantine/core'
+import { DateInput } from '@mantine/dates'
 import { useForm, schemaResolver } from '@mantine/form'
 import { IconCamera } from '@tabler/icons-react'
 import { z } from 'zod'
@@ -35,8 +36,8 @@ interface EditProfileModalProps {
 interface EditProfileValues {
   fullName: string
   bio: string
-  gender: 'MALE' | 'FEMALE' | ''
-  dateOfBirth: string
+  gender: 'MALE' | 'FEMALE' | null
+  dateOfBirth: string | null
   timezone: string
 }
 
@@ -76,8 +77,8 @@ export function EditProfileModal({
       z.object({
         fullName: z.string().trim().min(1, t('social.profileNameRequired')),
         bio: z.string().max(300),
-        gender: z.enum(['MALE', 'FEMALE', '']),
-        dateOfBirth: z.string(),
+        gender: z.enum(['MALE', 'FEMALE']).nullable(),
+        dateOfBirth: z.string().nullable(),
         timezone: z.string(),
       }),
     [t]
@@ -88,8 +89,8 @@ export function EditProfileModal({
     initialValues: {
       fullName: profile.full_name || '',
       bio: profile.bio || '',
-      gender: profile.gender ?? '',
-      dateOfBirth: profile.date_of_birth ?? '',
+      gender: profile.gender ?? null,
+      dateOfBirth: profile.date_of_birth || null,
       timezone: profile.timezone ?? 'Asia/Ho_Chi_Minh',
     },
     validate: schemaResolver(schema, { sync: true }),
@@ -254,12 +255,13 @@ export function EditProfileModal({
             {...form.getInputProps('fullName')}
           />
 
-          <NativeSelect
+          <Select
             label={t('profile.genderLabel')}
             aria-label={t('profile.genderLabel')}
+            placeholder={t('profile.genderLabel')}
+            clearable
             disabled={loading}
             data={[
-              { value: '', label: t('profile.genderLabel') },
               { value: 'MALE', label: t('profile.genderMale') },
               { value: 'FEMALE', label: t('profile.genderFemale') },
             ]}
@@ -278,10 +280,11 @@ export function EditProfileModal({
             {...form.getInputProps('bio')}
           />
 
-          <TextInput
-            type="date"
+          <DateInput
             label={t('social.birthDate')}
             aria-label={t('social.birthDate')}
+            valueFormat="DD/MM/YYYY"
+            clearable
             disabled={loading}
             key={form.key('dateOfBirth')}
             {...form.getInputProps('dateOfBirth')}
