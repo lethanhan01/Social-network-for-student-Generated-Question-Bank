@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Rounded square badge in Mantine blue.6 (#228be6) -->
+  <rect width="64" height="64" rx="14" fill="#228be6" />
+  <!-- Crisp white Hexagon + Chevrons centered inside badge -->
+  <g fill="#ffffff" transform="translate(3.2, 10.4) scale(0.9)">
+    <!-- Left chevron -->
+    <path d="M10.5 10.5L3.5 24L10.5 37.5L14.2 35.4L8.3 24L14.2 12.6L10.5 10.5Z" />
+    <!-- Center hexagon ring -->
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M22.2 7.5H41.8L50.5 24L41.8 40.5H22.2L13.5 24L22.2 7.5ZM25.2 12.7L19.3 24L25.2 35.3H38.8L44.7 24L38.8 12.7H25.2Z"
+    />
+    <!-- Right chevron -->
+    <path d="M53.5 10.5L60.5 24L53.5 37.5L49.8 35.4L55.7 24L49.8 12.6L53.5 10.5Z" />
+  </g>
+</svg>
