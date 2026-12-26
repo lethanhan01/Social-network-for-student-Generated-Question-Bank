@@ -204,9 +204,9 @@ export function QuestionBankListSection({
   if (isPending) {
     return (
       <Stack gap="sm" aria-busy="true" aria-label="Đang tải danh sách câu hỏi">
-        <Skeleton height={76} radius="md" />
-        <Skeleton height={76} radius="md" />
-        <Skeleton height={76} radius="md" />
+        <Skeleton height={76} />
+        <Skeleton height={76} />
+        <Skeleton height={76} />
       </Stack>
     )
   }
@@ -246,7 +246,7 @@ export function QuestionBankListSection({
   return (
     <Stack gap="sm">
       {questions.map((question) => (
-        <Paper key={question.id} withBorder p="md" radius="md">
+        <Paper key={question.id} withBorder p="md">
           <Group justify="space-between" align="center" gap="sm">
             <Stack gap={2}>
               <Title order={3} size="h5">
@@ -651,7 +651,7 @@ export function SavedSearchListWithOptimisticDelete({
   return (
     <Stack gap="xs">
       {items.map((item) => (
-        <Paper key={item.id} withBorder p="sm" radius="md">
+        <Paper key={item.id} withBorder p="sm">
           <Group justify="space-between" align="center">
             <Stack gap={2}>
               <Title order={4} size="h6">

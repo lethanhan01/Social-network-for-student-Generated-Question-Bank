@@ -96,6 +96,18 @@ const JSX_HARDCODED_PX_RE =
 
 const RAW_HTML_CONTAINER_TAGS = new Set(['div', 'span'])
 
+const REDUNDANT_DEFAULT_VARIANTS = new Map([
+  ['Button', 'filled'],
+  ['ActionIcon', 'filled'],
+  ['TextInput', 'default'],
+  ['Textarea', 'default'],
+  ['Select', 'default'],
+  ['PasswordInput', 'default'],
+  ['NumberInput', 'default'],
+])
+
+const SURFACE_NO_LG_RADIUS_TAGS = new Set(['Paper', 'Card'])
+
 const CSS_STRICT_NO_PX_PROPS = new Set([
   'font-size',
   'padding',
@@ -374,6 +386,96 @@ function findRawHtmlJsxTags(content, filePath, ext) {
       if (/^[a-z]/.test(tagName)) {
         const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
         results.push({ tagName, line: line + 1 })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+
+  visit(sf)
+  return results
+}
+
+function extractStaticJsxAttrValue(attr) {
+  if (!attr.initializer) return null
+  if (ts.isStringLiteral(attr.initializer)) {
+    return attr.initializer.text
+  }
+  if (
+    ts.isJsxExpression(attr.initializer) &&
+    attr.initializer.expression
+  ) {
+    const expr = attr.initializer.expression
+    if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+      return expr.text
+    }
+    if (ts.isNumericLiteral(expr)) {
+      return Number(expr.text)
+    }
+  }
+  return null
+}
+
+function findRedundantMantineDefaultProps(content, filePath, ext) {
+  const scriptKind = ext === '.tsx' ? ts.ScriptKind.TSX : ts.ScriptKind.JSX
+  const sf = ts.createSourceFile(
+    filePath,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind
+  )
+  const results = []
+
+  function visit(node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tagName = node.tagName.getText(sf)
+      const tagLine =
+        sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
+
+      for (const attr of node.attributes.properties) {
+        if (!ts.isJsxAttribute(attr)) continue
+        const propName = attr.name.getText(sf)
+        const propLine =
+          sf.getLineAndCharacterOfPosition(attr.getStart(sf)).line + 1
+
+        if (propName === 'radius') {
+          const val = extractStaticJsxAttrValue(attr)
+          if (tagName === 'Avatar') {
+            results.push({
+              tagLine,
+              propLine,
+              message: `Redundant radius prop on <Avatar>; Mantine v9 Avatar is circular (1000px) by default.`,
+            })
+          } else if (val === 'md') {
+            results.push({
+              tagLine,
+              propLine,
+              message: `Redundant radius="md" on <${tagName}>; already inherited from theme.defaultRadius ("md") in src/theme.ts.`,
+            })
+          } else if (val === 'xl') {
+            results.push({
+              tagLine,
+              propLine,
+              message: `Unnecessary radius="xl" override on <${tagName}>; inherit theme.defaultRadius ("md") unless exempted.`,
+            })
+          } else if (val === 'lg' && SURFACE_NO_LG_RADIUS_TAGS.has(tagName)) {
+            results.push({
+              tagLine,
+              propLine,
+              message: `Unnecessary radius="lg" override on <${tagName}>; inherit theme.defaultRadius ("md") for consistent surfaces.`,
+            })
+          }
+        } else if (propName === 'variant') {
+          const defaultVariant = REDUNDANT_DEFAULT_VARIANTS.get(tagName)
+          const val = extractStaticJsxAttrValue(attr)
+          if (defaultVariant && val === defaultVariant) {
+            results.push({
+              tagLine,
+              propLine,
+              message: `Redundant variant="${val}" on <${tagName}>; omit props that repeat Mantine v9 defaults.`,
+            })
+          }
+        }
       }
     }
     ts.forEachChild(node, visit)
@@ -836,6 +938,34 @@ export function analyzeSource(content, filePath, options = {}) {
             message: `Non-semantic onClick on <${tag.tagName}> is forbidden; use Button, ActionIcon, UnstyledButton, or Anchor.`,
           })
         }
+      }
+    }
+  }
+
+  // Group 9: Ban redundant or unnecessary Mantine default prop overrides via AST (SEM-DEFAULT-001)
+  if (isJsx) {
+    for (const { tagLine, propLine, message } of findRedundantMantineDefaultProps(
+      content,
+      normalizedPath,
+      ext
+    )) {
+      const exemptOnTag = findApplicableExemption(rawLines, tagLine)
+      const exemptOnProp = findApplicableExemption(rawLines, propLine)
+      const hasValidExempt =
+        (exemptOnTag &&
+          exemptOnTag.valid &&
+          exemptOnTag.ruleId === 'SEM-DEFAULT-001') ||
+        (exemptOnProp &&
+          exemptOnProp.valid &&
+          exemptOnProp.ruleId === 'SEM-DEFAULT-001')
+
+      if (!hasValidExempt) {
+        errors.push({
+          file: normalizedPath,
+          line: propLine,
+          ruleId: 'SEM-DEFAULT-001',
+          message,
+        })
       }
     }
   }

@@ -146,7 +146,6 @@ export function ChatConversationView({
               {t('noConversationSelectedDesc')}
             </Text>
             <Button
-              variant="filled"
               color="brand"
               size="sm"
               leftSection={<IconEdit size={16} />}

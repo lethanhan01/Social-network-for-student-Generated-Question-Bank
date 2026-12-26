@@ -164,7 +164,7 @@ export function ExamScoreCard({
   const percentFormatter = PERCENT_FORMATTERS[langKey] ?? PERCENT_FORMATTERS.vi
 
   return (
-    <Paper withBorder p="md" radius="md" className={classes.card}>
+    <Paper withBorder p="md" className={classes.card}>
       <Stack gap="xs">
         <Group justify="space-between" align="center">
           <Text fw={600} size="sm">

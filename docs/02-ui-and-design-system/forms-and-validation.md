@@ -204,7 +204,7 @@ function DifficultyStepFields() {
         {...form.getInputProps('difficulty')}
       >
         <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md" mt="xs">
-          <Radio.Card value="easy" radius="md" p="md">
+          <Radio.Card value="easy" p="md">
             <Group wrap="nowrap" align="flex-start">
               <Radio.Indicator />
               <Stack gap={2}>
@@ -218,7 +218,7 @@ function DifficultyStepFields() {
             </Group>
           </Radio.Card>
 
-          <Radio.Card value="medium" radius="md" p="md">
+          <Radio.Card value="medium" p="md">
             <Group wrap="nowrap" align="flex-start">
               <Radio.Indicator />
               <Stack gap={2}>
@@ -232,7 +232,7 @@ function DifficultyStepFields() {
             </Group>
           </Radio.Card>
 
-          <Radio.Card value="hard" radius="md" p="md">
+          <Radio.Card value="hard" p="md">
             <Group wrap="nowrap" align="flex-start">
               <Radio.Indicator />
               <Stack gap={2}>
@@ -450,7 +450,7 @@ export function QuestionOptionsEditor({
       >
         <Stack gap="sm">
           {options.map((item, idx) => (
-            <Paper key={item.id} withBorder p="sm" radius="md">
+            <Paper key={item.id} withBorder p="sm">
               <Group align="flex-end">
                 <Checkbox
                   label={t('options.correctLabel')}

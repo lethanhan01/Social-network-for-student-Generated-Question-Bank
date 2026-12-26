@@ -51,7 +51,7 @@ export function QuestionCard({
       mod={{ active }}
       w="100%"
     >
-      <Paper withBorder p="md" radius="md" className={classes.questionCardBody}>
+      <Paper withBorder p="md" className={classes.questionCardBody}>
         <Stack gap="xs">
           <Group justify="space-between" align="flex-start" gap="xs">
             <Title order={3} size="h4">
@@ -233,7 +233,6 @@ Toàn bộ màu sắc đi qua **5 vai trò ngữ nghĩa** đăng ký trực ti�
 <Paper
   withBorder={!isOwnMessage}
   p="sm"
-  radius="md"
   className={classes.messageBubble}
   mod={{ own: isOwnMessage }}
 >

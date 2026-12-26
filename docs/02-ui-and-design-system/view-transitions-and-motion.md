@@ -221,7 +221,6 @@ export function ExamQuestionTransitionPanel({
         <Paper
           withBorder
           p="lg"
-          radius="md"
           // rogym-convention-exempt: SEM-TOKEN-003 Mantine Transition render prop injects GPU transform/opacity styles until: 2027-06-30
           style={transitionStyles}
         >

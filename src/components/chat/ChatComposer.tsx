@@ -275,7 +275,6 @@ export function ChatComposer({
             <Tooltip label={t('send')} openDelay={350}>
               <ActionIcon
                 type="submit"
-                variant="filled"
                 color="brand"
                 size="lg"
                 disabled={isUploading}

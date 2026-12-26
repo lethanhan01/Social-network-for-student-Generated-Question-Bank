@@ -119,3 +119,68 @@ describe('check-ui-rules AST raw HTML enforcement', () => {
     expect(errors).toEqual([])
   })
 })
+
+describe('check-ui-rules AST Mantine default props enforcement (SEM-DEFAULT-001)', () => {
+  it('flags redundant radius="md", radius="xl", Paper/Card radius="lg", Avatar radius, and default variants', () => {
+    const source = `
+      import { ActionIcon, Avatar, Button, Card, Paper, TextInput } from '@mantine/core'
+
+      export function BadDefaults() {
+        return (
+          <Paper withBorder radius="md">
+            <Card radius="lg">
+              <Avatar radius={96} name="SQB" />
+              <TextInput radius="xl" variant="default" placeholder="Search" />
+              <Button variant="filled" color="brand">Save</Button>
+              <ActionIcon variant="filled" aria-label="Send">x</ActionIcon>
+            </Card>
+          </Paper>
+        )
+      }
+    `
+    const { errors } = analyzeSource(source, 'src/pages/BadDefaults.tsx')
+    const defaultErrors = errors.filter((e) => e.ruleId === 'SEM-DEFAULT-001')
+    expect(defaultErrors).toHaveLength(7)
+  })
+
+  it('allows deliberate shape exceptions and non-default variants', () => {
+    const source = `
+      import { Avatar, Button, Image, Paper, Skeleton, TextInput } from '@mantine/core'
+
+      export function ValidDefaults() {
+        return (
+          <Paper radius={0}>
+            <Paper withBorder radius="sm">
+              <Avatar name="SQB" />
+              <Skeleton h={20} radius="sm" />
+              <Skeleton h={40} radius="lg" />
+              <Image src="/a.png" alt="a" radius="sm" />
+              <TextInput placeholder="Search" />
+              <Button variant="default" color="brand">Cancel</Button>
+            </Paper>
+          </Paper>
+        )
+      }
+    `
+    const { errors } = analyzeSource(source, 'src/pages/ValidDefaults.tsx')
+    expect(errors).toEqual([])
+  })
+
+  it('respects valid SEM-DEFAULT-001 exemption comments', () => {
+    const exemptMarker = ['rogym', 'convention', 'exempt'].join('-')
+    const source = [
+      "import { Button } from '@mantine/core'",
+      'export function ExemptRadius() {',
+      '  return (',
+      `    // ${exemptMarker}: SEM-DEFAULT-001 Pill CTA per spec until: 2028-12-31`,
+      '    <Button radius="xl">Go</Button>',
+      '  )',
+      '}',
+    ].join('\n')
+
+    const { errors } = analyzeSource(source, 'src/pages/ExemptRadius.tsx', {
+      now: '2026-12-26',
+    })
+    expect(errors).toEqual([])
+  })
+})

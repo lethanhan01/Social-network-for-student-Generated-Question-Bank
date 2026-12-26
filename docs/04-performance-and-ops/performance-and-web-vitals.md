@@ -152,7 +152,7 @@ import { IconBook } from '@tabler/icons-react'
 import classes from './QuestionBankPanel.module.css'
 
 const BOOK_ICON = <IconBook size={16} stroke={1.5} aria-hidden="true" />
-const EDITOR_SKELETON = <Skeleton height={180} radius="md" />
+const EDITOR_SKELETON = <Skeleton height={180} />
 
 function loadWithChunkRetry<P extends object>(
   factory: () => Promise<{ default: ComponentType<P> }>,
@@ -181,7 +181,7 @@ export function QuestionBankPanel({
   isEditing: boolean
 }) {
   return (
-    <Paper withBorder p="md" radius="md" className={classes.panel}>
+    <Paper withBorder p="md" className={classes.panel}>
       <Stack gap="sm">
         <Group gap="xs">
           {BOOK_ICON}

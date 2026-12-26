@@ -318,7 +318,7 @@ export function WorkspaceArchetype({
         <Stack gap="lg">
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
             {stats.map((item) => (
-              <Paper key={item.id} withBorder p="md" radius="md">
+              <Paper key={item.id} withBorder p="md">
                 <Text size="xs" c="dimmed">
                   {item.label}
                 </Text>
@@ -357,7 +357,7 @@ export function SplitQuestionReviewArchetype({
   return (
     <Grid gutter="lg">
       <Grid.Col span={{ base: 12, lg: 7 }}>
-        <Paper withBorder p="lg" radius="md">
+        <Paper withBorder p="lg">
           <Stack gap="md">
             <Group justify="space-between">
               <Title order={2} size="h3">
@@ -373,7 +373,7 @@ export function SplitQuestionReviewArchetype({
       </Grid.Col>
 
       <Grid.Col span={{ base: 12, lg: 5 }}>
-        <Paper withBorder p="lg" radius="md">
+        <Paper withBorder p="lg">
           <Stack gap="md">
             <Title order={3} size="h4">
               {t('panel.criteriaTitle')}
@@ -429,7 +429,7 @@ export function QuestionBankTableArchetype({
   const { t } = useTranslation('questions')
 
   return (
-    <Paper withBorder p="md" radius="md">
+    <Paper withBorder p="md">
       <Stack gap="md">
         <Title order={2} size="h4">
           {t('table.title')}

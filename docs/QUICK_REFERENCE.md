@@ -84,7 +84,7 @@ export function SubjectCard({
       mod={{ active }}
       w="100%"
     >
-      <Paper withBorder p="md" radius="md" className={classes.card}>
+      <Paper withBorder p="md" className={classes.card}>
         <Stack gap="xs">
           <Title order={3} size="h4">
             {title}

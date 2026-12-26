@@ -166,7 +166,7 @@ export function QuestionLinkCard({
   ctaLabel,
 }: QuestionLinkCardProps) {
   return (
-    <Paper withBorder p="md" radius="md">
+    <Paper withBorder p="md">
       <Stack gap="xs">
         <Group justify="space-between" align="center">
           <Text size="xs" c="dimmed">

@@ -386,7 +386,7 @@ export function ResponsiveSubjectSummaryCard({
   })
 
   return (
-    <Paper withBorder p={padding} radius="md">
+    <Paper withBorder p={padding}>
       <Text size="sm">{summary}</Text>
     </Paper>
   )

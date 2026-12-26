@@ -121,7 +121,7 @@ function QuestionReviewCardRoot({
 
   return (
     <QuestionCardContext value={value}>
-      <Paper withBorder p="md" radius="md">
+      <Paper withBorder p="md">
         <Stack gap="xs">{children}</Stack>
       </Paper>
     </QuestionCardContext>

@@ -164,7 +164,7 @@ export function SqbWorkspaceShell({
               <Menu.Target>
                 <UnstyledButton aria-label="Mở menu tài khoản">
                   <Group gap="xs">
-                    <Avatar color="brand" radius="xl" name={userName} />
+                    <Avatar color="brand" name={userName} />
                     <Stack gap={0} visibleFrom="xs">
                       <Text size="sm" fw={600}>
                         {userName}
@@ -368,7 +368,7 @@ export function SqbRegisterCard({
           </Text>
         </Stack>
 
-        <Paper withBorder shadow="sm" p="xl" radius="md">
+        <Paper withBorder shadow="sm" p="xl">
           <Box
             component="form"
             onSubmit={form.onSubmit((values) =>
@@ -425,7 +425,6 @@ export function SqbRegisterCard({
                   value={passwordStrength}
                   color={strengthColor}
                   size="sm"
-                  radius="xl"
                   aria-label="Độ mạnh mật khẩu"
                 />
                 <Group gap={6}>
@@ -544,7 +543,7 @@ export function StudentExamDashboard({
   return (
     <Stack gap="lg">
       <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
-        <Paper withBorder p="md" radius="md">
+        <Paper withBorder p="md">
           <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
             Tổng bộ đề
           </Text>
@@ -552,7 +551,7 @@ export function StudentExamDashboard({
             {exams.length}
           </Title>
         </Paper>
-        <Paper withBorder p="md" radius="md">
+        <Paper withBorder p="md">
           <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
             Đang luyện tập
           </Text>
@@ -560,7 +559,7 @@ export function StudentExamDashboard({
             {activeCount}
           </Title>
         </Paper>
-        <Paper withBorder p="md" radius="md">
+        <Paper withBorder p="md">
           <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
             Đã hoàn thành
           </Text>
@@ -586,8 +585,8 @@ export function StudentExamDashboard({
 
       {isPending ? (
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-          <Skeleton height={110} radius="md" />
-          <Skeleton height={110} radius="md" />
+          <Skeleton height={110} />
+          <Skeleton height={110} />
         </SimpleGrid>
       ) : (
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
@@ -602,7 +601,6 @@ export function StudentExamDashboard({
               <Paper
                 withBorder
                 p="md"
-                radius="md"
                 className={classes.examCardBody}
               >
                 <Group justify="space-between" align="flex-start">
@@ -782,7 +780,7 @@ export function QuestionProposalWizard({
   })
 
   return (
-    <Paper withBorder p="xl" radius="md">
+    <Paper withBorder p="xl">
       <Stack gap="xl">
         <Title order={2} size="h3">
           Đề xuất câu hỏi mới vào ngân hàng đề
@@ -997,10 +995,10 @@ export function PracticeResultSplitView({
     return (
       <Grid gutter="md">
         <Grid.Col span={{ base: 12, md: 4 }}>
-          <Skeleton height={240} radius="md" />
+          <Skeleton height={240} />
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 8 }}>
-          <Skeleton height={240} radius="md" />
+          <Skeleton height={240} />
         </Grid.Col>
       </Grid>
     )
@@ -1016,7 +1014,7 @@ export function PracticeResultSplitView({
   return (
     <Grid gutter="lg">
       <Grid.Col span={{ base: 12, md: 4 }}>
-        <Paper withBorder p="lg" radius="md">
+        <Paper withBorder p="lg">
           <Stack align="center" gap="md">
             <Title order={2} size="h4">
               Kết Quả Phiên Luyện Tập
@@ -1059,12 +1057,12 @@ export function PracticeResultSplitView({
       </Grid.Col>
 
       <Grid.Col span={{ base: 12, md: 8 }}>
-        <Paper withBorder p="lg" radius="md">
+        <Paper withBorder p="lg">
           <Stack gap="md">
             <Title order={2} size="h4">
               Giải Thích Chi Tiết Từng Câu Hỏi
             </Title>
-            <Accordion variant="separated" radius="md">
+            <Accordion variant="separated">
               {result.answers.map((item) => (
                 <Accordion.Item
                   key={item.questionIndex}
@@ -1206,7 +1204,7 @@ export function LecturerReviewMasterDetail({
   )
 
   return (
-    <Paper withBorder p="lg" radius="md">
+    <Paper withBorder p="lg">
       <Stack gap="md">
         <Group justify="space-between" wrap="wrap">
           <Title order={2} size="h4">
@@ -1226,7 +1224,7 @@ export function LecturerReviewMasterDetail({
         </Group>
 
         {isPending ? (
-          <Skeleton height={280} radius="md" />
+          <Skeleton height={280} />
         ) : (
           <Table.ScrollContainer minWidth={720}>
             <Table striped highlightOnHover verticalSpacing="sm">
@@ -1464,13 +1462,12 @@ export function SocialFeedHeaderWithOfflineGuard() {
           {FEED_HIGHLIGHTS.map((item) => {
             const Icon = item.icon
             return (
-              <Paper key={item.title} withBorder p="lg" radius="md">
+              <Paper key={item.title} withBorder p="lg">
                 <Stack gap="sm">
                   <ThemeIcon
                     color="brand"
                     variant="light"
                     size="lg"
-                    radius="md"
                   >
                     <Icon size={20} stroke={1.5} aria-hidden="true" />
                   </ThemeIcon>
