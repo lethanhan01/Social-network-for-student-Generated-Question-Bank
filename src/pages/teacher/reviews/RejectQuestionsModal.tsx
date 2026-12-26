@@ -1,8 +1,7 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { IconAlertCircle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay'
-import { Form, FormField, Textarea } from '@/components/ui/forms'
-import { Button, SubmitButton } from '@/components/ui/actions'
+import { Alert, Box, Button, Divider, Group, Modal, Stack, Textarea } from '@mantine/core'
 
 interface RejectQuestionsModalProps {
   questionIds: number[]
@@ -21,7 +20,7 @@ export function RejectQuestionsModal({
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | undefined>()
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmed = reason.trim()
     if (!trimmed) {
@@ -34,37 +33,66 @@ export function RejectQuestionsModal({
 
   return (
     <Modal
-      open
-      size="md"
+      opened
+      onClose={() => {
+        if (!loading) onClose()
+      }}
       title={t('teacher.reviews.rejectModal.title', { count: questionIds.length })}
-      onClose={onClose}
+      size="md"
+      centered
     >
-      <Form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <FormField
-          label={t('teacher.reviews.rejectModal.reasonLabel')}
-          error={error}
-          required
-        >
+      <Box
+        component="form"
+        onSubmit={(event) => {
+          void handleSubmit(event)
+        }}
+        noValidate
+      >
+        <Stack gap="md">
           <Textarea
+            label={t('teacher.reviews.rejectModal.reasonLabel')}
+            placeholder={t('teacher.reviews.rejectModal.reasonPlaceholder')}
+            withAsterisk
             rows={4}
             value={reason}
-            placeholder={t('teacher.reviews.rejectModal.reasonPlaceholder')}
+            error={Boolean(error)}
+            disabled={loading}
             onChange={(event) => {
-              setReason(event.target.value)
+              setReason(event.currentTarget.value)
               if (error) setError(undefined)
             }}
           />
-        </FormField>
 
-        <footer className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
-          <Button variant="outline" className="min-h-11" onClick={onClose} disabled={loading}>
-            {t('cancel')}
-          </Button>
-          <SubmitButton variant="danger" className="min-h-11" loading={loading}>
-            {t('teacher.reviews.rejectModal.submit')}
-          </SubmitButton>
-        </footer>
-      </Form>
+          {error ? (
+            <Alert
+              variant="light"
+              color="danger"
+              role="alert"
+              icon={<IconAlertCircle size={16} stroke={1.5} aria-hidden="true" />}
+            >
+              {error}
+            </Alert>
+          ) : null}
+
+          <Divider />
+
+          <Group component="footer" justify="flex-end" gap="sm">
+            <Button
+              type="button"
+              variant="outline"
+              color="neutral"
+              mih={44}
+              onClick={onClose}
+              disabled={loading}
+            >
+              {t('cancel')}
+            </Button>
+            <Button type="submit" color="danger" mih={44} loading={loading}>
+              {t('teacher.reviews.rejectModal.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

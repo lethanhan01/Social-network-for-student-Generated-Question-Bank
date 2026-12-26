@@ -2,6 +2,7 @@ import api, { requestData, type GlobalResponse } from './api'
 import type {
   ProfileResponse,
   UpdateProfileRequest,
+  AccountDeletionResponse,
 } from '@/types/user.types'
 import type {
   PushSettingsResponseDto,
@@ -23,8 +24,26 @@ export const userService = {
     )
   },
 
-  async deleteMyProfile(): Promise<void> {
-    await api.delete<GlobalResponse<void>>('/users/me')
+  async deleteMyProfile(): Promise<AccountDeletionResponse> {
+    return requestData<AccountDeletionResponse>(
+      api.delete<GlobalResponse<AccountDeletionResponse>>('/users/me')
+    )
+  },
+
+  async getAccountDeletionStatus(options?: {
+    signal?: AbortSignal
+  }): Promise<AccountDeletionResponse> {
+    return requestData<AccountDeletionResponse>(
+      api.get<GlobalResponse<AccountDeletionResponse>>('/users/me/deletion', {
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async cancelAccountDeletion(): Promise<AccountDeletionResponse> {
+    return requestData<AccountDeletionResponse>(
+      api.delete<GlobalResponse<AccountDeletionResponse>>('/users/me/deletion')
+    )
   },
 
   async getUserProfile(userId: number, options?: { signal?: AbortSignal }): Promise<ProfileResponse> {

@@ -1,540 +1,533 @@
-# 🚀 Quick Reference Sheet: Sổ Tay Tra Cứu Nhanh Chuẩn Frontend Doanh Nghiệp
+# Quick Reference Sheet: Sổ Tay Tra Cứu Nhanh Chuẩn Frontend SQB HUST
 
-> **Dành cho:** Kỹ sư Frontend mới gia nhập dự án, Reviewers kiểm tra Pull Request và AI Pair-programming Assistants.  
-> **Mục tiêu:** Tra cứu nhanh quy chuẩn cốt lõi, công thức viết code chuẩn và checklist nghiệm thu PR trong 15 phút.  
-> **Cổng vào tài liệu chuyên sâu:** [`FRONTEND_CONVENTIONS.md`](../FRONTEND_CONVENTIONS.md) | [`Bản đồ 15 Chuyên đề`](./README.md)  
-> **Phiên bản:** 8.0 (Enterprise Quality Standard)
+> **Dự án:** SQB HUST Frontend (`@sqb/frontend`)  
+> **Phiên bản:** 9.0 (SQB HUST React 19 + Vite 5 SPA + Mantine v9 Standard)  
+> **Cổng điều hướng:** [Master Hub (16 Chuyên đề / 4 Miền)](./README.md) | [Cẩm nang Mantine v9](./mantine/README.md) | [Bộ luật AI Agents (`AGENTS.md`)](../AGENTS.md)  
+> **Mục tiêu:** Tra cứu nhanh 3 điều cấm kỵ, 12 tiêu chí DoD PR, 4 Cheat-Recipes tự chứa theo chuẩn `mantine.dev` / `tanstack.com/query/v5`, và ma trận đồng bộ 2 chiều chính xác **131 Core Rule IDs (+ 18 Vercel Sub-Rules)**.
 
 ---
 
 ## MỤC LỤC
-1. [Lộ Trình Đọc 3 Giai Đoạn (Onboarding Reading Path)](#1-lộ-trình-đọc-3-giai-đoạn-onboarding-reading-path)
-2. [Checklist Nghiệm Thu PR 12 Tiêu Chí Vàng (Definition of Done)](#2-checklist-nghiệm-thu-pr-12-tiêu-chí-vàng-definition-of-done)
-3. [Top 4 Công Thức Viết Mã Cốt Lõi (Cheat-Recipes)](#3-top-4-công-thức-viết-mã-cốt-lõi-cheat-recipes)
-   - [Recipe 1: Tạo Component Mới Chuẩn CVA & Primitive Boundary](#recipe-1-tạo-component-mới-chuẩn-cva-primitive-boundary)
-   - [Recipe 2: Tạo Biểu Mẫu Chuẩn Type-Safe Với Zod & Form Primitives](#recipe-2-tạo-biểu-mẫu-chuẩn-type-safe-với-zod-form-primitives)
-   - [Recipe 3: Tạo Data-Fetching Hook Chuẩn TanStack Query & AbortController](#recipe-3-tạo-data-fetching-hook-chuẩn-tanstack-query-abortcontroller)
-   - [Recipe 4: Viết Unit Test Chuẩn Vitest + React Testing Library](#recipe-4-viết-unit-test-chuẩn-vitest-react-testing-library)
-4. [Bảng Tổng Hợp 11 Nhóm Tiền Tố Quy Chuẩn Doanh Nghiệp](#4-bảng-tổng-hợp-11-nhóm-tiền-tố-quy-chuẩn-doanh-nghiệp)
-5. [Phụ Lục Tra Cứu Toàn Diện 106 Mã Quy Chuẩn (106 Rule ID Matrix)](#5-phụ-lục-tra-cứu-toàn-diện-106-mã-quy-chuẩn-106-rule-id-matrix)
+
+1. [Lộ Trình Đọc 3 Giai Đoạn & 3 Điều Cấm Kỵ Cốt Lõi](#1-lộ-trình-đọc-3-giai-đoạn-3-điều-cấm-kỵ-cốt-lõi)
+2. [Checklist Nghiệm Thu PR 12 Tiêu Chí (Definition of Done)](#2-checklist-nghiệm-thu-pr-12-tiêu-chí-definition-of-done)
+3. [Top 4 Công Thức Viết Mã Tự Chứa (Cheat-Recipes)](#3-top-4-công-thức-viết-mã-tự-chứa-cheat-recipes)
+4. [Bảng Tổng Hợp 11 Nhóm Tiền Tố Quy Chuẩn (131 Core + 18 Sub-Rules)](#4-bảng-tổng-hợp-11-nhóm-tiền-tố-quy-chuẩn-131-core-18-sub-rules)
+5. [Phụ Lục Tra Cứu Toàn Diện 131 Core Rule IDs (+ 18 Vercel Sub-Rules)](#5-phụ-lục-tra-cứu-toàn-diện-131-core-rule-ids-18-vercel-sub-rules)
 6. [Các Lệnh CLI Hàng Ngày Cho Kỹ Sư](#6-các-lệnh-cli-hàng-ngày-cho-kỹ-sư)
 
 ---
 
-## 1. Lộ Trình Đọc 3 Giai Đoạn (Onboarding Reading Path)
-
-Hệ thống tài liệu bao gồm 17 chuyên đề với hàng ngàn dòng kiến trúc sâu rộng. Để tránh quá tải, bạn hãy tiếp cận theo 3 giai đoạn:
+## 1. Lộ Trình Đọc 3 Giai Đoạn & 3 Điều Cấm Kỵ Cốt Lõi
 
 ```mermaid
 flowchart LR
-    D1["<b>Giai đoạn 1: Ngày đầu tiên (15 phút)</b><br/>• Đọc Quick Reference Sheet<br/>• Nhớ 3 Điều Cấm Kỵ Tuyệt Đối<br/>• Cài đặt môi trường & chạy npm test"]
-    W1["<b>Giai đoạn 2: Tuần đầu tiên (1 giờ)</b><br/>• Đọc Chuyên đề 08 (Design System)<br/>• Đọc Chuyên đề 03 (Coding Standards)<br/>• Đọc Chuyên đề 05 (Forms) & 02 (State)"]
-    FT["<b>Giai đoạn 3: Khi làm tính năng cụ thể</b><br/>• Bảo mật & Auth ➔ Đọc Chuyên đề 10<br/>• Performance & List lớn ➔ Đọc Chuyên đề 11<br/>• Logging & Telemetry ➔ Đọc Chuyên đề 12<br/>• API & Offline ➔ Đọc Chuyên đề 13<br/>• Đa ngôn ngữ ➔ Đọc Chuyên đề 14<br/>• Docker & CI/CD ➔ Đọc Chuyên đề 15"]
-
-    D1 --> W1 --> FT
+    D1["Giai doan 1: Ngay 1 (15 phut)<br/>Doc Quick Reference Sheet<br/>Nam 3 Dieu Cam Ky Cot Loi<br/>Chay npm run dev & npm test"] --> W1["Giai doan 2: Tuan 1 (1 gio)<br/>Doc 01-foundations/ (3 file)<br/>Doc Design System (SEM-*) & Forms<br/>Doc Testing & QA"]
+    W1 --> FT["Giai doan 3: Theo Tinh Nang<br/>A11y / Motion / Mobile -> 02-ui-and-design-system/<br/>Auth / API -> 03-quality-and-security/<br/>Perf / Obs / i18n / DevOps -> 04-performance-and-ops/"]
 ```
 
 ### 3 Điều Cấm Kỵ Cốt Lõi Cần Nhớ Ngay Ngày Đầu
-1. 🔴 **Cấm dùng kiểu `any` và ép kiểu mù quáng (`as unknown as`)** ([`STD-TS-001`](./03-coding-standards.md#std-ts-001)).
-2. 🔴 **Cấm dùng thẻ HTML native thô (`<button>`, `<input>`, `<form>`, `<select>`) trên các trang nghiệp vụ** — bắt buộc dùng UI Primitives ([`SEM-HTML-001`](./08-semantic-design-system.md#sem-html-001)).
-3. 🔴 **Cấm hardcode mã màu HEX/RGB hoặc dùng class màu thô trong JSX** — bắt buộc dùng CSS Semantic Variables ([`SEM-TOKEN-002`](./08-semantic-design-system.md#sem-token-002) & [`06-styling-and-design-tokens.md`](./06-styling-and-design-tokens.md)).
+
+1. **`ERROR` — Zero `any`:** Cấm dùng `any` và ép kiểu cưỡng bức `as unknown as`; dùng `unknown` kết hợp Zod v4 / Type Guard ([`STD-TS-001`](./01-foundations/coding-standards.md#std-ts-001)).
+2. **`ERROR` — Mantine-First — Zero Raw HTML:** Cấm dùng thẻ HTML thô (`<div>`, `<span>`, `<p>`, `<h1>`–`<h6>`, `<button>`, `<a>`, `<form>`, `<input>`, `<table>`, `<svg>`) hay gắn `onClick` vào `Box`/`Paper`/`Card`/`Text` trên code Mantine v9 ([`SEM-HTML-001`](./02-ui-and-design-system/design-system-and-styling.md#sem-html-001)–[`003`](./02-ui-and-design-system/design-system-and-styling.md#sem-html-003)).
+3. **`ERROR` — Zero-Hex Semantic-Only & No Inline Overrides:** Cấm HEX/RGB/HSL, màu vật lý (`blue`/`teal`/`red`/`gray`/`white`/`black`), shade số đơn lẻ (`brand.6`), `bd=`, `bdrs=`, `style={{...}}`, Tailwind/CVA/`cn()`, và hardcode `px` ([`SEM-TOKEN-001`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-001)–[`008`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-008)).
 
 ---
 
-## 2. Checklist Nghiệm Thu PR 12 Tiêu Chí Vàng (Definition of Done)
-
-Sao chép khối markdown bên dưới dán trực tiếp vào phần mô tả của GitHub Pull Request trước khi yêu cầu Code Review:
+## 2. Checklist Nghiệm Thu PR 12 Tiêu Chí (Definition of Done)
 
 ```markdown
-### PR Verification Checklist (12 Tiêu Chí Chuẩn Doanh Nghiệp)
-- [ ] **1. Type Safety:** 100% code mới không dùng kiểu `any`; không ép kiểu cưỡng bức `as unknown as` (STD-TS-001).
-- [ ] **2. Request Cancellation:** Mọi API fetch/search bất đồng bộ đều nhận và liên kết `signal: AbortSignal` (STD-ASYNC-001).
-- [ ] **3. UTC Time:** Mọi mốc thời gian giao tiếp API đều là ISO-8601 UTC; hiển thị người dùng qua `formatDate` (STD-TIME-001).
-- [ ] **4. Error Handling:** Xử lý lỗi theo mô hình RFC 9457/RFC 7807 (`ProblemDetailsError`), không throw string thô (STD-ERR-001).
-- [ ] **5. File Size Limit:** Không có tệp `.tsx` nào vượt quá 250 dòng code (Single Responsibility) (STD-SIZE-001).
-- [ ] **6. DisplayName:** 100% component sử dụng `forwardRef` đều khai báo tường minh `displayName` (STD-REF-001).
-- [ ] **7. Pure Render:** Không mutate trực tiếp state/props; không tạo side-effect trong hàm render body (STD-PURE-001).
-- [ ] **8. Debugging Clean:** Đã dọn sạch toàn bộ `console.log`, `debugger` và code rác thử nghiệm (STD-CLEAN-001).
-- [ ] **9. Naming Symmetry:** Đặt tên đúng chuẩn: boolean (`is/has`), handler (`handle...`), prop callback (`on...`).
-- [ ] **10. Primitive Boundary:** 100% tương tác giao diện thông qua UI Primitives (`<Button>`, `<Input>`, `<Form>`) (SEM-HTML-001).
-- [ ] **11. Boy Scout Audit:** Lệnh `npm run audit:strict` đạt Exit Code 0, không làm tăng cảnh báo so với baseline snapshot.
-- [ ] **12. Zero Regression:** Lệnh `npm run type-check` và `npm test` vượt qua 100% không phát sinh lỗi hồi quy.
+### PR Verification Checklist (SQB HUST Frontend v9.0)
+
+- [ ] 1. Type Safety: 0 lỗi `npm run type-check`, không dùng `any` / `as unknown as` (STD-TS-001).
+- [ ] 2. Mantine-First: 0 thẻ raw HTML & 0 non-semantic `onClick` trên code Mantine mới/migrate (SEM-HTML-001..003).
+- [ ] 3. Zero-Hex Styling: 100% dùng 5 vai trò ngữ nghĩa (`brand|success|warning|danger|neutral`), `c="dimmed"`, `*.module.css` + `rem()` (SEM-TOKEN-001..008).
+- [ ] 4. Forms & Zod v4: Form mới dùng `@mantine/form` (`uncontrolled`) + `schemaResolver(zodSchema, { sync: true })` + `<Box component="form" noValidate>`.
+- [ ] 5. State & Realtime: Không fetch trong `useEffect`; dùng TanStack Query v5 `queryKeys` (17 domains) + `AbortSignal` + đồng bộ STOMP vào `QueryClient` (STD-ASYNC-001, API-003).
+- [ ] 6. i18n, Time & Errors: `useTranslation()` (`vi`/`ja`, 0 chuỗi cứng), UTC+7 `Asia/Ho_Chi_Minh` qua hoisted `Intl.DateTimeFormat`, lỗi cấu trúc `ApiClientError` / RFC 7807 (I18N-001, STD-TIME-001..002, STD-ERR-001).
+- [ ] 7. Clean React 19: Component `.tsx` <= 250 dòng, `ref` as prop, ternary `? : null`, 0 `console.log`/`debugger` (STD-SIZE-001, STD-REF-001, STD-VCL-001, STD-CLEAN-001).
+- [ ] 8. Accessibility: Đủ `aria-label`, heading tuyến tính, touch target `rem(44px)`, và `jest-axe` 0 vi phạm (A11Y-001..012).
+- [ ] 9. Testing: Unit test Mantine import `{ render, screen, userEvent }` từ `@test-utils`; `npm test` pass 100%.
+- [ ] 10. Static UI & Audit Gate: `npm run lint`, `npm run stylelint`, `npm run ui:lint`, `npm run audit:strict` đạt Exit Code 0.
+- [ ] 11. Build Gate: `npm run build` (Vite 5 production build) đạt Exit Code 0.
+- [ ] 12. Docs Gate: `npm run verify:docs` đạt 0 errors, 0 warnings khi chỉnh sửa tài liệu.
 ```
 
 ---
 
-## 3. Top 4 Công Thức Viết Mã Cốt Lõi (Cheat-Recipes)
+## 3. Top 4 Công Thức Viết Mã Tự Chứa (Cheat-Recipes)
 
-<a id="recipe-1"></a>
-### Recipe 1: Tạo Component Mới Chuẩn CVA & Primitive Boundary
-Áp dụng cho mọi component giao diện có biến thể (variants).
-
-* ❌ **Lỗi Thường Gặp (Anti-Pattern):** Dùng thẻ button thô, hardcode màu Tailwind, nhận prop `color="green"`.
-* ✅ **Chuẩn Doanh Nghiệp (Semantic CVA Component):**
+### Recipe 1: Custom Clickable Card Dựng Từ Mantine Primitives (`SEM-PROPS-002`)
 
 ```tsx
-import React, { forwardRef } from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@/utils/cn';
+// Correct: UnstyledButton + Paper withBorder + mod + CSS Module Zero-Hex
+import { Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import classes from './SubjectCard.module.css'
 
-const cardVariants = cva(
-  'rounded-xl border transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-action-focus',
-  {
-    variants: {
-      tone: {
-        neutral: 'bg-surface-card border-surface-subtle text-surface-card-fg',
-        accent: 'bg-surface-card border-brand-accent/40 text-brand-accent',
-        danger: 'bg-status-danger-subtle border-status-danger-border text-status-danger-fg',
-      },
-      elevation: {
-        flat: 'shadow-none',
-        raised: 'shadow-sm hover:shadow-md',
-      },
-      padding: {
-        sm: 'p-3',
-        md: 'p-5',
-        lg: 'p-8',
-      },
-    },
-    defaultVariants: {
-      tone: 'neutral',
-      elevation: 'flat',
-      padding: 'md',
-    },
-  }
-);
-
-export interface CardProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {
-  children: React.ReactNode;
+export interface SubjectCardProps {
+  title: string
+  subtitle: string
+  active?: boolean
+  onSelect: () => void
 }
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ className, tone, elevation, padding, children, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn(cardVariants({ tone, elevation, padding }), className)}
-        {...props}
-      >
-        {children}
-      </div>
-    );
-  }
-);
-
-Card.displayName = 'Card';
+export function SubjectCard({
+  title,
+  subtitle,
+  active,
+  onSelect,
+}: SubjectCardProps) {
+  return (
+    <UnstyledButton
+      onClick={onSelect}
+      className={classes.root}
+      mod={{ active }}
+      w="100%"
+    >
+      <Paper withBorder p="md" className={classes.card}>
+        <Stack gap="xs">
+          <Title order={3} size="h4">
+            {title}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {subtitle}
+          </Text>
+        </Stack>
+      </Paper>
+    </UnstyledButton>
+  )
+}
 ```
 
----
+```css
+/* SubjectCard.module.css */
+.root {
+  display: block;
+  text-align: start;
+  border-radius: var(--mantine-radius-md);
 
-<a id="recipe-2"></a>
-### Recipe 2: Tạo Biểu Mẫu Chuẩn Type-Safe Với Zod & Form Primitives
-Áp dụng cho mọi màn hình nhập liệu thông tin.
+  &:focus-visible {
+    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline-offset: rem(2px);
+  }
+}
 
-* ❌ **Lỗi Thường Gặp (Anti-Pattern):** Dùng thẻ `<form>`, `<input>`, `<button>` native trần, tự quản lý lỗi bằng chuỗi string và `useState`.
-* ✅ **Chuẩn Doanh Nghiệp (Bộ Ba Form Primitives + Zod):**
+.card {
+  background-color: light-dark(
+    var(--mantine-color-gray-0),
+    var(--mantine-color-dark-6)
+  );
+  transition: border-color 150ms ease;
+
+  .root[data-active] & {
+    border-color: var(--mantine-primary-color-filled);
+  }
+}
+```
+
+### Recipe 2: Form Chuẩn `@mantine/form` (`uncontrolled`) + Zod v4 (`schemaResolver`)
 
 ```tsx
-import React from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { SubmitButton } from '@/components/ui/actions'
-import { Form, FormField } from '@/components/ui/forms'
+// Correct: @mantine/form uncontrolled + Zod v4 + react-i18next
+import { Box, Button, Group, Select, Stack, TextInput } from '@mantine/core'
+import { useForm } from '@mantine/form'
+import { schemaResolver } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 
-const userProfileSchema = z.object({
-  fullName: z.string().min(2, 'Họ và tên phải có ít nhất 2 ký tự'),
-  email: z.string().email('Địa chỉ email không hợp lệ'),
-  role: z.enum(['admin', 'member', 'guest'], { required_error: 'Vui lòng chọn vai trò' }),
-});
+const proposalSchema = z.object({
+  title: z.string().min(5),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']),
+})
 
-type UserProfileFormValues = z.infer<typeof userProfileSchema>;
+type ProposalFormValues = z.infer<typeof proposalSchema>
 
-export const UserProfileForm: React.FC<{ onSubmit: (data: UserProfileFormValues) => Promise<void> }> = ({ onSubmit }) => {
-  const form = useForm<UserProfileFormValues>({
-    resolver: zodResolver(userProfileSchema),
-    defaultValues: { fullName: '', email: '', role: 'member' },
-    mode: 'onTouched',
-  });
+const DIFFICULTY_OPTIONS = [
+  { value: 'EASY', label: 'Dễ' },
+  { value: 'MEDIUM', label: 'Trung bình' },
+  { value: 'HARD', label: 'Khó' },
+]
 
-  const handleSubmit = async (values: UserProfileFormValues) => {
-    await onSubmit(values);
-  };
+export function QuestionProposalForm({
+  onSubmitValues,
+}: {
+  onSubmitValues: (values: ProposalFormValues) => Promise<void>
+}) {
+  const { t } = useTranslation('academic')
+  const form = useForm<ProposalFormValues>({
+    mode: 'uncontrolled',
+    initialValues: { title: '', difficulty: 'MEDIUM' },
+    validate: schemaResolver(proposalSchema, { sync: true }),
+  })
 
   return (
-    <Form form={form} onSubmit={handleSubmit} className="space-y-4">
-      <FormField
-        control={form.control}
-        name="fullName"
-        label="Họ và tên"
-        placeholder="Nguyễn Văn A"
-        required
-      />
-
-      <FormField
-        control={form.control}
-        name="email"
-        label="Địa chỉ Email"
-        type="email"
-        placeholder="user@example.com"
-        required
-      />
-
-      <SubmitButton
-        isLoading={form.formState.isSubmitting}
-        tone="accent"
-        emphasis="solid"
-      >
-        Lưu Thông Tin
-      </SubmitButton>
-    </Form>
-  );
-};
+    <Box
+      component="form"
+      noValidate
+      onSubmit={form.onSubmit(async (values) => {
+        await onSubmitValues(values)
+      })}
+    >
+      <Stack gap="md">
+        <TextInput
+          label={t('proposal.titleLabel')}
+          placeholder={t('proposal.titlePlaceholder')}
+          key={form.key('title')}
+          {...form.getInputProps('title')}
+        />
+        <Select
+          label={t('proposal.difficultyLabel')}
+          data={DIFFICULTY_OPTIONS}
+          key={form.key('difficulty')}
+          {...form.getInputProps('difficulty')}
+        />
+        <Group justify="flex-end">
+          <Button type="submit" color="brand" loading={form.submitting}>
+            {t('proposal.submit')}
+          </Button>
+        </Group>
+      </Stack>
+    </Box>
+  )
+}
 ```
 
----
-
-<a id="recipe-3"></a>
-### Recipe 3: Tạo Data-Fetching Hook Chuẩn TanStack Query & AbortController
-Áp dụng cho mọi API call nghiệp vụ.
-
-* ❌ **Lỗi Thường Gặp (Anti-Pattern):** Dùng `useEffect` gọi `fetch()`/`axios` trực tiếp, không có Query Key Factory, không hủy request khi rời trang.
-* ✅ **Chuẩn Doanh Nghiệp (TanStack Query v5 + AbortSignal):**
+### Recipe 3: Data-Fetching Hook Chuẩn TanStack Query v5 `queryOptions()` + `AbortSignal` + Zod v4
 
 ```ts
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { userService, type UserDto } from '@/services/user.service';
+// Correct: TanStack Query v5 queryOptions() Factory + AbortSignal + Zod v4 tự chứa
+import { type QueryClient, queryOptions, useQuery } from '@tanstack/react-query'
+import { z } from 'zod'
 
-export const userQueryKeys = {
-  all: ['users'] as const,
-  lists: () => [...userQueryKeys.all, 'list'] as const,
-  list: (filters: Record<string, unknown>) => [...userQueryKeys.lists(), filters] as const,
-  details: () => [...userQueryKeys.all, 'detail'] as const,
-  detail: (id: string) => [...userQueryKeys.details(), id] as const,
-};
+const questionSummarySchema = z.object({
+  id: z.number(),
+  subjectCode: z.string(),
+  title: z.string(),
+})
 
-export function useUserDetail(userId: string) {
-  return useQuery({
-    queryKey: userQueryKeys.detail(userId),
-    queryFn: ({ signal }) => userService.getById(userId, { signal }),
-    enabled: Boolean(userId),
-    staleTime: 5 * 60 * 1000, // 5 phút
-  });
+const questionListResponseSchema = z.object({
+  items: z.array(questionSummarySchema),
+})
+
+export type QuestionSummary = z.infer<typeof questionSummarySchema>
+
+async function fetchQuestionList(
+  subjectId: number,
+  signal?: AbortSignal
+): Promise<QuestionSummary[]> {
+  const response = await fetch(`/api/v1/subjects/${subjectId}/questions`, {
+    credentials: 'include',
+    signal,
+  })
+  if (!response.ok) {
+    throw new Error('Không thể tải danh sách câu hỏi.')
+  }
+  const raw: unknown = await response.json()
+  return questionListResponseSchema.parse(raw).items
 }
 
-export function useUpdateUser() {
-  const queryClient = useQueryClient();
+export const questionQueries = {
+  all: () => ['questions'] as const,
+  bySubject: (subjectId: number) =>
+    queryOptions({
+      queryKey: ['questions', 'bySubject', subjectId] as const,
+      queryFn: ({ signal }) => fetchQuestionList(subjectId, signal),
+      staleTime: 30_000,
+    }),
+}
 
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<UserDto> }) =>
-      userService.update(id, data),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: userQueryKeys.detail(id) });
-      queryClient.invalidateQueries({ queryKey: userQueryKeys.lists() });
-    },
-  });
+export function useSubjectQuestions(subjectId: number) {
+  return useQuery(questionQueries.bySubject(subjectId))
+}
+
+export async function prefetchSubjectQuestions(
+  queryClient: QueryClient,
+  subjectId: number
+): Promise<void> {
+  await queryClient.ensureQueryData(questionQueries.bySubject(subjectId))
 }
 ```
 
----
-
-<a id="recipe-4"></a>
-### Recipe 4: Viết Unit Test Chuẩn Vitest + React Testing Library
-Áp dụng cho mọi component hoặc UI feature.
-
-* ❌ **Lỗi Thường Gặp (Anti-Pattern):** Truy vấn DOM bằng class name (`container.querySelector('.btn-primary')`), test chi tiết nội bộ thay vì vai trò người dùng.
-* ✅ **Chuẩn Doanh Nghiệp (Accessible Queries + Testing Trophy):**
+### Recipe 4: Unit Test Chuẩn Vitest 2.1 + `@test-utils` + `jest-axe`
 
 ```tsx
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { Card } from '@/components/ui/Card';
+// Correct: Import render/screen/userEvent từ @test-utils + Accessible Queries + axe
+import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'jest-axe'
+import { render, screen, userEvent } from '@test-utils'
+import { SubjectCard } from './SubjectCard'
 
-describe('Card Component (Unit)', () => {
-  it('renders content with accessible semantics and respects custom tone', () => {
-    render(
-      <Card tone="accent" data-testid="test-card">
-        <h3>Thông tin thẻ tập</h3>
-        <p>Chi tiết gói tập VIP</p>
-      </Card>
-    );
+describe('SubjectCard', () => {
+  it('invokes onSelect when clicked and has zero axe violations', async () => {
+    const user = userEvent.setup()
+    const handleSelect = vi.fn()
 
-    expect(screen.getByRole('heading', { level: 3, name: /thông tin thẻ tập/i })).toBeInTheDocument();
-    expect(screen.getByText(/chi tiết gói tập vip/i)).toBeInTheDocument();
-  });
+    const { container } = render(
+      <SubjectCard
+        title="IT4409 - Công nghệ Web"
+        subtitle="120 câu hỏi ôn tập"
+        onSelect={handleSelect}
+      />
+    )
 
-  it('triggers user interaction correctly', async () => {
-    const user = userEvent.setup();
-    const handleClick = vi.fn();
-
-    render(
-      <Card onClick={handleClick} role="button" tabIndex={0}>
-        Nhấn để chọn
-      </Card>
-    );
-
-    const buttonCard = screen.getByRole('button', { name: /nhấn để chọn/i });
-    await user.click(buttonCard);
-    expect(handleClick).toHaveBeenCalledTimes(1);
-  });
-});
+    await user.click(screen.getByRole('button', { name: /it4409/i }))
+    expect(handleSelect).toHaveBeenCalledTimes(1)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
 ```
 
 ---
 
-## 4. Bảng Tổng Hợp 11 Nhóm Tiền Tố Quy Chuẩn Doanh Nghiệp
+## 4. Bảng Tổng Hợp 11 Nhóm Tiền Tố Quy Chuẩn (131 Core + 18 Sub-Rules)
 
-Toàn bộ **135+ Quy chuẩn kỹ thuật** của hệ thống được phân loại theo 11 miền tiền tố quy chuẩn:
-
-| Tiền Tố | Lĩnh Vực Chuyên Môn | Số Lượng Quy Tắc | Mức Độ Nghiêm Ngặt | Tài Liệu SSOT Chuyên Trách |
+| Tiền tố | Lĩnh vực chuyên môn | Số quy tắc | Mức độ | File SSOT duy nhất |
 | :---: | :--- | :---: | :---: | :--- |
-| **`STD-*`** | Coding Standards, TypeScript Strict, React 19 & JS Performance | 19 Quy tắc | 🔴 ERROR / 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| **`SEM-*`** | Semantic Design System, Tokens, CVA & Governance | 23 Quy tắc | 🔴 ERROR / 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| **`A11Y-*`**| W3C Accessibility WCAG 2.2 Level AA & Focus Ring | 12 Quy tắc | 🔴 ERROR / 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| **`SEC-*`** | Frontend Security, OWASP, PII Masking & CSP | 11 Quy tắc | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| **`PERF-*`**| Core Web Vitals, Virtualization, Bundle Budget & Content-Visibility | 13 Quy tắc | 🔴 ERROR / 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| **`OBS-*`** | Observability, Structured Logging, Trace Context & Vercel RUM | 9 Quy tắc | 🔴 ERROR / 🟡 WARN | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| **`API-*`** | API Resilience, RFC 7807, Backoff, Parallel Fetch & MSW | 12 Quy tắc | 🔴 ERROR / 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| **`I18N-*`**| Internationalization, CLDR, Intl Formats & Hoisting | 9 Quy tắc | 🔴 ERROR / 🟡 WARN | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| **`OPS-*`** | Multi-stage Docker, Nginx Hardening, SWR Edge & DevOps | 12 Quy tắc | 🔴 ERROR / 🟡 WARN | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| **`MOTION-*`** | W3C View Transitions, Micro-interactions & Reduced Motion | 8 Quy tắc | 🔴 ERROR / 🟡 WARN | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| **`MOB-*`** | Universal Mobile Architecture, LINE LIFF & React Native | 10 Quy tắc | 🔴 ERROR / 🟡 WARN | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
+| **`STD-*`** | Coding Standards, TS Strict, React 19 & JS Perf | **16 Core** _(+ 18 Sub)_ | `ERROR` / `WARN` | [`01-foundations/coding-standards.md`](./01-foundations/coding-standards.md) |
+| **`SEM-*`** | Semantic Design System, Zero-Hex Styling & Governance | **19** | `ERROR` / `WARN` | [`02-ui-and-design-system/design-system-and-styling.md`](./02-ui-and-design-system/design-system-and-styling.md) |
+| **`A11Y-*`** | Accessibility WCAG 2.2 AA & Focus Management | **12** | `ERROR` / `WARN` | [`02-ui-and-design-system/accessibility.md`](./02-ui-and-design-system/accessibility.md) |
+| **`MOTION-*`** | Dual-Track Motion & View Transitions | **8** | `ERROR` / `WARN` | [`02-ui-and-design-system/view-transitions-and-motion.md`](./02-ui-and-design-system/view-transitions-and-motion.md) |
+| **`MOB-*`** | Responsive Web, Mobile-First & Touch UX Mantine v9 | **10** | `ERROR` / `WARN` | [`02-ui-and-design-system/responsive-and-touch-ux.md`](./02-ui-and-design-system/responsive-and-touch-ux.md) |
+| **`API-*`** | API Contracts, Query Deduping, Retry & Offline | **12** | `ERROR` / `WARN` | [`03-quality-and-security/api-contracts-and-resilience.md`](./03-quality-and-security/api-contracts-and-resilience.md) |
+| **`SEC-*`** | Frontend Security (OWASP), Auth, Headers & Session Purge | **11** | `ERROR` / `WARN` | [`03-quality-and-security/security-and-auth.md`](./03-quality-and-security/security-and-auth.md) |
+| **`PERF-*`** | Core Web Vitals, Bundle Budget <= 180KB & Virtualization | **13** | `ERROR` / `WARN` | [`04-performance-and-ops/performance-and-web-vitals.md`](./04-performance-and-ops/performance-and-web-vitals.md) |
+| **`OBS-*`** | Observability, Error Boundaries, Trace & Telemetry | **9** | `ERROR` / `WARN` | [`04-performance-and-ops/observability-and-telemetry.md`](./04-performance-and-ops/observability-and-telemetry.md) |
+| **`I18N-*`** | Internationalization (`react-i18next`), `Intl.*` & RTL | **9** | `ERROR` / `WARN` | [`04-performance-and-ops/internationalization.md`](./04-performance-and-ops/internationalization.md) |
+| **`OPS-*`** | Env Validation, Docker Nginx, Vercel, CI/CD & SemVer | **12** | `ERROR` / `WARN` | [`04-performance-and-ops/release-and-devops.md`](./04-performance-and-ops/release-and-devops.md) |
+| **TỔNG** | **11 Miền Tiền Tố — 1 File = 1 Prefix SSOT** | **131 Core + 18 Sub** | — | **100% đối soát 2 chiều qua `npm run verify:docs`** |
 
 ---
 
-<a id="5-phụ-lục-tra-cứu-toàn-diện-102-mã-quy-chuẩn-102-rule-id-matrix"></a>
-## 5. Phụ Lục Tra Cứu Toàn Diện 106 Mã Quy Chuẩn (106 Rule ID Matrix)
+## 5. Phụ Lục Tra Cứu Toàn Diện 131 Core Rule IDs (+ 18 Vercel Sub-Rules)
 
-Dưới đây là danh mục chi tiết toàn bộ các quy chuẩn kỹ thuật để đối soát nhanh:
+### 5.1. Coding Standards & TypeScript Strict (`STD-*`: 16 Core + 18 Sub)
 
-### 5.1. Nhóm Coding Standards & TypeScript Strict (`STD-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`STD-TS-001`](./03-coding-standards.md#std-ts-001) | Cấm tuyệt đối kiểu `any` và ép kiểu `as unknown as` | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-TS-002`](./03-coding-standards.md#std-ts-002) | Khai báo tường minh kiểu trả về cho functions và hooks | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-TS-003`](./03-coding-standards.md#std-ts-003) | Mô hình hóa trạng thái phức tạp bằng Discriminated Unions | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-ASYNC-001`](./03-coding-standards.md#std-async-001) | Bắt buộc liên kết `signal: AbortSignal` cho request bất đồng bộ | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-TIME-001`](./03-coding-standards.md#std-time-001) | 100% thời gian lưu trữ/trao đổi là ISO-8601 UTC | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-TIME-002`](./03-coding-standards.md#std-time-002) | Định dạng ngày tháng hiển thị qua `Intl.DateTimeFormat` | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-ERR-001`](./03-coding-standards.md#std-err-001) | Cấu trúc hóa lỗi theo chuẩn quốc tế RFC 9457 / RFC 7807 | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-EXEMPT-001`](./03-coding-standards.md#std-exempt-001) | Cú pháp chú thích ngoại lệ chuẩn `rogym-convention-exempt` có `until:` | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-MEMO-001`](./03-coding-standards.md#std-memo-001) | Quy tắc sử dụng `useMemo` & `useCallback` có đo lường | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-CLEAN-001`](./03-coding-standards.md#std-clean-001) | Cấm `console.log` và `debugger` trong mã nguồn sản phẩm | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-REF-001`](./03-coding-standards.md#std-ref-001) | Khai báo `displayName` bắt buộc cho mọi component `forwardRef` | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-SIZE-001`](./03-coding-standards.md#std-size-001) | Giới hạn dung lượng tệp `.tsx` không vượt quá 250 dòng | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-MAGIC-001`](./03-coding-standards.md#std-magic-001) | Cấm kích thước pixel tùy tiện và magic z-index | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-PURE-001`](./03-coding-standards.md#std-pure-001) | Đảm bảo tính thuần khiết (Pure Rendering) và bất biến của state | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-NAME-001`](./03-coding-standards.md#std-name-001) | Quy ước đặt tên đối xứng: boolean `is/has`, event handler `handle/on` | 🟡 WARN | [`03-coding-standards.md`](./03-coding-standards.md) |
-| [`STD-VCL-001`](./03-coding-standards.md#std-vcl-001) | Toán tử điều kiện JSX: ternary `? : null` thay vì `&&` `[rendering-conditional-render]` | 🔴 ERROR | [`03-coding-standards.md`](./03-coding-standards.md) |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`STD-TS-001`](./01-foundations/coding-standards.md#std-ts-001) | Cấm `any` và ép kiểu `as unknown as`; dùng `unknown` + Zod/Type Guard | `ERROR` | `[Active]` |
+| [`STD-TS-002`](./01-foundations/coding-standards.md#std-ts-002) | Khai báo tường minh kiểu trả về cho exported functions, services & hooks | `WARN` | `[Active]` |
+| [`STD-TS-003`](./01-foundations/coding-standards.md#std-ts-003) | Discriminated Unions & kiểm tra an toàn khi truy cập mảng/Record | `WARN` | `[Active]` |
+| [`STD-ASYNC-001`](./01-foundations/coding-standards.md#std-async-001) | Liên kết `signal?: AbortSignal` cho search/fetch viết mới | `ERROR` | `[Active]` |
+| [`STD-TIME-001`](./01-foundations/coding-standards.md#std-time-001) | 100% thời gian trao đổi API là ISO-8601 UTC (`Z`) | `ERROR` | `[Active]` |
+| [`STD-TIME-002`](./01-foundations/coding-standards.md#std-time-002) | Hiển thị ngày giờ qua hoisted `Intl.DateTimeFormat` khóa múi giờ `Asia/Ho_Chi_Minh` | `ERROR` | `[Active]` |
+| [`STD-ERR-001`](./01-foundations/coding-standards.md#std-err-001) | Phân cấp lỗi có cấu trúc (`ApiClientError` + `rfc7807-parser.ts`), cấm throw string | `ERROR` | `[Active]` |
+| [`STD-PURE-001`](./01-foundations/coding-standards.md#std-pure-001) | Pure Render & bất biến dữ liệu (không mutate props/state) | `ERROR` | `[Active]` |
+| [`STD-NAME-001`](./01-foundations/coding-standards.md#std-name-001) | Đặt tên đối xứng: boolean `is/has/can`, handler `handle*`, prop `on*` | `WARN` | `[Active]` |
+| [`STD-SIZE-001`](./01-foundations/coding-standards.md#std-size-001) | Giới hạn tệp component `.tsx` <= 250 dòng | `WARN` | `[Active]` |
+| [`STD-REF-001`](./01-foundations/coding-standards.md#std-ref-001) | Truyền `ref` trực tiếp như prop & dùng `use()` chuẩn React 19 (`react19-no-forwardref`) | `ERROR` | `[Active]` |
+| [`STD-CLEAN-001`](./01-foundations/coding-standards.md#std-clean-001) | Cấm `console.log()` và `debugger` trong mã nguồn production | `ERROR` | `[Active]` |
+| [`STD-EXEMPT-001`](./01-foundations/coding-standards.md#std-exempt-001) | Ngoại lệ chuẩn `rogym-convention-exempt: <RULE_ID> <reason> until: YYYY-MM-DD` | `WARN` | `[Active]` |
+| [`STD-MEMO-001`](./01-foundations/coding-standards.md#std-memo-001) | Memoization tỉnh táo (`useMemo`/`useCallback` có lý do rõ) | `WARN` | `[Active]` |
+| [`STD-MAGIC-001`](./01-foundations/coding-standards.md#std-magic-001) | Cấm magic pixel và magic z-index | `WARN` | `[Active]` |
+| [`STD-VCL-001`](./01-foundations/coding-standards.md#std-vcl-001) | Render điều kiện dùng ternary `? : null` chống rò rỉ `"0"` (`rendering-conditional-render`) | `ERROR` | `[Active]` |
 
-### 5.2. Nhóm Semantic Design System & CVA (`SEM-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`SEM-HTML-001`](./08-semantic-design-system.md#sem-html-001) | Cấm thẻ tương tác thô ngoài thư mục UI & Shared | 🔴 ERROR | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-HTML-002`](./08-semantic-design-system.md#sem-html-002) | Hạn chế thẻ phi ngữ nghĩa (`div`, `span`) thiếu chú thích | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-HTML-003`](./08-semantic-design-system.md#sem-html-003) | Vai trò ARIA và bàn phím cho sự kiện click trên thẻ thô | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-001`](./08-semantic-design-system.md#sem-token-001) | 100% mã màu HEX ở tầng Primitive Tokens CSS | 🔴 ERROR | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-002`](./08-semantic-design-system.md#sem-token-002) | Cấm mã màu HEX/RGB trực tiếp trong JSX/TSX | 🔴 ERROR | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-003`](./08-semantic-design-system.md#sem-token-003) | Cấm sử dụng inline styles cho màu sắc và kích thước | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-004`](./08-semantic-design-system.md#sem-token-004) | Cấm tạo token màu cục bộ gắn chặt tên component | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-005`](./08-semantic-design-system.md#sem-token-005) | Cấm sử dụng Primitive Tokens trực tiếp trong component | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-006`](./08-semantic-design-system.md#sem-token-006) | Cấm sử dụng class palette màu thô của Tailwind | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-007`](./08-semantic-design-system.md#sem-token-007) | Cấm modifier `/opacity` trên Primitive Tokens | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-008`](./08-semantic-design-system.md#sem-token-008) | Đối xứng 100% biến màu giữa Dark Mode và Light Mode | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-009`](./08-semantic-design-system.md#sem-token-009) | Cấm tiền tố `dark:` thủ công trong JSX | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-010`](./08-semantic-design-system.md#sem-token-010) | Thang Z-index 5 tầng chuẩn doanh nghiệp (`z-0` đến `z-100`) | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-TOKEN-011`](./08-semantic-design-system.md#sem-token-011) | Thang kích thước và khoảng cách tuân thủ bội số 4px | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-001`](./08-semantic-design-system.md#sem-props-001) | CVA Multi-Axis: Chuẩn hóa trục `tone` | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-002`](./08-semantic-design-system.md#sem-props-002) | Cấm prop `color` và `bgColor` trực tiếp | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-003`](./08-semantic-design-system.md#sem-props-003) | Chuẩn hóa enum `tone` từ `variants.ts` | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-004`](./08-semantic-design-system.md#sem-props-004) | Đóng gói component nghiệp vụ theo vai trò ngữ nghĩa | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-010`](./08-semantic-design-system.md#sem-props-010) | Khai báo `displayName` bắt buộc cho `forwardRef` | 🔴 ERROR | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-011`](./08-semantic-design-system.md#sem-props-011) | Cấm dùng chỉ số mảng `key={index}` khi render danh sách động | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-012`](./08-semantic-design-system.md#sem-props-012) | Cấm rò rỉ số 0 ra giao diện qua toán tử `count && <Component />` | 🔴 ERROR | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-PROPS-013`](./08-semantic-design-system.md#sem-props-013) | Cấm nhúng thẻ `<svg>` raw trực tiếp trên trang | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
-| [`SEM-GOV-001`](./08-semantic-design-system.md#sem-gov-001) | Ngoại lệ bắt buộc có lý do kỹ thuật và hạn sử dụng `until` | 🟡 WARN | [`08-semantic-design-system.md`](./08-semantic-design-system.md) |
+- **18 Vercel Sub-Rules đi kèm (xem bảng chi tiết tại `coding-standards.md`):**
+  - [Nhóm 14 JS Performance Sub-Rules (`STD-JS-001..014`)](./01-foundations/coding-standards.md#std-js-group)
+  - [Nhóm 4 Advanced React Sub-Rules (`STD-ADV-001..004`)](./01-foundations/coding-standards.md#std-adv-group)
 
-### 5.3. Nhóm Accessibility WCAG 2.2 AA (`A11Y-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`A11Y-001`](./09-accessibility.md#a11y-001) | Tương phản màu sắc đạt tối thiểu 4.5:1 (WCAG AA) | 🔴 ERROR | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-002`](./09-accessibility.md#a11y-002) | Vùng chạm cảm ứng di động tối thiểu $44 \times 44\text{px}$ | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-003`](./09-accessibility.md#a11y-003) | Cấu trúc vùng địa Landmark (`<main>`, `<nav>`) & Skip-link | 🔴 ERROR | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-004`](./09-accessibility.md#a11y-004) | Phân cấp tiêu đề H1-H6 tuyến tính, không nhảy cóc | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-005`](./09-accessibility.md#a11y-005) | 100% thẻ `<img>` có thuộc tính `alt` mô tả chính xác | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-006`](./09-accessibility.md#a11y-006) | Nối liên kết khả năng tiếp cận (A11y) Form controls (`id` $\leftrightarrow$ `htmlFor`, `aria-describedby`) | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-007`](./09-accessibility.md#a11y-007) | Cấm `outline: none` thiếu viền tiêu điểm `:focus-visible` | 🔴 ERROR | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-008`](./09-accessibility.md#a11y-008) | Điều hướng bàn phím đầy đủ, không gây bẫy bàn phím | 🔴 ERROR | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-009`](./09-accessibility.md#a11y-009) | ARIA Live Regions (`polite` / `assertive`) cho nội dung động | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-010`](./09-accessibility.md#a11y-010) | Hỗ trợ triệt tiêu hoạt họa qua `prefers-reduced-motion` | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-011`](./09-accessibility.md#a11y-011) | Cấm dùng màu sắc làm phương tiện duy nhất để biểu đạt trạng thái | 🟡 WARN | [`09-accessibility.md`](./09-accessibility.md) |
-| [`A11Y-012`](./09-accessibility.md#a11y-012) | Kiểm thử tự động qua `vitest-axe` với kết quả 0 violations | 🔴 ERROR | [`09-accessibility.md`](./09-accessibility.md) |
+### 5.2. Semantic Design System & Zero-Hex Styling (`SEM-*`: 19)
 
-### 5.4. Nhóm Frontend Security & Auth (`SEC-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`SEC-001`](./10-frontend-security-and-auth.md#sec-001) | Cấm render HTML thô không qua `DOMPurify.sanitize()` | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-002`](./10-frontend-security-and-auth.md#sec-002) | Cấu hình Content Security Policy (CSP) chặt chẽ | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-003`](./10-frontend-security-and-auth.md#sec-003) | Quản trị token an toàn (In-Memory Access Token + HttpOnly Cookie) | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-004`](./10-frontend-security-and-auth.md#sec-004) | Che giấu thông tin định danh cá nhân nhạy cảm (PII Masking) | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-005`](./10-frontend-security-and-auth.md#sec-005) | Phòng chống tấn công Clickjacking (`X-Frame-Options: DENY`) | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-006`](./10-frontend-security-and-auth.md#sec-006) | Phòng chống DOM Clobbering & Prototype Pollution | 🟡 WARN | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-007`](./10-frontend-security-and-auth.md#sec-007) | Bảo mật liên kết tab mới: `rel="noopener noreferrer"` | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-008`](./10-frontend-security-and-auth.md#sec-008) | Cơ chế Mutex Queue cho Refresh Token chống race condition | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-009`](./10-frontend-security-and-auth.md#sec-009) | Kiểm soát CORS nghiêm ngặt & Headers bảo mật HSTS | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-010`](./10-frontend-security-and-auth.md#sec-010) | Hủy phiên đăng xuất sạch sẽ (State + Cache + Server Cookie) | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
-| [`SEC-011`](./10-frontend-security-and-auth.md#sec-011) / `SEC-VCL-001` | Xác thực quyền hạn phía server cho mọi mutation `[server-auth-actions]` | 🔴 ERROR | [`10-frontend-security-and-auth.md`](./10-frontend-security-and-auth.md) |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ |
+| :---: | :--- | :---: |
+| [`SEM-HTML-001`](./02-ui-and-design-system/design-system-and-styling.md#sem-html-001) | Cấm thẻ HTML tương tác & nội dung thô; import trực tiếp `@mantine/core` | `ERROR` |
+| [`SEM-HTML-002`](./02-ui-and-design-system/design-system-and-styling.md#sem-html-002) | Cấm `<div>`/`<span>` thô; bảo toàn landmarks bằng `AppShell.*` / `Box component` | `ERROR` |
+| [`SEM-HTML-003`](./02-ui-and-design-system/design-system-and-styling.md#sem-html-003) | Cấm gắn `onClick` vào `Box`, `Paper`, `Card`, `Text` | `ERROR` |
+| [`SEM-TOKEN-001`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-001) | Zero-Hex & Semantic Alias duy nhất qua `DEFAULT_THEME.colors` (`brand: blue`) tại `src/theme.ts` | `ERROR` |
+| [`SEM-TOKEN-002`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-002) | JSX `color`/`c` chỉ dùng 5 vai trò ngữ nghĩa (`brand..neutral`) & `dimmed` | `ERROR` |
+| [`SEM-TOKEN-003`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-003) | Cấm `bd=`, `bdrs=`, và inline `style={{...}}` trong JSX | `ERROR` |
+| [`SEM-TOKEN-004`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-004) | CSS Modules dùng semantic `--mantine-*` + duy nhất ngoại lệ `light-dark(gray-0, dark-6)` | `ERROR` |
+| [`SEM-TOKEN-005`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-005) | Cô lập CSS 2 tầng (`src/styles/*.module.css` -> domain `*.module.css`) & `@container` | `WARN` |
+| [`SEM-TOKEN-006`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-006) | Cấm Tailwind/CVA/`cn()` trên code Mantine mới; áp dụng Styling 3 bậc & `@layer mantine, components;` | `ERROR` |
+| [`SEM-TOKEN-007`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-007) | Zero-FOUC Light/Dark qua script khởi tạo `index.html` + `MantineProvider defaultColorScheme="auto"` | `ERROR` |
+| [`SEM-TOKEN-008`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-008) | Cấm hardcode `px` cho typography, spacing, radius (dùng scale / `rem()`) | `ERROR` |
+| [`SEM-TOKEN-009`](./02-ui-and-design-system/design-system-and-styling.md#sem-token-009) | Tuân thủ thang Z-Index Mantine (`100`–`400`), cấm `z-index: 9999` | `WARN` |
+| [`SEM-PROPS-001`](./02-ui-and-design-system/design-system-and-styling.md#sem-props-001) | Tận dụng `variant`, `size`, `radius` & Styles API thay vì tạo wrapper lặp | `WARN` |
+| [`SEM-PROPS-002`](./02-ui-and-design-system/design-system-and-styling.md#sem-props-002) | Custom domain component dựng trên Mantine primitives | `ERROR` |
+| [`SEM-PROPS-003`](./02-ui-and-design-system/design-system-and-styling.md#sem-props-003) | Chuẩn `mod={{ active, selected }}` + `&[data-*]` trong `*.module.css` | `WARN` |
+| [`SEM-PROPS-004`](./02-ui-and-design-system/design-system-and-styling.md#sem-props-004) | Quy trình 4 bước adapt snippet từ `ui.mantine.dev` sang Vite SPA + `react-router-dom` | `WARN` |
+| [`SEM-PROPS-005`](./02-ui-and-design-system/design-system-and-styling.md#sem-props-005) | Cấm `key={index}`, rò rỉ `0` và inline `<svg>` (dùng `@tabler/icons-react`) | `ERROR` |
+| [`SEM-GOV-001`](./02-ui-and-design-system/design-system-and-styling.md#sem-gov-001) | Ngoại lệ có thời hạn chuẩn `rogym-convention-exempt: <RULE_ID> <reason> until: YYYY-MM-DD` | `WARN` |
+| [`SEM-GOV-002`](./02-ui-and-design-system/design-system-and-styling.md#sem-gov-002) | Storybook Living Catalog (`*.stories.tsx` CSF 3.0 + Light/Dark + A11y) `[Target]` | `WARN` |
 
-### 5.5. Nhóm Performance & Core Web Vitals (`PERF-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`PERF-001`](./11-performance-and-web-vitals.md#perf-001) | Đạt ngưỡng Core Web Vitals: $LCP \le 2.5s$, $INP \le 200ms$, $CLS \le 0.1$ | 🔴 ERROR | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-002`](./11-performance-and-web-vitals.md#perf-002) | Ngân sách Initial JS Bundle $\le 180\text{KB}$ (gzip) | 🔴 ERROR | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-003`](./11-performance-and-web-vitals.md#perf-003) | Phân tách tuyến đường qua `lazyWithRetry()` và `<Suspense>` | 🔴 ERROR | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-004`](./11-performance-and-web-vitals.md#perf-004) | Bắt buộc ảo hóa danh sách/bảng vượt quá 100 phần tử | 🔴 ERROR | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-005`](./11-performance-and-web-vitals.md#perf-005) | Tối ưu hình ảnh WebP/AVIF, lazy loading và kích thước cố định | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-006`](./11-performance-and-web-vitals.md#perf-006) | Quy tắc dùng `useMemo`/`useCallback` cho tác vụ nặng | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-007`](./11-performance-and-web-vitals.md#perf-007) | Preload Web Fonts WOFF2 và chỉ thị `font-display: swap` | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-008`](./11-performance-and-web-vitals.md#perf-008) | Tách biệt thao tác đọc/ghi DOM chống Layout Thrashing | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-009`](./11-performance-and-web-vitals.md#perf-009) | Atomic Selectors cho Zustand (`s => s.user`) chống re-render | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-010`](./11-performance-and-web-vitals.md#perf-010) | Cấm nhập monolithic libraries lớn (dùng ES modular tree-shaking) | 🔴 ERROR | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-011`](./11-performance-and-web-vitals.md#perf-011) / `PERF-VCL-002` | Tối ưu bỏ qua layout ngoài viewport (Below the fold) `[rendering-content-visibility]` | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-012`](./11-performance-and-web-vitals.md#perf-012) / `PERF-VCL-003` | Hoisting phần tử JSX tĩnh khỏi render scope `[rendering-hoist-jsx]` | 🟡 WARN | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
-| [`PERF-013`](./11-performance-and-web-vitals.md#perf-013) / `PERF-VCL-004` | Trì hoãn script bên thứ ba đến khi rảnh rỗi `[bundle-defer-third-party]` | 🔴 ERROR | [`11-performance-and-web-vitals.md`](./11-performance-and-web-vitals.md) |
+### 5.3. Accessibility WCAG 2.2 AA (`A11Y-*`: 12)
 
-### 5.6. Nhóm Observability & Telemetry (`OBS-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`OBS-001`](./12-observability-and-telemetry.md#obs-001) | Bắt lỗi tập trung toàn cục (Unhandled Rejections + React Errors) | 🔴 ERROR | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-002`](./12-observability-and-telemetry.md#obs-002) | Gắn header chuẩn W3C TraceContext (`traceparent`) vào 100% API | 🔴 ERROR | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-003`](./12-observability-and-telemetry.md#obs-003) | Cấu hình Sentry phân cấp môi trường (Production/Staging sampling) | 🟡 WARN | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-004`](./12-observability-and-telemetry.md#obs-004) | Bộ lọc làm sạch PII (`beforeSend`) trước khi gửi telemetry log | 🔴 ERROR | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-005`](./12-observability-and-telemetry.md#obs-005) | Ghi log qua `EnterpriseLogger` phân cấp chuẩn RFC 5424 | 🟡 WARN | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-006`](./12-observability-and-telemetry.md#obs-006) | Thu thập chỉ số trải nghiệm người dùng thực (RUM) qua `sendBeacon` | 🟡 WARN | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-007`](./12-observability-and-telemetry.md#obs-007) | Chỉ log Plain Objects (POJO), cấm đối tượng vòng (Circular DOM) | 🟡 WARN | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-008`](./12-observability-and-telemetry.md#obs-008) | Tự động loại bỏ console log debug trong bản build Production | 🔴 ERROR | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
-| [`OBS-009`](./12-observability-and-telemetry.md#obs-009) / `OBS-VCL-001` | Đo lường từ xa (Telemetry / RUM) qua Vercel Analytics & Speed Insights `[client-rum-telemetry]` | 🟡 WARN | [`12-observability-and-telemetry.md`](./12-observability-and-telemetry.md) |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ |
+| :---: | :--- | :---: |
+| [`A11Y-001`](./02-ui-and-design-system/accessibility.md#a11y-001) | Tương phản màu WCAG 2.2 AA >= 4.5:1 (text) & >= 3:1 (UI) | `ERROR` |
+| [`A11Y-002`](./02-ui-and-design-system/accessibility.md#a11y-002) | Vùng chạm cảm ứng mobile tối thiểu `rem(44px)` | `WARN` |
+| [`A11Y-003`](./02-ui-and-design-system/accessibility.md#a11y-003) | Landmarks (`AppShell.*` / `main` / `nav`) & Skip-link | `ERROR` |
+| [`A11Y-004`](./02-ui-and-design-system/accessibility.md#a11y-004) | Phân cấp `Title order={1..6}` tuyến tính không nhảy cóc | `WARN` |
+| [`A11Y-005`](./02-ui-and-design-system/accessibility.md#a11y-005) | `alt` trên `Image`/`Avatar` & `aria-label` trên mọi nút icon-only | `WARN` |
+| [`A11Y-006`](./02-ui-and-design-system/accessibility.md#a11y-006) | Liên kết A11y Form Controls (`label`, `error`, `aria-describedby`) | `WARN` |
+| [`A11Y-007`](./02-ui-and-design-system/accessibility.md#a11y-007) | Cấm `outline: none` thiếu `:focus-visible` rõ nét | `ERROR` |
+| [`A11Y-008`](./02-ui-and-design-system/accessibility.md#a11y-008) | Điều hướng bàn phím đầy đủ, `useFocusTrap` & `useHotkeys` | `ERROR` |
+| [`A11Y-009`](./02-ui-and-design-system/accessibility.md#a11y-009) | ARIA Live Regions (`@mantine/notifications`, `VisuallyHidden` milestone) | `WARN` |
+| [`A11Y-010`](./02-ui-and-design-system/accessibility.md#a11y-010) | Tôn trọng `useReducedMotion()` & `prefers-reduced-motion` | `WARN` |
+| [`A11Y-011`](./02-ui-and-design-system/accessibility.md#a11y-011) | Cấm dùng màu sắc làm phương tiện duy nhất (luôn kèm icon/chữ) | `WARN` |
+| [`A11Y-012`](./02-ui-and-design-system/accessibility.md#a11y-012) | Kiểm thử A11y tự động 0 vi phạm qua `jest-axe` trong Vitest | `ERROR` |
 
-### 5.7. Nhóm API Contracts & Resilience (`API-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`API-001`](./13-api-contracts-and-resilience.md#api-001) | Phát triển Contract-First đồng bộ TypeScript DTO từ OpenAPI | 🔴 ERROR | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-002`](./13-api-contracts-and-resilience.md#api-002) | Chuẩn hóa schema phản hồi lỗi API theo chuẩn RFC 7807 / RFC 9457 | 🔴 ERROR | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-003`](./13-api-contracts-and-resilience.md#api-003) | Tiếp nhận và chuyển tiếp `signal: AbortSignal` trong API services | 🔴 ERROR | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-004`](./13-api-contracts-and-resilience.md#api-004) | Thử lại thích ứng với Exponential Backoff và Full Jitter | 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-005`](./13-api-contracts-and-resilience.md#api-005) | Giám sát kết nối mạng (`useNetworkStatus`) cảnh báo người dùng | 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-006`](./13-api-contracts-and-resilience.md#api-006) | Hàng đợi thao tác ngoại tuyến (Offline Mutations Queue) | 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-007`](./13-api-contracts-and-resilience.md#api-007) | Cấm hardcode endpoint URL trong components (qua Service Layer) | 🔴 ERROR | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-008`](./13-api-contracts-and-resilience.md#api-008) | Xác thực dữ liệu phản hồi API bằng Zod schema tại Service | 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-009`](./13-api-contracts-and-resilience.md#api-009) | Phân tầng cấu hình `staleTime` theo đặc thù dữ liệu nghiệp vụ | 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-010`](./13-api-contracts-and-resilience.md#api-010) | Chuẩn hóa Mock Service Worker (MSW 2.0) chặn ở tầng mạng | 🔴 ERROR | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-011`](./13-api-contracts-and-resilience.md#api-011) / `API-VCL-001` | Triệt tiêu thác nước qua parallel fetching `[server-parallel-fetching]` | 🔴 ERROR | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
-| [`API-012`](./13-api-contracts-and-resilience.md#api-012) / `API-VCL-002` | Khử trùng lặp request tại client `[client-swr-deduping]` | 🟡 WARN | [`13-api-contracts-and-resilience.md`](./13-api-contracts-and-resilience.md) |
+### 5.4. View Transitions & Motion (`MOTION-*`: 8)
 
-### 5.8. Nhóm Internationalization & Localization (`I18N-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`I18N-001`](./14-internationalization-and-localization.md#i18n-001) | Cấm văn bản tự nhiên thô trong JSX (100% qua `t()`) | 🔴 ERROR | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-002`](./14-internationalization-and-localization.md#i18n-002) | Cấu trúc khóa dịch phân cấp 4 tầng `[feature].[screen].[sec].[elem]` | 🟡 WARN | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-003`](./14-internationalization-and-localization.md#i18n-003) | Bản địa hóa tiền tệ qua `Intl.NumberFormat` với mã ISO chuẩn | 🔴 ERROR | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-004`](./14-internationalization-and-localization.md#i18n-004) | Bản địa hóa ngày giờ qua `Intl.DateTimeFormat` xác định timezone | 🔴 ERROR | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-005`](./14-internationalization-and-localization.md#i18n-005) | Bố cục đa hướng tương thích RTL bằng CSS Logical Properties | 🟡 WARN | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-006`](./14-internationalization-and-localization.md#i18n-006) | Tách từ điển theo module và nạp động on-demand khi routing | 🟡 WARN | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-007`](./14-internationalization-and-localization.md#i18n-007) | Quy chuẩn Pluralization (`_zero`, `_one`, `_other`) & nội suy biến | 🟡 WARN | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-008`](./14-internationalization-and-localization.md#i18n-008) | Chuỗi fallback đa tầng và type-safe autocomplete cho khóa dịch | 🟡 WARN | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
-| [`I18N-009`](./14-internationalization-and-localization.md#i18n-009) / `I18N-VCL-001` | Hoisting instance `Intl.*` khỏi vòng lặp render `[js-hoist-intl]` | 🔴 ERROR | [`14-internationalization-and-localization.md`](./14-internationalization-and-localization.md) |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ |
+| :---: | :--- | :---: |
+| [`MOTION-001`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-001) | Ý nghĩa không gian, GPU-only (`transform`/`opacity`), `150ms–300ms` | `ERROR` |
+| [`MOTION-002`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-002) | Điều hướng có hướng bằng `document.startViewTransition` / `transitionTypes` | `WARN` |
+| [`MOTION-003`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-003) | Placement Rule: đặt ranh giới chuyển cảnh trước DOM node, không bọc layout thừa | `ERROR` |
+| [`MOTION-004`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-004) | `view-transition-name` duy nhất theo ID cho Shared Element đang mount | `ERROR` |
+| [`MOTION-005`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-005) | Khai báo `default="none"` có chủ đích khi dùng named transition | `WARN` |
+| [`MOTION-006`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-006) | List identity theo `item.id` & Mantine `Collapse` | `WARN` |
+| [`MOTION-007`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-007) | Dual-Track trên React 19 + Vite 5 + React Router v6 (`Transition` + `view-transitions.css`) | `WARN` |
+| [`MOTION-008`](./02-ui-and-design-system/view-transitions-and-motion.md#motion-008) | An toàn tiền đình qua `useReducedMotion()` & `@media (prefers-reduced-motion)` | `ERROR` |
 
-### 5.9. Nhóm DevOps Frontend & Release Engineering (`OPS-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`OPS-001`](./15-release-engineering-and-devops.md#ops-001) | Xác thực biến môi trường chặt chẽ bằng Zod (Fail-Fast Env) | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-002`](./15-release-engineering-and-devops.md#ops-002) | Đóng gói Docker SPA đa tầng (Node Builder + Nginx Runner $\le 35\text{MB}$) | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-003`](./15-release-engineering-and-devops.md#ops-003) | Cấu hình Nginx `try_files` SPA routing fallback và nén Gzip | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-004`](./15-release-engineering-and-devops.md#ops-004) | Phân tầng Cache-Busting (`index.html`: `no-cache`, `assets`: `1 year`) | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-005`](./15-release-engineering-and-devops.md#ops-005) | Trả về đầy đủ Security Headers bảo vệ ứng dụng (`nosniff`, `SAMEORIGIN`) | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-006`](./15-release-engineering-and-devops.md#ops-006) | Quản trị Feature Flags tập trung hỗ trợ override qua URL query | 🟡 WARN | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-007`](./15-release-engineering-and-devops.md#ops-007) | Đánh phiên bản SemVer 2.0 và kiểm soát Conventional Commits | 🟡 WARN | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-008`](./15-release-engineering-and-devops.md#ops-008) | Điểm kiểm tra sức khỏe máy chủ web Nginx (`/healthz` HTTP 200) | 🟡 WARN | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-009`](./15-release-engineering-and-devops.md#ops-009) | Tiêm cấu hình runtime `window.__RUNTIME_CONFIG__` không cần rebuild | 🟡 WARN | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-010`](./15-release-engineering-and-devops.md#ops-010) | Chốt chặn kiểm toán lỗ hổng `npm audit` và giới hạn bundle size trong CI | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-011`](./15-release-engineering-and-devops.md#ops-011) / `DEVOPS-VCL-001` | Bộ đệm biên mạng stale-while-revalidate `[server-cache-swr]` | 🟡 WARN | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
-| [`OPS-012`](./15-release-engineering-and-devops.md#ops-012) / `DEVOPS-VCL-002` | Bảo mật triển khai Vercel Production & Token Hygiene | 🔴 ERROR | [`15-release-engineering-and-devops.md`](./15-release-engineering-and-devops.md) |
+### 5.5. Responsive Web & Touch UX (`MOB-*`: 10)
 
-### 5.10. Nhóm View Transitions & Motion Kỹ Thuật (`MOTION-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`MOTION-001`](./16-view-transitions-and-motion.md#motion-001) | Bọc chuyển cảnh qua API W3C `document.startViewTransition()` | 🔴 ERROR | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-002`](./16-view-transitions-and-motion.md#motion-002) | Định danh `view-transition-name` duy nhất trên trang | 🔴 ERROR | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-003`](./16-view-transitions-and-motion.md#motion-003) | Khử bỏ layout thrashing: chỉ chuyển động qua `transform` & `opacity` | 🔴 ERROR | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-004`](./16-view-transitions-and-motion.md#motion-004) | Phân tầng ưu tiên chuyển động 4 bậc (Interactive > Layout > Page > Ambient) | 🟡 WARN | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-005`](./16-view-transitions-and-motion.md#motion-005) | Thời lượng chuyển động vi mô nằm trong khoảng $150\text{ms} - 300\text{ms}$ | 🟡 WARN | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-006`](./16-view-transitions-and-motion.md#motion-006) | Sử dụng đường cong gia tốc chuẩn (Easing Curves): Ease-out & Ease-in-out | 🟡 WARN | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-007`](./16-view-transitions-and-motion.md#motion-007) | FLIP Animation cho sắp xếp, lọc và thêm/xóa phần tử trong danh sách | 🟡 WARN | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
-| [`MOTION-008`](./16-view-transitions-and-motion.md#motion-008) | Bắt buộc hỗ trợ `@media (prefers-reduced-motion: reduce)` | 🔴 ERROR | [`16-view-transitions-and-motion.md`](./16-view-transitions-and-motion.md) |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ |
+| :---: | :--- | :---: |
+| [`MOB-001`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-001) | 5 breakpoints chuẩn `$mantine-breakpoint-xs..xl` (`postcss.config.mjs`) | `ERROR` |
+| [`MOB-002`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-002) | Ưu tiên CSS-First (`hiddenFrom`/`visibleFrom`, responsive props) tránh resize flicker | `WARN` |
+| [`MOB-003`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-003) | Touch target tối thiểu `rem(44px)` trên thiết bị cảm ứng | `ERROR` |
+| [`MOB-004`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-004) | Điều hướng mobile bằng `AppShell` + `Drawer` + `Burger` | `ERROR` |
+| [`MOB-005`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-005) | Bọc bảng rộng bằng `<Table.ScrollContainer>` chống tràn ngang | `ERROR` |
+| [`MOB-006`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-006) | Thích ứng Safe Area Insets (`env(safe-area-inset-*)`) | `WARN` |
+| [`MOB-007`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-007) | Sử dụng `100dvh` chống nhảy viewport bàn phím ảo | `WARN` |
+| [`MOB-008`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-008) | Responsive Modal (`fullScreen={isMobile}`) & Bottom Drawer | `WARN` |
+| [`MOB-009`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-009) | Mobile Media/Image Upload, Emoji/Chat Input & Exam Keyboard UX | `WARN` |
+| [`MOB-010`](./02-ui-and-design-system/responsive-and-touch-ux.md#mob-010) | Viewport Accessibility (`[Active]`, zoom 200%) & PWA Readiness (`[Target]`) | `WARN` |
 
-### 5.11. Nhóm Kiến Trúc Di Động Đa Nền Tảng & React Native (`MOB-*`)
-| Mã Quy Chuẩn | Tên Ngắn & Trọng Tâm | Mức Độ | Tài Liệu SSOT |
-| :---: | :--- | :---: | :--- |
-| [`MOB-001`](./17-mobile-and-native-architecture.md#mob-001) | Universal Component Tree phân tách Platform-specific qua `.web.tsx` / `.native.tsx` | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-002`](./17-mobile-and-native-architecture.md#mob-002) | Vùng chạm cảm ứng di động tối thiểu $44 \times 44\text{px}$ (`min-h-[44px]`) | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-003`](./17-mobile-and-native-architecture.md#mob-003) | Hiệu ứng chuyển động chạy trên GPU (`transform` / `opacity`), bật `useNativeDriver` | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-004`](./17-mobile-and-native-architecture.md#mob-004) | Ảo hóa danh sách di động bắt buộc qua `FlashList` hoặc `@tanstack/react-virtual` | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-005`](./17-mobile-and-native-architecture.md#mob-005) | Thích ứng vùng an toàn (Safe Area Insets: Notch tai thỏ, Dynamic Island) | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-006`](./17-mobile-and-native-architecture.md#mob-006) | Cấm render có điều kiện rò rỉ chuỗi rỗng / số 0 (Dùng ternary `? : null`) | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-007`](./17-mobile-and-native-architecture.md#mob-007) | Xử lý bàn phím ảo thích ứng (`KeyboardAvoidingView`, `keyboardShouldPersistTaps`) | 🟡 WARN | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-008`](./17-mobile-and-native-architecture.md#mob-008) | Cầu nối LINE LIFF SDK bọc trong Service Module cách ly độc lập | 🔴 ERROR | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-009`](./17-mobile-and-native-architecture.md#mob-009) | Quản trị bộ nhớ hình ảnh (Explicit dimensions, FastImage caching) | 🟡 WARN | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
-| [`MOB-010`](./17-mobile-and-native-architecture.md#mob-010) | Offline-First Data Architecture & Hàng đợi đồng bộ nền thích ứng | 🟡 WARN | [`17-mobile-and-native-architecture.md`](./17-mobile-and-native-architecture.md) |
+### 5.6. API Contracts & Resilience (`API-*`: 12)
 
-### 5.12. Bảng Tra Cứu Toàn Diện Quy Chuẩn Kỹ Thuật Vercel (Vercel Master Rules Taxonomy — 120+ Rules)
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`API-001`](./03-quality-and-security/api-contracts-and-resilience.md#api-001) | Contract-First đồng bộ DTO từ OpenAPI staging (`scripts/generate-domain-types.mjs`) | `ERROR` | `[Active/Target]` |
+| [`API-002`](./03-quality-and-security/api-contracts-and-resilience.md#api-002) | Chuẩn hóa lỗi API qua `src/lib/api-error.ts` + `rfc7807-parser.ts` | `ERROR` | `[Active]` |
+| [`API-003`](./03-quality-and-security/api-contracts-and-resilience.md#api-003) | Chuyển tiếp `signal?: AbortSignal` xuống Axios / HTTP client | `ERROR` | `[Active]` |
+| [`API-004`](./03-quality-and-security/api-contracts-and-resilience.md#api-004) | Backoff/Jitter (`src/utils/backoff-retry.ts` `[Active]`) & `Idempotency-Key` (`[Target]`) | `WARN` | `[Active/Target]` |
+| [`API-005`](./03-quality-and-security/api-contracts-and-resilience.md#api-005) | Giám sát kết nối mạng qua `useNetwork()` (`@mantine/hooks`) + `Alert` | `WARN` | `[Target]` |
+| [`API-006`](./03-quality-and-security/api-contracts-and-resilience.md#api-006) | Lưu nháp ngoại tuyến / hàng đợi gửi lại có khóa chống trùng | `WARN` | `[Target]` |
+| [`API-007`](./03-quality-and-security/api-contracts-and-resilience.md#api-007) | Cấm hardcode endpoint & cấm gọi Axios trực tiếp trong UI (`src/services/*.service.ts`) | `ERROR` | `[Active]` |
+| [`API-008`](./03-quality-and-security/api-contracts-and-resilience.md#api-008) | Xác thực payload phản hồi trọng yếu bằng Zod v4 tại tầng service | `WARN` | `[Active]` |
+| [`API-009`](./03-quality-and-security/api-contracts-and-resilience.md#api-009) | Phân tầng `staleTime`, `gcTime` & `refetchOnWindowFocus` trên TanStack Query theo độ biến động | `WARN` | `[Active]` |
+| [`API-010`](./03-quality-and-security/api-contracts-and-resilience.md#api-010) | Chuẩn hóa Mock Service Worker (`msw` v2) cho integration test | `ERROR` | `[Target]` |
+| [`API-011`](./03-quality-and-security/api-contracts-and-resilience.md#api-011) | Triệt tiêu request waterfall bằng `Promise.all` (`async-parallel`) | `ERROR` | `[Active]` |
+| [`API-012`](./03-quality-and-security/api-contracts-and-resilience.md#api-012) | Khử trùng lặp request client bằng TanStack Query Cache & `queryKeys` (`client-swr-dedup`) | `WARN` | `[Active]` |
 
-Hệ thống quy chuẩn Vercel được cấu trúc thành 5 bộ quy tắc chuẩn mực quốc tế kế thừa trực tiếp từ `client/.agents/skills/`:
+### 5.7. Frontend Security & Auth (`SEC-*`: 11)
 
-| Nhóm Quy Tắc Vercel | Danh Sách Mã Quy Chuẩn Chi Tiết | Chuyên Đề Phụ Trách | Mức Độ |
-| :--- | :--- | :---: | :---: |
-| **Vercel React Best Practices (70 Rules)** | `bundle-barrel-imports`, `bundle-defer-third-party`, `bundle-dynamic-imports`, `bundle-preload`, `rendering-conditional-render`, `rendering-content-visibility`, `rendering-hoist-jsx`, `rendering-svg-precision`, `rerender-functional-setstate`, `rerender-memo-with-default`, `rerender-simple-expression-in-jsx`, `rerender-transitions`, `rerender-use-ref-transient`, `server-auth-actions`, `server-parallel-fetching`, `server-cache-swr`, `client-swr-deduping`, `client-rum-telemetry`, `js-hoist-intl`, `js-set-map-lookups`, `js-index-maps`, `js-flat-loops`, `js-min-max-loop`, `js-early-exit`, `js-batch-mutations`, `js-cache-length`, `js-regex-precompile`, `js-avoid-delete`, `js-bitwise-flags`, `advanced-event-delegation`, `advanced-custom-equality`, `advanced-shallow-props`, `advanced-primitive-unions` | Chuyên đề `01`, `02`, `03`, `10`, `11`, `12`, `13`, `14`, `15` | 🔴 ERROR / 🟡 WARN |
-| **Vercel Composition Patterns (8 Rules)** | `anti-boolean-props`, `explicit-variants`, `compound-context-state`, `compound-actions-separation`, `compound-meta-contract`, `children-over-render-props`, `context-interface-split`, `polymorphic-as-props` | Chuyên đề `04`, `08` | 🟡 WARN |
-| **Vercel React View Transitions (8 Rules)** | `vt-native-wrapper`, `vt-unique-names`, `vt-gpu-only`, `vt-priority-hierarchy`, `vt-duration-budget`, `vt-easing-curves`, `vt-flip-morphing`, `vt-reduced-motion` | Chuyên đề `16` | 🔴 ERROR / 🟡 WARN |
-| **Vercel React Native Skills (38 Rules)** | `rn-universal-tree`, `rn-touch-target-44`, `rn-gpu-transforms`, `rn-flash-list-virtual`, `rn-safe-areas`, `rn-conditional-no-zero`, `rn-keyboard-avoiding`, `rn-isolated-liff-bridge`, `rn-fast-image-cache`, `rn-offline-first-queue`, `rn-layout-flex-only`, `rn-text-wrapper-only`, `rn-no-css-units`, `rn-platform-extensions`, `rn-interaction-manager`, `rn-hermes-opt`, `rn-style-sheet-create`, `rn-memo-renders`, `rn-unmount-abort`, `rn-native-event-emitters`, `rn-deep-linking`, `rn-reanimated-worklets`, `rn-gesture-handler-root`, `rn-status-bar-translucent`, `rn-hardware-back-press`, `rn-app-state-listener`, `rn-splash-screen-hide`, `rn-secure-keystore`, `rn-biometrics-auth`, `rn-network-info-sync`, `rn-svg-native-inline`, `rn-font-scaling-limits`, `rn-rtl-i18n-manager`, `rn-haptic-feedback`, `rn-audio-session-category`, `rn-camera-permissions-justification`, `rn-push-notification-tokens`, `rn-ota-codepush-safety` | Chuyên đề `17` | 🔴 ERROR / 🟡 WARN |
-| **Vercel Optimize Doctrines (6 Doctrines)** | `opt-profile-first`, `opt-measure-rum`, `opt-eliminate-waterfalls`, `opt-content-visibility-skip`, `opt-hoist-static-jsx`, `opt-defer-third-party-scripts` | Chuyên đề `11` | 🔴 ERROR / 🟡 WARN |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`SEC-001`](./03-quality-and-security/security-and-auth.md#sec-001) | Cấm render HTML thô không qua `DOMPurify.sanitize()` | `ERROR` | `[Active]` |
+| [`SEC-002`](./03-quality-and-security/security-and-auth.md#sec-002) | Cấu hình Content Security Policy (CSP) chặt trong `nginx.conf` & `vercel.json` | `ERROR` | `[Target]` |
+| [`SEC-003`](./03-quality-and-security/security-and-auth.md#sec-003) | Quản trị phiên: `authStore` persist + Mutex Refresh `[Active]` -> HttpOnly Cookie `[Target]` | `ERROR` | `[Active/Target]` |
+| [`SEC-004`](./03-quality-and-security/security-and-auth.md#sec-004) | Che giấu PII bằng `src/utils/pii-masker.ts`, không lộ email/token vào log hay URL | `ERROR` | `[Active]` |
+| [`SEC-005`](./03-quality-and-security/security-and-auth.md#sec-005) | Chống Clickjacking (`X-Frame-Options` trong `nginx.conf` & `vercel.json`) | `ERROR` | `[Active]` |
+| [`SEC-006`](./03-quality-and-security/security-and-auth.md#sec-006) | Phòng chống DOM Clobbering & Prototype Pollution (`Map`, `Object.hasOwn`, Zod) | `WARN` | `[Active]` |
+| [`SEC-007`](./03-quality-and-security/security-and-auth.md#sec-007) | `<Anchor target="_blank" rel="noopener noreferrer">` & `getSafeNext()` chống Open Redirect | `ERROR` | `[Active]` |
+| [`SEC-008`](./03-quality-and-security/security-and-auth.md#sec-008) | Mutex Refresh Queue chống 401 race condition trong `src/services/api.ts` | `ERROR` | `[Active]` |
+| [`SEC-009`](./03-quality-and-security/security-and-auth.md#sec-009) | Kiểm soát CORS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` & HSTS `[Target]` | `ERROR` | `[Active/Target]` |
+| [`SEC-010`](./03-quality-and-security/security-and-auth.md#sec-010) | Session Purge sạch khi logout (`onLogout` -> `clearAuth()` + `queryClient.clear()` + STOMP disconnect) | `ERROR` | `[Active]` |
+| [`SEC-011`](./03-quality-and-security/security-and-auth.md#sec-011) | Bảo vệ Route Guard theo vai trò (`STUDENT`/`LECTURER`/`ADMIN`) + xác thực RBAC phía backend | `ERROR` | `[Active]` |
 
-### 5.13. Bảng 10 Quy Tắc Bắt Buộc Dành Cho Lập Trình Viên (10 Core Rules)
+### 5.8. Performance & Core Web Vitals (`PERF-*`: 13)
 
-| STT | Mã Quy Tắc | Tên Quy Tắc | Nội Dung Bắt Buộc | Lỗi Thường Gặp Cần Tránh |
-| :--- | :--- | :--- | :--- | :--- |
-| **01** | `RULE-SEMANTIC-BOUNDARY` | Biên Giới UI Primitives | 100% trang và component cấp cao không dùng thẻ `<button>`, `<a>`, `<form>` thô. Bắt buộc dùng UI Primitives (`Button`, `ButtonLink`, `Form`). | Dùng thẻ `<button onClick={...}>` trên trang nghiệp vụ. |
-| **02** | `RULE-EXEMPT-COMMENT` | Chú Thích Thẻ Không Ngữ Nghĩa | Dùng `<div>` hoặc `<span>` bắt buộc phải có comment giải thích lý do ngay phía trên: `{/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [...] */}`. | Dùng `<div>` bừa bãi để bọc layout mà không chú thích. |
-| **03** | `RULE-SEMANTIC-TOKENS` | Kỷ Luật 100% Semantic Tokens | 100% màu sắc trong JSX/TSX phải dùng Semantic Tokens (`bg-card`, `text-primary`, `border-border`). Cấm class màu thô (`slate-`, `blue-`) và cấm inline style màu. | Viết `className="bg-slate-900 text-[#06c384]"`. |
-| **04** | `RULE-NO-EFFECT-FETCH` | Cấm Gọi API Bằng useEffect | 100% dữ liệu từ server (Server State) phải lấy qua TanStack Query v5 (`useQuery`). Tuyệt đối cấm viết `useEffect` gọi API rồi `setUsers(res)`. | Dùng `useEffect` fetch dữ liệu gây race condition và mất cache. |
-| **05** | `RULE-ZUSTAND-CLIENT-ONLY` | Zustand Chỉ Dành Cho Client State | Zustand chỉ dùng để lưu trạng thái client (Auth session, Theme, Feature Flags, Ephemeral Chat Socket). Cấm lưu dữ liệu server trong store. | Tự tạo store lưu mảng danh sách từ server và tự viết logic retry. |
-| **06** | `RULE-MANDATORY-ABORT-SIGNAL` | Hỗ Trợ AbortSignal Cho Service | 100% hàm trong `services/` phải nhận tham số tùy chọn `signal?: AbortSignal` và truyền vào Axios request. | Viết hàm service không nhận signal khiến request không thể hủy khi unmount. |
-| **07** | `RULE-I18N-MANDATORY` | Đa Ngôn Ngữ Bắt Buộc | 100% chuỗi văn bản hiển thị cho người dùng (kể cả trong toast và validation) phải gọi qua `const { t } = useTranslation()`. Cấm hardcode tiếng Việt. | Viết `toast.success("Thành công")` hoặc `<Input placeholder="Họ tên" />`. |
-| **08** | `RULE-STRUCTURED-LOGGER` | Ghi Log Qua Logger Tiện Ích | Cấm để sót lệnh `console.log()` hoặc `debugger` trong code. Mọi thông tin theo dõi nghiệp vụ phải gọi qua `logger.info`, `logger.error` từ `@/lib/logger`. | Viết `console.log("data:", res)` trong component hoặc store. |
-| **09** | `RULE-NO-BARREL-MONOLITH` | Cấm Import Monolithic Barrel | Khuyến khích import trực tiếp từ file cụ thể (`@/utils/date`, `@/utils/cn`) để tối ưu bundle size và tree-shaking của Vercel. Tránh lạm dụng file barrel `index.ts`. | Viết `import { a, b, c, d } from '@/utils'` kéo theo toàn bộ 15 modules. |
-| **10** | `RULE-PURE-CALCULATORS` | Hàm Tiện Ích Phải Là Pure Function | Các hàm tiện ích tại `utils/` phải là pure functions: cùng đầu vào luôn cho cùng kết quả, không phụ thuộc mutable state, an toàn với múi giờ UTC+7. | Viết hàm format ngày tháng bằng chuỗi regex tự chế hoặc không cố định múi giờ. |
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`PERF-001`](./04-performance-and-ops/performance-and-web-vitals.md#perf-001) | Đạt ngưỡng Core Web Vitals (`LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`) | `ERROR` | `[Active]` |
+| [`PERF-002`](./04-performance-and-ops/performance-and-web-vitals.md#perf-002) | Ngân sách First Load JS <= 180KB (gzip), Vite `manualChunks` & `rollup-plugin-visualizer` `[Target]` | `ERROR` | `[Active/Target]` |
+| [`PERF-003`](./04-performance-and-ops/performance-and-web-vitals.md#perf-003) | Code-splitting route & widget nặng qua `React.lazy` + `src/lib/lazyWithRetry.ts` | `ERROR` | `[Active]` |
+| [`PERF-004`](./04-performance-and-ops/performance-and-web-vitals.md#perf-004) | Ảo hóa danh sách/bảng > 100 dòng bằng `@tanstack/react-virtual` | `ERROR` | `[Active]` |
+| [`PERF-005`](./04-performance-and-ops/performance-and-web-vitals.md#perf-005) | Tối ưu hình ảnh qua Mantine `<Image>` (`loading="lazy"`, kích thước tường minh, WebP/AVIF) | `WARN` | `[Active]` |
+| [`PERF-006`](./04-performance-and-ops/performance-and-web-vitals.md#perf-006) | Dùng `useMemo`/`useCallback` có đo lường (`rerender-simple-expression-in-memo`) | `WARN` | `[Active]` |
+| [`PERF-007`](./04-performance-and-ops/performance-and-web-vitals.md#perf-007) | Font `Be Vietnam Pro` (`preconnect` + `display=swap` `[Active]`, self-host `@fontsource` `[Target]`) | `WARN` | `[Active/Target]` |
+| [`PERF-008`](./04-performance-and-ops/performance-and-web-vitals.md#perf-008) | Tách đọc/ghi DOM chống Layout Thrashing | `WARN` | `[Active]` |
+| [`PERF-009`](./04-performance-and-ops/performance-and-web-vitals.md#perf-009) | Zustand atomic selector & độ hạt TanStack Query 17 domains chống re-render lan rộng | `WARN` | `[Active]` |
+| [`PERF-010`](./04-performance-and-ops/performance-and-web-vitals.md#perf-010) | Direct imports (`NO_BARREL_IMPORT_LIB`, `NO_BARREL_IMPORT_UTILS`) + chunk `vendor-mantine` | `ERROR` | `[Active]` |
+| [`PERF-011`](./04-performance-and-ops/performance-and-web-vitals.md#perf-011) | `content-visibility: auto` cho khối below-the-fold (`rendering-content-visibility`) | `WARN` | `[Active]` |
+| [`PERF-012`](./04-performance-and-ops/performance-and-web-vitals.md#perf-012) | Hoisting phần tử JSX/hằng số tĩnh khỏi render scope (`rendering-hoist-jsx`) | `WARN` | `[Active]` |
+| [`PERF-013`](./04-performance-and-ops/performance-and-web-vitals.md#perf-013) | Trì hoãn script/SDK bên thứ ba sau mount (`bundle-defer-third-party`) | `ERROR` | `[Active]` |
+
+### 5.9. Observability & Telemetry (`OBS-*`: 9)
+
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`OBS-001`](./04-performance-and-ops/observability-and-telemetry.md#obs-001) | Bắt lỗi tập trung tại Root & Route ErrorBoundary với giao diện fallback Mantine v9 | `ERROR` | `[Active]` |
+| [`OBS-002`](./04-performance-and-ops/observability-and-telemetry.md#obs-002) | Lan truyền ngữ cảnh truy vết W3C `traceparent` qua `src/lib/trace-context.ts` | `ERROR` | `[Active]` |
+| [`OBS-003`](./04-performance-and-ops/observability-and-telemetry.md#obs-003) | Cấu hình `@sentry/react` phân cấp sampling theo môi trường | `WARN` | `[Target]` |
+| [`OBS-004`](./04-performance-and-ops/observability-and-telemetry.md#obs-004) | Lọc bỏ PII qua `src/utils/pii-masker.ts` / `beforeSend` trước khi gửi telemetry | `ERROR` | `[Active]` |
+| [`OBS-005`](./04-performance-and-ops/observability-and-telemetry.md#obs-005) | Structured Logger phân cấp qua `src/lib/logger.ts` | `WARN` | `[Active]` |
+| [`OBS-006`](./04-performance-and-ops/observability-and-telemetry.md#obs-006) | Thu thập chỉ số RUM không chặn luồng qua `sendBeacon` | `WARN` | `[Target]` |
+| [`OBS-007`](./04-performance-and-ops/observability-and-telemetry.md#obs-007) | Chỉ log Plain Objects (POJO), cấm Circular DOM / `SyntheticEvent` | `WARN` | `[Active]` |
+| [`OBS-008`](./04-performance-and-ops/observability-and-telemetry.md#obs-008) | Khử bỏ debug console trong production build | `ERROR` | `[Active]` |
+| [`OBS-009`](./04-performance-and-ops/observability-and-telemetry.md#obs-009) | Đo lường RUM trên Vercel (`@vercel/analytics` & `@vercel/speed-insights`) | `WARN` | `[Target]` |
+
+### 5.10. Internationalization & Localization (`I18N-*`: 9)
+
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`I18N-001`](./04-performance-and-ops/internationalization.md#i18n-001) | Zero Hardcoded UI Strings qua `react-i18next` (`vi` + `ja`, 7 namespaces) | `ERROR` | `[Active]` |
+| [`I18N-002`](./04-performance-and-ops/internationalization.md#i18n-002) | Cấu trúc khóa dịch phân cấp `[namespace]:[screen].[section].[element]` | `WARN` | `[Active]` |
+| [`I18N-003`](./04-performance-and-ops/internationalization.md#i18n-003) | Bản địa hóa số & tiền tệ qua `Intl.NumberFormat` / `src/utils/currency.ts` | `ERROR` | `[Active]` |
+| [`I18N-004`](./04-performance-and-ops/internationalization.md#i18n-004) | Bản địa hóa ngày giờ tường minh `Asia/Ho_Chi_Minh` qua `src/utils/date.ts` | `ERROR` | `[Active]` |
+| [`I18N-005`](./04-performance-and-ops/internationalization.md#i18n-005) | Bố cục đa hướng RTL bằng `<DirectionProvider>` & CSS Logical Properties | `WARN` | `[Active]` |
+| [`I18N-006`](./04-performance-and-ops/internationalization.md#i18n-006) | Nạp động namespace / ngôn ngữ phụ (`ja`) tránh phình bundle khởi tạo | `WARN` | `[Active/Target]` |
+| [`I18N-007`](./04-performance-and-ops/internationalization.md#i18n-007) | Pluralization & nội suy biến an toàn trên `i18next` | `WARN` | `[Active]` |
+| [`I18N-008`](./04-performance-and-ops/internationalization.md#i18n-008) | Type-safe message keys & fallback locale về `vi` | `WARN` | `[Active]` |
+| [`I18N-009`](./04-performance-and-ops/internationalization.md#i18n-009) | Hoisting instance `Intl.*` khỏi vòng lặp render | `ERROR` | `[Active]` |
+
+### 5.11. Release Engineering & DevOps (`OPS-*`: 12)
+
+| Mã Quy Chuẩn | Trọng tâm | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :---: |
+| [`OPS-001`](./04-performance-and-ops/release-and-devops.md#ops-001) | Fail-fast Zod validation cho biến môi trường `VITE_API_URL`, `VITE_WS_URL` | `ERROR` | `[Target]` |
+| [`OPS-002`](./04-performance-and-ops/release-and-devops.md#ops-002) | Triển khai `vercel.json` & Multi-stage `Dockerfile` (`nginx-unprivileged`, USER 101) | `ERROR` | `[Active]` |
+| [`OPS-003`](./04-performance-and-ops/release-and-devops.md#ops-003) | SPA fallback rewrite (`vercel.json`, `nginx.conf`), `LegacyRedirect.tsx` & nén Gzip | `ERROR` | `[Active]` |
+| [`OPS-004`](./04-performance-and-ops/release-and-devops.md#ops-004) | Phân tầng Cache-Busting (`/assets/*` immutable 1 năm, `/index.html` `no-cache`) | `ERROR` | `[Active]` |
+| [`OPS-005`](./04-performance-and-ops/release-and-devops.md#ops-005) | Thiết lập Security Headers tập trung trong `nginx.conf` & `vercel.json` | `ERROR` | `[Active]` |
+| [`OPS-006`](./04-performance-and-ops/release-and-devops.md#ops-006) | Maintenance Mode & Feature Flags cho phát hành từng phần | `WARN` | `[Target]` |
+| [`OPS-007`](./04-performance-and-ops/release-and-devops.md#ops-007) | SemVer 2.0 & Conventional Commits | `WARN` | `[Active]` |
+| [`OPS-008`](./04-performance-and-ops/release-and-devops.md#ops-008) | Healthcheck endpoint `/healthz` (HTTP 200) trong `nginx.conf` & `Dockerfile` | `WARN` | `[Active]` |
+| [`OPS-009`](./04-performance-and-ops/release-and-devops.md#ops-009) | Phân tách biến công khai `VITE_*` — tuyệt đối không nhúng secret vào SPA bundle | `ERROR` | `[Active]` |
+| [`OPS-010`](./04-performance-and-ops/release-and-devops.md#ops-010) | Chốt chặn CI Gate (`type-check`, `lint`, `stylelint`, `ui:lint`, `audit:strict`, `verify:docs`, `test`, `build`) | `ERROR` | `[Active]` |
+| [`OPS-011`](./04-performance-and-ops/release-and-devops.md#ops-011) | Chính sách Edge Cache an toàn (public asset cache dài, tuyệt đối không cache API auth) | `WARN` | `[Active]` |
+| [`OPS-012`](./04-performance-and-ops/release-and-devops.md#ops-012) | Bảo mật triển khai Vercel Production & CLI Token Hygiene | `ERROR` | `[Active]` |
+
+### 5.12. 10 Quy Tắc Vàng Bắt Buộc Cho Lập Trình Viên SQB HUST
+
+| STT | Mã Quy Tắc | Nội dung bắt buộc | Lỗi thường gặp cần tránh |
+| :---: | :--- | :--- | :--- |
+| **01** | `RULE-MANTINE-FIRST` | Import trực tiếp `@mantine/core`, `@mantine/hooks`, `@tabler/icons-react`; đóng băng `src/components/ui/`. | Viết `<div onClick={...}>`, `<button>`, hoặc tạo wrapper mỏng mới. |
+| **02** | `RULE-ZERO-HEX-D2` | Chỉ dùng 5 vai trò ngữ nghĩa (`brand: blue`, `success`, `warning`, `danger`, `neutral`), `c="dimmed"`, và `--mantine-*`. | Viết `#06c384`, `color="blue"`, `c="white"`, `bg="brand.6"`, `style={{...}}`. |
+| **03** | `RULE-THREE-TIER-STYLE` | Styling 3 bậc: Style Props -> 2-Tier `*.module.css` (`rem()`, `$mantine-breakpoint-*`, `mod`) -> Styles API. | Viết `mt="16px"`, `bd="1px solid ..."`, hoặc Tailwind trên file Mantine mới. |
+| **04** | `RULE-MANTINE-FORM-ZOD` | Form mới 100% dùng `@mantine/form` (`uncontrolled`, `form.key()`) + Zod v4 `schemaResolver({ sync: true })`. | Tạo `useState` rời rạc cho từng input hoặc dùng `<Form>` legacy cho tính năng mới. |
+| **05** | `RULE-QUERY-STOMP-STATE` | Server state qua TanStack Query v5 (`queryKeys` 17 domains), auth qua Zustand `authStore`, realtime qua STOMP đồng bộ `QueryClient`. | Fetch bằng `useEffect` hoặc gọi Axios trực tiếp trong component. |
+| **06** | `RULE-ABORT-AND-ZOD` | Service trong `src/services/*.service.ts` hỗ trợ `signal?: AbortSignal`, Zod parse biên mạng, và `rfc7807-parser.ts`. | Hardcode URL `/api/v1/...` trực tiếp trong page. |
+| **07** | `RULE-I18N-AND-TIME` | 100% chuỗi hiển thị qua `useTranslation()` (`vi`/`ja`); hiển thị ngày giờ UTC+7 `Asia/Ho_Chi_Minh` qua hoisted `Intl.DateTimeFormat`. | Hardcode văn bản tiếng Việt trong JSX hoặc nối chuỗi ngày thủ công. |
+| **08** | `RULE-EXEMPT-GOVERNANCE` | Ngoại lệ hiếm hoi bắt buộc ghi `// rogym-convention-exempt: <RULE_ID> <reason> until: YYYY-MM-DD`. | Bỏ qua cảnh báo bằng comment không ghi mã rule hoặc thiếu hạn `until:`. |
+| **09** | `RULE-DIRECT-IMPORT-PERF` | Cấm barrel `@/lib` / `@/utils`, giữ First Load JS <= 180KB gzip, lazy-load route/widget nặng qua `React.lazy` + `lazyWithRetry`. | Import nguyên cục từ barrel file hoặc bỏ qua virtualization cho list > 100 dòng. |
+| **10** | `RULE-TEST-UTILS-A11Y` | Unit test Mantine import từ `@test-utils`, query bằng `getByRole`, xác minh `axe(container)` 0 vi phạm. | Import `render` trực tiếp từ RTL hoặc query bằng `.className`. |
 
 ---
 
 ## 6. Các Lệnh CLI Hàng Ngày Cho Kỹ Sư
 
 ```bash
-# 1. Khởi động môi trường phát triển cục bộ
+# 1. Phát triển cục bộ (Vite dev server tại :5173)
 npm run dev
 
-# 2. Kiểm tra an toàn kiểu tĩnh (TypeScript strict check)
+# 2. Kiểm toán tĩnh (TypeScript, ESLint, Prettier, Stylelint, Mantine Zero-Hex, Legacy Audit)
 npm run type-check
-
-# 3. Kiểm toán tuân thủ quy chuẩn nghiêm ngặt (chặn hồi quy baseline)
+npm run lint
+npm run format:check
+npm run stylelint
+npm run ui:lint
+npm run ui:lint -- src/pages/NewPage.tsx
 npm run audit:strict
 
-# 4. Chạy toàn bộ bộ kiểm thử tự động Vitest
+# 3. Kiểm thử Unit, A11y & E2E
 npm test
+npm run test:coverage
+npm run test:ui
 
-# 5. Kiểm tra tính toàn vẹn và không gãy liên kết tài liệu
+# 4. Kiểm toán tài liệu & Build sản phẩm
 npm run verify:docs
+npm run build
 ```
-
-

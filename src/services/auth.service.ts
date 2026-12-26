@@ -5,6 +5,7 @@ import type {
   RefreshTokenRequest,
   RefreshTokenResponse,
   ChangePasswordRequest,
+  ConfirmEmailVerificationRequest,
 } from '@/types/auth.types'
 import { getDeviceId } from '@/utils/device'
 
@@ -45,5 +46,13 @@ export const authService = {
     } catch {
       // Ignore network errors during logout
     }
+  },
+
+  async requestEmailVerification(): Promise<void> {
+    await api.post<GlobalResponse<void>>('/auth/email-verification/request')
+  },
+
+  async confirmEmailVerification(payload: ConfirmEmailVerificationRequest): Promise<void> {
+    await api.post<GlobalResponse<void>>('/auth/email-verification/confirm', payload)
   },
 }

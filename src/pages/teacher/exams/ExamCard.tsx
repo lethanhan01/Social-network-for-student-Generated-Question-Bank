@@ -1,11 +1,10 @@
-import { Download, Eye, FileSpreadsheet } from 'lucide-react'
+import { Badge, Box, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { IconDownload, IconEye, IconFileSpreadsheet } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Heading } from '@/components/ui/typography'
 import type { ExamExportFormat } from '@/services/exam.service'
 import { formatDateTime } from '@/utils/date'
 import type { ExamItem, Statistic } from '@/types'
+import typography from '@/styles/typography.module.css'
 
 interface ExamCardProps {
   exam: ExamItem
@@ -14,7 +13,9 @@ interface ExamCardProps {
   onExport: (examId: number, format: ExamExportFormat) => void
 }
 
-function statEntries(stat?: Statistic): Array<{ key: 'EASY' | 'MEDIUM' | 'HARD' | 'UNCLASSIFIED'; count: number }> {
+function statEntries(
+  stat?: Statistic
+): Array<{ key: 'EASY' | 'MEDIUM' | 'HARD' | 'UNCLASSIFIED'; count: number }> {
   if (!stat) return []
   return (
     [
@@ -32,80 +33,88 @@ export function ExamCard({ exam, exportingKey, onPreview, onExport }: Readonly<E
   const stats = statEntries(exam.statistic)
 
   return (
-    <Card as="article" className="p-5 rounded-2xl bg-surface-card border border-line-subtle shadow-card space-y-4">
-      <header className="space-y-1">
-        {exam.subject_name ? (
-          <Badge tone="accent" emphasis="subtle" size="sm">
-            {exam.subject_name}
-          </Badge>
-        ) : null}
-        <Heading level={2} className="text-lg font-bold text-fg-primary">
-          {exam.title}
-        </Heading>
-      </header>
-
-      <section className="space-y-2 text-sm text-fg-muted">
-        <p>
-          <strong className="text-fg-primary font-medium">
-            {t('questionCount', { count: exam.question_count ?? 0 })}
-          </strong>
-        </p>
-        {exam.created_at ? (
-          <p>
-            {t('teacher.exams.createdAtLabel')}{' '}
-            <strong className="text-fg-primary font-medium">{formatDateTime(exam.created_at)}</strong>
-          </p>
-        ) : null}
-        {stats.length > 0 ? (
-          <ul className="flex flex-wrap gap-1.5 pt-1">
-            {stats.map((item) => (
-              <li key={item.key}>
-                <Badge tone="neutral" emphasis="outline" size="sm">
-                  {t('teacher.exams.statBadge', {
-                    label: t(`teacher.exams.difficulty.${item.key}`),
-                    count: item.count,
-                  })}
+    <Card component="article" withBorder padding="lg">
+      <Stack gap="md" h="100%" justify="space-between">
+        <Stack gap="sm">
+          <Box component="header">
+            <Stack gap="xs">
+              {exam.subject_name ? (
+                <Badge variant="light" color="brand" size="sm" w="fit-content">
+                  {exam.subject_name}
                 </Badge>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+              ) : null}
+              <Title order={2} size="h5">
+                {exam.title}
+              </Title>
+            </Stack>
+          </Box>
 
-      <footer className="pt-3 border-t border-line-subtle flex flex-wrap items-center justify-between gap-2">
-        <Button
-          variant="secondary"
-          size="sm"
-          className="min-h-11 text-xs gap-1.5"
-          leftIcon={<Eye size={16} />}
-          onClick={() => onPreview(examId)}
-        >
-          {t('teacher.exams.previewButton')}
-        </Button>
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Export PDF and Excel buttons] */}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 text-xs gap-1.5"
-            leftIcon={<FileSpreadsheet size={16} />}
-            loading={exportingKey === `${examId}-EXCEL`}
-            onClick={() => onExport(examId, 'EXCEL')}
-          >
-            {t('teacher.exams.exportExcel')}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 text-xs gap-1.5"
-            leftIcon={<Download size={16} />}
-            loading={exportingKey === `${examId}-PDF`}
-            onClick={() => onExport(examId, 'PDF')}
-          >
-            {t('teacher.exams.exportPdf')}
-          </Button>
-        </div>
-      </footer>
+          <Stack gap="xs">
+            <Text size="sm" fw={500} className={typography.tabularNums}>
+              {t('questionCount', { count: exam.question_count ?? 0 })}
+            </Text>
+            {exam.created_at ? (
+              <Group gap={4} wrap="wrap">
+                <Text size="sm" c="dimmed">
+                  {t('teacher.exams.createdAtLabel')}
+                </Text>
+                <Text size="sm" fw={500} className={typography.tabularNums}>
+                  {formatDateTime(exam.created_at)}
+                </Text>
+              </Group>
+            ) : null}
+            {stats.length > 0 ? (
+              <Group gap="xs" wrap="wrap" pt={4}>
+                {stats.map((item) => (
+                  <Badge key={item.key} variant="outline" color="neutral" size="sm">
+                    {t('teacher.exams.statBadge', {
+                      label: t(`teacher.exams.difficulty.${item.key}`),
+                      count: item.count,
+                    })}
+                  </Badge>
+                ))}
+              </Group>
+            ) : null}
+          </Stack>
+        </Stack>
+
+        <Stack gap="sm">
+          <Divider />
+          <Box component="footer">
+            <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+              <Button
+                variant="light"
+                color="brand"
+                size="xs"
+                leftSection={<IconEye size={16} stroke={1.5} aria-hidden="true" />}
+                onClick={() => onPreview(examId)}
+              >
+                {t('teacher.exams.previewButton')}
+              </Button>
+              <Group gap="xs" wrap="wrap">
+                <Button
+                  variant="default"
+                  size="xs"
+                  leftSection={<IconFileSpreadsheet size={16} stroke={1.5} aria-hidden="true" />}
+                  loading={exportingKey === `${examId}-EXCEL`}
+                  onClick={() => onExport(examId, 'EXCEL')}
+                >
+                  {t('teacher.exams.exportExcel')}
+                </Button>
+                <Button
+                  variant="default"
+                  size="xs"
+                  leftSection={<IconDownload size={16} stroke={1.5} aria-hidden="true" />}
+                  loading={exportingKey === `${examId}-PDF`}
+                  onClick={() => onExport(examId, 'PDF')}
+                >
+                  {t('teacher.exams.exportPdf')}
+                </Button>
+              </Group>
+            </Group>
+          </Box>
+        </Stack>
+      </Stack>
     </Card>
   )
 }

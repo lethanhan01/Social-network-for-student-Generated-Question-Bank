@@ -21,11 +21,14 @@ export const queryKeys = {
     all: ['exams'] as const,
     list: (params?: Record<string, unknown>) => ['exams', 'list', params] as const,
     detail: (id: string | number) => ['exams', 'detail', id] as const,
+    bankSummary: (subjectId: number) => ['exams', 'bankSummary', subjectId] as const,
   },
   subjects: {
     all: ['subjects'] as const,
     list: () => ['subjects', 'list'] as const,
     detail: (id: string | number) => ['subjects', 'detail', id] as const,
+    topics: (subjectId: number) => ['subjects', subjectId, 'topics'] as const,
+    managedTopics: (subjectId: number) => ['subjects', subjectId, 'managedTopics'] as const,
   },
   posts: {
     all: ['posts'] as const,
@@ -49,12 +52,14 @@ export const queryKeys = {
       ['comments', 'post', postId, params] as const,
     replies: (postId: number, parentId: number, params?: Record<string, unknown>) =>
       ['comments', 'replies', postId, parentId, params] as const,
+    context: (commentId: number) => ['comments', 'context', commentId] as const,
   },
   users: {
     all: ['users'] as const,
     profile: (id?: string | number) => ['users', 'profile', id] as const,
     search: (query: string) => ['users', 'search', query] as const,
     relationshipStats: (id: number) => ['users', 'relationshipStats', id] as const,
+    deletionStatus: () => ['users', 'deletionStatus'] as const,
   },
   relationships: {
     all: ['relationships'] as const,
@@ -87,6 +92,16 @@ export const queryKeys = {
       ['conversations', 'messages', id, params] as const,
     infiniteList: () => ['conversations', 'infiniteList'] as const,
     infiniteMessages: (id: number) => ['conversations', 'infiniteMessages', id] as const,
+    groupCandidates: (params?: Record<string, unknown>) =>
+      ['conversations', 'group', 'candidates', params] as const,
+    groupInvitations: (params?: Record<string, unknown>) =>
+      params
+        ? (['conversations', 'group', 'invitations', params] as const)
+        : (['conversations', 'group', 'invitations'] as const),
+    presence: (conversationIds: number[]) =>
+      ['conversations', 'presence', conversationIds] as const,
+    hiddenList: (params?: Record<string, unknown>) =>
+      ['conversations', 'hidden', params] as const,
   },
   courses: {
     all: ['courses'] as const,
@@ -95,35 +110,60 @@ export const queryKeys = {
     students: (id: number) => ['courses', 'students', id] as const,
     myClasses: () => ['courses', 'myClasses'] as const,
     lecturers: () => ['courses', 'lecturers'] as const,
+    lectureUploadStatus: (uploadId: string) => ['courses', 'lectureUpload', uploadId] as const,
   },
   sessions: {
     all: ['sessions'] as const,
     mySubmissions: (params?: Record<string, unknown>) =>
-      ['sessions', 'mySubmissions', params] as const,
+      params
+        ? (['sessions', 'mySubmissions', params] as const)
+        : (['sessions', 'mySubmissions'] as const),
     detail: (id: number) => ['sessions', 'detail', id] as const,
+    reviewDetail: (id: number) => ['sessions', 'reviewDetail', id] as const,
     enrolledSubjects: () => ['sessions', 'enrolledSubjects'] as const,
     enrolledClasses: () => ['sessions', 'enrolledClasses'] as const,
     pending: (params?: Record<string, unknown>) => ['sessions', 'pending', params] as const,
+    practiceCatalog: (params?: Record<string, unknown>) =>
+      ['sessions', 'practiceCatalog', params] as const,
+    duplicateMatches: (sessionId: number, questionId: number) =>
+      ['sessions', sessionId, 'questions', questionId, 'duplicateMatches'] as const,
   },
   practice: {
     all: ['practice'] as const,
     answer: (questionId: number, updatedAt?: string) =>
       ['practice', 'answer', questionId, updatedAt] as const,
     questions: (sessionId: number) => ['practice', 'session', sessionId, 'questions'] as const,
-    userSessions: (userId: number) => ['practice', 'user', userId, 'sessions'] as const,
+    userSessions: (userId: number, params?: Record<string, unknown>) =>
+      params
+        ? (['practice', 'user', userId, 'sessions', params] as const)
+        : (['practice', 'user', userId, 'sessions'] as const),
   },
   gamification: {
     all: ['gamification'] as const,
     checkIn: () => ['gamification', 'checkIn'] as const,
     leaderboard: (params?: Record<string, unknown>) =>
       ['gamification', 'leaderboard', params] as const,
+    leaderboardSearch: (params: Record<string, unknown>) =>
+      ['gamification', 'leaderboard', 'search', params] as const,
     myPredictions: (params?: Record<string, unknown>) =>
       ['gamification', 'predictions', params] as const,
     activeSession: () => ['gamification', 'activeSession'] as const,
     game1Classes: () => ['gamification', 'game1Classes'] as const,
     badges: () => ['gamification', 'badges'] as const,
+    badgeDetail: (badgeId: number) => ['gamification', 'badges', 'detail', badgeId] as const,
     myBadges: () => ['gamification', 'myBadges'] as const,
     userBadges: (userId: number) => ['gamification', 'badges', 'user', userId] as const,
+    errorReports: (params?: Record<string, unknown>) =>
+      params
+        ? (['gamification', 'errorReports', params] as const)
+        : (['gamification', 'errorReports'] as const),
+    errorReportDetail: (questionId: number) =>
+      ['gamification', 'errorReports', 'detail', questionId] as const,
+    myErrorReports: (params?: Record<string, unknown>) =>
+      params
+        ? (['gamification', 'errorReports', 'mine', params] as const)
+        : (['gamification', 'errorReports', 'mine'] as const),
+    errorReportCounts: () => ['gamification', 'errorReports', 'counts'] as const,
   },
   cosmetics: {
     all: ['cosmetics'] as const,
@@ -134,6 +174,7 @@ export const queryKeys = {
     all: ['notifications'] as const,
     unread: () => ['notifications', 'unread'] as const,
     list: (params?: Record<string, unknown>) => ['notifications', 'list', params] as const,
+    detail: (id: number) => ['notifications', 'detail', id] as const,
     pushSettings: () => ['notifications', 'pushSettings'] as const,
   },
   search: {

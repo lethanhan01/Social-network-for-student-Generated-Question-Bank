@@ -1,21 +1,31 @@
-import logoPng from '@/assets/logo.png'
-import { cn } from '@/utils/cn'
+import { Image, useComputedColorScheme } from '@mantine/core'
+import logoLightSvg from '@/assets/logo-light.svg'
+import logoDarkSvg from '@/assets/logo-dark.svg'
 
-interface BrandLogoProps {
-  className?: string
+export interface BrandLogoProps {
+  h?: number | string
   alt?: string
+  className?: string
 }
 
-export function BrandLogo({ className, alt = 'SQB HUST' }: Readonly<BrandLogoProps>) {
+export function BrandLogo({
+  h = 32,
+  alt = 'SQB HUST',
+  className,
+}: Readonly<BrandLogoProps>) {
+  const colorScheme = useComputedColorScheme('light', {
+    getInitialValueInEffect: true,
+  })
+
   return (
-    <img
-      src={logoPng}
+    <Image
+      src={colorScheme === 'dark' ? logoDarkSvg : logoLightSvg}
       alt={alt}
-      width={90}
-      height={32}
+      h={h}
+      w="auto"
+      fit="contain"
       decoding="async"
-      className={cn('sqb-logo h-8 w-auto object-contain select-none shrink-0', className)}
+      className={className}
     />
   )
 }
-

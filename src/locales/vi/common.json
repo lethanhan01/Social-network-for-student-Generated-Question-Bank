@@ -192,7 +192,8 @@
     "messages": "Đoạn chat",
     "mainNav": "Thanh điều hướng chính",
     "mobileNav": "Điều hướng di động",
-    "primaryModules": "Phân hệ chính"
+    "primaryModules": "Phân hệ chính",
+    "skipToContent": "Chuyển đến nội dung chính"
   },
   "status": {
     "active": "Đang hoạt động",
@@ -457,7 +458,13 @@
       "addMedia": "Đính kèm ảnh/video",
       "submit": "Đăng bài viết",
       "contentRequired": "Vui lòng nhập nội dung hoặc thêm tệp đính kèm.",
-      "uploadFailed": "Tải tệp hoặc đăng bài thất bại. Vui lòng thử lại."
+      "uploadFailed": "Tải tệp hoặc đăng bài thất bại. Vui lòng thử lại.",
+      "lectureVideoFormat": "Video bài giảng chỉ hỗ trợ định dạng MP4 hoặc WebM.",
+      "lectureUploadProgress": "Đang tải video bài giảng: {{percent}}%",
+      "lectureUploadParts": "Đã tải {{uploaded}}/{{total}} phần",
+      "cancelUpload": "Hủy tải lên",
+      "resumeHint": "Đã lưu tiến trình ({{uploaded}} phần). Bấm Đăng bài viết để tiếp tục tải lên.",
+      "uploadCancelled": "Đã hủy tải video bài giảng."
     },
     "title": "Bảng tin & Hoạt động",
     "network_badge": "Mạng Xã Hội Học Tập",
@@ -539,12 +546,17 @@
     "empty": "Chưa có bình luận nào. Hãy là người đầu tiên thảo luận!",
     "created_success": "Đã gửi bình luận!",
     "updated_success": "Đã cập nhật bình luận",
-    "deleted_success": "Đã xóa bình luận"
+    "deleted_success": "Đã xóa bình luận",
+    "context": {
+      "title": "Ngữ cảnh bình luận được nhắc tới",
+      "highlightedBadge": "Bình luận đích",
+      "notFound": "Bình luận này không còn tồn tại hoặc đã bị xóa.",
+      "dismiss": "Đóng ngữ cảnh",
+      "loading": "Đang tải ngữ cảnh bình luận..."
+    }
   },
   "reaction": {
     "like": "Thích",
-    "love": "Yêu thích",
-    "wow": "Bất ngờ",
     "likes_count": "{{count}} lượt thích",
     "reacted": "Đã thích"
   },
@@ -603,7 +615,17 @@
     "edit": "Chỉnh sửa hồ sơ",
     "joined": "Gia nhập",
     "userPosts": "Bài viết đã chia sẻ",
-    "noPosts": "Chưa có bài viết nào được đăng tải."
+    "noPosts": "Chưa có bài viết nào được đăng tải.",
+    "emailUnverifiedTitle": "Email của bạn chưa được xác thực",
+    "emailUnverifiedDesc": "Xác thực email trong phần Cài đặt bảo mật để bảo vệ tài khoản tốt hơn.",
+    "verifyNow": "Xác thực ngay",
+    "viewAllBadges": "Xem tất cả huy hiệu",
+    "tabPosts": "Bài viết",
+    "tabSessions": "Bộ câu hỏi đề xuất",
+    "noProposedSessions": "Chưa có bộ câu hỏi đề xuất công khai nào.",
+    "openPractice": "Luyện tập ngay",
+    "cancelSentRequest": "Hủy lời mời",
+    "cancelSentSuccess": "Đã hủy lời mời kết bạn"
   },
   "friends": {
     "title": "Bạn bè & Khối kết nối",

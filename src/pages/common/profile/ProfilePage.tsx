@@ -1,21 +1,49 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Edit3, GraduationCap, BookOpen, Calendar } from 'lucide-react'
-import { Card, Avatar, Badge, Image } from '@/components/ui/data-display'
-import { Button, ButtonLink } from '@/components/ui/actions'
-import { Heading, Text } from '@/components/ui/typography'
+import {
+  Alert,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Container,
+  Divider,
+  Grid,
+  Group,
+  Image,
+  Loader,
+  Paper,
+  SegmentedControl,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
+import {
+  IconBook,
+  IconCalendar,
+  IconEdit,
+  IconMailExclamation,
+  IconSchool,
+} from '@tabler/icons-react'
 import { useAuthStore } from '@/stores/authStore'
-import { useMyProfileQuery, useUserProfileQuery } from '@/hooks/queries/useProfileQuery'
-import { useInfiniteUserPostsQuery } from '@/hooks/queries/usePostsQuery'
+import {
+  useMyProfileQuery,
+  useUserProfileQuery,
+} from '@/queries/useProfileQuery'
+import { useInfiniteUserPostsQuery } from '@/queries/usePostsQuery'
 import { LoadMore } from '@/components/social/LoadMore'
-import { ProfileActions } from './ProfileActions'
 import { PostCard } from '@/components/social/PostCard'
 import { ReportModal } from '@/components/social/ReportPostModal'
+import { QueryFeedback } from '@/components/social/QueryFeedback'
+import { formatDate } from '@/utils/date'
+import { ProfileActions } from './ProfileActions'
 import { EditProfileModal } from './EditProfileModal'
 import { ProfileBadgesCard } from './ProfileBadgesCard'
-import { formatDate } from '@/utils/date'
-import { QueryFeedback } from '@/components/social/QueryFeedback'
+import { ProfileProposedSessions } from './ProfileProposedSessions'
+import typography from '@/styles/typography.module.css'
+import classes from './ProfilePage.module.css'
 
 export default function ProfilePage() {
   const { userId } = useParams<{ userId: string }>()
@@ -27,8 +55,13 @@ export default function ProfilePage() {
       : undefined
   const myProfileQuery = useMyProfileQuery()
   const currentUserId =
-    currentUser?.user_id ?? (Number(currentUser?.userId) || myProfileQuery.data?.user_id)
+    currentUser?.user_id ??
+    (Number(currentUser?.userId) || myProfileQuery.data?.user_id)
   const isMe = !userId || userId === 'me' || routeId === currentUserId
+
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab =
+    searchParams.get('tab') === 'sessions' ? 'sessions' : 'posts'
 
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
@@ -39,187 +72,300 @@ export default function ProfilePage() {
 
   const targetId = profile?.user_id ?? 0
   const postsQuery = useInfiniteUserPostsQuery(targetId)
-
   const myRole = myProfileQuery.data?.role ?? currentUser?.role
-  if (userId && userId !== 'me' && !routeId) return <p role="alert">{t('social.invalidProfile')}</p>
 
-  if (profileQuery.isError)
-    return <QueryFeedback error={profileQuery.error} onRetry={profileQuery.refetch} />
+  if (userId && userId !== 'me' && !routeId) {
+    return (
+      <Container size="sm" py="xl">
+        <Alert color="danger" variant="light" role="alert">
+          {t('social.invalidProfile')}
+        </Alert>
+      </Container>
+    )
+  }
+
+  if (profileQuery.isError) {
+    return (
+      <Container size="sm" py="xl">
+        <QueryFeedback
+          error={profileQuery.error}
+          onRetry={profileQuery.refetch}
+        />
+      </Container>
+    )
+  }
 
   if (profileQuery.isLoading) {
     return (
-      <section className="max-w-4xl mx-auto py-8 px-4 text-center">
-        <Text size="sm" tone="muted">
-          {t('profile.loading')}
-        </Text>
-      </section>
+      <Container size="md" py="xl">
+        <Stack align="center" gap="sm">
+          <Loader size="sm" color="brand" />
+          <Text size="sm" c="dimmed">
+            {t('profile.loading')}
+          </Text>
+        </Stack>
+      </Container>
     )
   }
 
   if (!profile) {
     return (
-      <section className="max-w-4xl mx-auto py-8 px-4 text-center space-y-4">
-        <Text size="sm" tone="muted">
-          {t('profile.notFound')}
-        </Text>
-        <ButtonLink to="/feed" variant="primary" className="min-h-11 px-6">
-          {t('common.backToFeed')}
-        </ButtonLink>
-      </section>
+      <Container size="md" py="xl">
+        <Paper withBorder p="xl">
+          <Stack align="center" gap="md">
+            <Text size="sm" c="dimmed">
+              {t('profile.notFound')}
+            </Text>
+            <Button component={Link} to="/feed" color="brand">
+              {t('common.backToFeed')}
+            </Button>
+          </Stack>
+        </Paper>
+      </Container>
     )
   }
 
   const posts = postsQuery.data?.pages.flatMap((page) => page.items ?? []) ?? []
 
   return (
-    <section className="max-w-5xl mx-auto space-y-4">
-      {/* Cover and Header Profile Card */}
-      <Card as="section" padding="none" className="social-card overflow-hidden">
-        {/* Cover photo banner */}
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Cover photo container] */}
-        <div className="h-32 sm:h-48 bg-gradient-to-r from-action-accent/30 via-action-accent/10 to-surface-elevated relative">
-          {profile.cover_url ? (
-            <Image src={profile.cover_url} alt="Cover" className="w-full h-full object-cover" />
-          ) : null}
-        </div>
-
-        {/* Profile Info Row */}
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Profile header info container] */}
-        <div className="px-3 pb-3 sm:px-4 relative flex flex-col lg:flex-row lg:items-end justify-between gap-3 -mt-9 sm:-mt-12">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Avatar and Title stack] */}
-          <div className="flex min-w-0 items-end gap-3">
-            <Avatar
-              src={profile.avatar_url || undefined}
-              name={profile.full_name || 'HUST'}
-              fallback={(profile.full_name || 'H').charAt(0).toUpperCase()}
-              size="lg"
-              className="w-20 h-20 sm:w-28 sm:h-28 shrink-0 ring-4 ring-surface-card bg-action-accent-soft text-action-accent border-line-accent-subtle"
-            />
-            {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Name and badges container] */}
-            <div className="min-w-0 space-y-1 pt-10 sm:pt-12">
-              {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Name flex row] */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <Heading level={1} className="text-xl sm:text-2xl font-bold min-w-0 break-words">
-                  {profile.full_name}
-                </Heading>
-                <Badge tone={profile.role === 'LECTURER' ? 'accent' : 'neutral'} size="sm">
-                  {profile.role === 'LECTURER'
-                    ? t('friends.roleLecturer')
-                    : t('friends.roleStudent')}
-                </Badge>
-              </div>
-              <Text size="xs" tone="muted">
-                {profile.student_lecturer_code
-                  ? `${t('profile.code')}: ${profile.student_lecturer_code}`
-                  : profile.email}
-              </Text>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Profile actions button row] */}
-          <div className="flex items-center lg:justify-end lg:shrink-0 min-w-0">
-            {isMe ? (
+    <Container size="lg" py="sm">
+      <Stack gap="lg">
+        {isMe && profile.verified === false ? (
+          <Alert
+            variant="light"
+            color="warning"
+            icon={<IconMailExclamation size={18} />}
+            title={t('profile.emailUnverifiedTitle')}
+          >
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">{t('profile.emailUnverifiedDesc')}</Text>
               <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setIsEditOpen(true)}
-                className="min-h-11 px-4 gap-1.5"
-                leftIcon={<Edit3 size={15} />}
+                component={Link}
+                to="/settings?tab=security"
+                variant="light"
+                color="brand"
+                size="xs"
+                mt="xs"
               >
-                {t('profile.edit')}
+                {t('profile.verifyNow')}
               </Button>
-            ) : (
-              <ProfileActions
-                profile={profile}
-                myRole={myRole}
-                onReport={() => setIsReportOpen(true)}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Bio and Faculty details */}
-        {(profile.bio || profile.school_faculty || profile.class_name || profile.created_at) ? (
-          <section className="px-3 py-3 sm:px-4 border-t border-line-subtle space-y-2">
-            {profile.bio ? (
-              <Text size="sm" className="text-text-primary leading-relaxed whitespace-pre-wrap">
-                {profile.bio}
-              </Text>
-            ) : null}
-            {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Faculty metadata flex chips] */}
-            <div className="flex items-center gap-4 flex-wrap text-xs text-text-muted">
-              {profile.school_faculty ? (
-                <strong className="font-normal inline-flex items-center gap-1.5">
-                  <GraduationCap size={15} />
-                  {profile.school_faculty}
-                </strong>
-              ) : null}
-              {profile.class_name ? (
-                <strong className="font-normal inline-flex items-center gap-1.5">
-                  <BookOpen size={15} />
-                  {profile.class_name}
-                </strong>
-              ) : null}
-              {profile.created_at ? (
-                <strong className="font-normal inline-flex items-center gap-1.5">
-                  <Calendar size={15} />
-                  {t('profile.joined')}: {formatDate(profile.created_at)}
-                </strong>
-              ) : null}
-            </div>
-          </section>
+            </Stack>
+          </Alert>
         ) : null}
-      </Card>
 
-      <section className="grid items-start gap-3 md:grid-cols-3">
-        {/* Badges Section */}
-        <ProfileBadgesCard userId={isMe ? undefined : profile.user_id} />
-
-        {/* User's Posts Feed */}
-        <section aria-label={t('social.profilePosts')} className="space-y-3 md:col-span-2">
-          <Heading level={2} className="text-lg font-bold text-text-primary">
-            {t('profile.userPosts')} ({posts.length})
-          </Heading>
-          {postsQuery.isPending || postsQuery.isError ? (
-            <QueryFeedback
-              pending={postsQuery.isPending}
-              error={postsQuery.error}
-              onRetry={postsQuery.refetch}
-            />
-          ) : posts.length > 0 ? (
-            /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [User posts list stack] */
-            <div className="space-y-3">
-              {posts.map((p) => (
-                <PostCard
-                  key={p.post_id}
-                  post={p}
-                  currentUserAvatar={currentUser?.avatar_url || undefined}
-                  currentUserName={currentUser?.fullName || 'Bạn'}
+        <Card component="section" withBorder padding="lg">
+          <Card.Section>
+            <Box className={classes.coverBanner}>
+              {profile.cover_url ? (
+                <Image
+                  src={profile.cover_url}
+                  alt="Cover"
+                  h="100%"
+                  w="100%"
+                  fit="cover"
                 />
-              ))}
-            </div>
-          ) : (
-            <Card padding="none" className="social-card p-4 text-center">
-              <Text size="sm" tone="muted">
-                {t('profile.noPosts')}
-              </Text>
-            </Card>
-          )}
-          <LoadMore query={postsQuery} />
-        </section>
-      </section>
+              ) : null}
+            </Box>
+          </Card.Section>
 
-      {/* Modals */}
-      {isMe && isEditOpen ? (
-        <EditProfileModal isOpen profile={profile} onClose={() => setIsEditOpen(false)} />
-      ) : null}
-      <ReportModal
-        isOpen={isReportOpen}
-        targetType="USER"
-        targetId={profile.user_id}
-        onClose={() => setIsReportOpen(false)}
-      />
-    </section>
+          <Group
+            justify="space-between"
+            align="flex-end"
+            wrap="wrap"
+            gap="md"
+            mt="xs"
+          >
+            <Group align="flex-end" gap="md" wrap="nowrap" miw={0}>
+              <Avatar
+                src={profile.avatar_url || undefined}
+                alt={profile.full_name || 'HUST'}
+                size={96}
+                color="brand"
+                className={classes.profileAvatar}
+              >
+                {(profile.full_name || 'H').charAt(0).toUpperCase()}
+              </Avatar>
+
+              <Stack gap={4} miw={0}>
+                <Group gap="xs" wrap="wrap">
+                  <Title order={1} size="h3">
+                    {profile.full_name}
+                  </Title>
+                  <Badge
+                    variant="light"
+                    color={profile.role === 'LECTURER' ? 'brand' : 'neutral'}
+                    size="sm"
+                  >
+                    {profile.role === 'LECTURER'
+                      ? t('friends.roleLecturer')
+                      : t('friends.roleStudent')}
+                  </Badge>
+                </Group>
+                <Text size="xs" c="dimmed">
+                  {profile.student_lecturer_code
+                    ? `${t('profile.code')}: ${profile.student_lecturer_code}`
+                    : profile.email}
+                </Text>
+              </Stack>
+            </Group>
+
+            <Box>
+              {isMe ? (
+                <Button
+                  color="brand"
+                  size="sm"
+                  leftSection={<IconEdit size={16} />}
+                  onClick={() => setIsEditOpen(true)}
+                >
+                  {t('profile.edit')}
+                </Button>
+              ) : (
+                <ProfileActions
+                  profile={profile}
+                  myRole={myRole}
+                  onReport={() => setIsReportOpen(true)}
+                />
+              )}
+            </Box>
+          </Group>
+
+          {profile.bio ||
+          profile.school_faculty ||
+          profile.class_name ||
+          profile.created_at ? (
+            <Stack gap="sm" mt="md">
+              <Divider />
+              {profile.bio ? (
+                <Text size="sm" className={typography.preLine}>
+                  {profile.bio}
+                </Text>
+              ) : null}
+              <Group gap="md" wrap="wrap">
+                {profile.school_faculty ? (
+                  <Group gap={6} c="dimmed">
+                    <IconSchool size={15} />
+                    <Text size="xs" c="dimmed">
+                      {profile.school_faculty}
+                    </Text>
+                  </Group>
+                ) : null}
+                {profile.class_name ? (
+                  <Group gap={6} c="dimmed">
+                    <IconBook size={15} />
+                    <Text size="xs" c="dimmed">
+                      {profile.class_name}
+                    </Text>
+                  </Group>
+                ) : null}
+                {profile.created_at ? (
+                  <Group gap={6} c="dimmed">
+                    <IconCalendar size={15} />
+                    <Text size="xs" c="dimmed">
+                      {t('profile.joined')}: {formatDate(profile.created_at)}
+                    </Text>
+                  </Group>
+                ) : null}
+              </Group>
+            </Stack>
+          ) : null}
+        </Card>
+
+        <Grid gap="lg" align="flex-start">
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <ProfileBadgesCard userId={isMe ? undefined : profile.user_id} />
+          </Grid.Col>
+
+          <Grid.Col span={{ base: 12, md: 8 }}>
+            <Stack
+              component="section"
+              aria-label={
+                activeTab === 'sessions'
+                  ? t('profile.tabSessions')
+                  : t('social.profilePosts')
+              }
+              gap="md"
+            >
+              <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+                <Title order={2} size="h4">
+                  {activeTab === 'sessions'
+                    ? t('profile.tabSessions')
+                    : `${t('profile.userPosts')} (${posts.length})`}
+                </Title>
+                <SegmentedControl
+                  size="sm"
+                  aria-label={t('profile.title')}
+                  value={activeTab}
+                  onChange={(value) => {
+                    const next = new URLSearchParams(searchParams)
+                    if (value === 'sessions') {
+                      next.set('tab', 'sessions')
+                    } else {
+                      next.set('tab', 'posts')
+                    }
+                    setSearchParams(next, { replace: true })
+                  }}
+                  data={[
+                    { value: 'posts', label: t('profile.tabPosts') },
+                    { value: 'sessions', label: t('profile.tabSessions') },
+                  ]}
+                />
+              </Group>
+
+              {activeTab === 'sessions' ? (
+                <ProfileProposedSessions userId={targetId} />
+              ) : (
+                <>
+                  {postsQuery.isPending || postsQuery.isError ? (
+                    <QueryFeedback
+                      pending={postsQuery.isPending}
+                      error={postsQuery.error}
+                      onRetry={postsQuery.refetch}
+                    />
+                  ) : posts.length > 0 ? (
+                    <Stack gap="md">
+                      {posts.map((p) => (
+                        <PostCard
+                          key={p.post_id}
+                          post={p}
+                          currentUserAvatar={
+                            currentUser?.avatar_url || undefined
+                          }
+                          currentUserName={
+                            currentUser?.fullName || t('social.you', 'Bạn')
+                          }
+                        />
+                      ))}
+                    </Stack>
+                  ) : (
+                    <Paper withBorder p="xl">
+                      <Text size="sm" c="dimmed" ta="center">
+                        {t('profile.noPosts')}
+                      </Text>
+                    </Paper>
+                  )}
+
+                  <LoadMore query={postsQuery} />
+                </>
+              )}
+            </Stack>
+          </Grid.Col>
+        </Grid>
+
+        {isMe && isEditOpen ? (
+          <EditProfileModal
+            isOpen
+            profile={profile}
+            onClose={() => setIsEditOpen(false)}
+          />
+        ) : null}
+
+        <ReportModal
+          isOpen={isReportOpen}
+          targetType="USER"
+          targetId={profile.user_id}
+          onClose={() => setIsReportOpen(false)}
+        />
+      </Stack>
+    </Container>
   )
 }

@@ -1,16 +1,26 @@
-import { useState, type SubmitEvent } from 'react'
-import { Download } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import {
+  Alert,
+  Box,
+  Button,
+  Divider,
+  Group,
+  Modal,
+  Radio,
+  Select,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core'
+import { IconAlertCircle, IconAlertTriangle, IconDownload } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay'
-import { Form, FormField, RadioGroup, Select, Switch } from '@/components/ui/forms'
-import { Button, ButtonAnchor, SubmitButton } from '@/components/ui/actions'
-import { Text } from '@/components/ui/typography'
-import { useExportQuestionsMutation } from '@/hooks/queries/useExamQuery'
+import { useExportQuestionsMutation } from '@/queries/useExamQuery'
 import type { ExamExportFormat } from '@/services/exam.service'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { SubjectResponse } from '@/types'
 import { triggerExportDownload } from './exam-export'
+import { ExamBankSummaryCard } from './ExamBankSummaryCard'
 
 interface ExportQuestionBankModalProps {
   open: boolean
@@ -30,6 +40,7 @@ export function ExportQuestionBankModal({
   const [error, setError] = useState<string | undefined>()
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null)
   const exportMutation = useExportQuestionsMutation()
+  const parsedSubjectId = Number(subjectId)
 
   const subjectOptions = subjects
     .filter((item) => item.subject_id != null)
@@ -44,9 +55,8 @@ export function ExportQuestionBankModal({
     onClose()
   }
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const parsedSubjectId = Number(subjectId)
     if (!Number.isInteger(parsedSubjectId) || parsedSubjectId <= 0) {
       setError(t('teacher.exams.exportBankModal.subjectRequired'))
       return
@@ -72,66 +82,101 @@ export function ExportQuestionBankModal({
   }
 
   return (
-    <Modal open={open} size="md" title={t('teacher.exams.exportBankModal.title')} onClose={handleClose}>
-      <Form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <FormField label={t('teacher.exams.exportBankModal.subjectLabel')} error={error} required>
+    <Modal
+      opened={open}
+      onClose={handleClose}
+      title={t('teacher.exams.exportBankModal.title')}
+      closeButtonProps={{ 'aria-label': t('close') }}
+      size="md"
+      centered
+    >
+      <Box component="form" onSubmit={handleSubmit} noValidate>
+        <Stack gap="md">
           <Select
-            ariaLabel={t('teacher.exams.exportBankModal.subjectLabel')}
-            value={subjectId}
+            label={t('teacher.exams.exportBankModal.subjectLabel')}
+            withAsterisk
+            value={subjectId || null}
             placeholder={t('teacher.exams.exportBankModal.subjectPlaceholder')}
-            options={subjectOptions}
-            onValueChange={(value) => {
-              setSubjectId(value)
+            data={subjectOptions}
+            error={Boolean(error)}
+            onChange={(value) => {
+              setSubjectId(value ?? '')
               setError(undefined)
             }}
           />
-        </FormField>
 
-        <FormField label={t('teacher.exams.exportBankModal.formatLabel')}>
-          <RadioGroup
-            orientation="horizontal"
+          <ExamBankSummaryCard subjectId={parsedSubjectId > 0 ? parsedSubjectId : undefined} />
+
+          <Radio.Group
+            label={t('teacher.exams.exportBankModal.formatLabel')}
             value={format}
-            aria-label={t('teacher.exams.exportBankModal.formatLabel')}
-            onValueChange={(value) => setFormat(value === 'EXCEL' ? 'EXCEL' : 'PDF')}
-            className="flex items-center gap-4"
+            onChange={(value) => setFormat(value === 'EXCEL' ? 'EXCEL' : 'PDF')}
           >
-            <RadioGroup.Item value="PDF" label={t('teacher.exams.exportPdf')} />
-            <RadioGroup.Item value="EXCEL" label={t('teacher.exams.exportExcel')} />
-          </RadioGroup>
-        </FormField>
+            <Group mt="xs" gap="md">
+              <Radio value="PDF" label={t('teacher.exams.exportPdf')} />
+              <Radio value="EXCEL" label={t('teacher.exams.exportExcel')} />
+            </Group>
+          </Radio.Group>
 
-        <Switch
-          checked={includeAnswerKey}
-          onCheckedChange={setIncludeAnswerKey}
-          label={t('teacher.exams.exportBankModal.includeAnswerKey')}
-        />
+          <Switch
+            checked={includeAnswerKey}
+            onChange={(event) => setIncludeAnswerKey(event.currentTarget.checked)}
+            label={t('teacher.exams.exportBankModal.includeAnswerKey')}
+          />
 
-        {fallbackUrl ? (
-          <output className="block p-3 rounded-xl bg-surface-base border border-line-subtle space-y-2">
-            <Text size="xs" tone="muted">{t('teacher.exams.popupBlockedHint')}</Text>
-            <ButtonAnchor
-              href={fallbackUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-              size="sm"
-              className="min-h-11 gap-1.5"
-              leftIcon={<Download size={16} />}
+          {error ? (
+            <Alert
+              variant="light"
+              color="danger"
+              role="alert"
+              icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
             >
-              {t('teacher.exams.manualDownload')}
-            </ButtonAnchor>
-          </output>
-        ) : null}
+              {error}
+            </Alert>
+          ) : null}
 
-        <footer className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
-          <Button variant="outline" className="min-h-11" onClick={handleClose} disabled={exportMutation.isPending}>
-            {t('cancel')}
-          </Button>
-          <SubmitButton className="min-h-11" loading={exportMutation.isPending}>
-            {t('teacher.exams.exportBankModal.submit')}
-          </SubmitButton>
-        </footer>
-      </Form>
+          {fallbackUrl ? (
+            <Alert
+              variant="light"
+              color="warning"
+              role="status"
+              icon={<IconAlertTriangle size={18} stroke={1.5} aria-hidden="true" />}
+            >
+              <Stack gap="xs" align="flex-start">
+                <Text size="xs">{t('teacher.exams.popupBlockedHint')}</Text>
+                <Button
+                  component="a"
+                  href={fallbackUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="light"
+                  color="brand"
+                  size="xs"
+                  leftSection={<IconDownload size={16} stroke={1.5} aria-hidden="true" />}
+                >
+                  {t('teacher.exams.manualDownload')}
+                </Button>
+              </Stack>
+            </Alert>
+          ) : null}
+
+          <Divider />
+
+          <Group justify="flex-end" gap="sm">
+            <Button
+              type="button"
+              variant="default"
+              onClick={handleClose}
+              disabled={exportMutation.isPending}
+            >
+              {t('cancel')}
+            </Button>
+            <Button type="submit" color="brand" loading={exportMutation.isPending}>
+              {t('teacher.exams.exportBankModal.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

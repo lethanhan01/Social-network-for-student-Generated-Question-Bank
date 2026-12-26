@@ -1,85 +1,127 @@
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Form, FormField, Input } from '@/components/ui/forms'
-import { SubmitButton } from '@/components/ui/actions/SubmitButton'
+import { Box, Button, Divider, PasswordInput, Stack, Title } from '@mantine/core'
+import { useForm, schemaResolver } from '@mantine/form'
+import { z } from 'zod'
 import { passwordSchema } from '@/components/portal/portal.schemas'
-import { usePasswordMutation } from '@/hooks/queries/usePortalQuery'
+import { usePasswordMutation } from '@/queries/usePortalQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
+import { AccountDeletionSection } from './AccountDeletionSection'
+import { EmailVerificationSection } from './EmailVerificationSection'
+
+interface SecurityFormValues {
+  oldPassword: string
+  password: string
+  confirmation: string
+}
 
 export function SecuritySettings() {
   const { t } = useTranslation('portal')
-  const [oldPassword, setOldPassword] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmation, setConfirmation] = useState('')
-  const [error, setError] = useState('')
   const mutation = usePasswordMutation()
-  async function handleSubmit() {
-    if (!oldPassword || !passwordSchema.safeParse(password).success) {
-      setError(t('security.invalid'))
-      return
-    }
-    if (password !== confirmation) {
-      setError(t('security.mismatch'))
-      return
-    }
+
+  const schema = useMemo(
+    () =>
+      z
+        .object({
+          oldPassword: z.string().min(1, t('security.invalid')),
+          password: passwordSchema.refine(() => true, {
+            message: t('security.invalid'),
+          }),
+          confirmation: z.string(),
+        })
+        .refine((val) => val.password === val.confirmation, {
+          path: ['confirmation'],
+          message: t('security.mismatch'),
+        }),
+    [t]
+  )
+
+  const form = useForm<SecurityFormValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      oldPassword: '',
+      password: '',
+      confirmation: '',
+    },
+    validate: schemaResolver(schema, { sync: true }),
+  })
+
+  async function handleSubmit(values: SecurityFormValues) {
     try {
-      await mutation.mutateAsync({ old_password: oldPassword, new_password: password })
-      setOldPassword('')
-      setPassword('')
-      setConfirmation('')
+      await mutation.mutateAsync({
+        old_password: values.oldPassword,
+        new_password: values.password,
+      })
+      form.reset()
       toast.success(t('saved'))
     } catch (cause) {
-      setError(getApiError(cause, t('error')))
+      form.setFieldError('confirmation', getApiError(cause, t('error')))
     }
   }
+
   return (
-    <section className="space-y-6">
-      <h2 className="text-xl font-bold">{t('security.title')}</h2>
-      <Form
-        noValidate
-        aria-label={t('security.title')}
-        onSubmit={() => void handleSubmit()}
-        className="space-y-4 max-w-lg"
-      >
-        <FormField label={t('security.old')} required>
-          <Input
-            aria-label={t('security.old')}
-            type="password"
-            autoComplete="current-password"
-            value={oldPassword}
-            onChange={(e) => {
-              setOldPassword(e.target.value)
-              setError('')
-            }}
-          />
-        </FormField>
-        <FormField label={t('security.new')} hint={t('security.hint')} required>
-          <Input
-            aria-label={t('security.new')}
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value)
-              setError('')
-            }}
-          />
-        </FormField>
-        <FormField label={t('security.confirm')} error={error} required>
-          <Input
-            aria-label={t('security.confirm')}
-            type="password"
-            autoComplete="new-password"
-            value={confirmation}
-            onChange={(e) => {
-              setConfirmation(e.target.value)
-              setError('')
-            }}
-          />
-        </FormField>
-        <SubmitButton loading={mutation.isPending}>{t('security.change')}</SubmitButton>
-      </Form>
-    </section>
+    <Stack gap="lg">
+      <Stack component="section" gap="md">
+        <Title order={2} size="h3">
+          {t('security.title')}
+        </Title>
+
+        <Box
+          component="form"
+          noValidate
+          aria-label={t('security.title')}
+          maw={480}
+          onSubmit={form.onSubmit((values) => void handleSubmit(values))}
+        >
+          <Stack gap="md">
+            <PasswordInput
+              label={t('security.old')}
+              aria-label={t('security.old')}
+              autoComplete="current-password"
+              withAsterisk
+              key={form.key('oldPassword')}
+              {...form.getInputProps('oldPassword')}
+            />
+
+            <PasswordInput
+              label={t('security.new')}
+              description={t('security.hint')}
+              aria-label={t('security.new')}
+              autoComplete="new-password"
+              withAsterisk
+              key={form.key('password')}
+              {...form.getInputProps('password')}
+            />
+
+            <PasswordInput
+              label={t('security.confirm')}
+              aria-label={t('security.confirm')}
+              autoComplete="new-password"
+              withAsterisk
+              key={form.key('confirmation')}
+              {...form.getInputProps('confirmation')}
+            />
+
+            <Button
+              type="submit"
+              color="brand"
+              w="fit-content"
+              loading={mutation.isPending}
+            >
+              {t('security.change')}
+            </Button>
+          </Stack>
+        </Box>
+      </Stack>
+
+      <Divider />
+
+      <EmailVerificationSection />
+
+      <Divider />
+
+      <AccountDeletionSection />
+    </Stack>
   )
 }

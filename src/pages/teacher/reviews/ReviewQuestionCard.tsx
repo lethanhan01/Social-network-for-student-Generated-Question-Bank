@@ -1,9 +1,22 @@
-import { AlertTriangle, Check, Pencil, X } from 'lucide-react'
+import { IconAlertTriangle, IconCheck, IconPencil, IconRefresh, IconX } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card, Image } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Checkbox } from '@/components/ui/forms'
-import { cn } from '@/utils/cn'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Divider,
+  Group,
+  Image,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@mantine/core'
+import interactions from '@/styles/interactions.module.css'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import type { DuplicateWarning } from '@/types'
 import type { LiveSessionQuestionReviewDto } from '@/types/review.types'
 
@@ -14,10 +27,14 @@ interface ReviewQuestionCardProps {
   selected: boolean
   isResolved: boolean
   approving: boolean
+  retryingDuplicate?: boolean
+  hasRetriedDuplicate?: boolean
   onToggleSelect: (id: number, checked: boolean) => void
   onEdit: (question: LiveSessionQuestionReviewDto) => void
   onApprove: (id: number) => void
   onReject: (id: number) => void
+  onRetryDuplicate?: (id: number) => void
+  onInspectDuplicates?: (question: LiveSessionQuestionReviewDto) => void
 }
 
 function statusTone(status?: string): 'success' | 'danger' | 'warning' | 'neutral' {
@@ -34,6 +51,222 @@ function resolveStatusKey(status?: string): ReviewStatusKey {
   return 'UNKNOWN'
 }
 
+function DuplicateWarningsAlert({
+  warnings,
+  isPending,
+  question,
+  onInspectDuplicates,
+}: Readonly<{
+  warnings: DuplicateWarning[]
+  isPending: boolean
+  question: LiveSessionQuestionReviewDto
+  onInspectDuplicates?: (question: LiveSessionQuestionReviewDto) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (warnings.length === 0) {
+    return null
+  }
+
+  return (
+    <Alert
+      variant="light"
+      color="warning"
+      role="note"
+      icon={<IconAlertTriangle size={16} stroke={1.5} aria-hidden="true" />}
+    >
+      <Stack gap="xs">
+        {warnings.map((warning, wIdx) => (
+          <Stack key={`${warning.similar_question_id ?? wIdx}-${warning.tier ?? ''}`} gap={2}>
+            <Text size="xs" fw={600}>
+              {t('teacher.reviews.duplicateTitle', {
+                score: Math.round((warning.similarity_score ?? 0) * 100),
+                tier: warning.tier ?? 'MATCH',
+              })}
+              {warning.similar_question_id != null
+                ? ` · ${t('teacher.reviews.duplicateSimilarId', { id: warning.similar_question_id })}`
+                : ''}
+            </Text>
+            {warning.matched_snipet ? <Text size="xs">{warning.matched_snipet}</Text> : null}
+          </Stack>
+        ))}
+        {isPending && onInspectDuplicates ? (
+          <Button
+            type="button"
+            variant="light"
+            color="warning"
+            size="sm"
+            w="fit-content"
+            leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
+            onClick={() => onInspectDuplicates(question)}
+          >
+            {t('teacher.reviews.duplicates.inspectButton')}
+          </Button>
+        ) : null}
+      </Stack>
+    </Alert>
+  )
+}
+
+function ReviewOptionCard({
+  option,
+  correctAnswer,
+}: Readonly<{
+  option: NonNullable<LiveSessionQuestionReviewDto['options']>[number]
+  correctAnswer?: string
+}>) {
+  const isCorrect = Boolean(option.is_correct) || option.key === correctAnswer
+
+  return (
+    <Paper
+      withBorder
+      p="sm"
+      className={interactions.optionCard}
+      mod={{ selected: isCorrect }}
+      data-correct={isCorrect ? 'true' : undefined}
+    >
+      <Text size="sm" fw={isCorrect ? 500 : 400} c={isCorrect ? undefined : 'dimmed'}>
+        <Text component="span" fw={700} c={isCorrect ? 'brand' : undefined}>
+          {option.key}.
+        </Text>{' '}
+        {option.text}
+      </Text>
+    </Paper>
+  )
+}
+
+function ReviewAnswerSummary({
+  correctAnswer,
+  explanation,
+}: Readonly<{
+  correctAnswer?: string
+  explanation?: string
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (!correctAnswer && !explanation) {
+    return null
+  }
+
+  return (
+    <Paper component="section" withBorder p="sm" className={surfaces.subtleSurface}>
+      <Stack gap={4}>
+        {correctAnswer ? (
+          <Group gap={4} wrap="wrap">
+            <Text size="xs" c="dimmed">
+              {t('teacher.reviews.correctAnswerLabel')}
+            </Text>
+            <Text size="xs" fw={700} c="brand">
+              {correctAnswer}
+            </Text>
+          </Group>
+        ) : null}
+        {explanation ? (
+          <Text size="xs" c="dimmed">
+            {t('teacher.reviews.explanationLabel')} {explanation}
+          </Text>
+        ) : null}
+      </Stack>
+    </Paper>
+  )
+}
+
+function ReviewQuestionActions({
+  qId,
+  question,
+  approving,
+  retryingDuplicate,
+  showInspectAfterRetry,
+  onEdit,
+  onApprove,
+  onReject,
+  onRetryDuplicate,
+  onInspectDuplicates,
+}: Readonly<{
+  qId: number
+  question: LiveSessionQuestionReviewDto
+  approving: boolean
+  retryingDuplicate: boolean
+  showInspectAfterRetry: boolean
+  onEdit: (question: LiveSessionQuestionReviewDto) => void
+  onApprove: (id: number) => void
+  onReject: (id: number) => void
+  onRetryDuplicate?: (id: number) => void
+  onInspectDuplicates?: (question: LiveSessionQuestionReviewDto) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <>
+      <Divider />
+      <Group component="footer" justify="space-between" gap="xs" wrap="wrap">
+        <Group gap="xs" wrap="wrap">
+          <Button
+            type="button"
+            variant="outline"
+            color="neutral"
+            size="sm"
+            mih={44}
+            leftSection={<IconPencil size={15} stroke={1.5} aria-hidden="true" />}
+            onClick={() => onEdit(question)}
+          >
+            {t('teacher.reviews.editButton')}
+          </Button>
+          <Button
+            type="button"
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            mih={44}
+            leftSection={<IconRefresh size={15} stroke={1.5} aria-hidden="true" />}
+            loading={retryingDuplicate}
+            onClick={() => onRetryDuplicate?.(qId)}
+          >
+            {t('teacher.reviews.duplicates.retryButton')}
+          </Button>
+          {showInspectAfterRetry && onInspectDuplicates ? (
+            <Button
+              type="button"
+              variant="light"
+              color="warning"
+              size="sm"
+              mih={44}
+              leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
+              onClick={() => onInspectDuplicates(question)}
+            >
+              {t('teacher.reviews.duplicates.inspectButton')}
+            </Button>
+          ) : null}
+        </Group>
+        <Group gap="xs" wrap="wrap">
+          <Button
+            type="button"
+            variant="light"
+            color="danger"
+            size="sm"
+            mih={44}
+            leftSection={<IconX size={16} stroke={1.5} aria-hidden="true" />}
+            onClick={() => onReject(qId)}
+          >
+            {t('teacher.reviews.rejectButton')}
+          </Button>
+          <Button
+            type="button"
+            color="brand"
+            size="sm"
+            mih={44}
+            leftSection={<IconCheck size={16} stroke={1.5} aria-hidden="true" />}
+            loading={approving}
+            onClick={() => onApprove(qId)}
+          >
+            {t('teacher.reviews.approveButton')}
+          </Button>
+        </Group>
+      </Group>
+    </>
+  )
+}
+
 export function ReviewQuestionCard({
   question,
   index,
@@ -41,10 +274,14 @@ export function ReviewQuestionCard({
   selected,
   isResolved,
   approving,
+  retryingDuplicate = false,
+  hasRetriedDuplicate = false,
   onToggleSelect,
   onEdit,
   onApprove,
   onReject,
+  onRetryDuplicate,
+  onInspectDuplicates,
 }: Readonly<ReviewQuestionCardProps>) {
   const { t } = useTranslation('academic')
   const qId = question.question_id
@@ -54,142 +291,90 @@ export function ReviewQuestionCard({
   const statusKey = resolveStatusKey(question.status)
 
   return (
-    <Card as="article" className="p-5 rounded-2xl bg-surface-card border border-line-subtle shadow-card space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <section className="flex items-center gap-2">
-          {isPending ? (
-            <Checkbox
-              checked={selected}
-              aria-label={t('teacher.reviews.selectQuestionAria', { index: index + 1 })}
-              onCheckedChange={(checked) => onToggleSelect(qId, checked)}
-            />
-          ) : null}
-          <Badge tone="accent" emphasis="subtle" size="sm">
-            {t('teacher.reviews.questionIndex', { index: index + 1 })}
-          </Badge>
-          {question.difficulty ? (
-            <Badge tone="neutral" emphasis="outline" size="sm">
-              {t(`teacher.exams.difficulty.${question.difficulty}`, { defaultValue: question.difficulty })}
-            </Badge>
-          ) : null}
-        </section>
-
-        <Badge tone={statusTone(question.status)} emphasis="subtle" size="sm">
-          {t(`status.${statusKey}`)}
-        </Badge>
-      </header>
-
-      {warnings.length > 0 ? (
-        <aside
-          role="note"
-          className="p-3 rounded-xl bg-status-warning-bg border border-line-subtle text-status-warning-fg space-y-1.5"
-        >
-          {warnings.map((warning, wIdx) => (
-            <section key={`${warning.similar_question_id ?? wIdx}-${warning.tier ?? ''}`} className="space-y-0.5 text-xs">
-              <p className="font-semibold flex items-center gap-1.5">
-                <AlertTriangle size={14} className="shrink-0" />
-                <strong>
-                  {t('teacher.reviews.duplicateTitle', {
-                    score: Math.round((warning.similarity_score ?? 0) * 100),
-                    tier: warning.tier ?? 'MATCH',
-                  })}
-                </strong>
-                {warning.similar_question_id != null
-                  ? ` · ${t('teacher.reviews.duplicateSimilarId', { id: warning.similar_question_id })}`
-                  : ''}
-              </p>
-              {warning.matched_snipet ? <p className="opacity-90">{warning.matched_snipet}</p> : null}
-            </section>
-          ))}
-        </aside>
-      ) : null}
-
-      <p className="text-base font-semibold text-fg-primary whitespace-pre-wrap">{question.content}</p>
-
-      {images.length > 0 ? (
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {images.map((url, imgIdx) => (
-            <li key={url}>
-              <Image
-                src={url}
-                alt={t('practice.imageAlt', { index: index + 1 + imgIdx })}
-                fit="contain"
-                radius="lg"
-                containerClassName="max-h-60 w-full border border-line-subtle bg-surface-base"
+    <Card component="article" withBorder padding="lg">
+      <Stack gap="md">
+        <Group component="header" justify="space-between" gap="xs" wrap="wrap">
+          <Group gap="xs" wrap="wrap">
+            {isPending ? (
+              <Checkbox
+                checked={selected}
+                aria-label={t('teacher.reviews.selectQuestionAria', { index: index + 1 })}
+                onChange={(event) => onToggleSelect(qId, event.currentTarget.checked)}
               />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+            ) : null}
+            <Badge variant="light" color="brand" size="sm" className={typography.tabularNums}>
+              {t('teacher.reviews.questionIndex', { index: index + 1 })}
+            </Badge>
+            {question.difficulty ? (
+              <Badge variant="outline" color="neutral" size="sm">
+                {t(`teacher.exams.difficulty.${question.difficulty}`, {
+                  defaultValue: question.difficulty,
+                })}
+              </Badge>
+            ) : null}
+          </Group>
 
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-        {options.map((opt) => {
-          const isCorrect = Boolean(opt.is_correct) || opt.key === question.correct_answer
-          return (
-            <li
+          <Badge variant="light" color={statusTone(question.status)} size="sm">
+            {t(`status.${statusKey}`)}
+          </Badge>
+        </Group>
+
+        <DuplicateWarningsAlert
+          warnings={warnings}
+          isPending={isPending}
+          question={question}
+          onInspectDuplicates={onInspectDuplicates}
+        />
+
+        <Text size="md" fw={600} className={typography.preWrap}>
+          {question.content}
+        </Text>
+
+        {images.length > 0 ? (
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+            {images.map((url, imgIdx) => (
+              <Paper key={url} withBorder p="xs" className={surfaces.subtleSurface}>
+                <Image
+                  src={url}
+                  alt={t('practice.imageAlt', { index: index + 1 + imgIdx })}
+                  fit="contain"
+                  mah={240}
+                />
+              </Paper>
+            ))}
+          </SimpleGrid>
+        ) : null}
+
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+          {options.map((opt) => (
+            <ReviewOptionCard
               key={opt.key}
-              className={cn(
-                'p-2.5 rounded-xl border',
-                isCorrect
-                  ? 'bg-action-accent-soft border-action-accent text-fg-primary font-medium'
-                  : 'bg-surface-base border-line-subtle text-fg-muted'
-              )}
-            >
-              <strong>{opt.key}.</strong> {opt.text}
-            </li>
-          )
-        })}
-      </ul>
+              option={opt}
+              correctAnswer={question.correct_answer}
+            />
+          ))}
+        </SimpleGrid>
 
-      <section className="p-3 rounded-xl bg-surface-base border border-line-subtle text-xs text-fg-muted space-y-1">
-        {question.correct_answer ? (
-          <p>
-            {t('teacher.reviews.correctAnswerLabel')}{' '}
-            <strong className="text-action-accent font-bold">{question.correct_answer}</strong>
-          </p>
-        ) : null}
-        {question.explanation ? (
-          <p>
-            {t('teacher.reviews.explanationLabel')} {question.explanation}
-          </p>
-        ) : null}
-      </section>
+        <ReviewAnswerSummary
+          correctAnswer={question.correct_answer}
+          explanation={question.explanation}
+        />
 
-      {isPending ? (
-        <footer className="pt-3 border-t border-line-subtle flex flex-wrap items-center justify-between gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 text-xs gap-1.5"
-            leftIcon={<Pencil size={15} />}
-            onClick={() => onEdit(question)}
-          >
-            {t('teacher.reviews.editButton')}
-          </Button>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Approve and reject action button group] */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="danger"
-              size="sm"
-              className="min-h-11 text-xs gap-1.5"
-              leftIcon={<X size={16} />}
-              onClick={() => onReject(qId)}
-            >
-              {t('teacher.reviews.rejectButton')}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              className="min-h-11 text-xs gap-1.5"
-              leftIcon={<Check size={16} />}
-              loading={approving}
-              onClick={() => onApprove(qId)}
-            >
-              {t('teacher.reviews.approveButton')}
-            </Button>
-          </div>
-        </footer>
-      ) : null}
+        {isPending ? (
+          <ReviewQuestionActions
+            qId={qId}
+            question={question}
+            approving={approving}
+            retryingDuplicate={retryingDuplicate}
+            showInspectAfterRetry={warnings.length === 0 && hasRetriedDuplicate}
+            onEdit={onEdit}
+            onApprove={onApprove}
+            onReject={onReject}
+            onRetryDuplicate={onRetryDuplicate}
+            onInspectDuplicates={onInspectDuplicates}
+          />
+        ) : null}
+      </Stack>
     </Card>
   )
 }

@@ -1,10 +1,24 @@
-import { useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, SubmitButton } from '@/components/ui/actions'
-import { EmptyState } from '@/components/ui/feedback'
-import { Form, FormField, NumberInput, Select, type SelectOption } from '@/components/ui/forms'
-import { PageSkeleton } from '@/components/ui/layout'
-import { Modal } from '@/components/ui/overlay'
+import {
+  Box,
+  Button,
+  Group,
+  Modal,
+  NumberInput,
+  Paper,
+  Select,
+  Skeleton,
+  Stack,
+  Text,
+} from '@mantine/core'
+
+export interface PredictionSelectOption {
+  value: string
+  label: string
+  description?: string
+  disabled?: boolean
+}
 
 export interface NumberPredictionModalProps {
   open: boolean
@@ -17,7 +31,7 @@ export interface NumberPredictionModalProps {
   targetRequiredMessage: string
   valueLabel: string
   valueInvalidMessage: string
-  options: SelectOption[]
+  options: PredictionSelectOption[]
   optionsLoading?: boolean
   emptyMessage: string
   submitting?: boolean
@@ -52,6 +66,18 @@ export function NumberPredictionModal({
   const [value, setValue] = useState<number | ''>('')
   const [errors, setErrors] = useState<FieldErrors>({})
 
+  const selectData = useMemo(
+    () =>
+      options.map((item) => ({
+        value: item.value,
+        label: item.label,
+        disabled: item.disabled,
+      })),
+    [options]
+  )
+
+  const optionByValue = useMemo(() => new Map(options.map((item) => [item.value, item])), [options])
+
   function handleClose() {
     setTargetId('')
     setValue('')
@@ -59,10 +85,13 @@ export function NumberPredictionModal({
     onClose()
   }
 
-  function handleSubmit() {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
     const nextErrors: FieldErrors = {}
     if (!targetId) nextErrors.target = targetRequiredMessage
-    if (value === '' || !Number.isInteger(value) || value < 0) nextErrors.value = valueInvalidMessage
+    if (value === '' || !Number.isInteger(value) || value < 0) {
+      nextErrors.value = valueInvalidMessage
+    }
     if (nextErrors.target || nextErrors.value) {
       setErrors(nextErrors)
       return
@@ -70,64 +99,108 @@ export function NumberPredictionModal({
     onSubmit(Number(targetId), Number(value), handleClose)
   }
 
+  const actions = (
+    <Group justify="flex-end" gap="sm" pt="xs">
+      <Button variant="default" onClick={handleClose} disabled={submitting}>
+        {t('minigames.cancel')}
+      </Button>
+      <Button
+        type="submit"
+        form={formId}
+        color="brand"
+        loading={submitting}
+        disabled={optionsLoading || options.length === 0}
+      >
+        {t('minigames.submit')}
+      </Button>
+    </Group>
+  )
+
   function renderBody() {
     if (optionsLoading) {
-      return <PageSkeleton rows={2} />
+      return (
+        <Stack gap="md">
+          <Stack gap="sm">
+            <Skeleton height={36} radius="sm" />
+            <Skeleton height={36} radius="sm" />
+          </Stack>
+          {actions}
+        </Stack>
+      )
     }
     if (options.length === 0) {
-      return <EmptyState size="sm" title={emptyMessage} />
+      return (
+        <Stack gap="md">
+          <Paper withBorder p="lg">
+            <Text size="sm" c="dimmed" ta="center">
+              {emptyMessage}
+            </Text>
+          </Paper>
+          {actions}
+        </Stack>
+      )
     }
     return (
-      <Form id={formId} onSubmit={handleSubmit} noValidate aria-label={title} className="space-y-4">
-        <FormField label={targetLabel} error={errors.target} required>
-          {/* rogym-convention-exempt: FORMS_LABEL_ASSOC [Select nhận nhãn qua FormField context và prop ariaLabel] */}
+      <Box component="form" id={formId} onSubmit={handleSubmit} noValidate aria-label={title}>
+        <Stack gap="md">
           <Select
-            options={options}
-            value={targetId}
+            label={targetLabel}
             placeholder={targetPlaceholder}
-            ariaLabel={targetLabel}
-            clearable={false}
-            onValueChange={(next: string) => {
-              setTargetId(next)
+            withAsterisk
+            allowDeselect={false}
+            data={selectData}
+            value={targetId || null}
+            error={errors.target}
+            onChange={(next) => {
+              setTargetId(next ?? '')
               if (errors.target) setErrors((prev) => ({ ...prev, target: undefined }))
             }}
+            renderOption={({ option }) => {
+              const meta = optionByValue.get(option.value)
+              return (
+                <Stack gap={2}>
+                  <Text size="sm">{option.label}</Text>
+                  {meta?.description ? (
+                    <Text size="xs" c="dimmed">
+                      {meta.description}
+                    </Text>
+                  ) : null}
+                </Stack>
+              )
+            }}
           />
-        </FormField>
-        <FormField label={valueLabel} error={errors.value} required>
           <NumberInput
-            aria-label={valueLabel}
+            label={valueLabel}
+            withAsterisk
             min={0}
             step={1}
+            allowDecimal={false}
             value={value}
+            error={errors.value}
             onChange={(next) => {
-              setValue(Number.isNaN(next) ? '' : next)
+              if (next === '') {
+                setValue('')
+              } else {
+                const parsed = typeof next === 'number' ? next : Number(next)
+                setValue(Number.isNaN(parsed) ? '' : parsed)
+              }
               if (errors.value) setErrors((prev) => ({ ...prev, value: undefined }))
             }}
           />
-        </FormField>
-      </Form>
+          {actions}
+        </Stack>
+      </Box>
     )
   }
 
   return (
-    <Modal
-      open={open}
-      onClose={handleClose}
-      title={title}
-      description={description}
-      size="md"
-      footer={
-        <>
-          <Button variant="outline" onClick={handleClose} disabled={submitting}>
-            {t('minigames.cancel')}
-          </Button>
-          <SubmitButton form={formId} loading={submitting} disabled={optionsLoading || options.length === 0}>
-            {t('minigames.submit')}
-          </SubmitButton>
-        </>
-      }
-    >
-      {renderBody()}
+    <Modal opened={open} onClose={handleClose} title={title} size="md" centered>
+      <Stack gap="md">
+        <Text size="sm" c="dimmed">
+          {description}
+        </Text>
+        {renderBody()}
+      </Stack>
     </Modal>
   )
 }

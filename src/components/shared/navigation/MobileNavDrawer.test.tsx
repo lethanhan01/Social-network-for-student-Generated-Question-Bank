@@ -1,6 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, userEvent } from '@test-utils'
 import { useAuthStore } from '@/stores/authStore'
 import { MobileNavDrawer } from './MobileNavDrawer'
 
@@ -13,39 +12,34 @@ describe('MobileNavDrawer', () => {
       hasHydrated: true,
     })
   })
-  it('renders drawer content when open and handles close trigger', () => {
+
+  it('renders drawer content when open and handles close trigger', async () => {
+    const user = userEvent.setup()
     const onClose = vi.fn()
     const { rerender } = render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <MobileNavDrawer isOpen={false} onClose={onClose} />
-      </MemoryRouter>
+      <MobileNavDrawer isOpen={false} onClose={onClose} />,
+      { initialEntries: ['/feed'] }
     )
 
     expect(screen.queryByRole('img', { name: 'SQB HUST' })).not.toBeInTheDocument()
 
-    rerender(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <MobileNavDrawer isOpen={true} onClose={onClose} />
-      </MemoryRouter>
-    )
+    rerender(<MobileNavDrawer isOpen={true} onClose={onClose} />)
 
-    expect(screen.getByRole('img', { name: 'SQB HUST' })).toBeInTheDocument()
-    expect(screen.queryByText('Question Bank')).not.toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'SQB HUST' })).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 
-    const closeBtn = screen.getByRole('button', { name: /đóng/i })
-    fireEvent.click(closeBtn)
+    await user.click(screen.getByRole('button', { name: /đóng/i }))
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('renders primary modules and secondary shortcuts inside drawer when open', () => {
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <MobileNavDrawer isOpen={true} onClose={vi.fn()} />
-      </MemoryRouter>
-    )
+  it('renders primary modules and secondary shortcuts inside drawer when open', async () => {
+    render(<MobileNavDrawer isOpen={true} onClose={vi.fn()} />, {
+      initialEntries: ['/feed'],
+    })
 
-    expect(screen.getByRole('link', { name: /mạng xã hội học tập/i })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: /mạng xã hội học tập/i })
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /tổng quan học tập/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /luyện đề thi/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /cài đặt hệ thống/i })).toBeInTheDocument()

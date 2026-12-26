@@ -30,7 +30,7 @@ describe('useLanguageSwitch Hook (useLanguageSwitch.ts)', () => {
     expect(i18n.hasResourceBundle('ja', 'common')).toBe(true)
   })
 
-  it('preloads feature namespaces on demand and excludes legacy RoGym namespaces', async () => {
+  it('preloads feature namespaces on demand and excludes legacy namespaces', async () => {
     await preloadNamespaces(['academic'])
     expect(i18n.hasResourceBundle('vi', 'academic')).toBe(true)
     const initialResources = (i18n.options.resources?.vi ?? {}) as Record<string, unknown>

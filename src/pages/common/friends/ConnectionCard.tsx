@@ -1,12 +1,38 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { MessageSquare, UserMinus, Check, X, Unlock, UserRoundMinus } from 'lucide-react'
-import { Card } from '@/components/ui/data-display/Card'
-import { Avatar } from '@/components/ui/data-display/Avatar'
-import { Badge } from '@/components/ui/data-display/Badge'
-import { Button, ButtonLink } from '@/components/ui/actions/Button'
-import type { ConnectionEntry, ConnectionTab } from '@/hooks/queries/useSocialListsQuery'
+import {
+  ActionIcon,
+  Anchor,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Divider,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@mantine/core'
+import {
+  IconCheck,
+  IconLockOpen,
+  IconMessage,
+  IconUserMinus,
+  IconUserOff,
+  IconX,
+} from '@tabler/icons-react'
+import type { ConnectionEntry, ConnectionTab } from '@/queries/useSocialListsQuery'
+import interactions from '@/styles/interactions.module.css'
 
-export type ConnectionAction = 'accept' | 'decline' | 'unfriend' | 'unblock' | 'unfollow'
+export type ConnectionAction =
+  | 'accept'
+  | 'decline'
+  | 'cancelSent'
+  | 'unfriend'
+  | 'unblock'
+  | 'unfollow'
+
 export function ConnectionCard({
   entry,
   tab,
@@ -21,114 +47,164 @@ export function ConnectionCard({
   const { t } = useTranslation()
   const person = entry.requester ?? entry.receiver ?? entry
   if (!person.user_id) return null
+
   return (
-    <Card as="article" padding="none" className="social-card flex flex-col gap-2 border-line-subtle p-3">
-      <header className="flex items-center gap-3">
-        <Avatar
-          src={person.avatar_url || undefined}
-          name={person.full_name ?? t('social.member')}
-          size="md"
-          tone={tab === 'BLOCKED' ? 'neutral' : 'accent'}
-        />
-        <hgroup className="min-w-0 flex-1 space-y-1">
-          <ButtonLink
-            to={`/profile/${person.user_id}`}
-            variant="link"
-            tone="neutral"
-            truncate
-            className="max-w-full min-h-11 justify-start text-sm font-bold text-fg-primary"
-            viewTransition
-          >
-            {person.full_name ?? t('social.member')}
-          </ButtonLink>
-          <p className="text-xs text-fg-muted">
-            {entry.mutual_friends_count
-              ? t('social.mutualFriends', { count: entry.mutual_friends_count })
-              : t(`social.connectionStatus.${tab}`)}
-          </p>
-        </hgroup>
-      </header>
-      <footer className="mt-auto flex flex-wrap items-center gap-2 pt-2 border-t border-line-subtle">
-        {tab === 'RECEIVED' ? (
-          <>
-            <Button disabled={busy} size="sm" className="flex-1 min-h-11 text-xs" leftIcon={<Check size={14} />} onClick={() => onAction('accept', person.user_id!)}>
-              {t('profile.accept_friend_request')}
-            </Button>
-            <Button
-              disabled={busy}
-              variant="outline"
+    <Card
+      component="article"
+      withBorder
+      padding="md"
+      className={interactions.interactiveCard}
+    >
+      <Stack gap="sm" h="100%" justify="space-between">
+        <Group component="header" gap="sm" wrap="nowrap" align="center">
+          <Avatar
+            src={person.avatar_url || undefined}
+            name={person.full_name ?? t('social.member')}
+            size="md"
+            color={tab === 'BLOCKED' ? 'neutral' : 'brand'}
+          />
+          <Stack gap={2} flex={1} miw={0}>
+            <Anchor
+              component={Link}
+              to={`/profile/${person.user_id}`}
+              viewTransition
+              fw={700}
               size="sm"
-              className="flex-1 min-h-11 text-xs"
-              leftIcon={<X size={14} />}
-              onClick={() => onAction('decline', person.user_id!)}
+              truncate
             >
-              {t('profile.decline_friend_request')}
-            </Button>
-          </>
-        ) : tab === 'BLOCKED' ? (
-          <Button
-            disabled={busy}
-            variant="outline"
-            size="sm"
-            className="min-h-11 text-xs"
-            leftIcon={<Unlock size={14} />}
-            onClick={() => onAction('unblock', person.user_id!)}
-          >
-            {t('profile.unblock_user')}
-          </Button>
-        ) : tab === 'SENT' ? (
-          <Badge tone="neutral" size="sm">{t('social.pendingConnection')}</Badge>
-        ) : (
-          <ButtonLink to={`/messages?userId=${person.user_id}`} variant="secondary" size="sm" className="flex-1 min-h-11 text-xs" leftIcon={<MessageSquare size={14} />}>
-            {t('profile.message_integration')}
-          </ButtonLink>
-        )}
-        {tab === 'FRIENDS' ? (
-          <Button
-            variant="ghost"
-            disabled={busy}
-            size="sm"
-            aria-label={t('social.unfriend')}
-            className="min-h-11 min-w-11 p-0 text-status-danger-fg hover:bg-status-danger-bg"
-            onClick={() => onAction('unfriend', person.user_id!)}
-          >
-            <UserMinus size={16} />
-          </Button>
-        ) : null}
-        {tab === 'FOLLOWING' ? (
-          <Button
-            variant="ghost"
-            disabled={busy}
-            size="sm"
-            className="min-h-11 text-xs"
-            leftIcon={<UserRoundMinus size={16} />}
-            onClick={() => onAction('unfollow', person.user_id!)}
-          >
-            {t('social.unfollow')}
-          </Button>
-        ) : null}
-      </footer>
+              {person.full_name ?? t('social.member')}
+            </Anchor>
+            <Text size="xs" c="dimmed" truncate>
+              {entry.mutual_friends_count
+                ? t('social.mutualFriends', { count: entry.mutual_friends_count })
+                : t(`social.connectionStatus.${tab}`)}
+            </Text>
+          </Stack>
+        </Group>
+
+        <Stack gap="xs">
+          <Divider />
+          <Group component="footer" gap="xs" wrap="wrap" align="center">
+            {tab === 'RECEIVED' ? (
+              <>
+                <Button
+                  disabled={busy}
+                  size="sm"
+                  color="brand"
+                  flex={1}
+                  leftSection={<IconCheck size={14} />}
+                  onClick={() => onAction('accept', person.user_id!)}
+                >
+                  {t('profile.accept_friend_request')}
+                </Button>
+                <Button
+                  disabled={busy}
+                  variant="default"
+                  size="sm"
+                  flex={1}
+                  leftSection={<IconX size={14} />}
+                  onClick={() => onAction('decline', person.user_id!)}
+                >
+                  {t('profile.decline_friend_request')}
+                </Button>
+              </>
+            ) : tab === 'BLOCKED' ? (
+              <Button
+                disabled={busy}
+                variant="default"
+                size="sm"
+                leftSection={<IconLockOpen size={14} />}
+                onClick={() => onAction('unblock', person.user_id!)}
+              >
+                {t('profile.unblock_user')}
+              </Button>
+            ) : tab === 'SENT' ? (
+              <Group gap="xs" justify="space-between" flex={1} wrap="wrap">
+                <Badge color="neutral" variant="light" size="sm">
+                  {t('social.pendingConnection')}
+                </Badge>
+                <Button
+                  disabled={busy}
+                  variant="light"
+                  color="danger"
+                  size="sm"
+                  leftSection={<IconX size={14} />}
+                  onClick={() => onAction('cancelSent', person.user_id!)}
+                >
+                  {t('profile.cancelSentRequest')}
+                </Button>
+              </Group>
+            ) : (
+              <Button
+                component={Link}
+                to={`/messages?userId=${person.user_id}`}
+                variant="light"
+                color="brand"
+                size="sm"
+                flex={1}
+                leftSection={<IconMessage size={14} />}
+              >
+                {t('profile.message_integration')}
+              </Button>
+            )}
+            {tab === 'FRIENDS' ? (
+              <ActionIcon
+                variant="subtle"
+                color="danger"
+                disabled={busy}
+                size="lg"
+                aria-label={t('social.unfriend')}
+                onClick={() => onAction('unfriend', person.user_id!)}
+              >
+                <IconUserMinus size={16} />
+              </ActionIcon>
+            ) : null}
+            {tab === 'FOLLOWING' ? (
+              <Button
+                variant="subtle"
+                color="neutral"
+                disabled={busy}
+                size="sm"
+                leftSection={<IconUserOff size={16} />}
+                onClick={() => onAction('unfollow', person.user_id!)}
+              >
+                {t('social.unfollow')}
+              </Button>
+            ) : null}
+          </Group>
+        </Stack>
+      </Stack>
     </Card>
   )
 }
 
-export function ConnectionGrid({ entries, tab, busy, onAction }: Readonly<{
+export function ConnectionGrid({
+  entries,
+  tab,
+  busy,
+  onAction,
+}: Readonly<{
   entries: ConnectionEntry[]
   tab: ConnectionTab
   busy: boolean
   onAction: (action: ConnectionAction, id: number) => void
 }>) {
   return (
-    <section className={`grid gap-3 sm:grid-cols-2 ${tab === 'FRIENDS' ? 'lg:grid-cols-3' : ''}`}>
-      {entries.map((entry) => (
-        <ConnectionCard
-          key={entry.user_id ?? entry.requester?.user_id ?? entry.receiver?.user_id}
-          entry={entry}
-          tab={tab}
-          busy={busy}
-          onAction={onAction}
-        />
-      ))}
-    </section>
+    <Box component="section">
+      <SimpleGrid
+        cols={tab === 'FRIENDS' ? { base: 1, sm: 2, lg: 3 } : { base: 1, sm: 2 }}
+        spacing="sm"
+      >
+        {entries.map((entry) => (
+          <ConnectionCard
+            key={entry.user_id ?? entry.requester?.user_id ?? entry.receiver?.user_id}
+            entry={entry}
+            tab={tab}
+            busy={busy}
+            onAction={onAction}
+          />
+        ))}
+      </SimpleGrid>
+    </Box>
   )
 }

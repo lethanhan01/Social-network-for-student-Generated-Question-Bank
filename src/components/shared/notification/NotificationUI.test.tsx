@@ -1,34 +1,37 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { Check } from 'lucide-react'
+import { Button, Title } from '@mantine/core'
+import { IconCheck } from '@tabler/icons-react'
 import { describe, expect, it, vi } from 'vitest'
-import { NotificationAlert, NotificationPanel, NotificationToast } from './NotificationUI'
+import { render, screen, userEvent } from '@test-utils'
+import {
+  NotificationAlert,
+  NotificationPanel,
+  NotificationToast,
+} from './NotificationUI'
 
 describe('NotificationUI', () => {
-  it('renders a success toast with optional icon, action, and close control', () => {
+  it('renders a success toast with optional icon, action, and close control', async () => {
+    const user = userEvent.setup()
     const onClose = vi.fn()
 
     render(
       <NotificationToast
         tone="success"
         message="Payment complete"
-        icon={<Check data-testid="toast-icon" />}
-        action={<button type="button">View</button>}
+        icon={<IconCheck data-testid="toast-icon" size={16} />}
+        action={<Button size="xs">View</Button>}
         onClose={onClose}
       />
     )
 
-    const toast = screen.getByRole('status')
-    expect(toast).toHaveClass('rogym-notification-toast')
-    expect(toast).toHaveAttribute('data-tone', 'success')
+    const toastEl = screen.getByRole('status')
+    expect(toastEl).toHaveAttribute('data-tone', 'success')
     expect(screen.getByText('Payment complete')).toBeVisible()
     expect(screen.getByTestId('toast-icon')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'View' })).toBeVisible()
-    expect(screen.getByText('Payment complete')).toHaveClass('rogym-notification-toast__message')
-    expect(screen.getByRole('button', { name: 'View' }).parentElement).toHaveClass(
-      'rogym-notification-toast__action'
-    )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close notification' }))
+    const closeBtn = toastEl.querySelector('button.mantine-Notification-closeButton')
+    expect(closeBtn).toBeInTheDocument()
+    await user.click(closeBtn as Element)
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
@@ -36,7 +39,6 @@ describe('NotificationUI', () => {
     render(<NotificationAlert tone="danger" title="Failed" message="Try again" />)
 
     const alert = screen.getByRole('alert')
-    expect(alert).toHaveClass('rogym-notification-alert')
     expect(alert).toHaveAttribute('data-tone', 'danger')
     expect(screen.getByText('Failed')).toBeVisible()
     expect(screen.getByText('Try again')).toBeVisible()
@@ -45,12 +47,14 @@ describe('NotificationUI', () => {
   it('renders a labelled notification panel surface', () => {
     render(
       <NotificationPanel titleId="panel-title">
-        <h2 id="panel-title">Notifications</h2>
+        <Title order={2} id="panel-title">
+          Notifications
+        </Title>
       </NotificationPanel>
     )
 
-    expect(screen.getByRole('region', { name: 'Notifications' })).toHaveClass(
-      'rogym-notification-panel'
-    )
+    expect(
+      screen.getByRole('region', { name: 'Notifications' })
+    ).toBeInTheDocument()
   })
 })

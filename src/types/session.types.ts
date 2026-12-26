@@ -5,5 +5,7 @@ export type {
   UpdateSubmissionSessionRequest,
   ProposeSessionRequest,
   ProposeSessionResponse,
-  SubmissionSessionSummaryDto
+  SubmissionSessionSummaryDto,
+  PracticeSetDto,
+  PracticeCatalogResponse
 } from './api.generated'

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Image } from '@/components/ui/data-display/Image'
-import { Button, ButtonAnchor } from '@/components/ui/actions/Button'
-import { Modal } from '@/components/ui/overlay/Modal'
+import { Box, Button, Group, Image, Modal, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core'
+import surfaces from '@/styles/surfaces.module.css'
+import classes from './social.module.css'
 import type { MediaItem } from '@/types'
 
 export function PostMediaGrid({ media }: Readonly<{ media?: MediaItem[] | null }>) {
@@ -10,89 +10,96 @@ export function PostMediaGrid({ media }: Readonly<{ media?: MediaItem[] | null }
   const [selected, setSelected] = useState<number>()
   const items = (media ?? []).filter((item) => item.url && /^https?:\/\//i.test(item.url))
   if (items.length === 0) return null
+
   return (
     <>
-      <section
+      <SimpleGrid
+        component="section"
         aria-label={t('social.images')}
-        className={`grid gap-2 ${items.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
+        cols={items.length === 1 ? 1 : 2}
+        spacing="xs"
       >
         {items.map((item, index) => (
-          <figure
+          <Box
+            component="figure"
             key={item.key ?? item.url}
-            className="min-w-0 overflow-hidden rounded-xl bg-surface-hover"
+            className={`${classes.mediaFigure} ${surfaces.subtleSurface}`}
           >
             {item.type === 'VIDEO' ? (
-              /* rogym-convention-exempt: NO_RAW_MEDIA_ELEMENTS [Native video controls provide playback and keyboard access] */
-              <video
+              <Box
+                component="video"
                 src={item.url}
                 controls
                 preload="metadata"
-                className="aspect-video w-full"
+                className={classes.mediaVideo}
                 aria-label={item.name ?? t('social.attachment')}
               />
             ) : item.type === 'DOCUMENT' ? (
-              <ButtonAnchor
+              <Button
+                component="a"
                 href={item.url!}
                 target="_blank"
                 rel="noopener noreferrer"
                 variant="outline"
-                className="min-h-12 w-full"
+                color="neutral"
+                fullWidth
+                mih={48}
               >
                 {item.name ?? t('social.attachment')}
-              </ButtonAnchor>
+              </Button>
             ) : (
-              <Button
-                variant="ghost"
-                className="h-auto w-full p-0"
+              <UnstyledButton
+                w="100%"
                 aria-label={item.name ?? t('social.imageDetail')}
                 onClick={() => setSelected(index)}
               >
                 <Image
                   src={item.url}
                   alt={item.name ?? t('social.imageDetail')}
-                  className="aspect-video w-full object-cover"
+                  className={classes.mediaThumb}
                 />
-              </Button>
+              </UnstyledButton>
             )}
-          </figure>
+          </Box>
         ))}
-      </section>
+      </SimpleGrid>
+
       {selected !== undefined ? (
         <Modal
-          open
+          opened
           onClose={() => setSelected(undefined)}
           title={t('social.imageDetail')}
           size="xl"
+          centered
         >
-          <section className="space-y-4">
+          <Stack component="section" gap="md">
             <Image
               src={items[selected]?.url}
               alt={items[selected]?.name ?? t('social.imageDetail')}
-              className="max-h-96 w-full object-contain"
+              className={classes.mediaLightboxImage}
             />
-            <nav
-              aria-label={t('social.images')}
-              className="flex items-center justify-between gap-2"
-            >
+            <Group component="nav" aria-label={t('social.images')} justify="space-between" gap="xs">
               <Button
-                variant="ghost"
+                variant="subtle"
+                color="neutral"
                 disabled={selected === 0}
                 onClick={() => setSelected(selected - 1)}
               >
                 {t('social.previous')}
               </Button>
-              <output>
+              <Text component="output" size="sm" c="dimmed">
                 {t('social.mediaCount', { current: selected + 1, total: items.length })}
-              </output>
+              </Text>
               <Button
-                variant="ghost"
+                variant="subtle"
+                color="neutral"
                 disabled={selected === items.length - 1}
                 onClick={() => setSelected(selected + 1)}
               >
                 {t('social.next')}
               </Button>
-            </nav>
-          </section>
+            </Group>
+          </Stack>
         </Modal>
       ) : null}
     </>

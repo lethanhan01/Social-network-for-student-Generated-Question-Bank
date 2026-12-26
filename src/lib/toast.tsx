@@ -1,35 +1,56 @@
-import React from 'react'
-import { toast as sonnerToast, type ExternalToast } from 'sonner'
-import { NotificationToast, type NotificationTone } from '@/components/shared/notification/NotificationUI'
-import { Button } from '@/components/ui/actions'
-import { CheckCircle2, AlertCircle, Info, AlertTriangle } from 'lucide-react'
+import type { MouseEvent, ReactNode } from 'react'
+import { Button, Group, Text } from '@mantine/core'
+import { notifications, type NotificationData } from '@mantine/notifications'
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCheck,
+  IconInfoCircle,
+} from '@tabler/icons-react'
+import type { SemanticColor } from '@/theme'
 
-function getIcon(tone: NotificationTone) {
-  switch (tone) {
-    case 'success':
-      return <CheckCircle2 size={16} />
-    case 'danger':
-      return <AlertCircle size={16} />
-    case 'warning':
-      return <AlertTriangle size={16} />
-    case 'info':
-      return <Info size={16} />
-    default:
-      return null
-  }
+type ToastTone = 'success' | 'danger' | 'warning' | 'info'
+
+export interface ToastAction {
+  label: string
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
-type ToastOptions = ExternalToast & {
-  action?: {
-    label: string
-    onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
+export interface ToastOptions {
+  id?: string | number
+  description?: ReactNode
+  duration?: number
+  icon?: ReactNode
+  action?: ToastAction
+  onDismiss?: (id: string | number) => void
+  onAutoClose?: (id: string | number) => void
+  className?: string
+}
+
+const TONE_COLOR: Record<ToastTone, SemanticColor> = {
+  success: 'success',
+  danger: 'danger',
+  warning: 'warning',
+  info: 'brand',
+}
+
+function getToneIcon(tone: ToastTone): ReactNode {
+  switch (tone) {
+    case 'success':
+      return <IconCheck size={16} />
+    case 'danger':
+      return <IconAlertCircle size={16} />
+    case 'warning':
+      return <IconAlertTriangle size={16} />
+    case 'info':
+      return <IconInfoCircle size={16} />
   }
 }
 
 const DEDUPE_WINDOW_MS = 1500
 const recentToasts = new Map<string, number>()
 
-function getDedupeKey(message: React.ReactNode, tone: NotificationTone, options?: ToastOptions): string {
+function getDedupeKey(message: ReactNode, tone: ToastTone, options?: ToastOptions): string {
   if (options?.id !== undefined) {
     return String(options.id)
   }
@@ -56,62 +77,134 @@ function shouldDedupe(key: string): boolean {
   return false
 }
 
-function customToast(message: React.ReactNode, tone: NotificationTone, options?: ToastOptions) {
+function showMantineToast(
+  message: ReactNode,
+  tone: ToastTone,
+  options?: ToastOptions
+): string {
   const dedupeKey = getDedupeKey(message, tone, options)
   if (options?.id === undefined && shouldDedupe(dedupeKey)) {
     return dedupeKey
   }
 
-  const className = ['rogym-sonner-toast', options?.className].filter(Boolean).join(' ')
+  const notificationId =
+    options?.id !== undefined ? String(options.id) : `${dedupeKey}:${Date.now()}`
 
-  return sonnerToast.custom(
-    (t) => (
-      <NotificationToast
-        tone={tone}
-        message={message}
-        icon={options?.icon || getIcon(tone)}
-        action={
-          options?.action ? (
-            <Button
-              variant="link"
-              tone="accent"
-              size="sm"
-              onClick={(e) => {
-                if (options.action?.onClick) {
-                  options.action.onClick(e)
-                }
-                sonnerToast.dismiss(t)
-              }}
-              className="rogym-text-link rogym-text-link--accent text-sm font-semibold h-auto p-0"
-            >
-              {options.action.label}
-            </Button>
-          ) : undefined
-        }
-        onClose={() => {
-          if (options?.onDismiss) {
-            const onDismissFn = options.onDismiss as unknown as (id: string | number) => void
-            onDismissFn(t)
-          }
-          sonnerToast.dismiss(t)
+  const body = options?.description ?? message
+  const title = options?.description !== undefined ? message : undefined
+
+  const content: ReactNode = options?.action ? (
+    <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
+      <Text size="sm">{body}</Text>
+      <Button
+        variant="subtle"
+        color="brand"
+        size="compact-xs"
+        onClick={(e) => {
+          options.action?.onClick(e)
+          notifications.hide(notificationId)
         }}
-      />
-    ),
-    { ...options, className }
+      >
+        {options.action.label}
+      </Button>
+    </Group>
+  ) : (
+    body
   )
+
+  const payload: NotificationData = {
+    id: notificationId,
+    title,
+    message: content,
+    color: TONE_COLOR[tone],
+    icon: options?.icon ?? getToneIcon(tone),
+    autoClose: options?.duration ?? 4000,
+    withCloseButton: true,
+    onClose: () => {
+      options?.onDismiss?.(notificationId)
+      options?.onAutoClose?.(notificationId)
+    },
+  }
+
+  return notifications.show(payload)
 }
 
-const toastFn = (message: string | React.ReactNode, options?: ToastOptions) => customToast(message, 'info', options)
+function loadingToast(message: ReactNode, options?: ToastOptions): string {
+  const notificationId =
+    options?.id !== undefined ? String(options.id) : `loading:${Date.now()}`
+  return notifications.show({
+    id: notificationId,
+    message,
+    color: 'brand',
+    loading: true,
+    autoClose: false,
+    withCloseButton: false,
+  })
+}
+
+function dismissToast(id?: string | number): void {
+  if (id === undefined) {
+    notifications.clean()
+    return
+  }
+  notifications.hide(String(id))
+}
+
+function promiseToast<T>(
+  promise: Promise<T>,
+  messages: {
+    loading: ReactNode
+    success: ReactNode | ((data: T) => ReactNode)
+    error: ReactNode | ((err: unknown) => ReactNode)
+  }
+): Promise<T> {
+  const id = loadingToast(messages.loading)
+  return promise
+    .then((data) => {
+      const msg =
+        typeof messages.success === 'function' ? messages.success(data) : messages.success
+      notifications.update({
+        id,
+        message: msg,
+        color: 'success',
+        icon: getToneIcon('success'),
+        loading: false,
+        autoClose: 4000,
+        withCloseButton: true,
+      })
+      return data
+    })
+    .catch((err) => {
+      const msg =
+        typeof messages.error === 'function' ? messages.error(err) : messages.error
+      notifications.update({
+        id,
+        message: msg,
+        color: 'danger',
+        icon: getToneIcon('danger'),
+        loading: false,
+        autoClose: 4000,
+        withCloseButton: true,
+      })
+      throw err
+    })
+}
+
+const toastFn = (message: string | ReactNode, options?: ToastOptions) =>
+  showMantineToast(message, 'info', options)
 
 export const toast = Object.assign(toastFn, {
-  success: (message: string | React.ReactNode, options?: ToastOptions) => customToast(message, 'success', options),
-  error: (message: string | React.ReactNode, options?: ToastOptions) => customToast(message, 'danger', options),
-  danger: (message: string | React.ReactNode, options?: ToastOptions) => customToast(message, 'danger', options),
-  warning: (message: string | React.ReactNode, options?: ToastOptions) => customToast(message, 'warning', options),
-  info: (message: string | React.ReactNode, options?: ToastOptions) => customToast(message, 'info', options),
-  loading: (message: string | React.ReactNode, options?: ToastOptions) => sonnerToast.loading(message, options),
-  dismiss: sonnerToast.dismiss,
-  promise: sonnerToast.promise,
-  custom: sonnerToast.custom,
+  success: (message: string | ReactNode, options?: ToastOptions) =>
+    showMantineToast(message, 'success', options),
+  error: (message: string | ReactNode, options?: ToastOptions) =>
+    showMantineToast(message, 'danger', options),
+  danger: (message: string | ReactNode, options?: ToastOptions) =>
+    showMantineToast(message, 'danger', options),
+  warning: (message: string | ReactNode, options?: ToastOptions) =>
+    showMantineToast(message, 'warning', options),
+  info: (message: string | ReactNode, options?: ToastOptions) =>
+    showMantineToast(message, 'info', options),
+  loading: loadingToast,
+  dismiss: dismissToast,
+  promise: promiseToast,
 })
-

@@ -19,5 +19,13 @@ export type {
   MessageListResponseDto,
   ReplyMessagePreviewDto,
   DeleteMessageRequestDto,
-  DeleteMessageResponseDto
+  DeleteMessageResponseDto,
+  GroupCandidateDto,
+  CursorResponseGroupCandidateDto,
+  GroupInvitationDto,
+  CursorResponseGroupInvitationDto,
+  ChatPresenceDto,
+  UnlockHiddenChatDto,
+  HiddenChatUnlockDto,
+  SetHiddenChatPinDto
 } from './api.generated'

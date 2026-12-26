@@ -1,10 +1,16 @@
+import 'dayjs/locale/vi'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './lib/i18n' // must be before App
+import { MantineProvider } from '@mantine/core'
+import { DatesProvider } from '@mantine/dates'
+import { ModalsProvider } from '@mantine/modals'
+import { Notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { onLogout } from './stores/authStore'
+import { theme } from './theme'
 import './styles/globals.css'
 
 const queryClient = new QueryClient({
@@ -27,7 +33,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <QueryClientProvider client={queryClient}>
-        <App />
+        <MantineProvider theme={theme} defaultColorScheme="auto">
+          <DatesProvider settings={{ locale: 'vi', firstDayOfWeek: 1 }}>
+            <ModalsProvider>
+              <Notifications />
+              <App />
+            </ModalsProvider>
+          </DatesProvider>
+        </MantineProvider>
       </QueryClientProvider>
     </BrowserRouter>
   </React.StrictMode>

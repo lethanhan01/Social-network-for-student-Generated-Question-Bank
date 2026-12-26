@@ -1,8 +1,20 @@
-import { HelpCircle, Sparkles, Image as ImageIcon } from 'lucide-react'
-import { Card, Avatar } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import type { ProfileResponse } from '@/types'
 import { useTranslation } from 'react-i18next'
+import {
+  IconMessageQuestion,
+  IconPhoto,
+  IconSparkles,
+} from '@tabler/icons-react'
+import {
+  Avatar,
+  Button,
+  Group,
+  Paper,
+  SimpleGrid,
+  Text,
+} from '@mantine/core'
+import surfaces from '@/styles/surfaces.module.css'
+import classes from './social.module.css'
+import type { ProfileResponse } from '@/types'
 
 interface CreatePostBoxProps {
   user?: ProfileResponse
@@ -10,47 +22,72 @@ interface CreatePostBoxProps {
 }
 
 const composerActions = [
-  { label: 'social.discussion', Icon: HelpCircle, color: 'text-tone-warning' },
-  { label: 'social.attachment', Icon: ImageIcon, color: 'text-action-accent' },
-  { label: 'social.share', Icon: Sparkles, color: 'text-tone-info' },
+  { label: 'social.discussion', Icon: IconMessageQuestion, color: 'warning' },
+  { label: 'social.attachment', Icon: IconPhoto, color: 'brand' },
+  { label: 'social.share', Icon: IconSparkles, color: 'brand' },
 ] as const
 
-export function CreatePostBox({ user, onOpenCreateModal }: Readonly<CreatePostBoxProps>) {
+export function CreatePostBox({
+  user,
+  onOpenCreateModal,
+}: Readonly<CreatePostBoxProps>) {
   const { t } = useTranslation()
   const displayName = user?.full_name || t('social.member')
   const initials = displayName.trim().charAt(0).toUpperCase()
 
   return (
-    <Card as="section" padding="none" className="social-card flex items-center gap-1 p-2 sm:gap-2">
-      <Avatar
-        src={user?.avatar_url || undefined}
-        name={displayName}
-        fallback={initials}
-        size="md"
-        tone="accent"
-        className="shrink-0"
-      />
-      <Button
-        variant="secondary"
-        onClick={onOpenCreateModal}
-        className="min-h-11 min-w-0 flex-1 justify-start rounded-full bg-surface-base px-3 text-left text-base font-normal text-fg-muted"
-      >
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Keep the composer prompt on one line without shortening its accessible name] */}
-        <span className="min-w-0 truncate">{t('social.composerPrompt')}</span>
-      </Button>
-      {composerActions.map(({ label, Icon, color }) => (
-        <Button
-          key={label}
-          variant="ghost"
-          size="icon"
-          aria-label={t(label)}
-          title={t(label)}
-          onClick={onOpenCreateModal}
-          className="min-h-11 min-w-11 rounded-full"
+    <Paper
+      component="section"
+      withBorder
+      p="sm"
+      className={classes.postCard}
+    >
+      <Group gap="xs" wrap="nowrap">
+        <Avatar
+          src={user?.avatar_url || undefined}
+          alt={displayName}
+          size={36}
+          color="brand"
         >
-          <Icon size={20} className={color} aria-hidden="true" />
+          {initials}
+        </Avatar>
+        <Button
+          variant="default"
+          size="sm"
+          justify="flex-start"
+          fw={400}
+          onClick={onOpenCreateModal}
+          className={classes.composerTrigger}
+        >
+          <Text component="span" size="sm" c="dimmed" truncate="end">
+            {t('social.composerPrompt')}
+          </Text>
         </Button>
-      ))}
-    </Card>
+      </Group>
+
+      <SimpleGrid
+        cols={3}
+        spacing={4}
+        pt="xs"
+        mt="xs"
+        className={surfaces.borderedTop}
+      >
+        {composerActions.map(({ label, Icon, color }) => (
+          <Button
+            key={label}
+            variant="subtle"
+            color={color}
+            size="compact-sm"
+            onClick={onOpenCreateModal}
+            className={classes.composerActionBtn}
+            leftSection={<Icon size={16} stroke={1.75} aria-hidden="true" />}
+          >
+            <Text component="span" size="xs" fw={600} truncate="end">
+              {t(label)}
+            </Text>
+          </Button>
+        ))}
+      </SimpleGrid>
+    </Paper>
   )
 }

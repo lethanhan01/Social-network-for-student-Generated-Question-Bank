@@ -1,13 +1,280 @@
-import { useParams, useSearchParams } from 'react-router-dom'
+import {
+  Badge,
+  Button,
+  Container,
+  Group,
+  Paper,
+  Progress,
+  RingProgress,
+  SimpleGrid,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import {
+  IconArrowLeft,
+  IconMessageCircle,
+  IconStar,
+  IconUsers,
+} from '@tabler/icons-react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AcademicLayout } from '@/components/academic/AcademicLayout'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { Card } from '@/components/ui/data-display/Card'
-import { ButtonLink } from '@/components/ui/actions/Button'
-import { Button } from '@/components/ui/actions/Button'
-import { useQuestionStatisticsQuery, useQuestionRatingsQuery, useSessionQuestionsQuery } from '@/hooks/queries/useAcademicQuery'
+import {
+  useQuestionRatingsQuery,
+  useQuestionStatisticsQuery,
+  useSessionQuestionsQuery,
+} from '@/queries/useAcademicQuery'
 import { positiveId } from '@/types/academic.types'
 import { formatDateTime } from '@/utils/date'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
+
+function getCorrectRateColor(correctPct: number): 'success' | 'warning' | 'danger' {
+  if (correctPct >= 70) return 'success'
+  if (correctPct >= 40) return 'warning'
+  return 'danger'
+}
+
+type QuestionStatsData = ReturnType<typeof useQuestionStatisticsQuery>['data']
+type RatingPageItem = NonNullable<
+  NonNullable<ReturnType<typeof useQuestionRatingsQuery>['data']>['pages'][number]['items']
+>[number]
+
+function QuestionStatsSection({
+  id,
+  isPending,
+  isError,
+  error,
+  onRetry,
+  data,
+}: Readonly<{
+  id?: number
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  onRetry: () => void
+  data: QuestionStatsData
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (!id) {
+    return <AcademicFeedback empty={t('practice.invalid')} />
+  }
+  if (isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (isError) {
+    return <AcademicFeedback error={error} onRetry={onRetry} />
+  }
+
+  const correctPct = Math.round((data?.correct_rate ?? 0) * 100)
+  const ringColor = getCorrectRateColor(correctPct)
+  const totalAnswers = data?.total_answer ?? 0
+  const totalRatings = data?.rating_summary?.total_ratings ?? 0
+
+  return (
+    <Stack gap="lg">
+      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
+        <Paper component="section" withBorder p="md">
+          <Stack gap="xs">
+            <Group justify="space-between" wrap="nowrap">
+              <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+                {t('analytics.answers')}
+              </Text>
+              <ThemeIcon variant="light" color="brand" size="md">
+                <IconUsers size={16} stroke={1.5} aria-hidden="true" />
+              </ThemeIcon>
+            </Group>
+            <Title order={2} size="h2" className={typography.tabularNums}>
+              {totalAnswers}
+            </Title>
+          </Stack>
+        </Paper>
+
+        <Paper component="section" withBorder p="md">
+          <Group justify="space-between" wrap="nowrap">
+            <Stack gap="xs">
+              <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+                {t('analytics.correctRate')}
+              </Text>
+              <Title order={2} size="h2" className={typography.tabularNums}>
+                {correctPct}%
+              </Title>
+            </Stack>
+            <RingProgress
+              size={64}
+              thickness={7}
+              roundCaps
+              sections={[{ value: correctPct, color: ringColor }]}
+            />
+          </Group>
+        </Paper>
+
+        <Paper component="section" withBorder p="md">
+          <Stack gap="xs">
+            <Group justify="space-between" wrap="nowrap">
+              <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+                {t('analytics.average')}
+              </Text>
+              <ThemeIcon variant="light" color="warning" size="md">
+                <IconStar size={16} stroke={1.5} aria-hidden="true" />
+              </ThemeIcon>
+            </Group>
+            <Title order={2} size="h2" className={typography.tabularNums}>
+              {data?.rating_summary?.avg_rating ?? '—'}
+            </Title>
+          </Stack>
+        </Paper>
+
+        <Paper component="section" withBorder p="md">
+          <Stack gap="xs">
+            <Group justify="space-between" wrap="nowrap">
+              <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+                {t('analytics.ratings')}
+              </Text>
+              <ThemeIcon variant="light" color="neutral" size="md">
+                <IconMessageCircle size={16} stroke={1.5} aria-hidden="true" />
+              </ThemeIcon>
+            </Group>
+            <Title order={2} size="h2" className={typography.tabularNums}>
+              {totalRatings}
+            </Title>
+          </Stack>
+        </Paper>
+      </SimpleGrid>
+
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+        <Paper component="section" withBorder p="lg" h="100%">
+          <Stack gap="md">
+            <Title order={2} size="h4">
+              {t('analytics.distribution')}
+            </Title>
+            <Stack gap="sm">
+              {Object.entries(data?.option_distribution ?? {}).map(([key, value]) => {
+                const count = Number.isFinite(Number(value)) ? Number(value) : 0
+                const pct = totalAnswers > 0 ? Math.round((count / totalAnswers) * 100) : 0
+                return (
+                  <Stack key={key} gap={4}>
+                    <Group justify="space-between">
+                      <Text size="sm" fw={600}>
+                        {key}
+                      </Text>
+                      <Text size="sm" c="dimmed" className={typography.tabularNums}>
+                        {count}
+                      </Text>
+                    </Group>
+                    <Progress value={pct} color="brand" size="sm" aria-label={key} />
+                  </Stack>
+                )
+              })}
+            </Stack>
+          </Stack>
+        </Paper>
+
+        <Paper component="section" withBorder p="lg" h="100%">
+          <Stack gap="md">
+            <Title order={2} size="h4">
+              {t('analytics.ratings')}
+            </Title>
+            <Stack gap="sm">
+              {([0, 1, 2, 3, 4] as const).map((score) => {
+                const rawCount = Number(data?.rating_summary?.distribution?.[String(score)] ?? 0)
+                const count = Number.isFinite(rawCount) ? rawCount : 0
+                const pct = totalRatings > 0 ? Math.round((count / totalRatings) * 100) : 0
+                return (
+                  <Stack key={score} gap={4}>
+                    <Group justify="space-between">
+                      <Text size="sm" fw={500}>
+                        {t(`rating.${score}`)}
+                      </Text>
+                      <Text size="sm" c="dimmed" className={typography.tabularNums}>
+                        {count}
+                      </Text>
+                    </Group>
+                    <Progress
+                      value={pct}
+                      color="warning"
+                      size="sm"
+                      aria-label={t(`rating.${score}`)}
+                    />
+                  </Stack>
+                )
+              })}
+            </Stack>
+          </Stack>
+        </Paper>
+      </SimpleGrid>
+    </Stack>
+  )
+}
+
+function QuestionRatingsList({
+  isPending,
+  isError,
+  error,
+  onRetry,
+  ratingItems,
+}: Readonly<{
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  onRetry: () => void
+  ratingItems: RatingPageItem[]
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (isError) {
+    return <AcademicFeedback error={error} onRetry={onRetry} />
+  }
+  if (ratingItems.length === 0) {
+    return (
+      <Text size="sm" c="dimmed">
+        {t('analytics.noRatings')}
+      </Text>
+    )
+  }
+
+  return (
+    <Stack gap="sm">
+      {ratingItems.map((item, index) => (
+        <Paper
+          component="article"
+          key={`${item.user_id}-${index}`}
+          className={surfaces.subtleSurface}
+          p="md"
+        >
+          <Stack gap="xs">
+            <Group justify="space-between" wrap="wrap" gap="xs">
+              <Group gap="xs">
+                <Badge variant="light" color="brand" size="sm">
+                  {t('rating.value', { score: item.rating ?? 0 })}
+                </Badge>
+                {item.is_error ? (
+                  <Badge variant="light" color="warning" size="sm">
+                    {t('rating.report')}
+                  </Badge>
+                ) : null}
+              </Group>
+              <Text size="xs" c="dimmed">
+                {formatDateTime(item.created_at)}
+              </Text>
+            </Group>
+            {item.comment ? (
+              <Text size="sm" className={typography.preWrap}>
+                {item.comment}
+              </Text>
+            ) : null}
+          </Stack>
+        </Paper>
+      ))}
+    </Stack>
+  )
+}
 
 export default function QuestionAnalyticsPage() {
   const { t } = useTranslation('academic')
@@ -21,54 +288,91 @@ export default function QuestionAnalyticsPage() {
   const ratings = useQuestionRatingsQuery(id)
   const session = useSessionQuestionsQuery(sessionId)
   const question = session.data?.questions?.find((item) => item.question_id === id)
-  const data = stats.data
   const ratingItems = ratings.data?.pages.flatMap((page) => page.items ?? []) ?? []
+
+  const backUrl = sessionId
+    ? `/student/practice/${sessionId}?question=${questionIndex}`
+    : '/student/practice'
+
   return (
-    <AcademicLayout title={t('analytics.title')} subtitle={t('analytics.subtitle', { id: id ?? '' })}>
-      <ButtonLink to={sessionId ? `/practice/${sessionId}?question=${questionIndex}` : '/practice'} variant="ghost">{t('practice.title')}</ButtonLink>
-      {question ? <Card as="article" className="rounded-2xl"><h2 className="font-semibold">{question.content}</h2></Card> : null}
-      {sessionId && session.isError ? <AcademicFeedback error={session.error} onRetry={session.refetch} /> : null}
-      {!id ? <AcademicFeedback empty={t('practice.invalid')} /> : stats.isPending ? <AcademicFeedback pending /> : stats.isError ? (
-        <AcademicFeedback error={stats.error} onRetry={stats.refetch} />
-      ) : <>
-        <section className="grid gap-4 sm:grid-cols-2">
-          <Card as="section"><p>{t('analytics.answers')}</p><strong className="text-3xl">{data?.total_answer ?? 0}</strong></Card>
-          <Card as="section"><p>{t('analytics.correctRate')}</p><strong className="text-3xl">{Math.round((data?.correct_rate ?? 0) * 100)}%</strong></Card>
-          <Card as="section"><p>{t('analytics.average')}</p><strong className="text-3xl">{data?.rating_summary?.avg_rating ?? '—'}</strong></Card>
-          <Card as="section"><p>{t('analytics.ratings')}</p><strong className="text-3xl">{data?.rating_summary?.total_ratings ?? 0}</strong></Card>
-        </section>
-        <Card as="section" className="space-y-3 rounded-2xl">
-          <h2 className="font-bold">{t('analytics.distribution')}</h2>
-          {Object.entries(data?.option_distribution ?? {}).map(([key, value]) => <p key={key} className="flex justify-between border-b border-line-subtle py-2">
-            <strong>{key}</strong><output>{Number.isFinite(Number(value)) ? Number(value) : 0}</output>
-          </p>)}
-        </Card>
-        <Card as="section" className="space-y-3 rounded-2xl">
-          <h2 className="font-bold">{t('analytics.ratings')}</h2>
-          {([0, 1, 2, 3, 4] as const).map((score) => {
-            const count = Number(data?.rating_summary?.distribution?.[String(score)] ?? 0)
-            return <section key={score} className="space-y-1">
-              <p className="flex justify-between text-sm"><strong>{t(`rating.${score}`)}</strong><output>{Number.isFinite(count) ? count : 0}</output></p>
-              <progress className="h-2 w-full accent-action-accent" aria-label={t(`rating.${score}`)}
-                value={Number.isFinite(count) ? count : 0} max={Math.max(1, data?.rating_summary?.total_ratings ?? 0)} />
-            </section>
-          })}
-        </Card>
-      </>}
-      {id ? <Card as="section" className="space-y-4 rounded-2xl">
-        <h2 className="font-bold">{t('analytics.community')}</h2>
-        {ratings.isPending ? <AcademicFeedback pending /> : ratings.isError ? <AcademicFeedback error={ratings.error} onRetry={ratings.refetch} /> : (
-          ratingItems.length === 0 ? <p className="text-text-muted">{t('analytics.noRatings')}</p> : ratingItems.map((item, index) => (
-            <article key={`${item.user_id}-${index}`} className="space-y-2 rounded-xl bg-surface-sunken p-4">
-              <header className="flex flex-wrap justify-between gap-2 text-sm"><strong>{t('rating.value', { score: item.rating ?? 0 })}</strong><time>{formatDateTime(item.created_at)}</time></header>
-              {item.is_error ? <p className="text-sm text-status-warning-fg">{t('rating.report')}</p> : null}
-              <p className="whitespace-pre-wrap text-sm">{item.comment}</p>
-            </article>
-          ))
-        )}
-        {ratings.hasNextPage ? <Button variant="outline" loading={ratings.isFetchingNextPage}
-          onClick={() => { void ratings.fetchNextPage() }}>{t('loadMore')}</Button> : null}
-      </Card> : null}
-    </AcademicLayout>
+    <Container size="lg" px={0}>
+      <Stack gap="lg">
+        <Stack component="header" gap={4}>
+          <Text size="xs" fw={600} c="brand" tt="uppercase">
+            {t('hub')}
+          </Text>
+          <Title order={1} size="h2">
+            {t('analytics.title')}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {t('analytics.subtitle', { id: id ?? '' })}
+          </Text>
+        </Stack>
+
+        <Group>
+          <Button
+            component={Link}
+            to={backUrl}
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            leftSection={<IconArrowLeft size={16} stroke={1.5} aria-hidden="true" />}
+          >
+            {t('practice.title')}
+          </Button>
+        </Group>
+
+        {question ? (
+          <Paper component="article" withBorder p="lg">
+            <Title order={2} size="h4" className={typography.preWrap}>
+              {question.content}
+            </Title>
+          </Paper>
+        ) : null}
+
+        {sessionId && session.isError ? (
+          <AcademicFeedback error={session.error} onRetry={session.refetch} />
+        ) : null}
+
+        <QuestionStatsSection
+          id={id}
+          isPending={stats.isPending}
+          isError={stats.isError}
+          error={stats.error}
+          onRetry={stats.refetch}
+          data={stats.data}
+        />
+
+        {id ? (
+          <Paper component="section" withBorder p="lg">
+            <Stack gap="md">
+              <Title order={2} size="h4">
+                {t('analytics.community')}
+              </Title>
+              <QuestionRatingsList
+                isPending={ratings.isPending}
+                isError={ratings.isError}
+                error={ratings.error}
+                onRetry={ratings.refetch}
+                ratingItems={ratingItems}
+              />
+              {ratings.hasNextPage ? (
+                <Group>
+                  <Button
+                    variant="default"
+                    loading={ratings.isFetchingNextPage}
+                    onClick={() => {
+                      void ratings.fetchNextPage()
+                    }}
+                  >
+                    {t('loadMore')}
+                  </Button>
+                </Group>
+              ) : null}
+            </Stack>
+          </Paper>
+        ) : null}
+      </Stack>
+    </Container>
   )
 }

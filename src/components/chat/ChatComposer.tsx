@@ -1,17 +1,28 @@
-import { lazy, Suspense, useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmojiClickData } from 'emoji-picker-react'
-import { Send, ThumbsUp, ImagePlus, Smile, X } from 'lucide-react'
-import { Image } from '@/components/ui/data-display/Image'
-import { Button } from '@/components/ui/actions/Button'
-import { Input } from '@/components/ui/forms/Input'
-import { Form } from '@/components/ui/forms/Form'
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/overlay/Popover'
+import {
+  ActionIcon,
+  Box,
+  CloseButton,
+  FileButton,
+  Group,
+  Image,
+  Paper,
+  Popover,
+  Stack,
+  Text,
+  Textarea,
+  Tooltip,
+  useComputedColorScheme,
+} from '@mantine/core'
+import { IconMoodSmile, IconPhotoPlus, IconSend, IconThumbUp, IconX } from '@tabler/icons-react'
 import { uploadSingleMedia } from '@/services/media-upload.service'
-import { useThemeStore } from '@/stores/themeStore'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { MessageDto } from '@/types'
+import surfaces from '@/styles/surfaces.module.css'
+import classes from './chat.module.css'
 
 const LazyEmojiPicker = lazy(() => import('emoji-picker-react'))
 
@@ -32,12 +43,13 @@ export function ChatComposer({
   onSendTyping,
 }: Readonly<ChatComposerProps>) {
   const { t } = useTranslation('chat')
-  const resolvedTheme = useThemeStore((state) => state.resolvedTheme)
+  const colorScheme = useComputedColorScheme('light')
   const [text, setText] = useState('')
   const [mediaUrl, setMediaUrl] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [isEmojiOpen, setIsEmojiOpen] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const resetFileRef = useRef<() => void>(null)
   const lastTypingSentRef = useRef(0)
   const isTypingActiveRef = useRef(false)
   const stopTypingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -64,6 +76,12 @@ export function ChatComposer({
     }
   }, [onSendTyping])
 
+  useEffect(() => {
+    if (replyTo) {
+      inputRef.current?.focus()
+    }
+  }, [replyTo])
+
   function handleTextChange(val: string) {
     setText(val)
     if (val.length === 0) {
@@ -87,8 +105,7 @@ export function ChatComposer({
     }, TYPING_IDLE_STOP_MS)
   }
 
-  async function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+  async function handleImageSelect(file: File | null) {
     if (!file) return
     setIsUploading(true)
     try {
@@ -98,13 +115,14 @@ export function ChatComposer({
       toast.error(getApiError(err))
     } finally {
       setIsUploading(false)
-      if (fileInputRef.current) fileInputRef.current.value = ''
+      resetFileRef.current?.()
     }
   }
 
   function handleEmojiClick(data: EmojiClickData) {
     setText((prev) => prev + data.emoji)
     setIsEmojiOpen(false)
+    requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   async function submitContent(content: string, type: 'TEXT' | 'IMAGE', urls?: string[]) {
@@ -120,8 +138,7 @@ export function ChatComposer({
     }
   }
 
-  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault()
+  function submitCurrentInput() {
     if (!text.trim() && !mediaUrl) return
     if (mediaUrl) {
       void submitContent(text.trim() || t('sentImage'), 'IMAGE', [mediaUrl])
@@ -130,44 +147,145 @@ export function ChatComposer({
     }
   }
 
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+    e.preventDefault()
+    submitCurrentInput()
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      submitCurrentInput()
+    }
+  }
+
   return (
-    <footer className="p-3 bg-surface-card border-t border-line-subtle shrink-0">
+    <Box component="footer" className={classes.chatComposer}>
       {replyTo ? (
-        /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Reply preview bar] */
-        <div className="flex items-center justify-between px-3 py-1.5 mb-2 bg-surface-sunken rounded-lg text-xs text-fg-muted">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Truncated reply preview text] */}
-          <span className="truncate">{t('replyingTo', { name: replyTo.sender_name || 'bạn bè' })}: {replyTo.content}</span>
-          <Button variant="ghost" size="sm" onClick={onClearReply} className="w-5 h-5 p-0"><X size={13} /></Button>
-        </div>
+        <Paper
+          className={`${surfaces.subtleSurface} ${classes.chatReplyBar}`}
+          radius="sm"
+          px="sm"
+          py="xs"
+          mb="xs"
+        >
+          <Group justify="space-between" wrap="nowrap" gap="xs">
+            <Stack gap={0} miw={0} flex={1}>
+              <Text size="xs" fw={600} truncate="end">
+                {t('replyingTo', { name: replyTo.sender_name || t('sender') })}
+              </Text>
+              <Text size="xs" c="dimmed" truncate="end">
+                {replyTo.content || t('imageAttachment')}
+              </Text>
+            </Stack>
+            <CloseButton size="xs" onClick={onClearReply} aria-label={t('cancelReply')} />
+          </Group>
+        </Paper>
       ) : null}
+
       {mediaUrl ? (
-        /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Media preview thumbnail] */
-        <div className="relative inline-block mb-2">
-          <Image src={mediaUrl} alt="Upload preview" className="w-16 h-16 rounded-lg object-cover border border-line-subtle" />
-          <Button variant="ghost" size="sm" onClick={() => setMediaUrl(null)} className="absolute -top-1.5 -right-1.5 w-5 h-5 p-0 bg-surface-elevated rounded-full border"><X size={12} /></Button>
-        </div>
+        <Box className={classes.chatMediaPreviewWrap}>
+          <Image src={mediaUrl} alt="Upload preview" className={classes.chatMediaPreviewImage} />
+          <ActionIcon
+            variant="default"
+            size="xs"
+            onClick={() => setMediaUrl(null)}
+            aria-label={t('deletePhoto')}
+            className={classes.chatMediaRemoveBtn}
+          >
+            <IconX size={12} />
+          </ActionIcon>
+        </Box>
       ) : null}
-      <Form onSubmit={handleSubmit} noValidate className="flex items-center gap-2">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS, NO_RAW_FORM_ELEMENTS [Hidden native file input for media upload] */}
-        <div className="hidden"><input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} aria-label="Upload image" /></div>
-        <Button variant="ghost" size="sm" onClick={() => fileInputRef.current?.click()} loading={isUploading} aria-label={t('uploadImage')} className="w-11 h-11 p-0 rounded-full text-fg-muted hover:text-action-accent"><ImagePlus size={19} /></Button>
-        <Popover open={isEmojiOpen} onOpenChange={setIsEmojiOpen}>
-          <PopoverTrigger asChild><Button variant="ghost" size="sm" aria-label={t('emojiPicker')} className="w-11 h-11 p-0 rounded-full text-fg-muted hover:text-action-accent"><Smile size={19} /></Button></PopoverTrigger>
-          <PopoverContent side="top" align="start" className="p-0 border-0 bg-transparent shadow-none z-50">
-            {isEmojiOpen ? (
-              <Suspense fallback={null}>
-                <LazyEmojiPicker onEmojiClick={handleEmojiClick} theme={resolvedTheme as never} lazyLoadEmojis />
-              </Suspense>
-            ) : null}
-          </PopoverContent>
-        </Popover>
-        <Input value={text} onChange={(e) => handleTextChange(e.target.value)} placeholder={t('typeMessage')} aria-label={t('typeMessage')} className="flex-1 min-w-0 rounded-full bg-surface-sunken" />
-        {!text.trim() && !mediaUrl ? (
-          <Button variant="ghost" size="sm" onClick={() => { void submitContent('👍', 'TEXT') }} aria-label={t('likeThumb')} className="w-11 h-11 p-0 rounded-full text-action-accent hover:bg-action-accent/10"><ThumbsUp size={19} /></Button>
-        ) : (
-          <Button variant="primary" size="sm" type="submit" disabled={isUploading} aria-label={t('send')} className="w-11 h-11 p-0 rounded-full"><Send size={16} /></Button>
-        )}
-      </Form>
-    </footer>
+
+      <Box component="form" onSubmit={handleSubmit} noValidate>
+        <Group gap="xs" wrap="nowrap" align="flex-end">
+          <FileButton resetRef={resetFileRef} onChange={handleImageSelect} accept="image/*">
+            {(props) => (
+              <Tooltip label={t('uploadImage')} openDelay={350}>
+                <ActionIcon
+                  {...props}
+                  variant="subtle"
+                  color="neutral"
+                  size="lg"
+                  loading={isUploading}
+                  aria-label={t('uploadImage')}
+                >
+                  <IconPhotoPlus size={19} />
+                </ActionIcon>
+              </Tooltip>
+            )}
+          </FileButton>
+
+          <Popover opened={isEmojiOpen} onChange={setIsEmojiOpen} position="top-start" shadow="md">
+            <Popover.Target>
+              <Tooltip label={t('emojiPicker')} openDelay={350}>
+                <ActionIcon
+                  variant="subtle"
+                  color="neutral"
+                  size="lg"
+                  onClick={() => setIsEmojiOpen((prev) => !prev)}
+                  aria-label={t('emojiPicker')}
+                >
+                  <IconMoodSmile size={19} />
+                </ActionIcon>
+              </Tooltip>
+            </Popover.Target>
+            <Popover.Dropdown p={0}>
+              {isEmojiOpen ? (
+                <Suspense fallback={null}>
+                  <LazyEmojiPicker
+                    onEmojiClick={handleEmojiClick}
+                    theme={colorScheme as never}
+                    lazyLoadEmojis
+                  />
+                </Suspense>
+              ) : null}
+            </Popover.Dropdown>
+          </Popover>
+
+          <Textarea
+            ref={inputRef}
+            value={text}
+            onChange={(e) => handleTextChange(e.currentTarget.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t('typeMessage')}
+            aria-label={t('typeMessage')}
+            autosize
+            minRows={1}
+            maxRows={4}
+            className={classes.chatComposerInput}
+          />
+
+          {!text.trim() && !mediaUrl ? (
+            <Tooltip label={t('likeThumb')} openDelay={350}>
+              <ActionIcon
+                variant="subtle"
+                color="brand"
+                size="lg"
+                onClick={() => {
+                  void submitContent('👍', 'TEXT')
+                }}
+                aria-label={t('likeThumb')}
+              >
+                <IconThumbUp size={19} />
+              </ActionIcon>
+            </Tooltip>
+          ) : (
+            <Tooltip label={t('send')} openDelay={350}>
+              <ActionIcon
+                type="submit"
+                color="brand"
+                size="lg"
+                disabled={isUploading}
+                aria-label={t('send')}
+              >
+                <IconSend size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+        </Group>
+      </Box>
+    </Box>
   )
 }

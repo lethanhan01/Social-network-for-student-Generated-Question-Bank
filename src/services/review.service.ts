@@ -7,7 +7,11 @@ import type {
   EditQuestionRequest,
   EditQuestionResponse,
 } from '@/types'
-import type { LiveSessionDetailReviewResponse } from '@/types/review.types'
+import type {
+  LiveSessionDetailReviewResponse,
+  DuplicateMatchResponse,
+  BankConflictRequest,
+} from '@/types/review.types'
 
 export const reviewService = {
   async getPendingSessions(
@@ -56,5 +60,34 @@ export const reviewService = {
 
   async completeSessionReview(sessionId: number): Promise<void> {
     await api.post<GlobalResponse<void>>(`/lecturer/sessions/${sessionId}/complete-review`)
+  },
+
+  async retryDuplicateCheck(questionId: number): Promise<void> {
+    await api.post<GlobalResponse<void>>(`/lecturer/questions/${questionId}/retry-duplicate-check`)
+  },
+
+  async getDuplicateMatches(
+    sessionId: number,
+    questionId: number,
+    options?: { signal?: AbortSignal }
+  ): Promise<DuplicateMatchResponse[]> {
+    return requestData<DuplicateMatchResponse[]>(
+      api.get<GlobalResponse<DuplicateMatchResponse[]>>(
+        `/lecturer/sessions/${sessionId}/questions/${questionId}/duplicate-matches`,
+        { signal: options?.signal }
+      )
+    )
+  },
+
+  async resolveBankConflict(
+    sessionId: number,
+    questionId: number,
+    matchId: number,
+    payload: BankConflictRequest
+  ): Promise<void> {
+    await api.post<GlobalResponse<void>>(
+      `/lecturer/sessions/${sessionId}/questions/${questionId}/duplicate-matches/${matchId}/resolve`,
+      payload
+    )
   },
 }

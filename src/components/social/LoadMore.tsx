@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/actions/Button'
+import { Button, Stack } from '@mantine/core'
 import { QueryFeedback } from './QueryFeedback'
 
 export function LoadMore({
@@ -18,7 +18,7 @@ export function LoadMore({
   autoLoad?: boolean
 }>) {
   const { t } = useTranslation()
-  const sentinelRef = useRef<HTMLElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (
@@ -52,7 +52,7 @@ export function LoadMore({
   ])
 
   return (
-    <footer ref={sentinelRef} className="space-y-3 py-2">
+    <Stack component="footer" ref={sentinelRef} gap="sm" py="xs">
       {query.isFetchNextPageError ? (
         <QueryFeedback error={query.error} onRetry={query.fetchNextPage} />
       ) : null}
@@ -63,7 +63,9 @@ export function LoadMore({
       ) : query.hasNextPage ? (
         <Button
           variant="outline"
-          className="min-h-11 w-full"
+          color="neutral"
+          fullWidth
+          mih={44}
           loading={query.isFetchingNextPage}
           onClick={() => {
             void query.fetchNextPage()
@@ -72,6 +74,6 @@ export function LoadMore({
           {t('social.loadMore')}
         </Button>
       ) : null}
-    </footer>
+    </Stack>
   )
 }

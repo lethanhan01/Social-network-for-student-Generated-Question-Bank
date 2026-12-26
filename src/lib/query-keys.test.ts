@@ -56,4 +56,54 @@ describe('query-keys.ts — Centralized TanStack Query Key Factory Pattern', () 
       { unreadOnly: true },
     ])
   })
+
+  it('omits trailing undefined for prefix-invalidated query keys and separates reviewDetail', () => {
+    expect(queryKeys.sessions.mySubmissions()).toEqual(['sessions', 'mySubmissions'])
+    expect(queryKeys.sessions.mySubmissions({ status: 'PENDING' })).toEqual([
+      'sessions',
+      'mySubmissions',
+      { status: 'PENDING' },
+    ])
+    expect(queryKeys.sessions.reviewDetail(42)).toEqual(['sessions', 'reviewDetail', 42])
+    expect(queryKeys.sessions.reviewDetail(42)).not.toEqual(queryKeys.sessions.detail(42))
+
+    expect(queryKeys.practice.userSessions(7)).toEqual(['practice', 'user', 7, 'sessions'])
+    expect(queryKeys.practice.userSessions(7, { cursor: '10', limit: 10 })).toEqual([
+      'practice',
+      'user',
+      7,
+      'sessions',
+      { cursor: '10', limit: 10 },
+    ])
+
+    expect(queryKeys.conversations.groupInvitations()).toEqual([
+      'conversations',
+      'group',
+      'invitations',
+    ])
+    expect(queryKeys.conversations.groupInvitations({ after: 5 })).toEqual([
+      'conversations',
+      'group',
+      'invitations',
+      { after: 5 },
+    ])
+
+    expect(queryKeys.gamification.errorReports()).toEqual(['gamification', 'errorReports'])
+    expect(queryKeys.gamification.errorReports({ status: 'PENDING', page: 0 })).toEqual([
+      'gamification',
+      'errorReports',
+      { status: 'PENDING', page: 0 },
+    ])
+    expect(queryKeys.gamification.myErrorReports()).toEqual([
+      'gamification',
+      'errorReports',
+      'mine',
+    ])
+    expect(queryKeys.gamification.myErrorReports({ page: 1 })).toEqual([
+      'gamification',
+      'errorReports',
+      'mine',
+      { page: 1 },
+    ])
+  })
 })

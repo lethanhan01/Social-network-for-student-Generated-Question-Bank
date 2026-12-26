@@ -1,9 +1,23 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FileText, HelpCircle } from 'lucide-react'
-import { Card, Avatar, Badge } from '@/components/ui/data-display'
-import { ButtonLink } from '@/components/ui/actions'
-import { Text } from '@/components/ui/typography'
+import {
+  Anchor,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Divider,
+  Group,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import { IconArrowRight, IconFileText, IconHelpCircle } from '@tabler/icons-react'
 import type { SearchResultItemDto } from '@/types'
+import interactions from '@/styles/interactions.module.css'
+import layout from '@/styles/layout.module.css'
+import typography from '@/styles/typography.module.css'
 
 interface SearchResultItemCardProps {
   item: SearchResultItemDto
@@ -15,40 +29,40 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
   if (item.user) {
     const u = item.user
     return (
-      <Card as="article" padding="none" className="social-card border-line-subtle p-3 flex items-center justify-between gap-3">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [User info horizontal container] */}
-        <div className="flex items-center gap-3 min-w-0">
-          <Avatar
-            src={u.avatar_url || undefined}
-            name={u.full_name || 'HUST'}
-            fallback={(u.full_name || 'H').charAt(0)}
-            size="md"
-            tone="accent"
-          />
-          <div className="min-w-0">
-            <ButtonLink
-              to={`/profile/${u.user_id}`}
-              variant="ghost"
-              className="p-0 h-auto font-bold text-sm text-text-primary hover:underline truncate block text-left"
-            >
-              {u.full_name}
-            </ButtonLink>
-            <Text size="xs" tone="muted">
-              {u.role === 'LECTURER'
-                ? t('friends.roleLecturer')
-                : t('friends.roleStudent')}{' '}
-              • {u.school_faculty || u.student_lecturer_code || 'HUST'}
-            </Text>
-          </div>
-        </div>
-        <ButtonLink
-          to={`/profile/${u.user_id}`}
-          variant="outline"
-          size="sm"
-          className="min-h-11 text-xs shrink-0"
-        >
-          {t('search.viewProfile')}
-        </ButtonLink>
+      <Card
+        component="article"
+        withBorder
+        padding="md"
+        className={interactions.interactiveCard}
+      >
+        <Group justify="space-between" align="center" gap="sm" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
+            <Avatar
+              src={u.avatar_url || undefined}
+              name={u.full_name || 'HUST'}
+              size="md"
+              color="brand"
+            />
+            <Stack gap={2} flex={1} miw={0}>
+              <Anchor component={Link} to={`/profile/${u.user_id}`} fw={700} size="sm" truncate>
+                {u.full_name}
+              </Anchor>
+              <Text size="xs" c="dimmed" truncate>
+                {u.role === 'LECTURER' ? t('friends.roleLecturer') : t('friends.roleStudent')} •{' '}
+                {u.school_faculty || u.student_lecturer_code || 'HUST'}
+              </Text>
+            </Stack>
+          </Group>
+          <Button
+            component={Link}
+            to={`/profile/${u.user_id}`}
+            variant="default"
+            size="sm"
+            className={layout.shrink0}
+          >
+            {t('search.viewProfile')}
+          </Button>
+        </Group>
       </Card>
     )
   }
@@ -56,32 +70,43 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
   if (item.post) {
     const p = item.post
     return (
-      <Card as="article" padding="none" className="social-card border-line-subtle p-3 space-y-2">
-        <header className="flex items-center justify-between gap-2">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Post author badge row] */}
-          <div className="flex items-center gap-2 min-w-0">
-            <FileText size={16} className="text-action-accent shrink-0" />
-            <Text size="xs" className="font-bold text-text-primary truncate">
-              {p.author_name || 'Thành viên HUST'}
-            </Text>
-          </div>
-          <Badge tone="accent" size="sm">
-            {t('search.typePost')}
-          </Badge>
-        </header>
-        <p className="text-xs text-text-primary line-clamp-2 leading-relaxed whitespace-pre-wrap">
-          {p.content}
-        </p>
-        <footer className="pt-2 border-t border-line-subtle flex justify-end">
-          <ButtonLink
-            to={`/posts/${p.post_id}`}
-            variant="ghost"
-            size="sm"
-            className="text-xs text-action-accent font-semibold p-0 h-auto min-h-11 inline-flex items-center"
-          >
-            {t('post.viewDetail')} →
-          </ButtonLink>
-        </footer>
+      <Card
+        component="article"
+        withBorder
+        padding="md"
+        className={interactions.interactiveCard}
+      >
+        <Stack gap="xs">
+          <Group component="header" justify="space-between" gap="xs" wrap="nowrap">
+            <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
+              <ThemeIcon variant="subtle" color="brand" size="sm">
+                <IconFileText size={16} />
+              </ThemeIcon>
+              <Text size="xs" fw={700} truncate>
+                {p.author_name || t('social.member')}
+              </Text>
+            </Group>
+            <Badge color="brand" variant="light" size="sm" className={layout.shrink0}>
+              {t('search.typePost')}
+            </Badge>
+          </Group>
+          <Text size="sm" lineClamp={2} className={typography.preLine}>
+            {p.content}
+          </Text>
+          <Divider />
+          <Group component="footer" justify="flex-end">
+            <Button
+              component={Link}
+              to={`/posts/${p.post_id}`}
+              variant="subtle"
+              color="brand"
+              size="xs"
+              rightSection={<IconArrowRight size={14} />}
+            >
+              {t('post.viewDetail')}
+            </Button>
+          </Group>
+        </Stack>
       </Card>
     )
   }
@@ -89,54 +114,101 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
   if (item.question) {
     const q = item.question
     return (
-      <Card as="article" padding="none" className="social-card border-line-subtle p-3 space-y-2">
-        <header className="flex items-center justify-between gap-2">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Question header row] */}
-          <div className="flex items-center gap-2">
-            <HelpCircle size={16} className="text-tone-warning shrink-0" />
-            <Text size="xs" className="font-bold text-text-primary">
-              {q.subject_name || q.question_code || 'HUST'}
-            </Text>
-          </div>
-          <Badge tone="neutral" size="sm">
-            {t('search.typeQuestion')}
-          </Badge>
-        </header>
-        <p className="text-xs text-text-primary line-clamp-2 leading-relaxed">{q.content}</p>
-        <footer className="pt-2 border-t border-line-subtle flex justify-end">
-          <ButtonLink
-            to={`/questions/${q.question_id}/analytics`}
-            variant="ghost"
-            size="sm"
-            className="text-xs text-action-accent font-semibold p-0 h-auto min-h-11 inline-flex items-center"
-          >
-            {t('search.viewQuestion')} →
-          </ButtonLink>
-        </footer>
+      <Card
+        component="article"
+        withBorder
+        padding="md"
+        className={interactions.interactiveCard}
+      >
+        <Stack gap="xs">
+          <Group component="header" justify="space-between" gap="xs" wrap="nowrap">
+            <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
+              <ThemeIcon variant="subtle" color="warning" size="sm">
+                <IconHelpCircle size={16} />
+              </ThemeIcon>
+              <Text size="xs" fw={700} truncate>
+                {q.subject_name || q.question_code || 'HUST'}
+              </Text>
+            </Group>
+            <Badge color="neutral" variant="light" size="sm" className={layout.shrink0}>
+              {t('search.typeQuestion')}
+            </Badge>
+          </Group>
+          <Text size="sm" lineClamp={2}>
+            {q.content}
+          </Text>
+          <Divider />
+          <Group component="footer" justify="flex-end">
+            <Button
+              component={Link}
+              to={`/questions/${q.question_id}/analytics`}
+              variant="subtle"
+              color="brand"
+              size="xs"
+              rightSection={<IconArrowRight size={14} />}
+            >
+              {t('search.viewQuestion')}
+            </Button>
+          </Group>
+        </Stack>
       </Card>
     )
   }
 
-  if (item.session?.session_id)
+  if (item.session?.session_id) {
     return (
-      <Card as="article" className="space-y-3 rounded-2xl">
-        <h2 className="font-semibold">{item.session.title}</h2>
-        <p className="text-sm text-text-muted">{item.session.subject_name}</p>
-        <ButtonLink to={`/practice/${item.session.session_id}`} variant="secondary">
-          {t('social.searchSession')}
-        </ButtonLink>
+      <Card
+        component="article"
+        withBorder
+        padding="md"
+        className={interactions.interactiveCard}
+      >
+        <Stack gap="xs" align="flex-start">
+          <Title order={2} size="h5">
+            {item.session.title}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {item.session.subject_name}
+          </Text>
+          <Button
+            component={Link}
+            to={`/practice/${item.session.session_id}`}
+            variant="light"
+            color="brand"
+            size="sm"
+          >
+            {t('social.searchSession')}
+          </Button>
+        </Stack>
       </Card>
     )
-  if (item.subject?.subject_id)
+  }
+
+  if (item.subject?.subject_id) {
     return (
-      <Card as="article" className="space-y-3 rounded-2xl">
-        <h2 className="font-semibold">
-          {item.subject.subject_code} · {item.subject.subject_name}
-        </h2>
-        <ButtonLink to={`/practice?subjectId=${item.subject.subject_id}`} variant="secondary">
-          {t('social.searchSubject')}
-        </ButtonLink>
+      <Card
+        component="article"
+        withBorder
+        padding="md"
+        className={interactions.interactiveCard}
+      >
+        <Stack gap="xs" align="flex-start">
+          <Title order={2} size="h5">
+            {item.subject.subject_code} · {item.subject.subject_name}
+          </Title>
+          <Button
+            component={Link}
+            to={`/practice?subjectId=${item.subject.subject_id}`}
+            variant="light"
+            color="brand"
+            size="sm"
+          >
+            {t('social.searchSubject')}
+          </Button>
+        </Stack>
       </Card>
     )
+  }
+
   return null
 }

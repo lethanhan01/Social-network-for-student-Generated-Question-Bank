@@ -14,6 +14,12 @@ import type {
   UpdateMemberRoleRequestDto,
   MessageListResponseDto,
   DeleteMessageResponseDto,
+  CursorResponseGroupCandidateDto,
+  CursorResponseGroupInvitationDto,
+  ChatPresenceDto,
+  UnlockHiddenChatDto,
+  HiddenChatUnlockDto,
+  SetHiddenChatPinDto,
 } from '@/types'
 
 export const chatService = {
@@ -186,5 +192,93 @@ export const chatService = {
         data: { scope: params?.mode ?? 'ME' },
       })
     )
+  },
+
+  async getGroupCandidates(
+    params?: { conversation_id?: number; search?: string; after?: number; cursor?: string; limit?: number },
+    options?: { signal?: AbortSignal }
+  ): Promise<CursorResponseGroupCandidateDto> {
+    return requestData<CursorResponseGroupCandidateDto>(
+      api.get<GlobalResponse<CursorResponseGroupCandidateDto>>('/conversations/group/candidates', {
+        params: {
+          ...afterParams(params),
+          ...(params?.conversation_id != null ? { conversation_id: params.conversation_id } : {}),
+          ...(params?.search ? { search: params.search } : {}),
+        },
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getGroupInvitations(
+    params?: { after?: number; cursor?: string; limit?: number },
+    options?: { signal?: AbortSignal }
+  ): Promise<CursorResponseGroupInvitationDto> {
+    return requestData<CursorResponseGroupInvitationDto>(
+      api.get<GlobalResponse<CursorResponseGroupInvitationDto>>(
+        '/conversations/group/invitations',
+        {
+          params: afterParams(params),
+          signal: options?.signal,
+        }
+      )
+    )
+  },
+
+  async acceptGroupInvitation(invitationId: number): Promise<number> {
+    return requestData<number>(
+      api.post<GlobalResponse<number>>(`/conversations/group/invitations/${invitationId}/accept`)
+    )
+  },
+
+  async declineGroupInvitation(invitationId: number): Promise<void> {
+    await api.delete<GlobalResponse<void>>(`/conversations/group/invitations/${invitationId}`)
+  },
+
+  async getConversationsPresence(
+    conversationIds: number[],
+    options?: { signal?: AbortSignal }
+  ): Promise<ChatPresenceDto[]> {
+    if (conversationIds.length === 0) return []
+    return requestData<ChatPresenceDto[]>(
+      api.get<GlobalResponse<ChatPresenceDto[]>>('/conversations/presence', {
+        params: { conversation_ids: conversationIds.join(',') },
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getHiddenConversations(
+    params?: { after?: number; cursor?: string; limit?: number },
+    options?: { signal?: AbortSignal }
+  ): Promise<ConversationListResponseDto> {
+    return requestData<ConversationListResponseDto>(
+      api.get<GlobalResponse<ConversationListResponseDto>>('/conversations/hidden', {
+        params: afterParams(params),
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async unlockHiddenChat(payload: UnlockHiddenChatDto): Promise<HiddenChatUnlockDto> {
+    return requestData<HiddenChatUnlockDto>(
+      api.post<GlobalResponse<HiddenChatUnlockDto>>('/conversations/hidden/unlock', payload)
+    )
+  },
+
+  async lockHiddenChat(): Promise<void> {
+    await api.post<GlobalResponse<void>>('/conversations/hidden/lock')
+  },
+
+  async hideConversation(id: number): Promise<void> {
+    await api.patch<GlobalResponse<void>>(`/conversations/${id}/hide`)
+  },
+
+  async unhideConversation(id: number): Promise<void> {
+    await api.patch<GlobalResponse<void>>(`/conversations/${id}/unhide`)
+  },
+
+  async setHiddenChatPin(payload: SetHiddenChatPinDto): Promise<void> {
+    await api.post<GlobalResponse<void>>('/users/me/hidden-chat-pin', payload)
   },
 }

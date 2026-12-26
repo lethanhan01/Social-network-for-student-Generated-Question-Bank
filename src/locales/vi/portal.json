@@ -49,7 +49,10 @@
     "deleteMe": "Xóa phía tôi",
     "findPeople": "Tìm theo tên hoặc email",
     "findHint": "Nhập tên hoặc email để chọn người bạn muốn trò chuyện.",
-    "noPeople": "Không tìm thấy người dùng phù hợp."
+    "noPeople": "Không tìm thấy người dùng phù hợp.",
+    "candidateFriend": "Bạn bè",
+    "candidateFollowing": "Đang theo dõi",
+    "candidateFollower": "Người theo dõi"
   },
   "group": {
     "title": "Quản trị nhóm chat",
@@ -95,7 +98,14 @@
     "settings": "Cài đặt thông báo",
     "empty": "Bạn đã xem hết thông báo",
     "emptyDescription": "Các cập nhật mới sẽ xuất hiện tại đây.",
-    "new": "Mới"
+    "new": "Mới",
+    "viewDetail": "Xem chi tiết thông báo",
+    "detailTitle": "Chi tiết thông báo",
+    "goToTarget": "Đi tới nội dung",
+    "readAt": "Đã đọc lúc {{date}}",
+    "unreadLabel": "Chưa đọc",
+    "confirmedQuestionsTitle": "Câu hỏi đã được xác nhận",
+    "pointsEarned": "+{{points}} điểm"
   },
   "settings": {
     "title": "Cài đặt cá nhân",
@@ -149,7 +159,34 @@
     "hint": "Sử dụng từ 8 đến 128 ký tự.",
     "invalid": "Nhập mật khẩu hiện tại và mật khẩu mới từ 8 đến 128 ký tự.",
     "mismatch": "Mật khẩu nhập lại chưa khớp.",
-    "change": "Cập nhật mật khẩu"
+    "change": "Cập nhật mật khẩu",
+    "emailVerification": {
+      "title": "Xác thực địa chỉ email",
+      "description": "Xác thực email giúp bảo vệ tài khoản và khôi phục quyền truy cập khi cần.",
+      "verifiedBadge": "Đã xác thực",
+      "unverifiedBadge": "Chưa xác thực",
+      "sendCode": "Gửi mã xác thực",
+      "resendIn": "Gửi lại mã ({{seconds}}s)",
+      "codeLabel": "Mã xác thực OTP (6 chữ số)",
+      "codePlaceholder": "Nhập 6 chữ số từ email",
+      "confirmButton": "Xác nhận email",
+      "invalidCode": "Vui lòng nhập đúng mã OTP gồm 6 chữ số.",
+      "sentSuccess": "Đã gửi mã xác thực tới email của bạn",
+      "verifiedSuccess": "Xác thực email thành công"
+    },
+    "deletion": {
+      "title": "Xóa tài khoản",
+      "description": "Tài khoản sẽ bước vào thời gian chờ xóa trước khi bị xóa vĩnh viễn. Bạn có thể hủy yêu cầu trong thời gian này.",
+      "requestButton": "Yêu cầu xóa tài khoản",
+      "modalTitle": "Xác nhận yêu cầu xóa tài khoản",
+      "modalDescription": "Tài khoản của bạn sẽ được lên lịch xóa sau thời gian chờ. Sau thời điểm này, toàn bộ dữ liệu không thể khôi phục.",
+      "ackLabel": "Tôi hiểu rằng tài khoản và dữ liệu của tôi sẽ bị xóa sau thời gian chờ",
+      "confirmButton": "Xác nhận xóa tài khoản",
+      "scheduledBanner": "Tài khoản của bạn được lên lịch xóa vào {{date}}.",
+      "cancelButton": "Hủy yêu cầu xóa",
+      "requestedSuccess": "Đã gửi yêu cầu xóa tài khoản",
+      "cancelledSuccess": "Đã hủy yêu cầu xóa tài khoản"
+    }
   },
   "report": {
     "title": "Báo cáo vi phạm",
@@ -166,6 +203,16 @@
       "HARASSMENT": "Quấy rối / công kích",
       "HATE_STATEMENT": "Ngôn từ thù ghét",
       "OTHER": "Lý do khác"
+    },
+    "evidence": {
+      "label": "Ảnh minh chứng (tùy chọn)",
+      "hint": "Tối đa 3 ảnh PNG, JPG hoặc WebP, mỗi ảnh không quá 5 MB.",
+      "uploadButton": "Tải ảnh minh chứng",
+      "uploading": "Đang tải ảnh…",
+      "removeAria": "Xóa ảnh minh chứng {{name}}",
+      "maxFilesError": "Chỉ được đính kèm tối đa 3 ảnh minh chứng.",
+      "invalidFileError": "Chỉ hỗ trợ ảnh PNG, JPG hoặc WebP dung lượng tối đa 5 MB.",
+      "uploadError": "Không thể tải ảnh minh chứng lên. Vui lòng thử lại."
     }
   },
   "blocked": {

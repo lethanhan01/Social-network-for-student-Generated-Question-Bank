@@ -1,0 +1,58 @@
+.topbarGrid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding-inline: var(--mantine-spacing-sm);
+  gap: var(--mantine-spacing-xs);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-md);
+  }
+}
+
+.topbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  justify-self: start;
+}
+
+.topbarCenter {
+  justify-self: center;
+  height: 100%;
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  justify-self: end;
+}
+
+.navIconBtn {
+  position: relative;
+  width: clamp(rem(72px), 8vw, rem(112px));
+  height: calc(100% - rem(8px));
+  overflow: visible;
+
+  &[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: rem(-4px);
+    left: 0;
+    height: rem(3px);
+    background-color: var(--mantine-primary-color-filled);
+    border-radius: var(--mantine-radius-xs) var(--mantine-radius-xs) 0 0;
+  }
+}
+
+.notificationDropdown {
+  max-width: calc(100vw - var(--mantine-spacing-md) * 2);
+}

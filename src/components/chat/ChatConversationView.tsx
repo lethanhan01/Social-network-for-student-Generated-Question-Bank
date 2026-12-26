@@ -1,17 +1,17 @@
 import { lazy, Suspense, useState, useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MessageCircle, SquarePen, AlertCircle } from 'lucide-react'
-import { EmptyState } from '@/components/ui/feedback/EmptyState'
-import { Button } from '@/components/ui/actions/Button'
-import { ConfirmDialog } from '@/components/ui/overlay/ConfirmDialog'
+import { Box, Button, Center, Drawer, Group, Modal, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
+import { IconAlertCircle, IconEdit, IconMessageCircle } from '@tabler/icons-react'
 import {
   useConversationMessagesInfiniteQuery,
+  useConversationsPresenceQuery,
   useRecallMessageMutation,
   useSendMessageMutation,
   useAutoMarkAsRead,
   resolveCurrentUserId,
-} from '@/hooks/queries/useChatQuery'
-import { useInfiniteConversationsQuery } from '@/hooks/queries/useMessengerQuery'
+} from '@/queries/useChatQuery'
+import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
 import { type WsConnectionStatus } from '@/services/websocket.service'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from '@/lib/toast'
@@ -20,7 +20,7 @@ import type { MessageDto } from '@/types'
 import { ChatMessageList } from './ChatMessageList'
 import { ChatConversationHeader } from './ChatConversationHeader'
 import { ChatComposer } from './ChatComposer'
-import { cn } from '@/utils/cn'
+import classes from './chat.module.css'
 
 const LazyChatPortalActions = lazy(() =>
   import('@/components/portal/ChatPortalActions').then((m) => ({ default: m.ChatPortalActions }))
@@ -45,6 +45,7 @@ export function ChatConversationView({
 }: Readonly<ChatConversationViewProps>) {
   const { t } = useTranslation('chat')
   const { t: tp } = useTranslation('portal')
+  const isWideDesktop = useMediaQuery('(min-width: 75em)')
   const currentUserId = useAuthStore((state) => resolveCurrentUserId(state.user))
   const [replyTo, setReplyTo] = useState<MessageDto | null>(null)
   const [recallTarget, setRecallTarget] = useState<MessageDto | null>(null)
@@ -66,6 +67,14 @@ export function ChatConversationView({
         .find((c) => c.conversation_id === conversationId),
     [convListData, conversationId]
   )
+
+  const isDirectConversation = activeConv?.type === 'DIRECT' && conversationId != null
+  const presenceIds = useMemo(
+    () => (isDirectConversation && conversationId != null ? [conversationId] : []),
+    [isDirectConversation, conversationId]
+  )
+  const presenceQuery = useConversationsPresenceQuery(presenceIds, isDirectConversation)
+  const isOnline = Boolean(presenceQuery.data?.[0]?.active)
 
   const messagesQuery = useConversationMessagesInfiniteQuery(conversationId ?? 0)
   const recallMutation = useRecallMessageMutation()
@@ -133,39 +142,50 @@ export function ChatConversationView({
 
   if (!conversationId) {
     return (
-      <section className="flex-1 flex flex-col items-center justify-center p-6 bg-surface-base h-full">
-        <EmptyState
-          size="lg"
-          icon={<MessageCircle size={48} className="text-action-accent" />}
-          title={t('noConversationSelected')}
-          description={t('noConversationSelectedDesc')}
-          action={
+      <Box component="section" className={classes.chatConversationPane}>
+        <Center flex={1} p="lg">
+          <Stack align="center" gap="sm" ta="center" maw={360}>
+            <ThemeIcon size="xl" variant="light" color="brand">
+              <IconMessageCircle size={28} />
+            </ThemeIcon>
+            <Title order={2} size="h4">
+              {t('noConversationSelected')}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {t('noConversationSelectedDesc')}
+            </Text>
             <Button
-              variant="primary"
+              color="brand"
               size="sm"
-              leftIcon={<SquarePen size={18} />}
+              leftSection={<IconEdit size={16} />}
               onClick={onOpenNewChat}
             >
               {t('newMessage')}
             </Button>
-          }
-        />
-      </section>
+          </Stack>
+        </Center>
+      </Box>
     )
   }
 
   const typingNames = Object.values(typingUsers).join(', ')
+  const detailsContent = (
+    <Suspense fallback={null}>
+      <LazyChatPortalActions
+        conversationId={conversationId}
+        conversation={activeConv}
+        onClose={closeDetails}
+      />
+    </Suspense>
+  )
+
   return (
     <>
-      <section
-        className={cn(
-          'flex-1 flex flex-col h-full min-h-0 bg-surface-base overflow-hidden min-w-0',
-          isDetailsOpen && 'hidden xl:flex'
-        )}
-      >
+      <Box component="section" className={classes.chatConversationPane}>
         <ChatConversationHeader
           conversation={activeConv}
           status={connectionStatus}
+          isOnline={isOnline}
           onBack={onBackToList}
           detailsOpen={isDetailsOpen}
           onToggleDetails={(event) => {
@@ -199,35 +219,67 @@ export function ChatConversationView({
           onSendTyping={onSendTyping}
         />
 
-        {recallTarget ? (
-          <ConfirmDialog
-            open
-            onClose={() => setRecallTarget(null)}
-            onConfirm={handleConfirmRecall}
-            title={t('recallConfirmTitle')}
-            description={t('recallConfirmDesc')}
-            confirmLabel={t('confirmDelete')}
-            variant="danger"
-            icon={<AlertCircle size={24} />}
-          />
-        ) : null}
-      </section>
-      {isDetailsOpen ? (
-        <aside
+        <Modal
+          opened={Boolean(recallTarget)}
+          onClose={() => setRecallTarget(null)}
+          title={t('recallConfirmTitle')}
+          size="sm"
+          centered
+        >
+          <Stack gap="md">
+            <Group gap="sm" wrap="nowrap" align="flex-start">
+              <ThemeIcon color="danger" variant="light" size="lg">
+                <IconAlertCircle size={20} />
+              </ThemeIcon>
+              <Text size="sm" c="dimmed">
+                {t('recallConfirmDesc')}
+              </Text>
+            </Group>
+            <Group justify="flex-end" gap="xs">
+              <Button variant="default" onClick={() => setRecallTarget(null)}>
+                {t('cancel')}
+              </Button>
+              <Button
+                color="danger"
+                loading={recallMutation.isPending}
+                onClick={() => {
+                  void handleConfirmRecall()
+                }}
+              >
+                {t('confirmDelete')}
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
+      </Box>
+
+      {isDetailsOpen && isWideDesktop ? (
+        <Box
+          component="aside"
           ref={focusDetails}
           tabIndex={-1}
           id="conversation-details"
           aria-label={tp('messages.details')}
-          className="h-full min-w-0 flex-1 overflow-y-auto border-line-subtle bg-surface-card xl:w-72 xl:flex-none xl:border-l"
+          className={classes.chatDetailsAside}
         >
-          <Suspense fallback={null}>
-            <LazyChatPortalActions
-              conversationId={conversationId}
-              conversation={activeConv}
-              onClose={closeDetails}
-            />
-          </Suspense>
-        </aside>
+          {detailsContent}
+        </Box>
+      ) : null}
+
+      {!isWideDesktop ? (
+        <Drawer
+          opened={isDetailsOpen}
+          onClose={closeDetails}
+          position="right"
+          size="sm"
+          padding={0}
+          withCloseButton={false}
+          aria-label={tp('messages.details')}
+        >
+          <Box id="conversation-details" h="100%">
+            {isDetailsOpen ? detailsContent : null}
+          </Box>
+        </Drawer>
       ) : null}
     </>
   )

@@ -1,65 +1,200 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import {
+  Badge,
+  Button,
+  Divider,
+  Group,
+  Modal,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay/Modal'
-import { ConfirmDialog } from '@/components/ui/overlay/ConfirmDialog'
-import { Button } from '@/components/ui/actions/Button'
-import { Card } from '@/components/ui/data-display/Card'
-import { Heading } from '@/components/ui/typography/Heading'
-import { Text } from '@/components/ui/typography/Text'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useMySubmissionDetailQuery } from '@/hooks/queries/useSessionsQuery'
-import { useManageProposalMutation } from '@/hooks/queries/useAcademicQuery'
+import { useMySubmissionDetailQuery } from '@/queries/useSessionsQuery'
+import { useManageProposalMutation } from '@/queries/useAcademicQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
-import { readSessionStatus, type AcademicSession, type AcademicSessionDetail } from '@/types/academic.types'
+import {
+  readSessionStatus,
+  type AcademicSession,
+  type AcademicSessionDetail,
+} from '@/types/academic.types'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import { ProposalComposer } from './ProposalComposer'
 
-export function ProposalDetailModal({ sessionId, summary, onClose }: Readonly<{
-  sessionId: number; summary?: AcademicSession; onClose: () => void
+function ProposalQuestionCard({
+  question,
+  index,
+}: Readonly<{
+  question: NonNullable<AcademicSessionDetail['questions']>[number]
+  index: number
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <Paper component="article" withBorder p="md" className={surfaces.subtleSurface}>
+      <Stack gap="xs">
+        <Title order={3} size="h5">
+          {index + 1}. {question.content}
+        </Title>
+        <Stack gap={4}>
+          {(question.options ?? []).map((option) => (
+            <Group key={option.key} gap="xs" wrap="wrap">
+              <Text
+                size="sm"
+                fw={option.is_correct ? 600 : 400}
+                c={option.is_correct ? 'success' : 'dimmed'}
+              >
+                {option.key}. {option.text}
+              </Text>
+              {option.is_correct ? (
+                <Badge variant="light" color="success" size="xs">
+                  {t('composer.correct')}
+                </Badge>
+              ) : null}
+            </Group>
+          ))}
+        </Stack>
+        {question.explanation ? (
+          <Text size="sm" c="dimmed" className={typography.preWrap}>
+            {question.explanation}
+          </Text>
+        ) : null}
+      </Stack>
+    </Paper>
+  )
+}
+
+export function ProposalDetailModal({
+  sessionId,
+  summary,
+  onClose,
+}: Readonly<{
+  sessionId: number
+  summary?: AcademicSession
+  onClose: () => void
 }>) {
   const { t } = useTranslation('academic')
   const query = useMySubmissionDetailQuery(sessionId)
   const mutation = useManageProposalMutation()
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view')
   const detail: AcademicSessionDetail | undefined = query.data
-  const editable = query.isSuccess && readSessionStatus({ status: detail?.status ?? summary?.status }) === 'PENDING'
+  const editable =
+    query.isSuccess && readSessionStatus({ status: detail?.status ?? summary?.status }) === 'PENDING'
 
   async function remove() {
     if (mutation.isPending || !editable) return
-    try { await mutation.mutateAsync({ id: sessionId }); toast.success(t('proposals.deleted')); onClose() }
-    catch (error) { toast.error(getApiError(error, t('saveError'))) }
+    try {
+      await mutation.mutateAsync({ id: sessionId })
+      toast.success(t('proposals.deleted'))
+      onClose()
+    } catch (error) {
+      toast.error(getApiError(error, t('saveError')))
+    }
   }
 
-  if (mode === 'edit' && detail && editable) return <ProposalComposer detail={detail} onClose={() => setMode('view')} />
+  if (mode === 'edit' && detail && editable) {
+    return <ProposalComposer detail={detail} onClose={() => setMode('view')} />
+  }
+
+  let modalContent: ReactNode
+  if (query.isPending) {
+    modalContent = <AcademicFeedback pending />
+  } else if (query.isError) {
+    modalContent = <AcademicFeedback error={query.error} onRetry={query.refetch} />
+  } else {
+    modalContent = (
+      <Stack gap="md">
+        {detail?.subject_name ? (
+          <Badge variant="light" color="brand" w="fit-content">
+            {detail.subject_name}
+          </Badge>
+        ) : null}
+        {detail?.content ? (
+          <Text size="sm" className={typography.preWrap}>
+            {detail.content}
+          </Text>
+        ) : null}
+        {(detail?.questions ?? []).map((question, index) => (
+          <ProposalQuestionCard
+            key={question.question_id ?? index}
+            question={question}
+            index={index}
+          />
+        ))}
+      </Stack>
+    )
+  }
+
   return (
     <>
-      <Modal open onClose={() => { if (!mutation.isPending) onClose() }} title={detail?.title ?? t('proposals.detail')} size="2xl"
-        footer={<footer className="flex flex-wrap gap-2">
-          {editable ? <Button variant="secondary" onClick={() => setMode('edit')}>{t('proposals.edit')}</Button> : null}
-          {editable ? <Button variant="danger" onClick={() => setMode('delete')}>{t('proposals.delete')}</Button> : null}
-          <Button variant="ghost" onClick={onClose}>{t('close')}</Button>
-        </footer>}>
-        {query.isPending ? <AcademicFeedback pending /> : query.isError ? <AcademicFeedback error={query.error} onRetry={query.refetch} /> : (
-          <section className="space-y-4">
-            <Text tone="muted">{detail?.subject_name}</Text>
-            <Text className="whitespace-pre-wrap">{detail?.content}</Text>
-            {(detail?.questions ?? []).map((question, index) => (
-              <Card as="article" key={question.question_id ?? index} className="space-y-3 bg-surface-sunken">
-                <Heading level={3} className="text-base font-semibold">{index + 1}. {question.content}</Heading>
-                <ul className="space-y-2 text-sm">
-                  {(question.options ?? []).map((option) => <li key={option.key}
-                    className={option.is_correct ? 'font-semibold text-status-success-fg' : 'text-text-secondary'}>
-                    {option.key}. {option.text}{option.is_correct ? ` · ${t('composer.correct')}` : ''}
-                  </li>)}
-                </ul>
-                {question.explanation ? <Text size="sm" tone="muted">{question.explanation}</Text> : null}
-              </Card>
-            ))}
-          </section>
-        )}
+      <Modal
+        opened
+        onClose={() => {
+          if (!mutation.isPending) onClose()
+        }}
+        title={detail?.title ?? summary?.title ?? t('proposals.detail')}
+        size="xl"
+        centered
+      >
+        <Stack gap="md">
+          {modalContent}
+
+          <Divider />
+
+          <Group justify="flex-end" gap="xs" wrap="wrap">
+            {editable ? (
+              <Button variant="light" color="brand" onClick={() => setMode('edit')}>
+                {t('proposals.edit')}
+              </Button>
+            ) : null}
+            {editable ? (
+              <Button variant="light" color="danger" onClick={() => setMode('delete')}>
+                {t('proposals.delete')}
+              </Button>
+            ) : null}
+            <Button variant="default" onClick={onClose}>
+              {t('close')}
+            </Button>
+          </Group>
+        </Stack>
       </Modal>
-      <ConfirmDialog open={mode === 'delete'} onClose={() => { if (!mutation.isPending) setMode('view') }} title={t('proposals.delete')}
-        description={t('proposals.deleteConfirm')} variant="danger" loading={mutation.isPending} onConfirm={remove} />
+
+      <Modal
+        opened={mode === 'delete'}
+        onClose={() => {
+          if (!mutation.isPending) setMode('view')
+        }}
+        title={t('proposals.delete')}
+        centered
+      >
+        <Stack gap="md">
+          <Text size="sm" c="dimmed">
+            {t('proposals.deleteConfirm')}
+          </Text>
+          <Group justify="flex-end" gap="sm">
+            <Button
+              variant="default"
+              disabled={mutation.isPending}
+              onClick={() => setMode('view')}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              color="danger"
+              loading={mutation.isPending}
+              onClick={() => {
+                void remove()
+              }}
+            >
+              {t('proposals.delete')}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </>
   )
 }

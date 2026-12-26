@@ -1,8 +1,7 @@
-import { Backpack, Store } from 'lucide-react'
+import { Container, Group, SegmentedControl, Stack, Tabs, Text, Title } from '@mantine/core'
+import { IconBackpack, IconBuildingStore } from '@tabler/icons-react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Page, PageHeader } from '@/components/ui/layout'
-import { SegmentedControl, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/navigation'
 import {
   COSMETIC_TYPE_FILTERS,
   CoinBalance,
@@ -10,7 +9,7 @@ import {
   ShopItemsPanel,
   type CosmeticTypeFilter,
 } from '@/components/gamification'
-import { useCosmeticShopQuery } from '@/hooks/queries/useCosmeticsQuery'
+import { useCosmeticShopQuery } from '@/queries/useCosmeticsQuery'
 import { getApiError } from '@/lib/api-error'
 
 type ShopTab = 'shop' | 'inventory'
@@ -41,49 +40,78 @@ export default function ShopPage() {
     )
   }
 
-  const filterOptions = COSMETIC_TYPE_FILTERS.map((value) => ({ value, label: t(`shop.filter.${value}`) }))
+  const filterOptions = COSMETIC_TYPE_FILTERS.map((value) => ({
+    value,
+    label: t(`shop.filter.${value}`),
+  }))
 
   return (
-    <Page>
-      <PageHeader
-        eyebrow={t('eyebrow')}
-        title={t('shop.title')}
-        description={t('shop.description')}
-        actions={<CoinBalance amount={shopQuery.data?.user_points} loading={shopQuery.isLoading} />}
-      />
+    <Container size="lg" px={0}>
+      <Stack gap="lg">
+        <Group component="header" justify="space-between" align="flex-end" wrap="wrap" gap="md">
+          <Stack gap={4}>
+            <Text size="xs" fw={600} c="brand" tt="uppercase">
+              {t('eyebrow')}
+            </Text>
+            <Title order={1} size="h2">
+              {t('shop.title')}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {t('shop.description')}
+            </Text>
+          </Stack>
+          <CoinBalance amount={shopQuery.data?.user_points} loading={shopQuery.isLoading} />
+        </Group>
 
-      <Tabs value={tab} onValueChange={(value) => updateParam('tab', value)} className="space-y-5">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList aria-label={t('shop.tabs.label')}>
-            <TabsTrigger value="shop" leftIcon={<Store size={16} />}>
-              {t('shop.tabs.shop')}
-            </TabsTrigger>
-            <TabsTrigger value="inventory" leftIcon={<Backpack size={16} />}>
-              {t('shop.tabs.inventory')}
-            </TabsTrigger>
-          </TabsList>
-          <SegmentedControl
-            options={filterOptions}
-            value={typeFilter}
-            onValueChange={(value) => updateParam('type', value)}
-            size="sm"
-          />
-        </header>
+        <Tabs
+          value={tab}
+          onChange={(value) => {
+            if (value) updateParam('tab', value)
+          }}
+          color="brand"
+        >
+          <Stack gap="lg">
+            <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+              <Tabs.List aria-label={t('shop.tabs.label')}>
+                <Tabs.Tab
+                  value="shop"
+                  leftSection={<IconBuildingStore size={16} stroke={1.5} aria-hidden="true" />}
+                >
+                  {t('shop.tabs.shop')}
+                </Tabs.Tab>
+                <Tabs.Tab
+                  value="inventory"
+                  leftSection={<IconBackpack size={16} stroke={1.5} aria-hidden="true" />}
+                >
+                  {t('shop.tabs.inventory')}
+                </Tabs.Tab>
+              </Tabs.List>
 
-        <TabsContent value="shop">
-          <ShopItemsPanel
-            items={shopQuery.data?.items ?? []}
-            balance={shopQuery.data?.user_points ?? 0}
-            typeFilter={typeFilter}
-            loading={shopQuery.isLoading}
-            error={shopQuery.isError ? getApiError(shopQuery.error, t('shop.loadError')) : null}
-            onRetry={() => void shopQuery.refetch()}
-          />
-        </TabsContent>
-        <TabsContent value="inventory">
-          <InventoryPanel typeFilter={typeFilter} onGoShop={() => updateParam('tab', 'shop')} />
-        </TabsContent>
-      </Tabs>
-    </Page>
+              <SegmentedControl
+                data={filterOptions}
+                value={typeFilter}
+                onChange={(value) => updateParam('type', value)}
+                size="sm"
+              />
+            </Group>
+
+            <Tabs.Panel value="shop">
+              <ShopItemsPanel
+                items={shopQuery.data?.items ?? []}
+                balance={shopQuery.data?.user_points ?? 0}
+                typeFilter={typeFilter}
+                loading={shopQuery.isLoading}
+                error={shopQuery.isError ? getApiError(shopQuery.error, t('shop.loadError')) : null}
+                onRetry={() => void shopQuery.refetch()}
+              />
+            </Tabs.Panel>
+
+            <Tabs.Panel value="inventory">
+              <InventoryPanel typeFilter={typeFilter} onGoShop={() => updateParam('tab', 'shop')} />
+            </Tabs.Panel>
+          </Stack>
+        </Tabs>
+      </Stack>
+    </Container>
   )
 }

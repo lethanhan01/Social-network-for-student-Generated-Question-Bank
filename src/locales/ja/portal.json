@@ -49,7 +49,10 @@
     "deleteMe": "自分の表示から削除",
     "findPeople": "名前またはメールで検索",
     "findHint": "相手の名前またはメールを入力してください。",
-    "noPeople": "ユーザーが見つかりません。"
+    "noPeople": "ユーザーが見つかりません。",
+    "candidateFriend": "友達",
+    "candidateFollowing": "フォロー中",
+    "candidateFollower": "フォロワー"
   },
   "group": {
     "title": "グループ管理",
@@ -95,7 +98,14 @@
     "settings": "通知設定",
     "empty": "通知をすべて確認しました",
     "emptyDescription": "新しい更新はここに表示されます。",
-    "new": "新着"
+    "new": "新着",
+    "viewDetail": "通知の詳細を見る",
+    "detailTitle": "通知の詳細",
+    "goToTarget": "対象へ移動",
+    "readAt": "{{date}} に既読",
+    "unreadLabel": "未読",
+    "confirmedQuestionsTitle": "確認済みの問題",
+    "pointsEarned": "+{{points}} pt"
   },
   "settings": {
     "title": "個人設定",
@@ -149,7 +159,34 @@
     "hint": "8〜128文字で入力してください。",
     "invalid": "現在のパスワードと8〜128文字の新しいパスワードを入力してください。",
     "mismatch": "パスワードが一致しません。",
-    "change": "パスワードを更新"
+    "change": "パスワードを更新",
+    "emailVerification": {
+      "title": "メールアドレスの確認",
+      "description": "メールアドレスを確認するとアカウントの安全性が高まります。",
+      "verifiedBadge": "確認済み",
+      "unverifiedBadge": "未確認",
+      "sendCode": "確認コードを送信",
+      "resendIn": "再送信まで {{seconds}}秒",
+      "codeLabel": "6桁の確認コード（OTP）",
+      "codePlaceholder": "メールに届いた6桁の数字を入力",
+      "confirmButton": "メールを確認",
+      "invalidCode": "6桁の数字を正しく入力してください。",
+      "sentSuccess": "確認コードをメールに送信しました",
+      "verifiedSuccess": "メールアドレスの確認が完了しました"
+    },
+    "deletion": {
+      "title": "アカウント削除",
+      "description": "アカウントは猶予期間の後に完全に削除されます。猶予期間内であれば削除をキャンセルできます。",
+      "requestButton": "アカウント削除を申請",
+      "modalTitle": "アカウント削除の確認",
+      "modalDescription": "アカウントは猶予期間後に削除予定となります。削除後はデータを復元できません。",
+      "ackLabel": "猶予期間後にアカウントとデータが削除されることを理解しました",
+      "confirmButton": "削除を申請する",
+      "scheduledBanner": "アカウントは {{date}} に削除される予定です。",
+      "cancelButton": "削除申請をキャンセル",
+      "requestedSuccess": "アカウント削除を申請しました",
+      "cancelledSuccess": "アカウント削除申請をキャンセルしました"
+    }
   },
   "report": {
     "title": "違反を報告",
@@ -166,6 +203,16 @@
       "HARASSMENT": "嫌がらせ",
       "HATE_STATEMENT": "ヘイト表現",
       "OTHER": "その他"
+    },
+    "evidence": {
+      "label": "証拠画像（任意）",
+      "hint": "PNG、JPG、WebP形式の画像を最大3枚（各5MB以下）まで添付できます。",
+      "uploadButton": "証拠画像を添付",
+      "uploading": "アップロード中…",
+      "removeAria": "証拠画像 {{name}} を削除",
+      "maxFilesError": "証拠画像は最大3枚まで添付できます。",
+      "invalidFileError": "5MB以下のPNG、JPG、WebP画像のみ対応しています。",
+      "uploadError": "証拠画像のアップロードに失敗しました。"
     }
   },
   "blocked": {

@@ -1,23 +1,27 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  MoreHorizontal,
-  AlertCircle,
-  GraduationCap,
-  Copy,
-  ExternalLink,
-  Edit,
-  Trash2,
-} from 'lucide-react'
-import { Avatar, Badge } from '@/components/ui/data-display'
-import { Button, ButtonLink } from '@/components/ui/actions'
+  IconAlertCircle,
+  IconCopy,
+  IconDots,
+  IconEdit,
+  IconExternalLink,
+  IconSchool,
+  IconTrash,
+} from '@tabler/icons-react'
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/overlay'
-import { Heading } from '@/components/ui/typography'
+  ActionIcon,
+  Anchor,
+  Avatar,
+  Badge,
+  Group,
+  Menu,
+  Stack,
+  Text,
+  UnstyledButton,
+} from '@mantine/core'
 import { formatDateTime } from '@/utils/date'
+import classes from './social.module.css'
 import type { PostResponseDto } from '@/types'
 
 interface PostCardHeaderProps {
@@ -42,130 +46,134 @@ export function PostCardHeader({
   onDelete,
 }: Readonly<PostCardHeaderProps>) {
   const { t } = useTranslation()
-  const authorName = post.author?.full_name || 'Thành viên HUST'
+  const authorName = post.author?.full_name || t('social.member')
   const authorId = post.author?.user_id
   const initials = authorName.charAt(0).toUpperCase()
 
+  const avatar = (
+    <Avatar
+      src={post.author?.avatar_url || undefined}
+      alt={authorName}
+      size={36}
+      color="brand"
+    >
+      {initials}
+    </Avatar>
+  )
+
   return (
-    <header className="flex items-start justify-between gap-3">
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Author layout container] */}
-      <div className="flex items-center gap-3 min-w-0">
+    <Group
+      component="header"
+      align="flex-start"
+      justify="space-between"
+      gap="xs"
+      wrap="nowrap"
+    >
+      <Group gap="xs" miw={0} flex={1} wrap="nowrap">
         {authorId ? (
-          <ButtonLink
+          <UnstyledButton
+            component={Link}
             to={`/profile/${authorId}`}
-            variant="plain"
-            className="group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-0 focus-visible:ring-0"
+            aria-label={authorName}
+            className={classes.avatarLink}
           >
-            <Avatar
-              src={post.author?.avatar_url || undefined}
-              name={authorName}
-              fallback={initials}
-              size="md"
-              tone="accent"
-              className="h-11 w-11"
-            />
-          </ButtonLink>
+            {avatar}
+          </UnstyledButton>
         ) : (
-          <Avatar
-            src={post.author?.avatar_url || undefined}
-            name={authorName}
-            fallback={initials}
-            size="md"
-            tone="accent"
-            className="h-11 w-11"
-          />
+          avatar
         )}
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Author metadata column] */}
-        <div className="min-w-0">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Author title and badge row] */}
-          <div className="flex items-center gap-2 flex-wrap">
+
+        <Stack gap={0} miw={0} flex={1}>
+          <Group gap={6} wrap="wrap">
             {authorId ? (
-              <ButtonLink
+              <Anchor
+                component={Link}
                 to={`/profile/${authorId}`}
-                variant="ghost"
-                className="p-0 h-auto font-bold text-text-primary hover:underline text-sm truncate"
+                size="sm"
+                fw={700}
+                c="inherit"
+                truncate="end"
               >
                 {authorName}
-              </ButtonLink>
+              </Anchor>
             ) : (
-              <Heading level={3} className="text-sm font-bold text-text-primary truncate">
+              <Text size="sm" fw={700} lineClamp={1}>
                 {authorName}
-              </Heading>
+              </Text>
             )}
             {post.subject_code ? (
-              <Badge tone="accent" size="sm" emphasis="outline">
+              <Badge color="brand" size="xs" variant="light">
                 {post.subject_code}
               </Badge>
             ) : null}
-          </div>
-          <time className="text-xs text-text-muted block" dateTime={post.created_at}>
+          </Group>
+          <Text component="time" size="xs" c="dimmed" dateTime={post.created_at}>
             {formatDateTime(post.created_at)}
-          </time>
-        </div>
-      </div>
+          </Text>
+        </Stack>
+      </Group>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
+      <Menu position="bottom-end" shadow="md" width={208}>
+        <Menu.Target>
+          <ActionIcon
+            variant="subtle"
+            color="neutral"
             size="sm"
-            className="w-11 h-11 p-0 rounded-full text-text-muted hover:text-text-primary min-h-11 min-w-11 flex items-center justify-center"
             aria-label={t('post.options')}
           >
-            <MoreHorizontal size={18} />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="w-52 bg-surface border-line-subtle shadow-card rounded-xl"
-        >
+            <IconDots size={16} aria-hidden="true" />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
           {canManage ? (
             <>
-              <DropdownMenuItem onClick={onEdit}>
-                <Edit size={16} className="mr-2" />
+              <Menu.Item
+                leftSection={<IconEdit size={16} aria-hidden="true" />}
+                onClick={onEdit}
+              >
                 {t('social.editPost')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onDelete}>
-                <Trash2 size={16} className="mr-2" />
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconTrash size={16} aria-hidden="true" />}
+                onClick={onDelete}
+              >
                 {t('social.deletePost')}
-              </DropdownMenuItem>
+              </Menu.Item>
             </>
           ) : null}
           {post.post_id ? (
-            <DropdownMenuItem asChild>
-              <ButtonLink
-                to={`/posts/${post.post_id}`}
-                variant="ghost"
-                className="w-full justify-start p-2 h-auto text-xs"
-              >
-                <ExternalLink size={15} className="mr-2" />
-                <strong className="font-normal">
-                  {t('post.viewDetail')}
-                </strong>
-              </ButtonLink>
-            </DropdownMenuItem>
+            <Menu.Item
+              component={Link}
+              to={`/posts/${post.post_id}`}
+              leftSection={<IconExternalLink size={15} aria-hidden="true" />}
+            >
+              {t('post.viewDetail')}
+            </Menu.Item>
           ) : null}
           {isLecturer && post.post_id ? (
-            <DropdownMenuItem onClick={onOpenLecturerNote}>
-              <GraduationCap size={15} className="mr-2 text-action-accent" />
-              <strong className="font-normal">
-                {t('post.lecturerNote.menu')}
-              </strong>
-            </DropdownMenuItem>
+            <Menu.Item
+              color="brand"
+              leftSection={<IconSchool size={15} aria-hidden="true" />}
+              onClick={onOpenLecturerNote}
+            >
+              {t('post.lecturerNote.menu')}
+            </Menu.Item>
           ) : null}
-          <DropdownMenuItem onClick={onCopyLink}>
-            <Copy size={15} className="mr-2" />
-            <strong className="font-normal">{t('post.copyLink')}</strong>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={onOpenReport}
-            className="text-tone-danger hover:bg-tone-danger/10"
+          <Menu.Item
+            leftSection={<IconCopy size={15} aria-hidden="true" />}
+            onClick={onCopyLink}
           >
-            <AlertCircle size={15} className="mr-2" />
-            <strong className="font-normal">{t('report.submit')}</strong>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </header>
+            {t('post.copyLink')}
+          </Menu.Item>
+          <Menu.Item
+            color="danger"
+            leftSection={<IconAlertCircle size={15} aria-hidden="true" />}
+            onClick={onOpenReport}
+          >
+            {t('report.submit')}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </Group>
   )
 }

@@ -9,8 +9,8 @@
 
 | Mục | Thông tin / Đường dẫn |
 | :--- | :--- |
-| **Link Swagger UI** | [https://snsqb.duckdns.org/api/v1/swagger-ui/index.html](https://snsqb.duckdns.org/api/v1/swagger-ui/index.html) |
-| **Backend API Base URL** | `https://snsqb.duckdns.org/api/v1/` |
+| **Link Swagger UI** | [https://hieudv.id.vn/api/v1/swagger-ui/index.html](https://hieudv.id.vn/api/v1/swagger-ui/index.html) |
+| **Backend API Base URL** | `https://hieudv.id.vn/api/v1/` |
 | **Môi trường triển khai** | Development & Staging Server |
 
 ### Tài khoản thử nghiệm được cấp:
@@ -678,16 +678,16 @@ Người dùng gửi đánh giá (chấm sao, nhận xét độ khó, độ chí
 | **Tác nhân (Actor)** | Giảng viên (Lecturer) |
 | **Điều kiện tiên quyết** | Người dùng có quyền Giảng viên và ngân hàng câu hỏi môn học có đủ số lượng theo yêu cầu. |
 | **Điều kiện sau** | Đề thi mới được khởi tạo và lưu vào hệ thống cùng danh sách câu hỏi được chọn lọc. |
-| **API liên quan** | `POST /exams/generate`, `GET /exams/my-exams`, `GET /exams/{examId}` |
+| **API liên quan** | `POST /lecturer/exams/generate`, `GET /lecturer/exams/my-exams`, `GET /lecturer/exams/{examId}` |
 
 **Mô tả:**  
 Giảng viên cấu hình tiêu chí (số lượng, ma trận độ khó, môn học) để hệ thống tự sinh đề thi, sau đó xem chi tiết hoặc xem danh sách đề do mình tạo.
 
 **Luồng sự kiện chính (Main Flow):**
 1. Giảng viên vào chức năng **"Tạo đề thi mới"**, cấu hình số lượng câu, môn học và phân bố độ khó.
-2. Giảng viên bấm **"Tạo đề"** (`POST /exams/generate`).
+2. Giảng viên bấm **"Tạo đề"** (`POST /lecturer/exams/generate`).
 3. Hệ thống quét ngân hàng câu hỏi đã duyệt, ngẫu nhiên hóa ma trận đề và tạo bản ghi đề thi mới.
-4. Giảng viên mở xem chi tiết câu hỏi trong đề vừa tạo (`GET /exams/{examId}`) hoặc xem lại danh sách đề thi của mình (`GET /exams/my-exams`).
+4. Giảng viên mở xem chi tiết câu hỏi trong đề vừa tạo (`GET /lecturer/exams/{examId}`) hoặc xem lại danh sách đề thi của mình (`GET /lecturer/exams/my-exams`).
 
 ---
 
@@ -700,13 +700,13 @@ Giảng viên cấu hình tiêu chí (số lượng, ma trận độ khó, môn 
 | **Tác nhân (Actor)** | Giảng viên (Lecturer) |
 | **Điều kiện tiên quyết** | Giảng viên đã đăng nhập và có quyền truy cập đề thi hoặc môn học mục tiêu. |
 | **Điều kiện sau** | File tài liệu (PDF/Excel) chứa đề thi kèm đáp án hoặc toàn bộ câu hỏi được tải về máy thành công. |
-| **API liên quan** | `GET /exams/{examId}/export`, `GET /lecturer/questions/export` |
+| **API liên quan** | `GET /lecturer/exams/{examId}/export`, `GET /lecturer/questions/export` |
 
 **Mô tả:**  
 Hỗ trợ xuất đề thi ra file định dạng PDF/Excel hoặc xuất toàn bộ dữ liệu ngân hàng câu hỏi theo môn học để lưu trữ hoặc in ấn.
 
 **Luồng sự kiện chính (Main Flow):**
-1. Giảng viên chọn một đề thi cụ thể và nhấn **"Xuất file"** định dạng mong muốn (PDF/Excel) (`GET /exams/{examId}/export`).
+1. Giảng viên chọn một đề thi cụ thể và nhấn **"Xuất file"** định dạng mong muốn (PDF/Excel) (`GET /lecturer/exams/{examId}/export`).
 2. Hệ thống biên soạn cấu trúc đề kèm đáp án và tải file về máy.
 3. *(Tùy chọn)* Giảng viên chọn **"Xuất toàn bộ câu hỏi môn học"** (`GET /lecturer/questions/export`) để lưu trữ offline.
 

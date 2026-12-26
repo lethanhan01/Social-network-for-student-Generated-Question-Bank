@@ -7,5 +7,6 @@ export type {
   AnswerQuestionRequest,
   AnswerQuestionResponse,
   QuestionStatisticsResponse,
-  QuestionRatingsResponse
+  QuestionRatingsResponse,
+  ReportQuestionRequest
 } from './api.generated'

@@ -1,5 +1,6 @@
 import api, { requestData, type GlobalResponse } from './api'
 import type {
+  NotificationDto,
   NotificationListResponseDto,
   PushSettingsResponseDto,
   UpdatePushSettingsRequestDto,
@@ -23,6 +24,17 @@ export const notificationService = {
     return requestData<NotificationListResponseDto>(
       api.get<GlobalResponse<NotificationListResponseDto>>('/notifications', {
         params,
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getNotificationDetail(
+    id: number,
+    options?: { signal?: AbortSignal }
+  ): Promise<NotificationDto> {
+    return requestData<NotificationDto>(
+      api.get<GlobalResponse<NotificationDto>>(`/notifications/${id}`, {
         signal: options?.signal,
       })
     )

@@ -1,25 +1,35 @@
 import { useState, type ReactNode } from 'react'
-import { Check, CheckCircle2, X } from 'lucide-react'
+import { IconArrowLeft, IconCheck, IconCircleCheck, IconX } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { BackButton, Button } from '@/components/ui/actions'
-import { Badge, Card } from '@/components/ui/data-display'
-import { Checkbox } from '@/components/ui/forms'
-import { ConfirmDialog } from '@/components/ui/overlay'
-import { Heading, Text } from '@/components/ui/typography'
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Divider,
+  Group,
+  Modal,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import {
   useApproveQuestionsMutation,
   useCompleteSessionReviewMutation,
   useRejectQuestionsMutation,
+  useRetryDuplicateCheckMutation,
   useSessionReviewDetailQuery,
-} from '@/hooks/queries/useReviewQuery'
+} from '@/queries/useReviewQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
+import typography from '@/styles/typography.module.css'
 import type { DuplicateWarning, PendingSessionItemDto } from '@/types'
 import type { LiveSessionQuestionReviewDto } from '@/types/review.types'
-import { ReviewQuestionCard } from './ReviewQuestionCard'
+import { DuplicateMatchesModal } from './DuplicateMatchesModal'
 import { EditReviewQuestionModal } from './EditReviewQuestionModal'
 import { RejectQuestionsModal } from './RejectQuestionsModal'
+import { ReviewQuestionCard } from './ReviewQuestionCard'
 
 interface ReviewSessionPanelProps {
   sessionId: number
@@ -28,7 +38,10 @@ interface ReviewSessionPanelProps {
   onCompleted: () => void
 }
 
-function mapWarningsByIndex(warnings: DuplicateWarning[], totalQuestions: number): Map<number, DuplicateWarning[]> {
+function mapWarningsByIndex(
+  warnings: DuplicateWarning[],
+  totalQuestions: number
+): Map<number, DuplicateWarning[]> {
   const map = new Map<number, DuplicateWarning[]>()
   const looksOneBased =
     warnings.length > 0 &&
@@ -56,11 +69,16 @@ export function ReviewSessionPanel({
   const approveMutation = useApproveQuestionsMutation()
   const rejectMutation = useRejectQuestionsMutation()
   const completeMutation = useCompleteSessionReviewMutation()
+  const retryDuplicateMutation = useRetryDuplicateCheckMutation(sessionId)
 
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [editingQuestion, setEditingQuestion] = useState<LiveSessionQuestionReviewDto | null>(null)
   const [rejectTargetIds, setRejectTargetIds] = useState<number[] | null>(null)
   const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false)
+  const [retryingQuestionId, setRetryingQuestionId] = useState<number | null>(null)
+  const [retriedQuestionIds, setRetriedQuestionIds] = useState<number[]>([])
+  const [inspectDuplicateQuestion, setInspectDuplicateQuestion] =
+    useState<LiveSessionQuestionReviewDto | null>(null)
 
   const questions = detailQuery.data?.items ?? []
   const isResolved = detailQuery.data?.session_status === 'RESOLVED'
@@ -69,11 +87,16 @@ export function ReviewSessionPanel({
     .map((item) => item.question_id!)
   const activeSelectedIds = selectedIds.filter((id) => pendingIds.includes(id))
   const allPendingSelected = pendingIds.length > 0 && activeSelectedIds.length === pendingIds.length
-  const warningsMap = mapWarningsByIndex(detailQuery.data?.duplicate_warnings ?? [], questions.length)
+  const warningsMap = mapWarningsByIndex(
+    detailQuery.data?.duplicate_warnings ?? [],
+    questions.length
+  )
   const processedCount = questions.length - pendingIds.length
 
   function handleToggleSelect(id: number, checked: boolean) {
-    setSelectedIds((prev) => (checked ? Array.from(new Set([...prev, id])) : prev.filter((item) => item !== id)))
+    setSelectedIds((prev) =>
+      checked ? Array.from(new Set([...prev, id])) : prev.filter((item) => item !== id)
+    )
   }
 
   async function handleApprove(ids: number[]) {
@@ -115,6 +138,19 @@ export function ReviewSessionPanel({
     }
   }
 
+  async function handleRetryDuplicate(qId: number) {
+    setRetryingQuestionId(qId)
+    try {
+      await retryDuplicateMutation.mutateAsync(qId)
+      setRetriedQuestionIds((prev) => (prev.includes(qId) ? prev : [...prev, qId]))
+      toast.success(t('teacher.reviews.duplicates.retrySuccess'))
+    } catch (error) {
+      toast.error(getApiError(error, t('teacher.reviews.duplicates.retryError')))
+    } finally {
+      setRetryingQuestionId((current) => (current === qId ? null : current))
+    }
+  }
+
   let questionsContent: ReactNode
   if (detailQuery.isPending) {
     questionsContent = <AcademicFeedback pending />
@@ -124,103 +160,229 @@ export function ReviewSessionPanel({
     questionsContent = <AcademicFeedback empty={t('teacher.reviews.emptyQuestions')} />
   } else {
     questionsContent = (
-      <section className="space-y-4">
+      <Stack component="section" gap="md">
         {questions.map((question, index) => (
           <ReviewQuestionCard
             key={question.question_id ?? question.content ?? 'question'}
             question={question}
             index={index}
             warnings={warningsMap.get(index) ?? []}
-            selected={question.question_id != null && activeSelectedIds.includes(question.question_id)}
+            selected={
+              question.question_id != null && activeSelectedIds.includes(question.question_id)
+            }
             isResolved={isResolved}
             approving={approveMutation.isPending}
+            retryingDuplicate={retryingQuestionId === question.question_id}
+            hasRetriedDuplicate={
+              question.question_id != null && retriedQuestionIds.includes(question.question_id)
+            }
             onToggleSelect={handleToggleSelect}
             onEdit={setEditingQuestion}
-            onApprove={(id) => { void handleApprove([id]) }}
+            onApprove={(id) => {
+              void handleApprove([id])
+            }}
             onReject={(id) => setRejectTargetIds([id])}
+            onRetryDuplicate={(id) => {
+              void handleRetryDuplicate(id)
+            }}
+            onInspectDuplicates={setInspectDuplicateQuestion}
           />
         ))}
-      </section>
+      </Stack>
     )
   }
 
   return (
-    <section className="space-y-4">
-      <Card as="section" className="p-5 rounded-2xl bg-surface-card border border-line-subtle shadow-card space-y-3">
-        <BackButton label={t('teacher.reviews.backToList')} onClick={onBack} className="lg:hidden" />
+    <Stack component="section" gap="md">
+      <Paper component="section" withBorder p="lg">
+        <Stack gap="sm">
+          <Button
+            type="button"
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            w="fit-content"
+            hiddenFrom="lg"
+            leftSection={<IconArrowLeft size={16} stroke={1.5} aria-hidden="true" />}
+            onClick={onBack}
+          >
+            {t('teacher.reviews.backToList')}
+          </Button>
 
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <section className="space-y-1 min-w-0">
-            {summary?.topic ? <Badge tone="accent" emphasis="subtle" size="sm">{summary.topic}</Badge> : null}
-            <Heading level={2} className="text-xl font-bold text-fg-primary">
-              {summary?.title || t('teacher.reviews.sessionHeading', { id: sessionId })}
-            </Heading>
-            {summary?.author?.full_name ? (
-              <Text size="xs" tone="muted">
-                {t('teacher.reviews.authorLabel')} <strong className="text-fg-primary">{summary.author.full_name}</strong>
-              </Text>
-            ) : null}
-          </section>
+          <Group component="header" justify="space-between" align="flex-start" gap="sm" wrap="wrap">
+            <Stack gap={4} miw={0} flex={1}>
+              {summary?.topic ? (
+                <Badge variant="light" color="brand" size="sm" w="fit-content">
+                  {summary.topic}
+                </Badge>
+              ) : null}
+              <Title order={2} size="h3">
+                {summary?.title || t('teacher.reviews.sessionHeading', { id: sessionId })}
+              </Title>
+              {summary?.author?.full_name ? (
+                <Group gap={4} wrap="wrap">
+                  <Text size="xs" c="dimmed">
+                    {t('teacher.reviews.authorLabel')}
+                  </Text>
+                  <Text size="xs" fw={600}>
+                    {summary.author.full_name}
+                  </Text>
+                </Group>
+              ) : null}
+            </Stack>
 
-          <Badge tone={isResolved ? 'success' : 'neutral'} emphasis="subtle" size="sm">
-            {isResolved
-              ? t('teacher.reviews.resolvedBadge')
-              : t('teacher.reviews.progressLabel', { done: processedCount, total: questions.length })}
-          </Badge>
-        </header>
+            <Badge
+              variant="light"
+              color={isResolved ? 'success' : 'neutral'}
+              size="sm"
+              className={typography.tabularNums}
+            >
+              {isResolved
+                ? t('teacher.reviews.resolvedBadge')
+                : t('teacher.reviews.progressLabel', {
+                    done: processedCount,
+                    total: questions.length,
+                  })}
+            </Badge>
+          </Group>
 
-        {!isResolved && pendingIds.length > 0 ? (
-          <section className="pt-3 border-t border-line-subtle flex flex-wrap items-center justify-between gap-2">
-            <Checkbox
-              checked={allPendingSelected}
-              label={t('teacher.reviews.selectAllPending', { count: pendingIds.length })}
-              onCheckedChange={(checked) => setSelectedIds(checked ? pendingIds : [])}
-            />
-            {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Batch approve and reject toolbar buttons] */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="danger" size="sm" className="min-h-11 text-xs gap-1.5" leftIcon={<X size={16} />} disabled={activeSelectedIds.length === 0} onClick={() => setRejectTargetIds(activeSelectedIds)}>
-                {t('teacher.reviews.rejectSelected', { count: activeSelectedIds.length })}
-              </Button>
-              <Button variant="primary" size="sm" className="min-h-11 text-xs gap-1.5" leftIcon={<Check size={16} />} disabled={activeSelectedIds.length === 0} loading={approveMutation.isPending} onClick={() => { void handleApprove(activeSelectedIds) }}>
-                {t('teacher.reviews.approveSelected', { count: activeSelectedIds.length })}
-              </Button>
-            </div>
-          </section>
-        ) : null}
-      </Card>
+          {!isResolved && pendingIds.length > 0 ? (
+            <>
+              <Divider />
+              <Group component="section" justify="space-between" gap="sm" wrap="wrap">
+                <Checkbox
+                  checked={allPendingSelected}
+                  label={t('teacher.reviews.selectAllPending', { count: pendingIds.length })}
+                  onChange={(event) =>
+                    setSelectedIds(event.currentTarget.checked ? pendingIds : [])
+                  }
+                />
+                <Group gap="xs" wrap="wrap">
+                  <Button
+                    type="button"
+                    variant="light"
+                    color="danger"
+                    size="sm"
+                    mih={44}
+                    leftSection={<IconX size={16} stroke={1.5} aria-hidden="true" />}
+                    disabled={activeSelectedIds.length === 0}
+                    onClick={() => setRejectTargetIds(activeSelectedIds)}
+                  >
+                    {t('teacher.reviews.rejectSelected', { count: activeSelectedIds.length })}
+                  </Button>
+                  <Button
+                    type="button"
+                    color="brand"
+                    size="sm"
+                    mih={44}
+                    leftSection={<IconCheck size={16} stroke={1.5} aria-hidden="true" />}
+                    disabled={activeSelectedIds.length === 0}
+                    loading={approveMutation.isPending}
+                    onClick={() => {
+                      void handleApprove(activeSelectedIds)
+                    }}
+                  >
+                    {t('teacher.reviews.approveSelected', { count: activeSelectedIds.length })}
+                  </Button>
+                </Group>
+              </Group>
+            </>
+          ) : null}
+        </Stack>
+      </Paper>
 
       {questionsContent}
 
       {!isResolved && !detailQuery.isPending && !detailQuery.isError && questions.length > 0 ? (
-        <Card as="section" className="p-4 rounded-2xl bg-surface-card border border-line-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <Text size="xs" tone="muted">
-            {pendingIds.length > 0
-              ? t('teacher.reviews.pendingRemaining', { count: pendingIds.length })
-              : t('teacher.reviews.progressLabel', { done: processedCount, total: questions.length })}
-          </Text>
-          <Button variant="primary" className="min-h-11 gap-2 shrink-0" leftIcon={<CheckCircle2 size={18} />} disabled={pendingIds.length > 0} onClick={() => setConfirmCompleteOpen(true)}>
-            {t('teacher.reviews.completeReview')}
-          </Button>
-        </Card>
+        <Paper component="section" withBorder p="md">
+          <Group justify="space-between" align="center" gap="sm" wrap="wrap">
+            <Text size="xs" c="dimmed" className={typography.tabularNums}>
+              {pendingIds.length > 0
+                ? t('teacher.reviews.pendingRemaining', { count: pendingIds.length })
+                : t('teacher.reviews.progressLabel', {
+                    done: processedCount,
+                    total: questions.length,
+                  })}
+            </Text>
+            <Button
+              type="button"
+              color="brand"
+              mih={44}
+              leftSection={<IconCircleCheck size={18} stroke={1.5} aria-hidden="true" />}
+              disabled={pendingIds.length > 0}
+              onClick={() => setConfirmCompleteOpen(true)}
+            >
+              {t('teacher.reviews.completeReview')}
+            </Button>
+          </Group>
+        </Paper>
       ) : null}
 
       {editingQuestion ? (
-        <EditReviewQuestionModal key={editingQuestion.question_id} question={editingQuestion} onClose={() => setEditingQuestion(null)} />
+        <EditReviewQuestionModal
+          key={editingQuestion.question_id}
+          question={editingQuestion}
+          onClose={() => setEditingQuestion(null)}
+        />
       ) : null}
 
       {rejectTargetIds ? (
-        <RejectQuestionsModal questionIds={rejectTargetIds} loading={rejectMutation.isPending} onConfirm={handleRejectConfirm} onClose={() => setRejectTargetIds(null)} />
+        <RejectQuestionsModal
+          questionIds={rejectTargetIds}
+          loading={rejectMutation.isPending}
+          onConfirm={handleRejectConfirm}
+          onClose={() => setRejectTargetIds(null)}
+        />
       ) : null}
 
-      <ConfirmDialog
-        open={confirmCompleteOpen}
+      {inspectDuplicateQuestion ? (
+        <DuplicateMatchesModal
+          key={inspectDuplicateQuestion.question_id}
+          sessionId={sessionId}
+          question={inspectDuplicateQuestion}
+          onClose={() => setInspectDuplicateQuestion(null)}
+        />
+      ) : null}
+
+      <Modal
+        opened={confirmCompleteOpen}
+        onClose={() => {
+          if (!completeMutation.isPending) setConfirmCompleteOpen(false)
+        }}
         title={t('teacher.reviews.completeConfirmTitle')}
-        description={t('teacher.reviews.completeConfirmDesc')}
-        confirmLabel={t('teacher.reviews.completeConfirmButton')}
-        loading={completeMutation.isPending}
-        onConfirm={handleCompleteConfirm}
-        onClose={() => setConfirmCompleteOpen(false)}
-      />
-    </section>
+        size="md"
+        centered
+      >
+        <Stack gap="md">
+          <Text size="sm" c="dimmed">
+            {t('teacher.reviews.completeConfirmDesc')}
+          </Text>
+          <Divider />
+          <Group component="footer" justify="flex-end" gap="sm">
+            <Button
+              type="button"
+              variant="outline"
+              color="neutral"
+              mih={44}
+              disabled={completeMutation.isPending}
+              onClick={() => setConfirmCompleteOpen(false)}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              type="button"
+              color="brand"
+              mih={44}
+              loading={completeMutation.isPending}
+              onClick={() => {
+                void handleCompleteConfirm()
+              }}
+            >
+              {t('teacher.reviews.completeConfirmButton')}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Stack>
   )
 }

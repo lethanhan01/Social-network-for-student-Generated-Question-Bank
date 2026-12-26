@@ -1,15 +1,18 @@
 import { useState, useCallback } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Box } from '@mantine/core'
 import { ChatSidebar } from '@/components/chat/ChatSidebar'
 import { ChatConversationView } from '@/components/chat/ChatConversationView'
 import { NewChatModal } from '@/components/chat/NewChatModal'
 import { StartConversationPanel } from '@/components/chat/StartConversationPanel'
-import { useChatRealtimeSync } from '@/hooks/queries/useChatQuery'
-import { cn } from '@/utils/cn'
+import { useChatRealtimeSync } from '@/queries/useChatQuery'
+import classes from '@/components/chat/chat.module.css'
 
 function validId(value: string | null | undefined) {
-  return value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : undefined
+  return value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value))
+    ? Number(value)
+    : undefined
 }
 
 export default function ChatPage() {
@@ -37,27 +40,33 @@ export default function ChatPage() {
   }, [navigate])
 
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Chat page 2-column flex container] */
-    <div className="flex-1 flex w-full h-full min-h-0 overflow-hidden bg-surface-base">
-      {/* Left Sidebar: visible on desktop always; on mobile only when no conversation is active */}
-      <aside className={cn(
-        'h-full shrink-0 min-h-0 transition-colors duration-200',
-        showConversation ? 'hidden md:flex' : 'flex w-full md:w-auto'
-      )} aria-label={t('conversationList')}>
+    <Box className={classes.chatShell}>
+      <Box
+        component="aside"
+        className={classes.chatSidebarPane}
+        mod={{ 'hidden-mobile': showConversation }}
+        aria-label={t('conversationList')}
+      >
         <ChatSidebar
           activeId={activeId}
           onSelectConversation={handleSelectConversation}
           onOpenNewChat={() => setIsNewChatOpen(true)}
         />
-      </aside>
+      </Box>
 
-      {/* Right Conversation View: visible on desktop always; on mobile only when conversation is active */}
-      <section className={cn(
-        'relative flex-1 h-full min-w-0 min-h-0 flex transition-colors duration-200',
-        !showConversation ? 'hidden md:flex' : 'flex'
-      )} aria-label={t('conversationContent')}>
+      <Box
+        component="section"
+        className={classes.chatContentPane}
+        mod={{ 'hidden-mobile': !showConversation }}
+        aria-label={t('conversationContent')}
+      >
         {targetId ? (
-          <StartConversationPanel key={targetId} targetId={targetId} onCreated={handleSelectConversation} onBack={handleBackToList} />
+          <StartConversationPanel
+            key={targetId}
+            targetId={targetId}
+            onCreated={handleSelectConversation}
+            onBack={handleBackToList}
+          />
         ) : (
           <ChatConversationView
             key={activeId ?? 'empty'}
@@ -69,14 +78,13 @@ export default function ChatPage() {
             onSendTyping={sendTypingStatus}
           />
         )}
-      </section>
+      </Box>
 
-      {/* New Chat Modal */}
       <NewChatModal
         open={isNewChatOpen}
         onClose={() => setIsNewChatOpen(false)}
         onCreated={handleSelectConversation}
       />
-    </div>
+    </Box>
   )
 }

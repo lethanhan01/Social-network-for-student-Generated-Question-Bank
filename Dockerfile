@@ -6,15 +6,11 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Build-time environment arguments
-ARG VITE_API_URL=https://rogym-api.lethanhan01.id.vn
-ARG VITE_WS_URL=https://rogym-api.lethanhan01.id.vn
-ARG VITE_LIFF_ID=2010144670-0RJwlyfv
-ARG VITE_LIFF_MOCK=false
+ARG VITE_API_URL=/api/v1
+ARG VITE_WS_URL=wss://hieudv.id.vn/api/v1/ws
 
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_WS_URL=${VITE_WS_URL}
-ENV VITE_LIFF_ID=${VITE_LIFF_ID}
-ENV VITE_LIFF_MOCK=${VITE_LIFF_MOCK}
 ENV NODE_ENV=production
 
 # Copy dependency manifests

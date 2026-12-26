@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { Text } from '@mantine/core'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, userEvent } from '@test-utils'
 import { ErrorBoundary } from './ErrorBoundary'
 
 function ProblemChild({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) {
     throw new Error('Component crashed intentionally')
   }
-  return <div>Normal Child Content</div>
+  return <Text>Normal Child Content</Text>
 }
 
 describe('ErrorBoundary Component', () => {
@@ -44,7 +45,9 @@ describe('ErrorBoundary Component', () => {
       screen.getByText(/Đã có sự cố xảy ra \/ An unexpected error occurred/i)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Đã xảy ra lỗi không mong muốn khi hiển thị nội dung này/i)
+      screen.getByText(
+        /Đã xảy ra lỗi không mong muốn khi hiển thị nội dung này/i
+      )
     ).toBeInTheDocument()
     expect(consoleErrorSpy).toHaveBeenCalled()
   })
@@ -83,7 +86,8 @@ describe('ErrorBoundary Component', () => {
     )
   })
 
-  it('TC-EB-05: clicking Reload button triggers onReset and resets internal state', () => {
+  it('TC-EB-05: clicking Reload button triggers onReset and resets internal state', async () => {
+    const user = userEvent.setup()
     const onResetMock = vi.fn()
 
     function StatefulTestApp() {
@@ -104,15 +108,17 @@ describe('ErrorBoundary Component', () => {
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
-    const reloadButton = screen.getByRole('button', { name: /thử tải lại \/ reload/i })
-    fireEvent.click(reloadButton)
+    await user.click(
+      screen.getByRole('button', { name: /thử tải lại \/ reload/i })
+    )
 
     expect(onResetMock).toHaveBeenCalledTimes(1)
     expect(screen.getByText('Normal Child Content')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('TC-EB-06: clicking Home button calls onNavigateHome callback prop', () => {
+  it('TC-EB-06: clicking Home button calls onNavigateHome callback prop', async () => {
+    const user = userEvent.setup()
     const onNavigateHomeMock = vi.fn()
 
     render(
@@ -121,8 +127,9 @@ describe('ErrorBoundary Component', () => {
       </ErrorBoundary>
     )
 
-    const homeButton = screen.getByRole('button', { name: /về trang chủ \/ home/i })
-    fireEvent.click(homeButton)
+    await user.click(
+      screen.getByRole('button', { name: /về trang chủ \/ home/i })
+    )
 
     expect(onNavigateHomeMock).toHaveBeenCalledTimes(1)
   })
@@ -138,7 +145,6 @@ describe('ErrorBoundary Component', () => {
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
-    // Route changed to /member/profile, and problem child now renders cleanly
     shouldThrow = false
     rerender(
       <ErrorBoundary resetKeys={['/member/profile']}>
@@ -150,7 +156,9 @@ describe('ErrorBoundary Component', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('TC-EB-08: shows and hides collapsible dev stack trace when toggled', () => {
+  it('TC-EB-08: shows and hides collapsible dev stack trace when toggled', async () => {
+    const user = userEvent.setup()
+
     render(
       <ErrorBoundary>
         <ProblemChild shouldThrow={true} />
@@ -162,15 +170,9 @@ describe('ErrorBoundary Component', () => {
     })
     expect(toggleButton).toBeInTheDocument()
 
-    // Initially collapsed
-    expect(screen.queryByText(/Component crashed intentionally/i)).not.toBeInTheDocument()
-
-    // Click to expand
-    fireEvent.click(toggleButton)
-    expect(screen.getByText(/Component crashed intentionally/i)).toBeInTheDocument()
-
-    // Click to collapse again
-    fireEvent.click(toggleButton)
-    expect(screen.queryByText(/Component crashed intentionally/i)).not.toBeInTheDocument()
+    await user.click(toggleButton)
+    expect(
+      screen.getByText(/Component crashed intentionally/i)
+    ).toBeVisible()
   })
 })

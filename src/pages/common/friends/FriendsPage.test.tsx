@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { BrowserRouter } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { render, screen, userEvent } from '@test-utils'
 import { relationshipService } from '@/services/relationship.service'
 import FriendsPage from './FriendsPage'
 
@@ -22,7 +19,6 @@ vi.mock('@/services/relationship.service', () => ({
 describe('FriendsPage Component', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    window.history.replaceState({}, '', '/friends')
     vi.mocked(relationshipService.getMyFriends).mockResolvedValue({
       items: [
         {
@@ -56,11 +52,7 @@ describe('FriendsPage Component', () => {
   })
 
   it('renders friends list and tabs', async () => {
-    renderWithQueryClient(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <FriendsPage />
-      </BrowserRouter>
-    )
+    render(<FriendsPage />, { initialEntries: ['/friends'] })
 
     expect(screen.getByRole('heading', { level: 1, name: /Bạn bè & Kết nối/i })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Bạn bè/i, selected: true })).toBeInTheDocument()
@@ -71,15 +63,13 @@ describe('FriendsPage Component', () => {
 
   it('does not show an empty friends list when the request fails', async () => {
     vi.mocked(relationshipService.getMyFriends).mockRejectedValue(new Error('Friends unavailable'))
-    renderWithQueryClient(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <FriendsPage />
-      </BrowserRouter>
-    )
+    render(<FriendsPage />, { initialEntries: ['/friends'] })
+
     expect(await screen.findByRole('alert')).toHaveTextContent('Friends unavailable')
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
     expect(screen.queryByText('Bạn chưa có người bạn nào trong danh sách.')).not.toBeInTheDocument()
   })
+
   it('loads later friends without replacing the first page', async () => {
     vi.mocked(relationshipService.getMyFriends)
       .mockResolvedValueOnce({
@@ -91,11 +81,8 @@ describe('FriendsPage Component', () => {
         pagination: { has_next: false },
       })
     const user = userEvent.setup()
-    renderWithQueryClient(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <FriendsPage />
-      </BrowserRouter>
-    )
+    render(<FriendsPage />, { initialEntries: ['/friends'] })
+
     expect(await screen.findByText('First friend')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Xem thêm' }))
     expect(await screen.findByText('Second friend')).toBeInTheDocument()
@@ -108,7 +95,8 @@ describe('FriendsPage Component', () => {
 
   it('shows received requests with accept and decline actions in the restored tabs', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><FriendsPage /></BrowserRouter>)
+    render(<FriendsPage />, { initialEntries: ['/friends'] })
+
     await user.click(screen.getByRole('tab', { name: /Lời mời nhận/ }))
     expect(await screen.findByText('Vũ Thị Hạnh')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Chấp nhận kết bạn' })).toBeInTheDocument()

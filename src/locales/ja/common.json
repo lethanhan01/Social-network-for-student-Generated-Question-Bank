@@ -192,7 +192,8 @@
     "messages": "メッセージ",
     "mainNav": "メインナビゲーション",
     "mobileNav": "モバイルナビゲーション",
-    "primaryModules": "メイン機能"
+    "primaryModules": "メイン機能",
+    "skipToContent": "メインコンテンツへ移動"
   },
   "status": {
     "active": "アクティブ",
@@ -457,7 +458,13 @@
       "addMedia": "写真・動画を添付",
       "submit": "投稿する",
       "contentRequired": "内容を入力するかファイルを添付してください。",
-      "uploadFailed": "アップロードまたは投稿に失敗しました。再試行してください。"
+      "uploadFailed": "アップロードまたは投稿に失敗しました。再試行してください。",
+      "lectureVideoFormat": "講義動画は MP4 または WebM 形式のみ対応しています。",
+      "lectureUploadProgress": "講義動画をアップロード中: {{percent}}%",
+      "lectureUploadParts": "{{uploaded}}/{{total}} パート完了",
+      "cancelUpload": "アップロードを中止",
+      "resumeHint": "進行状況を保存済み（{{uploaded}}パート）。再度投稿を押すと続きから再開します。",
+      "uploadCancelled": "講義動画のアップロードを中止しました。"
     },
     "title": "学習フィード＆アクティビティ",
     "network_badge": "学習ソーシャルネットワーク",
@@ -539,12 +546,17 @@
     "empty": "まだコメントはありません。最初の返信を投稿してみましょう！",
     "created_success": "コメントを投稿しました！",
     "updated_success": "コメントを更新しました",
-    "deleted_success": "コメントを削除しました"
+    "deleted_success": "コメントを削除しました",
+    "context": {
+      "title": "関連コメントのコンテキスト",
+      "highlightedBadge": "対象コメント",
+      "notFound": "このコメントは存在しないか削除されました。",
+      "dismiss": "閉じる",
+      "loading": "コメントのコンテキストを読み込み中..."
+    }
   },
   "reaction": {
     "like": "いいね",
-    "love": "お気に入り",
-    "wow": "すごい",
     "likes_count": "いいね {{count}}件",
     "reacted": "いいね済み"
   },
@@ -603,7 +615,17 @@
     "edit": "プロフィールを編集",
     "joined": "参加日",
     "userPosts": "共有した投稿",
-    "noPosts": "まだ投稿がありません。"
+    "noPosts": "まだ投稿がありません。",
+    "emailUnverifiedTitle": "メールアドレスが未確認です",
+    "emailUnverifiedDesc": "アカウント保護のため、セキュリティ設定でメールアドレスを確認してください。",
+    "verifyNow": "今すぐ確認",
+    "viewAllBadges": "すべてのバッジを見る",
+    "tabPosts": "投稿",
+    "tabSessions": "提案問題セット",
+    "noProposedSessions": "公開されている提案問題セットはまだありません。",
+    "openPractice": "演習する",
+    "cancelSentRequest": "申請を取り消す",
+    "cancelSentSuccess": "友達申請を取り消しました"
   },
   "friends": {
     "title": "友達とつながり",

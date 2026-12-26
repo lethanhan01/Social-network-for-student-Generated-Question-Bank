@@ -35,6 +35,10 @@ export const relationshipService = {
     await api.post<GlobalResponse<void>>('/friendships/decline', payload)
   },
 
+  async cancelSentFriendRequest(receiverId: number): Promise<void> {
+    await api.delete<GlobalResponse<void>>(`/friendships/requests/sent/${receiverId}`)
+  },
+
   async unfriend(friendId: number): Promise<void> {
     await api.delete<GlobalResponse<void>>(`/friendships/${friendId}`)
   },

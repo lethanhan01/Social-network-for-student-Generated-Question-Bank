@@ -1,19 +1,17 @@
 import { lazy, memo, Suspense, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ThumbsUp } from 'lucide-react'
-import { Card } from '@/components/ui/data-display/Card'
-import { Button } from '@/components/ui/actions/Button'
-import { Text } from '@/components/ui/typography/Text'
+import { IconThumbUp } from '@tabler/icons-react'
+import { Button, Group, Modal, Paper, Stack, Text, ThemeIcon } from '@mantine/core'
 import { useAuthStore } from '@/stores/authStore'
 import { PostMediaGrid } from './PostMediaGrid'
 import { PostCardHeader } from './PostCardHeader'
 import { PostCardActions } from './PostCardActions'
 import { toast } from '@/lib/toast'
-import { useDeletePostMutation } from '@/hooks/queries/usePostsQuery'
+import { useDeletePostMutation } from '@/queries/usePostsQuery'
 import { usePostReaction } from '@/hooks/usePostReaction'
-import { ConfirmDialog } from '@/components/ui/overlay/ConfirmDialog'
 import { getApiError } from '@/lib/api-error'
+import classes from './social.module.css'
 import type { PostResponseDto } from '@/types'
 
 const LazyPostCommentSection = lazy(() =>
@@ -33,7 +31,7 @@ interface PostCardProps {
   post: PostResponseDto
   currentUserAvatar?: string
   currentUserName?: string
-  onToggleReact?: (postId: number, reactionType?: 'LIKE' | 'LOVE' | 'WOW') => Promise<unknown>
+  onToggleReact?: (postId: number) => Promise<unknown>
 }
 
 export const PostCard = memo(function PostCard({
@@ -61,6 +59,8 @@ export const PostCard = memo(function PostCard({
 
   const content = post.content || ''
   const isLongText = content.length > 200
+  const commentCount = post.comment_count || 0
+  const hasEngagement = reaction.count > 0 || commentCount > 0
 
   async function deletePost() {
     if (!post.post_id || remove.isPending) return
@@ -86,133 +86,156 @@ export const PostCard = memo(function PostCard({
   }
 
   return (
-    <Card as="section" padding="none" className="social-card p-3 sm:px-4 space-y-2">
-      {/* Header */}
-      <PostCardHeader
-        post={post}
-        isLecturer={isLecturer}
-        onOpenLecturerNote={() => setIsLecturerNoteOpen(true)}
-        onOpenReport={() => setIsReportOpen(true)}
-        onCopyLink={handleCopyLink}
-        canManage={canManage}
-        onEdit={() => setEditing(true)}
-        onDelete={() => setDeleting(true)}
-      />
+    <Paper
+      component="article"
+      withBorder
+      p="sm"
+      className={classes.postCard}
+    >
+      <Stack gap="xs">
+        <PostCardHeader
+          post={post}
+          isLecturer={isLecturer}
+          onOpenLecturerNote={() => setIsLecturerNoteOpen(true)}
+          onOpenReport={() => setIsReportOpen(true)}
+          onCopyLink={handleCopyLink}
+          canManage={canManage}
+          onEdit={() => setEditing(true)}
+          onDelete={() => setDeleting(true)}
+        />
 
-      {/* Post Body Content */}
-      <article className="social-post-copy text-fg-primary whitespace-pre-wrap break-words">
-        {isLongText && !isExpanded ? `${content.slice(0, 200)}...` : content}
-        {isLongText ? (
-          <Button
-            variant="link"
-            tone="accent"
-            size="sm"
-            onClick={() => setIsExpanded((prev) => !prev)}
-            className="font-semibold p-0 h-auto ml-1 min-h-11 inline-flex items-center"
+        <Text size="sm" lh={1.45} className={classes.postCopy}>
+          {isLongText && !isExpanded ? `${content.slice(0, 200)}...` : content}
+          {isLongText ? (
+            <Button
+              variant="transparent"
+              color="brand"
+              size="compact-sm"
+              fw={600}
+              px={4}
+              onClick={() => setIsExpanded((prev) => !prev)}
+              className={classes.inlineExpandButton}
+            >
+              {isExpanded ? t('common.collapse') : t('common.expand')}
+            </Button>
+          ) : null}
+        </Text>
+
+        <PostMediaGrid media={post.media_urls} />
+
+        {post.lecturer_note ? (
+          <Stack
+            component="aside"
+            aria-label={t('post.lecturerNote.title')}
+            gap={4}
+            className={classes.lecturerNote}
           >
-            {isExpanded ? t('common.collapse') : t('common.expand')}
-          </Button>
+            <Text size="xs" fw={700} c="brand">
+              {t('post.lecturerNote.title')}
+            </Text>
+            <Text size="xs">{post.lecturer_note}</Text>
+          </Stack>
         ) : null}
-      </article>
 
-      {/* Attached Media Grid */}
-      <PostMediaGrid media={post.media_urls} />
+        <Stack component="footer" gap={4}>
+          {hasEngagement ? (
+            <Group justify="space-between" gap="xs">
+              <Group gap={4} wrap="nowrap">
+                <ThemeIcon variant="transparent" color="brand" size="xs">
+                  <IconThumbUp size={14} aria-hidden="true" />
+                </ThemeIcon>
+                <Text size="xs" c="dimmed">
+                  {t('reaction.likes_count', { count: reaction.count })}
+                </Text>
+              </Group>
+              <Button
+                variant="subtle"
+                color="neutral"
+                size="compact-xs"
+                onClick={() => setShowComments((prev) => !prev)}
+              >
+                {commentCount} {t('post.commentCountUnit')}
+              </Button>
+            </Group>
+          ) : null}
+          <PostCardActions
+            disabled={reaction.pending || !post.post_id}
+            localReacted={reaction.reacted}
+            onToggleLike={reaction.toggleLike}
+            onToggleComments={() => setShowComments((prev) => !prev)}
+            onShare={handleCopyLink}
+          />
+        </Stack>
 
-      {/* Lecturer Note Box (UC06) */}
-      {post.lecturer_note ? (
-        <aside
-          aria-label="Ghi chú chuyên môn từ Giảng viên"
-          className="p-3.5 rounded-xl bg-action-accent/10 border border-action-accent/30 space-y-1.5"
-        >
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Lecturer note title row] */}
-          <div className="flex items-center gap-2 text-action-accent font-bold text-xs">
-            <strong>{t('post.lecturerNote.title')}</strong>
-          </div>
-          <Text size="xs" className="text-text-primary leading-relaxed">
-            {post.lecturer_note}
-          </Text>
-        </aside>
-      ) : null}
+        {showComments && post.post_id ? (
+          <Suspense fallback={null}>
+            <LazyPostCommentSection
+              postId={post.post_id}
+              currentUserAvatar={currentUserAvatar}
+              currentUserName={currentUserName}
+            />
+          </Suspense>
+        ) : null}
 
-      {/* Single-row Footer: Actions (Left) + Stats (Right) */}
-      <footer className="text-sm text-fg-secondary">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Full-width post stats group] */}
-        <div className="flex items-center justify-between gap-2">
-          <strong className="font-normal flex items-center gap-1">
-            <ThumbsUp size={16} fill="currentColor" className="text-action-accent" />
-            {reaction.count} {t('post.likeCountUnit')}
-          </strong>
-          <Button
-            variant="link"
-            tone="neutral"
+        {isReportOpen ? (
+          <Suspense fallback={null}>
+            <LazyReportModal
+              isOpen
+              targetType="POST"
+              targetId={post.post_id}
+              onClose={() => setIsReportOpen(false)}
+            />
+          </Suspense>
+        ) : null}
+
+        {editing ? (
+          <Suspense fallback={null}>
+            <LazyEditPostModal post={post} onClose={() => setEditing(false)} />
+          </Suspense>
+        ) : null}
+
+        {deleting ? (
+          <Modal
+            opened
+            onClose={() => {
+              if (!remove.isPending) setDeleting(false)
+            }}
+            title={t('social.deletePost')}
+            centered
             size="sm"
-            onClick={() => setShowComments((prev) => !prev)}
-            className="text-sm px-0"
           >
-            {post.comment_count || 0} {t('post.commentCountUnit')}
-          </Button>
-        </div>
-        <PostCardActions
-          disabled={reaction.pending || !post.post_id}
-          localReacted={reaction.reacted}
-          onReact={reaction.react}
-          onToggleComments={() => setShowComments((prev) => !prev)}
-          onShare={handleCopyLink}
-        />
-      </footer>
+            <Stack gap="md">
+              <Text size="sm" c="dimmed">
+                {t('social.deletePostConfirm')}
+              </Text>
+              <Group justify="flex-end" gap="sm">
+                <Button
+                  variant="outline"
+                  color="neutral"
+                  disabled={remove.isPending}
+                  onClick={() => setDeleting(false)}
+                >
+                  {t('button.cancel')}
+                </Button>
+                <Button color="danger" loading={remove.isPending} onClick={() => void deletePost()}>
+                  {t('social.deletePost')}
+                </Button>
+              </Group>
+            </Stack>
+          </Modal>
+        ) : null}
 
-      {/* Comments Drawer / Section */}
-      {showComments && post.post_id ? (
-        <Suspense fallback={null}>
-          <LazyPostCommentSection
-            postId={post.post_id}
-            currentUserAvatar={currentUserAvatar}
-            currentUserName={currentUserName}
-          />
-        </Suspense>
-      ) : null}
-
-      {isReportOpen ? (
-        <Suspense fallback={null}>
-          <LazyReportModal
-            isOpen
-            targetType="POST"
-            targetId={post.post_id}
-            onClose={() => setIsReportOpen(false)}
-          />
-        </Suspense>
-      ) : null}
-
-      {editing ? (
-        <Suspense fallback={null}>
-          <LazyEditPostModal post={post} onClose={() => setEditing(false)} />
-        </Suspense>
-      ) : null}
-
-      {deleting ? (
-        <ConfirmDialog
-          open
-          title={t('social.deletePost')}
-          description={t('social.deletePostConfirm')}
-          variant="danger"
-          loading={remove.isPending}
-          onClose={() => {
-            if (!remove.isPending) setDeleting(false)
-          }}
-          onConfirm={deletePost}
-        />
-      ) : null}
-
-      {post.post_id && isLecturerNoteOpen ? (
-        <Suspense fallback={null}>
-          <LazyLecturerNoteModal
-            isOpen
-            postId={post.post_id}
-            initialNote={post.lecturer_note}
-            onClose={() => setIsLecturerNoteOpen(false)}
-          />
-        </Suspense>
-      ) : null}
-    </Card>
+        {post.post_id && isLecturerNoteOpen ? (
+          <Suspense fallback={null}>
+            <LazyLecturerNoteModal
+              isOpen
+              postId={post.post_id}
+              initialNote={post.lecturer_note}
+              onClose={() => setIsLecturerNoteOpen(false)}
+            />
+          </Suspense>
+        ) : null}
+      </Stack>
+    </Paper>
   )
 })

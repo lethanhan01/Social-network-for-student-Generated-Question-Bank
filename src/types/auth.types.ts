@@ -7,5 +7,6 @@ export type {
   RefreshTokenResponse,
   LoginRequest,
   AuthResponse,
-  ChangePasswordRequest
+  ChangePasswordRequest,
+  ConfirmEmailVerificationRequest
 } from './api.generated'

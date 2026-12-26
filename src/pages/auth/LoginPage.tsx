@@ -1,45 +1,67 @@
 import { useState } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
-import { Lock, Mail } from 'lucide-react'
+import {
+  Box,
+  Button,
+  Paper,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
+import { useForm, schemaResolver } from '@mantine/form'
+import { IconLock, IconMail } from '@tabler/icons-react'
+import { z } from 'zod'
 import { BrandLogo } from '@/components/shared/BrandLogo'
-import { Card } from '@/components/ui/data-display'
-import { Form, FormField, Input } from '@/components/ui/forms'
-import { SubmitButton } from '@/components/ui/actions'
-import { Heading, Text, Icon } from '@/components/ui/typography'
 import { useAuthStore } from '@/stores/authStore'
 import { authService } from '@/services/auth.service'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 
+const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập email SIS HUST')
+    .email('Email không đúng định dạng'),
+  password: z.string().min(1, 'Vui lòng nhập mật khẩu'),
+})
+
+type LoginFormValues = z.infer<typeof loginSchema>
+
 export default function LoginPage() {
-  const [email, setEmail] = useState('an.lt235631@sis.hust.edu.vn')
-  const [password, setPassword] = useState('20235631')
   const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const currentUser = useAuthStore((s) => s.user)
   const setAuth = useAuthStore((s) => s.setAuth)
   const navigate = useNavigate()
 
-  // Auto-redirect if already authenticated
+  const form = useForm<LoginFormValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      email: 'an.lt235631@sis.hust.edu.vn',
+      password: '20235631',
+    },
+    validate: schemaResolver(loginSchema, { sync: true }),
+  })
+
   if (isAuthenticated && currentUser) {
-    return <Navigate to={currentUser.role === 'ADMIN' ? '/admin/users' : '/feed'} replace />
+    return (
+      <Navigate
+        to={currentUser.role === 'ADMIN' ? '/admin/users' : '/feed'}
+        replace
+      />
+    )
   }
 
-  async function handleSubmit(e?: React.SubmitEvent) {
-    e?.preventDefault()
-    const newErrors: { email?: string; password?: string } = {}
-    if (!email.trim()) newErrors.email = 'Vui lòng nhập email SIS HUST'
-    if (!password) newErrors.password = 'Vui lòng nhập mật khẩu'
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors)
-      return
-    }
-
+  async function handleSubmit(values: LoginFormValues) {
     setLoading(true)
     try {
-      const res = await authService.login({ email, password })
+      const res = await authService.login({
+        email: values.email.trim(),
+        password: values.password,
+      })
       setAuth(
         {
           user_id: res.user_id,
@@ -56,15 +78,20 @@ export default function LoginPage() {
         res.access_token || '',
         res.refresh_token
       )
-      toast.success('Đăng nhập thành công!', { description: `Chào mừng trở lại, ${res.username}` })
+      toast.success('Đăng nhập thành công!', {
+        description: `Chào mừng trở lại, ${res.username}`,
+      })
       if (res.role === 'ADMIN') {
         navigate('/admin/users', { replace: true })
       } else {
         navigate('/feed', { replace: true })
       }
     } catch (err: unknown) {
-      const errorMsg = getApiError(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.')
-      setErrors({ password: errorMsg })
+      const errorMsg = getApiError(
+        err,
+        'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.'
+      )
+      form.setFieldError('password', errorMsg)
       toast.error('Lỗi đăng nhập', { description: errorMsg })
     } finally {
       setLoading(false)
@@ -72,65 +99,58 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="p-4 sm:p-6 lg:p-8 bg-surface border-line-subtle shadow-card rounded-2xl">
-      <header className="text-center mb-8 space-y-3">
-        <Heading level={1} className="flex justify-center">
-          <BrandLogo className="h-14" />
-        </Heading>
-        <Text size="sm" tone="muted">
-          Hệ Thống Mạng Xã Hội Học Tập & Ngân Hàng Đề Thi
-        </Text>
-      </header>
+    <Paper withBorder shadow="md" p="xl">
+      <Stack gap="lg">
+        <Stack component="header" align="center" gap="xs">
+          <Title order={1} size="h3" ta="center">
+            <BrandLogo h={48} />
+          </Title>
+          <Text size="sm" c="dimmed" ta="center">
+            Hệ Thống Mạng Xã Hội Học Tập & Ngân Hàng Đề Thi
+          </Text>
+        </Stack>
 
-      <Form onSubmit={handleSubmit} noValidate className="space-y-5">
-        <FormField
-          label="Email SIS HUST"
-          error={errors.email}
-          required
+        <Box
+          component="form"
+          onSubmit={form.onSubmit(handleSubmit)}
+          noValidate
         >
-          <Input
-            id="login-email"
-            aria-label="Email SIS HUST"
-            type="email"
-            placeholder="an.lt235631@sis.hust.edu.vn"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value)
-              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
-            }}
-            leftIcon={<Icon icon={Mail} size="sm" />}
-            autoComplete="email"
-          />
-        </FormField>
+          <Stack gap="md">
+            <TextInput
+              id="login-email"
+              label="Email SIS HUST"
+              placeholder="an.lt235631@sis.hust.edu.vn"
+              type="email"
+              autoComplete="email"
+              withAsterisk
+              leftSection={<IconMail size={16} />}
+              key={form.key('email')}
+              {...form.getInputProps('email')}
+            />
 
-        <FormField
-          label="Mật khẩu"
-          error={errors.password}
-          required
-        >
-          <Input
-            id="login-password"
-            aria-label="Mật khẩu"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value)
-              if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }))
-            }}
-            leftIcon={<Icon icon={Lock} size="sm" />}
-            autoComplete="current-password"
-          />
-        </FormField>
+            <PasswordInput
+              id="login-password"
+              label="Mật khẩu"
+              placeholder="••••••••"
+              autoComplete="current-password"
+              withAsterisk
+              leftSection={<IconLock size={16} />}
+              key={form.key('password')}
+              {...form.getInputProps('password')}
+            />
 
-        <SubmitButton
-          loading={loading}
-          variant="primary"
-          className="w-full justify-center mt-2"
-        >
-          Đăng nhập hệ thống
-        </SubmitButton>
-      </Form>
-    </Card>
+            <Button
+              type="submit"
+              color="brand"
+              fullWidth
+              loading={loading}
+              mt="xs"
+            >
+              Đăng nhập hệ thống
+            </Button>
+          </Stack>
+        </Box>
+      </Stack>
+    </Paper>
   )
 }

@@ -1,0 +1,22 @@
+.bottomBar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 200;
+  height: rem(60);
+  background-color: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.bottomItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--mantine-color-dimmed);
+  transition: color 150ms ease;
+
+  &[data-active] {
+    color: var(--mantine-color-brand-filled);
+  }
+}

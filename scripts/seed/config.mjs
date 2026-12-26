@@ -89,8 +89,8 @@ export const TEACHER_ACCOUNTS = [
 ];
 
 export const CONFIG = {
-  API_BASE_URL: process.env.VITE_API_URL || 'https://snsqb.duckdns.org/api/v1',
-  WS_BASE_URL: process.env.VITE_WS_URL || 'wss://snsqb.duckdns.org/api/v1/ws',
+  API_BASE_URL: process.env.VITE_API_URL || 'https://hieudv.id.vn/api/v1',
+  WS_BASE_URL: process.env.VITE_WS_URL || 'wss://hieudv.id.vn/api/v1/ws',
   SEED_TAG: '#SQB_SEED',
   MANIFEST_FILE: 'scripts/seed/seed-manifest.json',
   DEFAULT_COURSE_CLASS_ID: 3,

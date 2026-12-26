@@ -1,31 +1,40 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { Route, Routes } from 'react-router-dom'
+import { render, screen, userEvent } from '@test-utils'
 import { chatService } from '@/services/chat.service'
 import ChatPage from './ChatPage'
 
-vi.mock('@/services/chat.service', () => ({ chatService: {
-  getConversations: vi.fn(), getMessages: vi.fn(), createDirectConversation: vi.fn(),
-} }))
-vi.mock('@/services/relationship.service', () => ({ relationshipService: {
-  getMyFriends: vi.fn(async () => ({ items: [] })),
-} }))
-vi.mock('@/services/websocket.service', () => ({ websocketService: {
-  getStatus: () => 'CONNECTED', connect: vi.fn(),
-  onStatusChange: () => () => {}, onMessage: () => () => {},
-  subscribeTyping: () => () => {}, sendTyping: vi.fn(), markAsRead: vi.fn(),
-} }))
+vi.mock('@/services/chat.service', () => ({
+  chatService: {
+    getConversations: vi.fn(),
+    getMessages: vi.fn(),
+    createDirectConversation: vi.fn(),
+  },
+}))
+vi.mock('@/services/relationship.service', () => ({
+  relationshipService: {
+    getMyFriends: vi.fn(async () => ({ items: [] })),
+  },
+}))
+vi.mock('@/services/websocket.service', () => ({
+  websocketService: {
+    getStatus: () => 'CONNECTED',
+    connect: vi.fn(),
+    onStatusChange: () => () => {},
+    onMessage: () => () => {},
+    subscribeTyping: () => () => {},
+    sendTyping: vi.fn(),
+    markAsRead: vi.fn(),
+  },
+}))
 
 function renderRoute(route: string) {
-  return renderWithQueryClient(
-    <MemoryRouter initialEntries={[route]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Routes>
-        <Route path="/messages" element={<ChatPage />} />
-        <Route path="/messages/:conversationId" element={<ChatPage />} />
-      </Routes>
-    </MemoryRouter>
+  return render(
+    <Routes>
+      <Route path="/messages" element={<ChatPage />} />
+      <Route path="/messages/:conversationId" element={<ChatPage />} />
+    </Routes>,
+    { initialEntries: [route] }
   )
 }
 
@@ -45,11 +54,12 @@ describe('Chat routes share the Messenger interface', () => {
   })
 
   it.each(['/messages/7', '/messages?conversation=7'])(
-    'opens %s in the conversation view', async (route) => {
+    'opens %s in the conversation view',
+    async (route) => {
       renderRoute(route)
-      expect(screen.getByRole('searchbox', { name: 'Tìm kiếm trên Messenger' })).toBeInTheDocument()
+      expect(screen.getByRole('searchbox', { name: 'Tìm kiếm cuộc trò chuyện…' })).toBeInTheDocument()
       expect(await screen.findByText('Existing thread')).toBeInTheDocument()
-      expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn...' })).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn…' })).toBeInTheDocument()
     }
   )
 
@@ -60,6 +70,6 @@ describe('Chat routes share the Messenger interface', () => {
     await user.click(screen.getByRole('button', { name: 'Bắt đầu trò chuyện' }))
     expect(chatService.createDirectConversation).toHaveBeenCalledWith({ target_user_id: 501 })
     expect(await screen.findByText('Existing thread')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn...' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn…' })).toBeInTheDocument()
   })
 })

@@ -1,83 +1,150 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Award, ShieldAlert } from 'lucide-react'
-import { Card, Badge, Image } from '@/components/ui/data-display'
-import { Heading, Text, Icon } from '@/components/ui/typography'
-import { useUserBadgesQuery } from '@/hooks/queries/useGamificationQuery'
+import {
+  Badge,
+  Button,
+  Group,
+  Image,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+  UnstyledButton,
+} from '@mantine/core'
+import { IconAward, IconShieldExclamation } from '@tabler/icons-react'
+import { useUserBadgesQuery } from '@/queries/useGamificationQuery'
 import { formatDate } from '@/utils/date'
+import { BadgesCatalogModal } from './BadgesCatalogModal'
+import surfaces from '@/styles/surfaces.module.css'
+import interactions from '@/styles/interactions.module.css'
 
 interface ProfileBadgesCardProps {
   userId?: number
 }
 
-export function ProfileBadgesCard({ userId }: Readonly<ProfileBadgesCardProps>) {
+export function ProfileBadgesCard({
+  userId,
+}: Readonly<ProfileBadgesCardProps>) {
   const { t } = useTranslation()
   const { data: badges = [], isLoading } = useUserBadgesQuery(userId)
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const [selectedBadgeId, setSelectedBadgeId] = useState<number | null>(null)
+
+  const earnedBadgeIds = new Set(
+    badges
+      .map((b) => b.badge_id)
+      .filter((id): id is number => id != null)
+  )
 
   return (
-    <Card className="social-card p-3 space-y-2">
-      <header className="flex items-center justify-between">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Header title flex layout] */}
-        <div className="flex items-center gap-2">
-          <Icon icon={Award} size="sm" tone="warning" />
-          <Heading level={3} className="text-sm font-bold text-text-primary">
-            {t('profile.badgesTitle')}
-          </Heading>
-        </div>
-        <Badge tone="accent" size="sm">
-          {badges.length} {t('profile.badgeUnit')}
-        </Badge>
-      </header>
+    <Paper withBorder p="md">
+      <Stack gap="sm">
+        <Group component="header" justify="space-between">
+          <Group gap="xs">
+            <ThemeIcon size="sm" variant="light" color="warning">
+              <IconAward size={14} />
+            </ThemeIcon>
+            <Title order={3} size="h5">
+              {t('profile.badgesTitle')}
+            </Title>
+          </Group>
+          <Badge variant="light" color="brand" size="sm">
+            {badges.length} {t('profile.badgeUnit')}
+          </Badge>
+        </Group>
 
-      {isLoading ? (
-        <Text size="xs" tone="muted" className="italic py-2 text-center">
-          {t('common.loading')}
-        </Text>
-      ) : badges.length > 0 ? (
-        /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Badges grid layout] */
-        <div className="grid grid-cols-2 gap-2">
-          {badges.map((badge) => (
-            /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Single badge card container] */
-            <div
-              key={badge.badge_id || badge.name}
-              className="flex flex-col items-center text-center p-3 rounded-xl bg-surface-elevated border border-line-subtle space-y-1.5"
-            >
-              {badge.icon_url ? (
-                <Image
-                  src={badge.icon_url}
-                  alt={badge.name || 'Huy hiệu'}
-                  className="w-10 h-10 object-contain"
-                />
-              ) : (
-                /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Badge placeholder circle] */
-                <div className="w-10 h-10 rounded-full bg-status-warning-bg text-status-warning-fg flex items-center justify-center">
-                  <Icon icon={Award} size="md" tone="warning" />
-                </div>
-              )}
-              <strong className="text-xs font-semibold text-text-primary line-clamp-1">
-                {badge.name}
-              </strong>
-              {badge.description ? (
-                <Text size="xs" tone="muted" className="text-xs line-clamp-2">
-                  {badge.description}
-                </Text>
-              ) : null}
-              {badge.earned_at ? (
-                <time className="text-xs text-text-muted block" dateTime={badge.earned_at}>
-                  {formatDate(badge.earned_at)}
-                </time>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      ) : (
-        /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Empty badges state container] */
-        <div className="text-center py-2 space-y-1">
-          <Icon icon={ShieldAlert} size="lg" fg="muted" className="mx-auto" />
-          <Text size="xs" tone="muted">
-            {t('profile.emptyBadges')}
+        {isLoading ? (
+          <Text size="xs" c="dimmed" ta="center" py="xs">
+            {t('common.loading')}
           </Text>
-        </div>
-      )}
-    </Card>
+        ) : badges.length > 0 ? (
+          <SimpleGrid cols={2} spacing="xs">
+            {badges.map((badge) => (
+              <UnstyledButton
+                key={badge.badge_id || badge.name}
+                className={`${interactions.cardLink} ${interactions.focusRing}`}
+                onClick={() => {
+                  setSelectedBadgeId(badge.badge_id ?? null)
+                  setCatalogOpen(true)
+                }}
+              >
+                <Paper
+                  withBorder
+                  p="sm"
+                  className={`${surfaces.subtleSurface} ${interactions.interactiveCard}`}
+                >
+                  <Stack align="center" gap={4}>
+                    {badge.icon_url ? (
+                      <Image
+                        src={badge.icon_url}
+                        alt={badge.name || t('profile.badgeUnit')}
+                        h={40}
+                        w={40}
+                        fit="contain"
+                      />
+                    ) : (
+                      <ThemeIcon size={40} variant="light" color="warning">
+                        <IconAward size={20} />
+                      </ThemeIcon>
+                    )}
+                    <Text size="xs" fw={600} ta="center" lineClamp={1}>
+                      {badge.name}
+                    </Text>
+                    {badge.description ? (
+                      <Text size="xs" c="dimmed" ta="center" lineClamp={2}>
+                        {badge.description}
+                      </Text>
+                    ) : null}
+                    {badge.earned_at ? (
+                      <Text
+                        component="time"
+                        dateTime={badge.earned_at}
+                        size="xs"
+                        c="dimmed"
+                      >
+                        {formatDate(badge.earned_at)}
+                      </Text>
+                    ) : null}
+                  </Stack>
+                </Paper>
+              </UnstyledButton>
+            ))}
+          </SimpleGrid>
+        ) : (
+          <Stack align="center" gap="xs" py="sm">
+            <ThemeIcon size="lg" variant="light" color="neutral">
+              <IconShieldExclamation size={20} />
+            </ThemeIcon>
+            <Text size="xs" c="dimmed" ta="center">
+              {t('profile.emptyBadges')}
+            </Text>
+          </Stack>
+        )}
+        <Button
+          variant="subtle"
+          color="brand"
+          size="xs"
+          fullWidth
+          onClick={() => {
+            setSelectedBadgeId(null)
+            setCatalogOpen(true)
+          }}
+        >
+          {t('profile.viewAllBadges')}
+        </Button>
+      </Stack>
+
+      <BadgesCatalogModal
+        opened={catalogOpen}
+        initialBadgeId={selectedBadgeId}
+        earnedBadgeIds={earnedBadgeIds}
+        onClose={() => {
+          setCatalogOpen(false)
+          setSelectedBadgeId(null)
+        }}
+      />
+    </Paper>
   )
 }

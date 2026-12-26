@@ -14,6 +14,12 @@ import type {
   ReviewErrorRequest,
   BadgeResponseDto,
   UserBadgeResponseDto,
+  LeaderboardSearchResponse,
+  Game5ReportStatus,
+  Game5PageGroup,
+  Game5Detail,
+  Game5PageSubmission,
+  Game5Counts,
 } from '@/types'
 
 export const gamificationService = {
@@ -95,16 +101,69 @@ export const gamificationService = {
     )
   },
 
-  async reviewErrorGame5(
+  async searchLeaderboard(
+    params: {
+      q: string
+      period?: 'WEEKLY' | 'MONTHLY' | 'ALL_TIME'
+      subject_id?: number
+      after?: string
+    },
+    options?: { signal?: AbortSignal }
+  ): Promise<LeaderboardSearchResponse> {
+    return requestData<LeaderboardSearchResponse>(
+      api.get<GlobalResponse<LeaderboardSearchResponse>>('/games/leaderboard/search', {
+        params,
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getErrorReportGroups(
+    params?: { status?: Game5ReportStatus; class_id?: number; q?: string; page?: number },
+    options?: { signal?: AbortSignal }
+  ): Promise<Game5PageGroup> {
+    return requestData<Game5PageGroup>(
+      api.get<GlobalResponse<Game5PageGroup>>('/games/error-reports', {
+        params,
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getErrorReportDetail(
     questionId: number,
-    ratingUserId: number,
-    payload: ReviewErrorRequest
-  ): Promise<string> {
+    options?: { signal?: AbortSignal }
+  ): Promise<Game5Detail> {
+    return requestData<Game5Detail>(
+      api.get<GlobalResponse<Game5Detail>>(`/games/error-reports/${questionId}`, {
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async reviewErrorReport(questionId: number, payload: ReviewErrorRequest): Promise<string> {
     return requestData<string>(
-      api.post<GlobalResponse<string>>(
-        `/questions/${questionId}/ratings/${ratingUserId}/review-error`,
-        payload
-      )
+      api.post<GlobalResponse<string>>(`/games/error-reports/${questionId}/review`, payload)
+    )
+  },
+
+  async getMyErrorReports(
+    params?: { page?: number },
+    options?: { signal?: AbortSignal }
+  ): Promise<Game5PageSubmission> {
+    return requestData<Game5PageSubmission>(
+      api.get<GlobalResponse<Game5PageSubmission>>('/games/error-reports/mine', {
+        params,
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getErrorReportCounts(options?: { signal?: AbortSignal }): Promise<Game5Counts> {
+    return requestData<Game5Counts>(
+      api.get<GlobalResponse<Game5Counts>>('/games/error-reports/counts', {
+        signal: options?.signal,
+      })
     )
   },
 

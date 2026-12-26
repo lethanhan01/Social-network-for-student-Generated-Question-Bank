@@ -41,6 +41,13 @@
       "empty": "Chưa có dữ liệu xếp hạng",
       "emptyDescription": "Hãy là người đầu tiên tích điểm trong kỳ này.",
       "error": "Không tải được bảng xếp hạng."
+    },
+    "search": {
+      "placeholder": "Tìm sinh viên theo tên hoặc MSSV...",
+      "subjectPlaceholder": "Lọc theo môn học",
+      "allSubjects": "Tất cả môn học",
+      "loadMore": "Tải thêm kết quả",
+      "resultHint": "Kết quả tìm kiếm cho \"{{query}}\""
     }
   },
   "shop": {
@@ -149,6 +156,30 @@
       "selectRequired": "Hãy chọn ít nhất một câu hỏi.",
       "endsAt": "Kết thúc lúc {{date}}"
     },
+    "game2": {
+      "title": "Game 2 · Dự đoán AI vs Tự soạn",
+      "description": "Dự đoán số câu hỏi do AI sinh và số câu tự soạn được giảng viên duyệt trong phiên đề xuất của bạn.",
+      "sessionLabel": "Phiên đề xuất đang chờ duyệt",
+      "sessionPlaceholder": "Chọn phiên đề xuất của bạn",
+      "sessionRequired": "Vui lòng chọn một phiên đề xuất.",
+      "noPendingSessions": "Bạn chưa có phiên đề xuất nào đang chờ duyệt để tham gia Game 2.",
+      "llmCountLabel": "Số câu do AI tạo được duyệt",
+      "humanCountLabel": "Số câu tự soạn được duyệt",
+      "countInvalid": "Nhập số nguyên không âm hợp lệ."
+    },
+    "game5": {
+      "title": "Lịch sử báo lỗi câu hỏi (Game 5)",
+      "description": "Theo dõi các báo lỗi câu hỏi bạn đã gửi khi luyện tập và trạng thái thẩm định của giảng viên.",
+      "empty": "Bạn chưa gửi báo lỗi câu hỏi nào.",
+      "statusReviewed": "Đã thẩm định",
+      "statusPending": "Chờ thẩm định",
+      "submittedAt": "Gửi lúc {{date}}",
+      "reportContent": "Nội dung báo lỗi:",
+      "openSession": "Mở phiên luyện tập",
+      "prevPage": "Trang trước",
+      "nextPage": "Trang sau",
+      "pageIndicator": "Trang {{page}}"
+    },
     "history": {
       "title": "Lịch sử dự đoán",
       "empty": "Bạn chưa có lượt dự đoán nào",
@@ -163,6 +194,7 @@
       "wrong": "Chưa chính xác",
       "prediction": {
         "GAME_1_PARTICIPANTS": "Dự đoán {{value}} sinh viên nộp bài",
+        "GAME_2_APPROVED_QUESTIONS": "Dự đoán {{llm}} câu AI · {{human}} câu tự soạn",
         "GAME_4_SUBJECT_BANK_SIZE": "Dự đoán {{value}} câu hỏi trong ngân hàng",
         "GAME_6_LLM_IDENTIFICATION": "Chọn {{value}} câu do AI tạo"
       }
@@ -174,6 +206,22 @@
       "GAME_4_SUBJECT_BANK_SIZE": "Game 4 · Quy mô ngân hàng",
       "GAME_5_REPORT_ERROR": "Game 5 · Báo lỗi câu hỏi",
       "GAME_6_LLM_IDENTIFICATION": "Game 6 · Ai là AI?"
+    }
+  },
+  "badges": {
+    "catalogTitle": "Tất cả huy hiệu hệ thống",
+    "detailTitle": "Chi tiết huy hiệu",
+    "earned": "Đã đạt",
+    "locked": "Chưa đạt",
+    "earnedUsersCount": "{{count}} người đã đạt",
+    "triggerEvent": "Điều kiện đạt được",
+    "backToList": "Quay lại danh sách",
+    "emptyCatalog": "Chưa có huy hiệu nào trong hệ thống.",
+    "tier": {
+      "BRONZE": "Đồng",
+      "SILVER": "Bạc",
+      "GOLD": "Vàng",
+      "PLATINUM": "Bạch kim"
     }
   }
 }

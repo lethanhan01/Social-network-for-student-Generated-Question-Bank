@@ -1,5 +1,4 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen } from '@test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import i18n from '@/lib/i18n'
 import { useAuthStore } from '@/stores/authStore'
@@ -33,11 +32,7 @@ describe('SocialLeftSidebar', () => {
   })
 
   it('renders user summary with full name, student code and role badge', () => {
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <SocialLeftSidebar user={mockUser} />
-      </MemoryRouter>
-    )
+    render(<SocialLeftSidebar user={mockUser} />, { initialEntries: ['/feed'] })
 
     expect(screen.getByText('Nguyễn Văn An')).toBeInTheDocument()
     expect(screen.getByText(/MSSV: 20201234/i)).toBeInTheDocument()
@@ -46,11 +41,7 @@ describe('SocialLeftSidebar', () => {
   })
 
   it('renders student-only feature shortcuts links without subject filter section', () => {
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <SocialLeftSidebar user={mockUser} />
-      </MemoryRouter>
-    )
+    render(<SocialLeftSidebar user={mockUser} />, { initialEntries: ['/feed'] })
 
     const shortcutsNav = screen.getByRole('navigation', { name: /^lối tắt$/i })
     expect(shortcutsNav).toBeInTheDocument()
@@ -73,41 +64,54 @@ describe('SocialLeftSidebar', () => {
       'href',
       '/student/gamification/leaderboard'
     )
-    expect(screen.getByRole('link', { name: /tìm kiếm toàn cục/i })).toHaveAttribute(
-      'href',
-      '/search'
-    )
+    expect(screen.queryByRole('link', { name: /tìm kiếm toàn cục/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /báo cáo vi phạm/i })).not.toBeInTheDocument()
   })
 
   it('renders lecturer-only feature shortcuts links without student routes', () => {
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <SocialLeftSidebar user={mockLecturer} />
-      </MemoryRouter>
-    )
+    render(<SocialLeftSidebar user={mockLecturer} />, { initialEntries: ['/feed'] })
+
+    const shortcutsNav = screen.getByRole('navigation', { name: /^lối tắt$/i })
+    const shortcutLinks = Array.from(shortcutsNav.querySelectorAll('a'))
+    expect(shortcutLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '/teacher/dashboard',
+      '/teacher/classes',
+      '/teacher/reviews',
+      '/teacher/exams',
+      '/friends',
+    ])
 
     expect(screen.queryByRole('link', { name: /tất cả bảng tin/i })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /tổng quan giảng dạy/i })).toHaveAttribute(
       'href',
       '/teacher/dashboard'
     )
-    expect(screen.queryByRole('link', { name: /báo cáo vi phạm/i })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /tìm kiếm toàn cục/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /lớp học phần/i })).toHaveAttribute(
       'href',
-      '/search'
+      '/teacher/classes'
     )
+    expect(screen.getByRole('link', { name: /thẩm định câu hỏi/i })).toHaveAttribute(
+      'href',
+      '/teacher/reviews'
+    )
+    expect(screen.getByRole('link', { name: /ngân hàng đề thi/i })).toHaveAttribute(
+      'href',
+      '/teacher/exams'
+    )
+    expect(screen.getByRole('link', { name: /bạn bè & kết nối/i })).toHaveAttribute(
+      'href',
+      '/friends'
+    )
+    expect(screen.queryByRole('link', { name: /thông báo/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /báo cáo vi phạm/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /tìm kiếm toàn cục/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /điểm danh & vinh danh/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /luyện đề thi/i })).not.toBeInTheDocument()
   })
 
   it('renders bilingual Japanese labels when language is switched to ja', async () => {
     await i18n.changeLanguage('ja')
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <SocialLeftSidebar user={mockUser} />
-      </MemoryRouter>
-    )
+    render(<SocialLeftSidebar user={mockUser} />, { initialEntries: ['/feed'] })
 
     expect(screen.getByRole('navigation', { name: 'ショートカット' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '学習概要' })).toBeInTheDocument()

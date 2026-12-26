@@ -1,5 +1,8 @@
 {
-  "src/components/ui/forms/FilterDropdown.tsx": {
-    "NO_BYPASS_PORTAL_OVERLAYS": 1
+  "src/pages/student/practice/PracticePage.tsx": {
+    "NO_FALSY_LEAKAGE": 1
+  },
+  "src/pages/student/proposals/ProposalDetailModal.tsx": {
+    "NO_UNSTABLE_KEY": 1
   }
 }

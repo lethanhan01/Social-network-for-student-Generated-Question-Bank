@@ -1,12 +1,12 @@
 import { memo, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Card } from '@/components/ui/data-display/Card'
-import { Skeleton } from '@/components/ui/feedback/Skeleton'
-import { ButtonLink } from '@/components/ui/actions/Button'
-import { usePostDetailQuery } from '@/hooks/queries/usePostsQuery'
+import { Box, Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import { usePostDetailQuery } from '@/queries/usePostsQuery'
 import { QueryFeedback } from './QueryFeedback'
 import { PostCard } from './PostCard'
 import { formatDateTime } from '@/utils/date'
+import classes from './social.module.css'
 import type { ActivityFeedItemDto, ProfileResponse } from '@/types'
 
 export const ActivityPost = memo(function ActivityPost({
@@ -29,7 +29,7 @@ export const ActivityPost = memo(function ActivityPost({
   const [inView, setInView] = useState(
     () => shouldFetchImmediately || typeof IntersectionObserver === 'undefined'
   )
-  const containerRef = useRef<HTMLElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (inView || shouldFetchImmediately) return
@@ -54,14 +54,27 @@ export const ActivityPost = memo(function ActivityPost({
   if (status === 403 || status === 404) return null
   if (!inView || query.isPending)
     return (
-      <section ref={containerRef}>
-        <Card as="article" aria-label={t('zone2.loading')} className="social-card space-y-3 rounded-2xl">
-          <Skeleton className="h-10 w-40" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-        </Card>
-      </section>
+      <Box component="section" ref={containerRef}>
+        <Paper
+          component="article"
+          aria-label={t('zone2.loading')}
+          withBorder
+          p="sm"
+          className={classes.postCard}
+        >
+          <Stack gap="xs">
+            <Group gap="xs" wrap="nowrap">
+              <Skeleton circle height={36} />
+              <Stack gap={4} flex={1}>
+                <Skeleton height={12} width="35%" />
+                <Skeleton height={10} width="22%" />
+              </Stack>
+            </Group>
+            <Skeleton height={12} />
+            <Skeleton height={12} width="75%" />
+          </Stack>
+        </Paper>
+      </Box>
     )
   if (query.isError) return <QueryFeedback error={query.error} onRetry={query.refetch} />
   if (
@@ -115,17 +128,41 @@ export const ActivityFeedEntry = memo(function ActivityFeedEntry({
         ? `/questions/${item.target_id}/analytics`
         : `/profile/${item.actor?.user_id ?? 'me'}`
   return (
-    <Card as="article" className="social-card space-y-3 rounded-2xl">
-      <header className="flex justify-between gap-3 text-sm">
-        <ButtonLink variant="ghost" to={`/profile/${item.actor?.user_id ?? 'me'}`}>
-          {item.actor?.full_name ?? t('social.member')}
-        </ButtonLink>
-        <time className="text-xs text-text-muted">{formatDateTime(item.created_at)}</time>
-      </header>
-      <p>{t(`social.activity.${item.action_type ?? 'REACHED_MILESTONE'}`)}</p>
-      <ButtonLink to={destination} variant="secondary">
-        {t('social.view')}
-      </ButtonLink>
-    </Card>
+    <Paper
+      component="article"
+      withBorder
+      p="sm"
+      className={classes.postCard}
+    >
+      <Stack gap="xs">
+        <Group component="header" justify="space-between" gap="xs">
+          <Button
+            component={Link}
+            variant="subtle"
+            color="neutral"
+            size="compact-xs"
+            to={`/profile/${item.actor?.user_id ?? 'me'}`}
+          >
+            {item.actor?.full_name ?? t('social.member')}
+          </Button>
+          <Text component="time" size="xs" c="dimmed">
+            {formatDateTime(item.created_at)}
+          </Text>
+        </Group>
+        <Text size="sm" lh={1.45}>
+          {t(`social.activity.${item.action_type ?? 'REACHED_MILESTONE'}`)}
+        </Text>
+        <Button
+          component={Link}
+          to={destination}
+          variant="light"
+          color="brand"
+          size="xs"
+          w="fit-content"
+        >
+          {t('social.view')}
+        </Button>
+      </Stack>
+    </Paper>
   )
 })

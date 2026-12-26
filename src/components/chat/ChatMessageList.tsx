@@ -1,97 +1,476 @@
 import { memo, useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Reply, Trash2, AlertCircle, ArrowDown } from 'lucide-react'
-import { Avatar, Image, Badge } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
+import {
+  ActionIcon,
+  Alert,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Center,
+  Divider,
+  Group,
+  Image,
+  Modal,
+  Skeleton,
+  Stack,
+  Text,
+  ThemeIcon,
+  Tooltip,
+  UnstyledButton,
+} from '@mantine/core'
+import {
+  IconAlertCircle,
+  IconArrowBackUp,
+  IconArrowDown,
+  IconCopy,
+  IconDownload,
+  IconTrash,
+} from '@tabler/icons-react'
+import { formatDateTime } from '@/utils/date'
+import { toast } from '@/lib/toast'
 import type { MessageDto, ConversationDto } from '@/types'
-import { cn } from '@/utils/cn'
+import layout from '@/styles/layout.module.css'
+import {
+  formatDateDividerLabel,
+  getBubbleGroupPosition,
+  isEmojiOnlyMessage,
+  isSameLocalDay,
+  normalizeAvatarUrl,
+  shouldGroupMessages,
+  type BubbleGroupPosition,
+} from './chat-utils'
+import classes from './chat.module.css'
+
+const HIGHLIGHT_DURATION_MS = 1600
+
+function scrollContainerTo(container: HTMLElement | null, top: number, smooth: boolean) {
+  if (!container) return
+  if (typeof container.scrollTo === 'function') {
+    container.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
+  } else {
+    container.scrollTop = top
+  }
+}
+
+function isCurrentUserSender(senderId: unknown, currentUserId?: number): boolean {
+  if (currentUserId == null || !Number.isFinite(currentUserId) || senderId == null) {
+    return false
+  }
+  return Number(senderId) === currentUserId
+}
+
+function isDefaultImageCaptionText(
+  trimmedContent: string,
+  hasMedia: boolean,
+  sentImageLabel: string,
+  imageAttachmentLabel: string
+): boolean {
+  if (!hasMedia) return false
+  return trimmedContent === sentImageLabel || trimmedContent === imageAttachmentLabel
+}
+
+function applyInitialScroll(
+  container: HTMLElement | null,
+  unreadDivider: HTMLElement | null,
+  initialUnread: number
+): boolean {
+  if (initialUnread > 0 && unreadDivider && container) {
+    const targetTop = Math.max(0, unreadDivider.offsetTop - container.clientHeight / 2)
+    scrollContainerTo(container, targetTop, false)
+    return true
+  }
+  scrollContainerTo(container, container?.scrollHeight ?? 0, false)
+  return false
+}
+
+function applyNewMessagesScroll(
+  container: HTMLElement | null,
+  prevScrollHeight: number,
+  wasPrepended: boolean,
+  isNewestMine: boolean
+): { resetPrevHeight: boolean; showScrollBottom: boolean } {
+  if (wasPrepended && container) {
+    const delta = container.scrollHeight - prevScrollHeight
+    if (delta > 0) {
+      container.scrollTop += delta
+    }
+    return { resetPrevHeight: true, showScrollBottom: false }
+  }
+  const isNearBottom = container
+    ? container.scrollHeight - container.scrollTop - container.clientHeight < 200
+    : true
+  if (isNearBottom || isNewestMine) {
+    scrollContainerTo(container, container?.scrollHeight ?? 0, true)
+    return { resetPrevHeight: false, showScrollBottom: false }
+  }
+  return { resetPrevHeight: false, showScrollBottom: true }
+}
 
 interface ChatMessageListProps {
-  allMessages: MessageDto[]; currentUserId?: number; isLoading: boolean; isError: boolean
-  activeConv?: ConversationDto; typingNames?: string; messagesEndRef: RefObject<HTMLDivElement | null>
-  onReply: (msg: MessageDto) => void; onRecall: (msg: MessageDto) => void; onRetry: () => void
-  hasNextPage?: boolean; isFetchingNextPage?: boolean; onLoadMore?: () => void; unreadCount?: number
+  allMessages: MessageDto[]
+  currentUserId?: number
+  isLoading: boolean
+  isError: boolean
+  activeConv?: ConversationDto
+  typingNames?: string
+  messagesEndRef: RefObject<HTMLDivElement | null>
+  onReply: (msg: MessageDto) => void
+  onRecall: (msg: MessageDto) => void
+  onRetry: () => void
+  hasNextPage?: boolean
+  isFetchingNextPage?: boolean
+  onLoadMore?: () => void
+  unreadCount?: number
 }
 
 interface MessageItemRowProps {
-  msg: MessageDto; isMe: boolean; showUnreadDivider: boolean
+  msg: MessageDto
+  isMe: boolean
+  isGroupChat: boolean
+  groupedWithPrev: boolean
+  groupedWithNext: boolean
+  groupPos: BubbleGroupPosition
+  dateLabel: string | null
+  showUnreadDivider: boolean
+  isHighlighted: boolean
   unreadDividerRef: RefObject<HTMLDivElement | null>
-  onReply: (msg: MessageDto) => void; onRecall: (msg: MessageDto) => void
+  onReply: (msg: MessageDto) => void
+  onRecall: (msg: MessageDto) => void
+  onCopy: (content: string) => void
+  onJumpToMessage: (messageId: number) => void
+  onPreviewImage: (url: string) => void
 }
 
-const MessageItemRow = memo(function MessageItemRow({ msg, isMe, showUnreadDivider, unreadDividerRef, onReply, onRecall }: Readonly<MessageItemRowProps>) {
+interface MessageHoverActionsProps {
+  msg: MessageDto
+  canCopy: boolean
+  canRecall: boolean
+  onReply: (msg: MessageDto) => void
+  onRecall: (msg: MessageDto) => void
+  onCopy: (content: string) => void
+}
+
+function MessageHoverActions({
+  msg,
+  canCopy,
+  canRecall,
+  onReply,
+  onRecall,
+  onCopy,
+}: Readonly<MessageHoverActionsProps>) {
   const { t } = useTranslation('chat')
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Message item and optional divider fragment] */
-    <div className="space-y-3 chat-message-item">
-      {showUnreadDivider ? (
-        /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Unread messages divider bar] */
-        <div ref={unreadDividerRef} className="flex items-center gap-3 my-4 py-1" role="separator">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Left divider line] */}
-          <div className="flex-1 h-px bg-line-accent-subtle" />
-          <Badge tone="accent" size="xs" className="px-2.5 py-0.5 font-medium text-[11px] uppercase tracking-wider">
-            {t('unreadMessagesDivider')}
-          </Badge>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Right divider line] */}
-          <div className="flex-1 h-px bg-line-accent-subtle" />
-        </div>
+    <Box className={classes.chatMessageActions}>
+      <Tooltip label={t('reply')} openDelay={300}>
+        <ActionIcon
+          variant="subtle"
+          color="neutral"
+          size="sm"
+          onClick={() => onReply(msg)}
+          aria-label={t('reply')}
+        >
+          <IconArrowBackUp size={14} />
+        </ActionIcon>
+      </Tooltip>
+      {canCopy ? (
+        <Tooltip label={t('copyMessage')} openDelay={300}>
+          <ActionIcon
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            onClick={() => onCopy(msg.content ?? '')}
+            aria-label={t('copyMessage')}
+          >
+            <IconCopy size={14} />
+          </ActionIcon>
+        </Tooltip>
       ) : null}
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Message item flex row] */}
-      <div className={cn('flex items-end gap-2 group', isMe ? 'justify-end' : 'justify-start')}>
-        {!isMe ? <Avatar src={msg.avatar_url} name={msg.sender_name ?? 'User'} size="xs" tone="neutral" className="mb-1 shrink-0" /> : null}
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Bubble and actions wrapper] */}
-        <div className="flex items-center gap-1.5 max-w-[75%]">
-          {isMe ? (
-            /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Actions hover bar for current user] */
-            <div className="hidden group-hover:flex items-center gap-1">
-              <Button variant="ghost" size="sm" onClick={() => onReply(msg)} aria-label={t('reply')} className="w-7 h-7 p-0 rounded-full text-fg-muted hover:text-fg-primary"><Reply size={14} /></Button>
-              {msg.message_id && msg.message_id > 0 ? (
-                <Button variant="ghost" size="sm" onClick={() => onRecall(msg)} aria-label={t('recallMessage')} className="w-7 h-7 p-0 rounded-full text-status-danger-fg hover:bg-status-danger-bg"><Trash2 size={14} /></Button>
+      {canRecall ? (
+        <Tooltip label={t('recallMessage')} openDelay={300}>
+          <ActionIcon
+            variant="subtle"
+            color="danger"
+            size="sm"
+            onClick={() => onRecall(msg)}
+            aria-label={t('recallMessage')}
+          >
+            <IconTrash size={14} />
+          </ActionIcon>
+        </Tooltip>
+      ) : null}
+    </Box>
+  )
+}
+
+interface MessageBubbleContentProps {
+  msg: MessageDto
+  isMe: boolean
+  groupPos: BubbleGroupPosition
+  isRevoked: boolean
+  isEmojiOnly: boolean
+  isOptimistic: boolean
+  showTextContent: boolean
+  onJumpToMessage: (messageId: number) => void
+  onPreviewImage: (url: string) => void
+}
+
+function MessageBubbleContent({
+  msg,
+  isMe,
+  groupPos,
+  isRevoked,
+  isEmojiOnly,
+  isOptimistic,
+  showTextContent,
+  onJumpToMessage,
+  onPreviewImage,
+}: Readonly<MessageBubbleContentProps>) {
+  const { t } = useTranslation('chat')
+  const reply = msg.reply_to_message
+  const mediaUrl = msg.media_urls?.[0]
+
+  return (
+    <Box
+      className={classes.chatBubble}
+      mod={{
+        mine: isMe,
+        'group-pos': groupPos,
+        revoked: isRevoked,
+        'emoji-only': isEmojiOnly,
+        optimistic: isOptimistic,
+      }}
+    >
+      {!isRevoked && reply ? (
+        <UnstyledButton
+          className={classes.chatReplyQuoteBtn}
+          onClick={() => {
+            if (reply.message_id) onJumpToMessage(reply.message_id)
+          }}
+        >
+          {reply.sender_name ? (
+            <Text size="xs" fw={600} c="inherit" truncate="end">
+              {reply.sender_name}
+            </Text>
+          ) : null}
+          <Text size="xs" c="inherit" truncate="end">
+            {reply.content_preview || t('recalledNote')}
+          </Text>
+        </UnstyledButton>
+      ) : null}
+
+      {isRevoked ? (
+        <Text size="sm" fs="italic" c="inherit">
+          {t('recalledNote')}
+        </Text>
+      ) : (
+        <>
+          {mediaUrl ? (
+            <UnstyledButton
+              className={classes.chatMediaTrigger}
+              onClick={() => onPreviewImage(mediaUrl)}
+              aria-label={t('viewImage')}
+            >
+              <Image src={mediaUrl} alt={t('imageAttachment')} className={classes.chatMediaImage} />
+            </UnstyledButton>
+          ) : null}
+          {showTextContent ? (
+            <Text size={isEmojiOnly ? undefined : 'sm'} c="inherit">
+              {msg.content}
+              {msg.edited ? (
+                <Text component="span" size="xs" c="inherit" fs="italic" ml={6}>
+                  ({t('edited')})
+                </Text>
               ) : null}
-            </div>
+            </Text>
           ) : null}
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Message bubble bubble content] */}
-          <div className={cn('px-3.5 py-2 rounded-2xl text-sm break-words', isMe ? 'bg-action-accent text-fg-on-solid rounded-br-xs' : 'bg-surface-elevated text-fg-primary rounded-bl-xs border border-line-subtle')}>
-            {msg.reply_to_message ? <blockquote className={cn('text-xs mb-1.5 p-1 rounded border-l-2', isMe ? 'border-fg-on-solid/50 bg-action-accent-soft/20' : 'border-line-accent-subtle bg-surface-sunken')}>{msg.reply_to_message.content_preview || 'Tin nhắn'}</blockquote> : null}
-            {msg.revoked ? <em className="italic opacity-80">{t('recalledNote')}</em> : (
-              <>
-                {msg.media_urls?.[0] ? <Image src={msg.media_urls[0]} alt="Media" className="rounded-lg max-h-48 mb-1.5 object-cover" /> : null}
-                <p>{msg.content}</p>
-              </>
-            )}
-          </div>
-          {!isMe ? (
-            /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Actions hover bar for partner] */
-            <div className="hidden group-hover:flex items-center gap-1">
-              <Button variant="ghost" size="sm" onClick={() => onReply(msg)} aria-label={t('reply')} className="w-7 h-7 p-0 rounded-full text-fg-muted hover:text-fg-primary"><Reply size={14} /></Button>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Box>
+  )
+}
+
+const MessageItemRow = memo(function MessageItemRow({
+  msg,
+  isMe,
+  isGroupChat,
+  groupedWithPrev,
+  groupedWithNext,
+  groupPos,
+  dateLabel,
+  showUnreadDivider,
+  isHighlighted,
+  unreadDividerRef,
+  onReply,
+  onRecall,
+  onCopy,
+  onJumpToMessage,
+  onPreviewImage,
+}: Readonly<MessageItemRowProps>) {
+  const { t } = useTranslation('chat')
+  const hasMedia = Boolean(msg.media_urls?.[0])
+  const hasReply = Boolean(msg.reply_to_message)
+  const isRevoked = Boolean(msg.revoked)
+  const isOptimistic = msg.message_id != null && msg.message_id < 0
+  const trimmedContent = msg.content?.trim() ?? ''
+  const isDefaultImageCaption = isDefaultImageCaptionText(
+    trimmedContent,
+    hasMedia,
+    t('sentImage'),
+    t('imageAttachment')
+  )
+  const showTextContent = Boolean(msg.content) && !isDefaultImageCaption
+  const isEmojiOnly = !isRevoked && isEmojiOnlyMessage(msg.content, hasMedia, hasReply)
+  const showSenderName = isGroupChat && !isMe && !groupedWithPrev && Boolean(msg.sender_name)
+  const showAvatar = !isMe && !groupedWithNext
+  const avatarSrc = normalizeAvatarUrl(msg.avatar_url)
+  const canCopy = !isRevoked && showTextContent && Boolean(trimmedContent)
+  const canRecall = isMe && !isRevoked && Boolean(msg.message_id && msg.message_id > 0)
+  const timestampTooltip = msg.created_at ? formatDateTime(msg.created_at) : ''
+
+  const actionsNode = isRevoked ? null : (
+    <MessageHoverActions
+      msg={msg}
+      canCopy={canCopy}
+      canRecall={canRecall}
+      onReply={onReply}
+      onRecall={onRecall}
+      onCopy={onCopy}
+    />
+  )
+
+  const bubbleContent = (
+    <MessageBubbleContent
+      msg={msg}
+      isMe={isMe}
+      groupPos={groupPos}
+      isRevoked={isRevoked}
+      isEmojiOnly={isEmojiOnly}
+      isOptimistic={isOptimistic}
+      showTextContent={showTextContent}
+      onJumpToMessage={onJumpToMessage}
+      onPreviewImage={onPreviewImage}
+    />
+  )
+
+  return (
+    <Box
+      className={classes.chatMessageItem}
+      mod={{ grouped: groupedWithPrev && !dateLabel && !showUnreadDivider }}
+    >
+      {dateLabel ? (
+        <Divider
+          my="sm"
+          label={
+            <Text size="xs" c="dimmed" fw={500}>
+              {dateLabel}
+            </Text>
+          }
+          labelPosition="center"
+        />
+      ) : null}
+
+      {showUnreadDivider ? (
+        <Divider
+          ref={unreadDividerRef}
+          my="xs"
+          label={
+            <Badge color="brand" variant="light" size="xs">
+              {t('unreadMessagesDivider')}
+            </Badge>
+          }
+          labelPosition="center"
+        />
+      ) : null}
+
+      {showSenderName ? (
+        <Text size="xs" c="dimmed" fw={500} className={classes.chatSenderName}>
+          {msg.sender_name}
+        </Text>
+      ) : null}
+
+      <Box
+        className={classes.chatMessageRow}
+        data-message-id={msg.message_id}
+        mod={{ mine: isMe, highlighted: isHighlighted }}
+      >
+        {!isMe ? (
+          <Box className={classes.chatAvatarSlot}>
+            {showAvatar ? (
+              <Avatar
+                key={avatarSrc ?? msg.sender_id ?? msg.message_id}
+                src={avatarSrc}
+                alt=""
+                name={msg.sender_name ?? 'User'}
+                size="sm"
+                color="neutral"
+                className={layout.shrink0}
+              />
+            ) : null}
+          </Box>
+        ) : null}
+
+        <Box className={classes.chatBubbleGroup}>
+          {isMe ? actionsNode : null}
+          {timestampTooltip ? (
+            <Tooltip
+              label={timestampTooltip}
+              openDelay={350}
+              position={isMe ? 'left' : 'right'}
+              withArrow
+            >
+              {bubbleContent}
+            </Tooltip>
+          ) : (
+            bubbleContent
+          )}
+          {!isMe ? actionsNode : null}
+        </Box>
+      </Box>
+    </Box>
   )
 })
 
 export const ChatMessageList = memo(function ChatMessageList({
-  allMessages, currentUserId, isLoading, isError, activeConv, typingNames,
-  messagesEndRef, onReply, onRecall, onRetry, hasNextPage, isFetchingNextPage, onLoadMore, unreadCount,
+  allMessages,
+  currentUserId,
+  isLoading,
+  isError,
+  activeConv,
+  typingNames,
+  messagesEndRef,
+  onReply,
+  onRecall,
+  onRetry,
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
+  unreadCount,
 }: Readonly<ChatMessageListProps>) {
   const { t } = useTranslation('chat')
   const topSentinelRef = useRef<HTMLDivElement>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const unreadDividerRef = useRef<HTMLDivElement>(null)
   const [showScrollBottom, setShowScrollBottom] = useState(false)
+  const [highlightedMessageId, setHighlightedMessageId] = useState<number | null>(null)
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null)
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const initialUnread = unreadCount ?? activeConv?.unread_count ?? 0
   const initialUnreadRef = useRef(initialUnread)
   const currentConvIdRef = useRef(activeConv?.conversation_id)
   const hasScrolledRef = useRef(false)
   const prevLengthRef = useRef(allMessages.length)
+  const prevLastIdRef = useRef(allMessages.at(-1)?.message_id)
+  const prevScrollHeightRef = useRef(0)
 
   if (currentConvIdRef.current !== activeConv?.conversation_id) {
     currentConvIdRef.current = activeConv?.conversation_id
     initialUnreadRef.current = initialUnread
     hasScrolledRef.current = false
+    prevLengthRef.current = 0
+    prevLastIdRef.current = undefined
+    prevScrollHeightRef.current = 0
   }
 
   const unreadIndex =
@@ -100,48 +479,64 @@ export const ChatMessageList = memo(function ChatMessageList({
       : -1
 
   useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+    }
+  }, [])
+
+  const triggerLoadMore = useCallback(() => {
+    const container = scrollContainerRef.current
+    if (container) {
+      prevScrollHeightRef.current = container.scrollHeight
+    }
+    onLoadMore?.()
+  }, [onLoadMore])
+
+  useEffect(() => {
     if (!hasNextPage || isFetchingNextPage || !onLoadMore) return
     const el = topSentinelRef.current
     if (!el) return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          onLoadMore()
+          triggerLoadMore()
         }
       },
       { threshold: 0.1 }
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [hasNextPage, isFetchingNextPage, onLoadMore])
+  }, [hasNextPage, isFetchingNextPage, onLoadMore, triggerLoadMore])
 
   useEffect(() => {
     if (allMessages.length === 0) return
+    const container = scrollContainerRef.current
+    const newestMsg = allMessages.at(-1)
+    const newestId = newestMsg?.message_id
+
     if (!hasScrolledRef.current) {
-      if (initialUnreadRef.current > 0 && unreadDividerRef.current) {
-        unreadDividerRef.current.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      if (applyInitialScroll(container, unreadDividerRef.current, initialUnreadRef.current)) {
         setShowScrollBottom(true)
-      } else {
-        messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
       }
       hasScrolledRef.current = true
     } else if (allMessages.length > prevLengthRef.current) {
-      const container = scrollContainerRef.current
-      const isNearBottom = container
-        ? container.scrollHeight - container.scrollTop - container.clientHeight < 200
-        : true
-      const newestMsg = allMessages.at(-1)
-      const newestSenderId = newestMsg?.sender_id != null ? Number(newestMsg.sender_id) : undefined
-      const isNewestMine =
-        currentUserId != null && Number.isFinite(currentUserId) && newestSenderId === currentUserId
-      if (isNearBottom || isNewestMine) {
-        messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
-      } else {
-        setShowScrollBottom(true)
-      }
+      const wasPrepended =
+        prevLastIdRef.current != null &&
+        newestId === prevLastIdRef.current &&
+        prevScrollHeightRef.current > 0
+      const { resetPrevHeight, showScrollBottom: nextShowBottom } = applyNewMessagesScroll(
+        container,
+        prevScrollHeightRef.current,
+        wasPrepended,
+        isCurrentUserSender(newestMsg?.sender_id, currentUserId)
+      )
+      if (resetPrevHeight) prevScrollHeightRef.current = 0
+      if (nextShowBottom) setShowScrollBottom(true)
     }
+
     prevLengthRef.current = allMessages.length
-  }, [allMessages, currentUserId, messagesEndRef])
+    prevLastIdRef.current = newestId
+  }, [allMessages, currentUserId])
 
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget
@@ -150,100 +545,246 @@ export const ChatMessageList = memo(function ChatMessageList({
   }, [])
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+    const container = scrollContainerRef.current
+    scrollContainerTo(container, container?.scrollHeight ?? 0, true)
     setShowScrollBottom(false)
-  }, [messagesEndRef])
+  }, [])
+
+  const handleCopyMessage = useCallback(
+    (content: string) => {
+      if (!content) return
+      if (navigator.clipboard?.writeText) {
+        void navigator.clipboard.writeText(content).then(() => {
+          toast.success(t('copiedMessage'))
+        })
+      }
+    },
+    [t]
+  )
+
+  const handleJumpToMessage = useCallback((targetId: number) => {
+    const container = scrollContainerRef.current
+    if (!container) return
+    const targetEl = container.querySelector<HTMLElement>(`[data-message-id="${targetId}"]`)
+    if (!targetEl) return
+    const targetTop = Math.max(0, targetEl.offsetTop - container.clientHeight / 2)
+    scrollContainerTo(container, targetTop, true)
+    setHighlightedMessageId(targetId)
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedMessageId(null)
+    }, HIGHLIGHT_DURATION_MS)
+  }, [])
+
+  const handlePreviewImage = useCallback((url: string) => {
+    if (url) setPreviewImageUrl(url)
+  }, [])
 
   if (isLoading && allMessages.length === 0) {
     return (
-      /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Loading skeleton message container] */
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 animate-pulse">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Left message skeleton item] */}
-        <div className="flex items-end gap-2 justify-start max-w-[60%]"><div className="w-7 h-7 rounded-full bg-surface-card shrink-0" /><div className="h-10 w-48 rounded-2xl bg-surface-card" /></div>
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Right message skeleton item] */}
-        <div className="flex items-end gap-2 justify-end max-w-[60%] ml-auto"><div className="h-12 w-64 rounded-2xl bg-surface-card" /></div>
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Left message skeleton item 2] */}
-        <div className="flex items-end gap-2 justify-start max-w-[60%]"><div className="w-7 h-7 rounded-full bg-surface-card shrink-0" /><div className="h-8 w-36 rounded-2xl bg-surface-card" /></div>
-      </div>
+      <Stack flex={1} p="md" gap="md">
+        <Group align="flex-end" gap="xs">
+          <Skeleton height={28} circle />
+          <Skeleton height={40} width="45%" radius="lg" />
+        </Group>
+        <Group justify="flex-end">
+          <Skeleton height={48} width="55%" radius="lg" />
+        </Group>
+        <Group align="flex-end" gap="xs">
+          <Skeleton height={28} circle />
+          <Skeleton height={32} width="35%" radius="lg" />
+        </Group>
+      </Stack>
     )
   }
 
   if (isError && allMessages.length === 0) {
     return (
-      /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Message list empty error state] */
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center p-6 space-y-3">
-        <AlertCircle className="w-10 h-10 text-status-danger-fg" />
-        <p className="text-sm font-medium text-fg-primary">{t('loadError')}</p>
-        <p className="text-xs text-fg-muted max-w-sm">{t('loadErrorDesc')}</p>
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Action button row for retry] */}
-        <div className="flex items-center gap-2"><Button variant="secondary" size="sm" onClick={onRetry}>{t('retry')}</Button></div>
-      </div>
+      <Center flex={1} p="lg">
+        <Stack align="center" gap="sm" ta="center" maw={360}>
+          <ThemeIcon color="danger" variant="light" size="xl">
+            <IconAlertCircle size={24} />
+          </ThemeIcon>
+          <Text size="sm" fw={500}>
+            {t('loadError')}
+          </Text>
+          <Text size="xs" c="dimmed">
+            {t('loadErrorDesc')}
+          </Text>
+          <Button variant="default" size="sm" onClick={onRetry}>
+            {t('retry')}
+          </Button>
+        </Stack>
+      </Center>
     )
   }
 
   if (allMessages.length === 0) {
+    const convName = activeConv?.display_name ?? 'Chat'
+    const convAvatar = normalizeAvatarUrl(activeConv?.display_avatar_url)
     return (
-      /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Conversation empty state container] */
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center p-6 space-y-3">
-        <Avatar src={activeConv?.display_avatar_url ?? undefined} name={activeConv?.display_name ?? 'Chat'} size="lg" tone="accent" />
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Empty conversation prompt info] */}
-        <div>
-          <p className="font-semibold text-fg-primary text-base">{activeConv?.display_name}</p>
-          <p className="text-xs text-fg-muted mt-1">{t('noMessagesDesc')}</p>
-        </div>
-      </div>
+      <Center flex={1} p="lg">
+        <Stack align="center" gap="sm" ta="center">
+          <Avatar src={convAvatar} alt="" name={convName} size="lg" color="brand" />
+          <Stack gap={4}>
+            <Text fw={600} size="md">
+              {convName}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {t('noMessagesDesc')}
+            </Text>
+          </Stack>
+        </Stack>
+      </Center>
     )
   }
 
+  const isGroupChat = activeConv?.type === 'GROUP'
+  const dateLabels = { today: t('today'), yesterday: t('yesterday') }
+
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Message list relative wrapper] */
-    <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Message list scroll container] */}
-      <div ref={scrollContainerRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Top scroll sentinel for infinite scroll] */}
-        <div ref={topSentinelRef} />
-        {hasNextPage ? (
-          /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Load older messages action container] */
-          <div className="flex justify-center pb-2">
-            <Button variant="ghost" size="sm" onClick={onLoadMore} loading={isFetchingNextPage} className="text-xs text-fg-muted">
-              {t('loadOlder')}
-            </Button>
-          </div>
-        ) : null}
-        {isError ? (
-          /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Subtle warning banner for offline/cached messages] */
-          <div className="flex items-center justify-center gap-1.5 py-1 px-3 text-xs text-status-warning-fg bg-surface-card rounded-md border border-line-subtle mb-2">
-            <AlertCircle size={14} />
-            <p>{t('offlineCachedNote')}</p>
-          </div>
-        ) : null}
-        {allMessages.map((msg, idx) => {
-          const msgSenderId = msg.sender_id != null ? Number(msg.sender_id) : undefined
-          const isMe = currentUserId != null && Number.isFinite(currentUserId) && msgSenderId === currentUserId
-          return (
-            <MessageItemRow
-              key={msg.message_id} msg={msg} isMe={isMe} showUnreadDivider={idx === unreadIndex}
-              unreadDividerRef={unreadDividerRef} onReply={onReply} onRecall={onRecall}
-            />
-          )
-        })}
-        {typingNames ? <p className="text-xs text-fg-muted italic animate-pulse">{t('typing', { name: typingNames })}</p> : null}
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Scroll anchor element] */}
-        <div ref={messagesEndRef} />
-      </div>
+    <Box className={classes.chatListWrapper}>
+      <Box ref={scrollContainerRef} onScroll={handleScroll} className={classes.chatScrollContainer}>
+        <Box className={classes.chatScrollInner}>
+          <Box ref={topSentinelRef} />
+          {hasNextPage ? (
+            <Center pb="xs">
+              <Button
+                variant="subtle"
+                color="neutral"
+                size="xs"
+                onClick={triggerLoadMore}
+                loading={isFetchingNextPage}
+              >
+                {t('loadOlder')}
+              </Button>
+            </Center>
+          ) : null}
+          {isError ? (
+            <Alert
+              color="warning"
+              variant="light"
+              icon={<IconAlertCircle size={16} />}
+              py="xs"
+              mb="xs"
+            >
+              {t('offlineCachedNote')}
+            </Alert>
+          ) : null}
+
+          {allMessages.map((msg, idx) => {
+            const prev = idx > 0 ? allMessages[idx - 1] : undefined
+            const next = idx < allMessages.length - 1 ? allMessages[idx + 1] : undefined
+            const msgSenderId = msg.sender_id != null ? Number(msg.sender_id) : undefined
+            const isMe =
+              currentUserId != null &&
+              Number.isFinite(currentUserId) &&
+              msgSenderId === currentUserId
+            const showDateDivider = idx === 0 || !isSameLocalDay(prev?.created_at, msg.created_at)
+            const dateLabel = showDateDivider
+              ? formatDateDividerLabel(msg.created_at, dateLabels)
+              : null
+            const groupedWithPrev =
+              !showDateDivider && idx !== unreadIndex && shouldGroupMessages(prev, msg)
+            const nextShowsUnread = idx + 1 === unreadIndex
+            const groupedWithNext =
+              !nextShowsUnread && Boolean(next && shouldGroupMessages(msg, next))
+            const groupPos = getBubbleGroupPosition(groupedWithPrev, groupedWithNext)
+
+            return (
+              <MessageItemRow
+                key={msg.message_id}
+                msg={msg}
+                isMe={isMe}
+                isGroupChat={isGroupChat}
+                groupedWithPrev={groupedWithPrev}
+                groupedWithNext={groupedWithNext}
+                groupPos={groupPos}
+                dateLabel={dateLabel}
+                showUnreadDivider={idx === unreadIndex}
+                isHighlighted={highlightedMessageId === msg.message_id}
+                unreadDividerRef={unreadDividerRef}
+                onReply={onReply}
+                onRecall={onRecall}
+                onCopy={handleCopyMessage}
+                onJumpToMessage={handleJumpToMessage}
+                onPreviewImage={handlePreviewImage}
+              />
+            )
+          })}
+
+          {typingNames ? (
+            <Box className={classes.chatTypingRow} aria-live="polite">
+              <Box className={classes.chatTypingBubble} aria-hidden="true">
+                <Box className={classes.chatTypingDot} />
+                <Box className={classes.chatTypingDot} />
+                <Box className={classes.chatTypingDot} />
+              </Box>
+              <Text size="xs" c="dimmed">
+                {t('typing', { name: typingNames })}
+              </Text>
+            </Box>
+          ) : null}
+
+          <Box ref={messagesEndRef} />
+        </Box>
+      </Box>
+
       {showScrollBottom ? (
-        <Button
-          variant="secondary" size="sm" onClick={scrollToBottom} aria-label={t('scrollToBottom')}
-          className="absolute bottom-4 right-4 z-10 w-11 h-11 min-h-[44px] min-w-[44px] rounded-full shadow-lg border border-line-subtle p-0 flex items-center justify-center bg-surface-elevated text-fg-primary hover:bg-surface-sunken"
+        <ActionIcon
+          variant="default"
+          size="xl"
+          onClick={scrollToBottom}
+          aria-label={t('scrollToBottom')}
+          className={classes.chatScrollBottomBtn}
         >
-          <ArrowDown size={18} />
+          <IconArrowDown size={18} />
           {initialUnreadRef.current > 0 ? (
-            <Badge tone="accent" size="xs" className="absolute -top-1 -right-1 px-1.5 py-0.5 text-[10px] rounded-full">
+            <Badge
+              color="brand"
+              variant="filled"
+              size="xs"
+              circle
+              className={classes.chatUnreadCountBadge}
+            >
               {initialUnreadRef.current}
             </Badge>
           ) : null}
-        </Button>
+        </ActionIcon>
       ) : null}
-    </div>
+
+      <Modal
+        opened={Boolean(previewImageUrl)}
+        onClose={() => setPreviewImageUrl(null)}
+        title={t('viewImage')}
+        size="xl"
+        centered
+      >
+        {previewImageUrl ? (
+          <Stack gap="md">
+            <Image
+              src={previewImageUrl}
+              alt={t('imageAttachment')}
+              className={classes.chatLightboxImage}
+            />
+            <Group justify="flex-end">
+              <Button
+                component="a"
+                href={previewImageUrl}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="light"
+                color="brand"
+                size="sm"
+                leftSection={<IconDownload size={16} />}
+              >
+                {t('downloadImage')}
+              </Button>
+            </Group>
+          </Stack>
+        ) : null}
+      </Modal>
+    </Box>
   )
 })

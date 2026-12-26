@@ -2,7 +2,7 @@ import dns from 'node:dns';
 dns.setDefaultResultOrder('ipv4first');
 
 async function test() {
-  const loginRes = await fetch('https://snsqb.duckdns.org/api/v1/auth/login', {
+  const loginRes = await fetch('https://hieudv.id.vn/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: 'an.lt235631@sis.hust.edu.vn', password: '20235631', device_id: 'test', platform: 'WEB' })
@@ -11,13 +11,13 @@ async function test() {
   const headers = { Authorization: 'Bearer ' + token };
 
   console.log('--- 1. Conversation list metadata for Conv 4 ---');
-  const convRes = await fetch('https://snsqb.duckdns.org/api/v1/conversations', { headers });
+  const convRes = await fetch('https://hieudv.id.vn/api/v1/conversations', { headers });
   const convJson = await convRes.json();
   const conv4 = convJson.data?.items?.find(c => c.conversation_id === 4);
   console.log('Conv 4:', conv4);
 
   console.log('\n--- 2. GET /conversations/4/messages?limit=20 ---');
-  const msgRes = await fetch('https://snsqb.duckdns.org/api/v1/conversations/4/messages?limit=20', { headers });
+  const msgRes = await fetch('https://hieudv.id.vn/api/v1/conversations/4/messages?limit=20', { headers });
   console.log('Status:', msgRes.status);
   const msgJson = await msgRes.json();
   console.log('Pagination:', msgJson.data?.pagination);

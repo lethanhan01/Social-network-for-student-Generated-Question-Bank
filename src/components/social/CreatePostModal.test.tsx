@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, userEvent, waitFor } from '@test-utils'
 import { CreatePostModal } from './CreatePostModal'
 import type { SubjectResponse } from '@/types'
 
@@ -21,6 +21,7 @@ describe('CreatePostModal Component', () => {
   })
 
   it('displays validation error if content is empty on submit', async () => {
+    const user = userEvent.setup()
     const handleSubmit = vi.fn()
     render(
       <CreatePostModal
@@ -32,7 +33,7 @@ describe('CreatePostModal Component', () => {
     )
 
     const submitBtn = screen.getByRole('button', { name: /Đăng bài viết/i })
-    fireEvent.click(submitBtn)
+    await user.click(submitBtn)
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
@@ -43,6 +44,7 @@ describe('CreatePostModal Component', () => {
   })
 
   it('submits form with valid content', async () => {
+    const user = userEvent.setup()
     const handleSubmit = vi.fn().mockResolvedValue({})
     const handleClose = vi.fn()
 
@@ -56,12 +58,10 @@ describe('CreatePostModal Component', () => {
     )
 
     const textarea = screen.getByLabelText(/Nội dung bài viết/i)
-    fireEvent.change(textarea, {
-      target: { value: 'Bài tập tuần này khó quá, có ai làm xong chưa?' },
-    })
+    await user.type(textarea, 'Bài tập tuần này khó quá, có ai làm xong chưa?')
 
     const submitBtn = screen.getByRole('button', { name: /Đăng bài viết/i })
-    fireEvent.click(submitBtn)
+    await user.click(submitBtn)
 
     await waitFor(() => {
       expect(handleSubmit).toHaveBeenCalledWith(

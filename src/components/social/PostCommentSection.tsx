@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next'
+import { Stack, Text } from '@mantine/core'
 import { useAuthStore } from '@/stores/authStore'
 import {
   useInfinitePostCommentsQuery,
   useCreateCommentMutation,
   useUpdateCommentMutation,
   useDeleteCommentMutation,
-} from '@/hooks/queries/useCommentsQuery'
+} from '@/queries/useCommentsQuery'
 import { CommentItem } from './CommentItem'
 import { CommentForm } from './CommentForm'
 import { QueryFeedback } from './QueryFeedback'
 import { LoadMore } from './LoadMore'
+import surfaces from '@/styles/surfaces.module.css'
 
 export function PostCommentSection({
   postId,
@@ -33,16 +35,22 @@ export function PostCommentSection({
       media_url,
       parent_comment_id,
     })
+
   return (
-    <section
+    <Stack
+      component="section"
       aria-label={t('social.comments')}
-      className="space-y-3 border-t border-line-subtle pt-3"
+      gap="sm"
+      pt="sm"
+      className={surfaces.borderedTop}
     >
       {query.isPending || (query.isError && !query.data) ? (
         <QueryFeedback pending={query.isPending} error={query.error} onRetry={query.refetch} />
       ) : null}
       {query.isSuccess && comments.length === 0 ? (
-        <p className="text-sm text-text-muted">{t('comment.empty')}</p>
+        <Text size="sm" c="dimmed">
+          {t('comment.empty')}
+        </Text>
       ) : null}
       {comments.map((comment) => (
         <CommentItem
@@ -70,6 +78,6 @@ export function PostCommentSection({
         avatarName={resolvedName}
         onSend={(text, media) => send(text, media)}
       />
-    </section>
+    </Stack>
   )
 }

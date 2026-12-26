@@ -53,4 +53,15 @@ export const commentService = {
   async deleteComment(commentId: number): Promise<void> {
     await api.delete<GlobalResponse<void>>(`/comments/${commentId}`)
   },
+
+  async getCommentContext(
+    commentId: number,
+    options?: { signal?: AbortSignal }
+  ): Promise<CommentResponseDto[]> {
+    return requestData<CommentResponseDto[]>(
+      api.get<GlobalResponse<CommentResponseDto[]>>(`/comments/${commentId}/context`, {
+        signal: options?.signal,
+      })
+    )
+  },
 }

@@ -1,27 +1,21 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Ellipsis, Flag, UserX } from 'lucide-react'
-import { Button, ButtonLink } from '@/components/ui/actions/Button'
-import {
-  ConfirmDialog, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/overlay'
+import { ActionIcon, Button, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { IconDots, IconFlag, IconUserOff } from '@tabler/icons-react'
 import {
   useSendFriendRequestMutation,
+  useCancelSentFriendRequestMutation,
   useUnfriendMutation,
   useBlockUserMutation,
   useUnblockUserMutation,
   useRelationshipStatsQuery,
-} from '@/hooks/queries/useRelationshipsQuery'
-import { useFollowMutation } from '@/hooks/queries/useSocialListsQuery'
+  useSentFriendRequestsQuery,
+} from '@/queries/useRelationshipsQuery'
+import { useFollowMutation } from '@/queries/useSocialListsQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { ProfileResponse } from '@/types'
-
-function getFriendLabelKey(isFriend: boolean, pending: boolean) {
-  if (isFriend) return 'profile.is_friend' as const
-  if (pending) return 'profile.cancel_friend_request' as const
-  return 'profile.send_friend_request' as const
-}
 
 function getRelationshipView(
   profile: ProfileResponse,
@@ -36,17 +30,19 @@ function getRelationshipView(
   const isFriend = rel?.friend ?? profile.relationships?.is_friend ?? false
   const following = rel?.following ?? profile.relationships?.is_following ?? false
   const pending =
-    (rel?.friend_request_status ?? profile.relationships?.friend_request_status) === 'PENDING'
+    (rel?.friend_request_status ?? profile.relationships?.friend_request_status) ===
+    'PENDING'
 
   return {
     blocked: rel?.blocked === true,
     isFriend,
     following,
     pending,
-    sameRole: (myRole === 'STUDENT' || myRole === 'LECTURER') && myRole === profile.role,
-    friendLabelKey: getFriendLabelKey(isFriend, pending),
-    friendVariant: isFriend ? ('outline' as const) : ('primary' as const),
-    followLabelKey: following ? ('social.unfollow' as const) : ('social.follow' as const),
+    sameRole:
+      (myRole === 'STUDENT' || myRole === 'LECTURER') && myRole === profile.role,
+    followLabelKey: following
+      ? ('social.unfollow' as const)
+      : ('social.follow' as const),
   }
 }
 
@@ -54,33 +50,44 @@ export function ProfileActions({
   profile,
   myRole,
   onReport,
-}: Readonly<{ profile: ProfileResponse; myRole?: string; onReport: () => void }>) {
+}: Readonly<{
+  profile: ProfileResponse
+  myRole?: string
+  onReport: () => void
+}>) {
   const { t } = useTranslation()
   const { t: tp } = useTranslation('portal')
   const [confirm, setConfirm] = useState<'unfriend' | 'block' | 'unblock'>()
   const stats = useRelationshipStatsQuery(profile.user_id ?? 0)
+  const { blocked, isFriend, following, pending, sameRole, followLabelKey } =
+    getRelationshipView(profile, stats.data?.relationship_with_me, myRole)
+  const sentRequests = useSentFriendRequestsQuery({ limit: 100 }, pending)
   const send = useSendFriendRequestMutation()
+  const cancelSent = useCancelSentFriendRequestMutation()
   const unfriend = useUnfriendMutation()
   const block = useBlockUserMutation()
   const unblock = useUnblockUserMutation()
   const follow = useFollowMutation()
-  const busy = [send, unfriend, block, unblock, follow].some((m) => m.isPending)
-  const {
-    blocked,
-    isFriend,
-    following,
-    pending,
-    sameRole,
-    friendLabelKey,
-    friendVariant,
-    followLabelKey,
-  } = getRelationshipView(profile, stats.data?.relationship_with_me, myRole)
+  const busy = [send, cancelSent, unfriend, block, unblock, follow].some(
+    (m) => m.isPending
+  )
 
-  async function perform(action: 'send' | 'unfriend' | 'block' | 'unblock' | 'follow') {
+  const isSentByMe =
+    pending &&
+    Boolean(
+      sentRequests.data?.items?.some(
+        (item) => item.receiver?.user_id === profile.user_id
+      )
+    )
+
+  async function perform(
+    action: 'send' | 'cancelSent' | 'unfriend' | 'block' | 'unblock' | 'follow'
+  ) {
     const userId = profile.user_id
     if (!userId || busy) return
     const handlers = {
       send: () => send.mutateAsync({ addressee_id: userId }),
+      cancelSent: () => cancelSent.mutateAsync(userId),
       unfriend: () => unfriend.mutateAsync(userId),
       block: () => block.mutateAsync(userId),
       unblock: () => unblock.mutateAsync(userId),
@@ -88,39 +95,104 @@ export function ProfileActions({
     }
     try {
       await handlers[action]()
-      toast.success(t('social.saved'))
+      toast.success(
+        action === 'cancelSent'
+          ? t('profile.cancelSentSuccess')
+          : t('social.saved')
+      )
       setConfirm(undefined)
     } catch (error) {
       toast.error(getApiError(error, t('zone2.actionError')))
     }
   }
+
+  function renderFriendAction() {
+    if (!sameRole) return null
+    if (isFriend) {
+      return (
+        <Button
+          size="sm"
+          disabled={busy}
+          variant="default"
+          color="brand"
+          onClick={() => setConfirm('unfriend')}
+        >
+          {t('profile.is_friend')}
+        </Button>
+      )
+    }
+    if (isSentByMe) {
+      return (
+        <Button
+          size="sm"
+          disabled={busy}
+          variant="light"
+          color="danger"
+          onClick={() => void perform('cancelSent')}
+        >
+          {t('profile.cancelSentRequest')}
+        </Button>
+      )
+    }
+    if (pending) {
+      if (sentRequests.isLoading) {
+        return (
+          <Button size="sm" disabled color="brand">
+            {t('profile.cancel_friend_request')}
+          </Button>
+        )
+      }
+      return (
+        <Button
+          component={Link}
+          to="/friends?tab=RECEIVED"
+          size="sm"
+          variant="light"
+          color="brand"
+        >
+          {t('friends.tab_received')}
+        </Button>
+      )
+    }
+    return (
+      <Button
+        size="sm"
+        disabled={busy}
+        color="brand"
+        onClick={() => void perform('send')}
+      >
+        {t('profile.send_friend_request')}
+      </Button>
+    )
+  }
+
   return (
-    <section className="flex w-full min-w-0 flex-wrap items-center gap-1.5 lg:justify-end">
+    <Group component="section" gap="xs" wrap="wrap">
       {blocked ? (
-        <Button disabled={busy} variant="outline" onClick={() => setConfirm('unblock')}>
+        <Button
+          disabled={busy}
+          variant="default"
+          size="sm"
+          onClick={() => setConfirm('unblock')}
+        >
           {t('profile.unblock_user')}
         </Button>
       ) : (
         <>
-          <ButtonLink to={`/messages?userId=${profile.user_id}`} variant="secondary" size="sm" className="min-h-11">
+          <Button
+            component={Link}
+            to={`/messages?userId=${profile.user_id}`}
+            variant="light"
+            color="brand"
+            size="sm"
+          >
             {t('profile.message_integration')}
-          </ButtonLink>
-          {sameRole ? (
-            <Button
-              size="sm"
-              className="min-h-11"
-              disabled={busy || pending}
-              variant={friendVariant}
-              onClick={() => (isFriend ? setConfirm('unfriend') : void perform('send'))}
-            >
-              {t(friendLabelKey)}
-            </Button>
-          ) : null}
+          </Button>
+          {renderFriendAction()}
           <Button
             size="sm"
-            className="min-h-11"
             disabled={busy}
-            variant="outline"
+            variant="default"
             onClick={() => {
               void perform('follow')
             }}
@@ -129,38 +201,72 @@ export function ProfileActions({
           </Button>
         </>
       )}
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button variant="secondary" size="sm" className="min-h-11 min-w-11 px-2" aria-label={tp('profileActions')}>
-            <Ellipsis size={20} />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
+
+      <Menu position="bottom-end" shadow="md">
+        <Menu.Target>
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label={tp('profileActions')}
+          >
+            <IconDots size={18} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
           {pending && !blocked ? (
-            <DropdownMenuItem asChild className="min-h-11 justify-start">
-              <ButtonLink to="/friends?tab=RECEIVED" variant="ghost" size="sm">{t('friends.tab_received')}</ButtonLink>
-            </DropdownMenuItem>
+            <Menu.Item component={Link} to="/friends?tab=RECEIVED">
+              {t('friends.tab_received')}
+            </Menu.Item>
           ) : null}
           {!blocked ? (
-            <DropdownMenuItem disabled={busy} destructive className="min-h-11" onSelect={() => setConfirm('block')}>
-              <UserX size={16} /> {t('zone2.blockUser')}
-            </DropdownMenuItem>
+            <Menu.Item
+              disabled={busy}
+              color="danger"
+              leftSection={<IconUserOff size={16} />}
+              onClick={() => setConfirm('block')}
+            >
+              {t('zone2.blockUser')}
+            </Menu.Item>
           ) : null}
-          <DropdownMenuItem className="min-h-11" onSelect={onReport}>
-            <Flag size={16} /> {t('report.submit')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <ConfirmDialog
-        open={Boolean(confirm)}
-        title={t('social.confirmAction')}
-        description={t('social.confirmConnection')}
-        loading={busy}
+          <Menu.Item leftSection={<IconFlag size={16} />} onClick={onReport}>
+            {t('report.submit')}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+
+      <Modal
+        opened={Boolean(confirm)}
         onClose={() => {
           if (!busy) setConfirm(undefined)
         }}
-        onConfirm={() => (confirm ? perform(confirm) : undefined)}
-      />
-    </section>
+        title={t('social.confirmAction')}
+        centered
+        size="sm"
+      >
+        <Stack gap="md">
+          <Text size="sm" c="dimmed">
+            {t('social.confirmConnection')}
+          </Text>
+          <Group justify="flex-end" gap="sm">
+            <Button
+              variant="default"
+              disabled={busy}
+              onClick={() => setConfirm(undefined)}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              color="danger"
+              loading={busy}
+              onClick={() => {
+                if (confirm) void perform(confirm)
+              }}
+            >
+              {t('common.confirm', 'Xác nhận')}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Group>
   )
 }

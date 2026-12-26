@@ -6,5 +6,7 @@ export type {
   ExamDetailResponse,
   ExamQuestionDto,
   ExamItem,
-  ExamListResponse
+  ExamListResponse,
+  ExamBankTopicStock,
+  ExamBankSummary
 } from './api.generated'

@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { act, render, screen, userEvent, waitFor } from '@test-utils'
 import { postService } from '@/services/post.service'
 import { feedService } from '@/services/feed.service'
 import { userService } from '@/services/user.service'
@@ -133,8 +131,9 @@ describe('FeedPage Component', () => {
     })
   })
 
-  it('renders header, create box, and posts without filter tabs', async () => {
-    renderWithQueryClient(
+  it('renders header with SegmentedControl tabs, create box, subjects card, and posts', async () => {
+    const user = userEvent.setup()
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -143,13 +142,21 @@ describe('FeedPage Component', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Bảng tin & Hoạt động/i })
     ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Tất cả bảng tin/i })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Bài viết của tôi/i })).not.toBeChecked()
     expect(screen.queryByRole('navigation', { name: 'Bộ lọc bảng tin' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Tất cả bảng tin/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Môn học của tôi/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ghi chú Giảng viên/i })).not.toBeInTheDocument()
     expect(await screen.findByText(/Bài viết kiểm thử trên FeedPage/i)).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Lối tắt' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tìm kiếm & Kết nối' })).toHaveAttribute('href', '/friends')
+    expect(await screen.findByText('IT4409')).toBeInTheDocument()
+
+    await user.click(screen.getByText(/Bài viết của tôi/i))
+    expect(window.location.search).toBe('?tab=MINE')
+    await waitFor(() => {
+      expect(postService.getMyPosts).toHaveBeenCalled()
+    })
   })
 
   it('automatically loads more pages on scroll without a load more button', async () => {
@@ -167,7 +174,7 @@ describe('FeedPage Component', () => {
       subject_id: id === 103 ? 2 : 1,
       content: id === 103 ? 'Bài viết môn học thứ 2' : 'Bài viết môn học thứ 1',
     }))
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -205,7 +212,7 @@ describe('FeedPage Component', () => {
         pagination: { has_next: false },
       })
 
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -237,7 +244,7 @@ describe('FeedPage Component', () => {
       content: id === 103 ? 'Bài viết mới không trùng' : 'Bài viết gốc 102',
     }))
 
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -267,7 +274,7 @@ describe('FeedPage Component', () => {
     }))
     const user = userEvent.setup()
 
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -297,7 +304,7 @@ describe('FeedPage Component', () => {
         pagination: { has_next: true, after: 2 },
       })
 
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -315,7 +322,7 @@ describe('FeedPage Component', () => {
 
   it('does not fire feed or sidebar API calls when unauthenticated or missing token', () => {
     useAuthStore.setState({ user: null, token: null, isAuthenticated: false, hasHydrated: true })
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -330,7 +337,7 @@ describe('FeedPage Component', () => {
   })
 
   it('defers GET /posts/me when tab is not MINE and fetches it on ?tab=MINE', async () => {
-    const first = renderWithQueryClient(
+    const first = render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -342,7 +349,7 @@ describe('FeedPage Component', () => {
 
     vi.clearAllMocks()
     window.history.replaceState({}, '', '/feed?tab=MINE')
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>
@@ -368,7 +375,7 @@ describe('FeedPage Component', () => {
       content: `Bài viết số ${id}`,
     }))
 
-    renderWithQueryClient(
+    render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
       </BrowserRouter>

@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Bot, Lock, Unlock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card } from '@/components/ui/data-display'
-import { Skeleton } from '@/components/ui/feedback'
-import { Heading, Text } from '@/components/ui/typography'
-import { useGame6ActiveSessionQuery } from '@/hooks/queries/useGamificationQuery'
+import { Badge, Card, Group, Paper, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { IconLock, IconLockOpen, IconRobot } from '@tabler/icons-react'
+import { useGame6ActiveSessionQuery } from '@/queries/useGamificationQuery'
 import { msUntilNextSaturday, splitDurationDaysHours } from '@/utils/date'
+import surfaces from '@/styles/surfaces.module.css'
 import { Game6QuestionForm } from './Game6QuestionForm'
 
 export function Game6Panel() {
@@ -21,22 +20,28 @@ export function Game6Panel() {
     const remainingMs = msUntilNextSaturday(now)
     const { days, hours } = splitDurationDaysHours(remainingMs)
     return (
-      <section className="flex flex-col items-start gap-1 rounded-xl border border-dashed border-line-subtle bg-surface-sunken p-4">
-        <Text size="sm" weight="medium">
-          {t('minigames.game6.locked')}
-        </Text>
-        <Text size="sm" tone="muted">
-          {remainingMs > 0
-            ? t('minigames.game6.countdown', { days, hours })
-            : t('minigames.game6.openingToday')}
-        </Text>
-      </section>
+      <Paper
+        component="section"
+        className={`${surfaces.subtleSurface} ${surfaces.dashedBorder}`}
+        p="md"
+      >
+        <Stack gap={4}>
+          <Text size="sm" fw={500}>
+            {t('minigames.game6.locked')}
+          </Text>
+          <Text size="sm" c="dimmed">
+            {remainingMs > 0
+              ? t('minigames.game6.countdown', { days, hours })
+              : t('minigames.game6.openingToday')}
+          </Text>
+        </Stack>
+      </Paper>
     )
   }
 
   function renderBody() {
     if (sessionQuery.isLoading) {
-      return <Skeleton className="h-24 w-full" />
+      return <Skeleton height={96} />
     }
     if (isOpen && session) {
       return <Game6QuestionForm session={session} />
@@ -45,30 +50,41 @@ export function Game6Panel() {
   }
 
   return (
-    <Card as="article" aria-labelledby="game6-heading" className="space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <section className="flex items-start gap-3">
-          <Bot size={22} aria-hidden="true" className="mt-0.5 shrink-0 text-action-accent" />
-          <hgroup>
-            <Heading level={3} size="xs" id="game6-heading">
-              {t('minigames.game6.title')}
-            </Heading>
-            <Text size="sm" tone="muted">
-              {t('minigames.game6.description')}
-            </Text>
-          </hgroup>
-        </section>
-        {sessionQuery.isLoading ? null : (
-          <Badge
-            tone={isOpen ? 'success' : 'neutral'}
-            size="sm"
-            leftIcon={isOpen ? <Unlock size={12} /> : <Lock size={12} />}
-          >
-            {isOpen ? t('minigames.game6.openBadge') : t('minigames.game6.lockedBadge')}
-          </Badge>
-        )}
-      </header>
-      {renderBody()}
+    <Card component="article" withBorder p="lg" aria-labelledby="game6-heading">
+      <Stack gap="md">
+        <Group component="header" justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+          <Group align="flex-start" wrap="nowrap" gap="sm">
+            <ThemeIcon size="xl" variant="light" color="brand" aria-hidden="true">
+              <IconRobot size={22} stroke={1.5} />
+            </ThemeIcon>
+            <Stack gap={4}>
+              <Title order={3} size="h5" id="game6-heading">
+                {t('minigames.game6.title')}
+              </Title>
+              <Text size="sm" c="dimmed">
+                {t('minigames.game6.description')}
+              </Text>
+            </Stack>
+          </Group>
+          {sessionQuery.isLoading ? null : (
+            <Badge
+              variant="light"
+              color={isOpen ? 'success' : 'neutral'}
+              size="sm"
+              leftSection={
+                isOpen ? (
+                  <IconLockOpen size={12} stroke={1.5} />
+                ) : (
+                  <IconLock size={12} stroke={1.5} />
+                )
+              }
+            >
+              {isOpen ? t('minigames.game6.openBadge') : t('minigames.game6.lockedBadge')}
+            </Badge>
+          )}
+        </Group>
+        {renderBody()}
+      </Stack>
     </Card>
   )
 }

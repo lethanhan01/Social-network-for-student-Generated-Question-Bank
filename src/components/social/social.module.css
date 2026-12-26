@@ -1,0 +1,216 @@
+.feedContainer {
+  width: 100%;
+}
+
+.feedLayout {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mantine-spacing-xs);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    grid-template-columns: minmax(rem(220px), 1fr) minmax(0, 2.4fr);
+    gap: var(--mantine-spacing-sm);
+  }
+
+  @media (min-width: $mantine-breakpoint-lg) {
+    grid-template-columns: minmax(rem(220px), 1fr) minmax(0, 2.4fr) minmax(rem(220px), 1fr);
+    gap: var(--mantine-spacing-sm);
+  }
+
+  @media (min-width: $mantine-breakpoint-xl) {
+    gap: var(--mantine-spacing-md);
+  }
+}
+
+.feedSidebarLeft {
+  display: none;
+  min-width: 0;
+  position: sticky;
+  top: rem(68px);
+  max-height: calc(100dvh - rem(80px));
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: block;
+  }
+}
+
+.feedSidebarRight {
+  display: none;
+  min-width: 0;
+  position: sticky;
+  top: rem(68px);
+  max-height: calc(100dvh - rem(80px));
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  @media (min-width: $mantine-breakpoint-lg) {
+    display: block;
+  }
+}
+
+.feedCenter {
+  min-width: 0;
+  width: 100%;
+}
+
+.profileLink {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  min-width: 0;
+  padding: rem(4px);
+  border-radius: var(--mantine-radius-sm);
+  text-align: left;
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+.compactNavLink {
+  min-height: rem(36px);
+  padding: rem(5px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(42px);
+  }
+}
+
+.postCard {
+  content-visibility: auto;
+  contain-intrinsic-size: auto rem(180px);
+}
+
+.postCopy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lecturerNote {
+  border: 1px solid var(--mantine-primary-color-light-hover);
+  background-color: var(--mantine-primary-color-light);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-sm);
+}
+
+.commentComposer {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  transition: border-color 150ms ease;
+
+  &:focus-within {
+    border-color: var(--mantine-primary-color-filled);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.commentThread {
+  border-left: 1px solid var(--mantine-color-default-border);
+  padding-left: var(--mantine-spacing-sm);
+}
+
+.mediaFigure {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-md);
+}
+
+.mediaVideo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.mediaThumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.mediaLightboxImage {
+  max-height: rem(384px);
+  width: 100%;
+  object-fit: contain;
+}
+
+.commentMediaImage {
+  max-height: rem(256px);
+  width: auto;
+  object-fit: contain;
+  border-radius: var(--mantine-radius-md);
+}
+
+.avatarLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: var(--mantine-radius-xl);
+}
+
+.friendItem,
+.subjectItem {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  min-width: 0;
+  min-height: rem(36px);
+  padding: rem(5px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  text-align: left;
+  color: var(--mantine-color-text);
+  text-decoration: none;
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(42px);
+  }
+}
+
+.composerTrigger {
+  flex: 1;
+  min-width: 0;
+  height: rem(36px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    height: rem(40px);
+  }
+}
+
+.composerActionBtn {
+  width: 100%;
+  height: rem(30px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    height: rem(36px);
+  }
+}
+
+.actionButton {
+  width: 100%;
+  min-height: rem(32px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(40px);
+  }
+}
+
+.sidebarCta {
+  min-height: rem(30px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(40px);
+  }
+}
+
+.inlineExpandButton {
+  vertical-align: baseline;
+}

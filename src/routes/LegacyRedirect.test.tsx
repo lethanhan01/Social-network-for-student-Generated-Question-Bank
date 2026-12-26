@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { Text } from '@mantine/core'
+import { render, screen } from '@test-utils'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LegacyRedirect } from './LegacyRedirect'
 
 function CurrentLocation() {
   const { pathname, search } = useLocation()
-  return <output>{`${pathname}${search}`}</output>
+  return <Text component="output">{`${pathname}${search}`}</Text>
 }
 
 describe('LegacyRedirect', () => {

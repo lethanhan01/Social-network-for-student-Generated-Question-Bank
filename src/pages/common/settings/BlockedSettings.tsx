@@ -1,11 +1,17 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Avatar } from '@/components/ui/data-display/Avatar'
-import { Button } from '@/components/ui/actions/Button'
-import { EmptyState } from '@/components/ui/feedback/EmptyState'
+import {
+  Avatar,
+  Button,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { QueryFeedback } from '@/components/portal/QueryFeedback'
 import { PortalDialog } from '@/components/portal/PortalDialog'
-import { useBlockedSettings } from '@/hooks/queries/useBlockedSettings'
+import { useBlockedSettings } from '@/queries/useBlockedSettings'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { BlockedUserDto } from '@/types'
@@ -14,6 +20,7 @@ export function BlockedSettings() {
   const { t } = useTranslation('portal')
   const { query, mutation } = useBlockedSettings()
   const [selected, setSelected] = useState<BlockedUserDto | null>(null)
+
   async function handleUnblock() {
     if (!selected?.user_id) return
     try {
@@ -24,27 +31,69 @@ export function BlockedSettings() {
       toast.error(getApiError(cause, t('error')))
     }
   }
+
   const items = query.data?.pages.flatMap((page) => page.items ?? []) ?? []
+
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-bold">{t('blocked.title')}</h2>
-      <p className="text-sm text-fg-secondary">{t('blocked.description')}</p>
-      <QueryFeedback loading={query.isLoading} error={query.error} retry={() => void query.refetch()} />
-      {!query.isLoading && !query.error && items.length === 0 ? <EmptyState title={t('blocked.empty')} /> : null}
+    <Stack component="section" gap="md">
+      <Stack gap={4}>
+        <Title order={2} size="h3">
+          {t('blocked.title')}
+        </Title>
+        <Text size="sm" c="dimmed">
+          {t('blocked.description')}
+        </Text>
+      </Stack>
+
+      <QueryFeedback
+        loading={query.isLoading}
+        error={query.error}
+        retry={() => void query.refetch()}
+      />
+
+      {!query.isLoading && !query.error && items.length === 0 ? (
+        <Paper withBorder p="xl">
+          <Text size="sm" c="dimmed" ta="center">
+            {t('blocked.empty')}
+          </Text>
+        </Paper>
+      ) : null}
+
       {items.map((item) => (
-        <article key={item.user_id} className="flex gap-3 items-center border border-line-subtle rounded-xl p-4">
-          <Avatar src={item.avatar_url} name={item.full_name} />
-          <h3 className="flex-1 text-sm font-semibold">{item.full_name}</h3>
-          <Button variant="outline" disabled={!item.user_id} onClick={() => setSelected(item)}>
-            {t('blocked.unblock')}
-          </Button>
-        </article>
+        <Paper key={item.user_id} component="article" withBorder p="md">
+          <Group justify="space-between" wrap="nowrap" gap="md">
+            <Group gap="sm" wrap="nowrap" miw={0} flex={1}>
+              <Avatar
+                src={item.avatar_url ?? undefined}
+                alt={item.full_name ?? ''}
+                color="brand"
+              />
+              <Title order={3} size="h5" lineClamp={1}>
+                {item.full_name}
+              </Title>
+            </Group>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={!item.user_id}
+              onClick={() => setSelected(item)}
+            >
+              {t('blocked.unblock')}
+            </Button>
+          </Group>
+        </Paper>
       ))}
+
       {query.hasNextPage ? (
-        <Button variant="outline" loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        <Button
+          variant="default"
+          loading={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
           {t('more')}
         </Button>
       ) : null}
+
       {selected ? (
         <PortalDialog
           title={t('blocked.unblock')}
@@ -53,16 +102,24 @@ export function BlockedSettings() {
             if (!mutation.isPending) setSelected(null)
           }}
         >
-          <footer className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setSelected(null)} disabled={mutation.isPending}>
+          <Group justify="flex-end" gap="sm">
+            <Button
+              variant="default"
+              onClick={() => setSelected(null)}
+              disabled={mutation.isPending}
+            >
               {t('cancel')}
             </Button>
-            <Button loading={mutation.isPending} onClick={() => void handleUnblock()}>
+            <Button
+              color="brand"
+              loading={mutation.isPending}
+              onClick={() => void handleUnblock()}
+            >
               {t('confirm')}
             </Button>
-          </footer>
+          </Group>
         </PortalDialog>
       ) : null}
-    </section>
+    </Stack>
   )
 }

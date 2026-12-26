@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { Route, Routes } from 'react-router-dom'
+import { render, screen, userEvent, waitFor } from '@test-utils'
 import PracticePage from './PracticePage'
 import { practiceService } from '@/services/practice.service'
 
@@ -18,12 +17,11 @@ vi.mock('@/services/practice.service', () => ({
 const service = vi.mocked(practiceService)
 
 function renderPage() {
-  return renderWithQueryClient(
-    <MemoryRouter initialEntries={['/practice/5']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Routes>
-        <Route path="/practice/:sessionId" element={<PracticePage />} />
-      </Routes>
-    </MemoryRouter>
+  return render(
+    <Routes>
+      <Route path="/student/practice/:sessionId" element={<PracticePage />} />
+    </Routes>,
+    { initialEntries: ['/student/practice/5'] }
   )
 }
 
@@ -57,11 +55,16 @@ describe('PracticePage', () => {
   })
 
   it('submits the selected option and reveals the explanation', async () => {
-    service.answerQuestion.mockResolvedValue({ is_correct: true, correct_answer: 'B', explanation: 'Quy tắc lũy thừa' })
+    const user = userEvent.setup()
+    service.answerQuestion.mockResolvedValue({
+      is_correct: true,
+      correct_answer: 'B',
+      explanation: 'Quy tắc lũy thừa',
+    })
     renderPage()
 
-    fireEvent.click(await screen.findByRole('button', { name: /B\. 2x/ }))
-    fireEvent.click(screen.getByRole('button', { name: /kiểm tra đáp án/i }))
+    await user.click(await screen.findByRole('checkbox', { name: /B\. 2x/ }))
+    await user.click(screen.getByRole('button', { name: /kiểm tra đáp án/i }))
 
     await waitFor(() =>
       expect(service.answerQuestion).toHaveBeenCalledWith(11, {
@@ -73,4 +76,3 @@ describe('PracticePage', () => {
     expect(screen.getByText(/chính xác/i)).toBeInTheDocument()
   })
 })
-

@@ -27,7 +27,7 @@ export const teacherRoutes: RouteObject[] = [
           { path: '/teacher/reviews', element: <TeacherReviewsPage /> },
           { path: '/teacher/exams', element: <TeacherExamsPage /> },
           { path: '/teacher/academic', element: <Navigate to="/teacher/dashboard" replace /> },
-          { path: '/teacher/reports', element: <Navigate to="/teacher/dashboard" replace /> },
+          { path: '/teacher/reports', element: <Navigate to="/teacher/reviews?tab=reports" replace /> },
         ],
       },
     ],

@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react'
-import { Play } from 'lucide-react'
-import { Card } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Heading, Text } from '@/components/ui/typography'
+import { Box, Button, Card, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { IconPlayerPlay } from '@tabler/icons-react'
 
 interface GameCardProps {
   icon: ReactNode
@@ -14,29 +12,32 @@ interface GameCardProps {
 
 export function GameCard({ icon, title, description, joinLabel, onJoin }: Readonly<GameCardProps>) {
   return (
-    <Card as="article" className="flex h-full flex-col gap-4">
-      <header className="flex items-start gap-3">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Khung icon trang trí cố định kích thước] */}
-        <span
-          aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-action-accent-soft text-action-accent"
-        >
-          {icon}
-        </span>
-        <hgroup className="min-w-0">
-          <Heading level={3} size="xs">
-            {title}
-          </Heading>
-          <Text size="sm" tone="muted">
-            {description}
-          </Text>
-        </hgroup>
-      </header>
-      <footer className="mt-auto">
-        <Button variant="primary" leftIcon={<Play size={16} />} onClick={onJoin} aria-label={`${joinLabel}: ${title}`}>
-          {joinLabel}
-        </Button>
-      </footer>
+    <Card component="article" withBorder p="lg" h="100%">
+      <Stack gap="md" h="100%" justify="space-between">
+        <Group component="header" align="flex-start" wrap="nowrap" gap="sm">
+          <ThemeIcon size="xl" variant="light" color="brand" aria-hidden="true">
+            {icon}
+          </ThemeIcon>
+          <Stack gap={4} flex={1} miw={0}>
+            <Title order={3} size="h5">
+              {title}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {description}
+            </Text>
+          </Stack>
+        </Group>
+        <Box component="footer" mt="auto">
+          <Button
+            color="brand"
+            leftSection={<IconPlayerPlay size={16} stroke={1.5} />}
+            onClick={onJoin}
+            aria-label={`${joinLabel}: ${title}`}
+          >
+            {joinLabel}
+          </Button>
+        </Box>
+      </Stack>
     </Card>
   )
 }

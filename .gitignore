@@ -130,3 +130,6 @@ client/design-system-kit/
 templates/*
 
 facebook-clone-master/*
+
+# SonarLint local metadata
+.sonarlint/

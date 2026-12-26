@@ -1,123 +1,182 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay/Modal'
-import { Form } from '@/components/ui/forms/Form'
-import { FormField } from '@/components/ui/forms/FormField'
-import { Textarea } from '@/components/ui/forms/Textarea'
-import { Select } from '@/components/ui/forms/Select'
-import { Button } from '@/components/ui/actions/Button'
-import { SubmitButton } from '@/components/ui/actions/SubmitButton'
-import { useUpdatePostMutation } from '@/hooks/queries/usePostsQuery'
+import {
+  Box,
+  Button,
+  FileButton,
+  Group,
+  Modal,
+  Select,
+  Paper,
+  Stack,
+  Text,
+  Textarea,
+} from '@mantine/core'
+import { schemaResolver, useForm } from '@mantine/form'
+import { z } from 'zod'
+import { useUpdatePostMutation } from '@/queries/usePostsQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { uploadMultipleMedia } from '@/services/media-upload.service'
+import surfaces from '@/styles/surfaces.module.css'
 import type { PostResponseDto, PostVisibility } from '@/types'
+
+interface EditPostFormValues {
+  content: string
+  visibility: PostVisibility
+}
 
 export function EditPostModal({
   post,
   onClose,
 }: Readonly<{ post: PostResponseDto; onClose: () => void }>) {
   const { t } = useTranslation()
-  const [content, setContent] = useState(post.content ?? '')
   const [media, setMedia] = useState(post.media_urls ?? [])
   const [files, setFiles] = useState<File[]>([])
-  const fileInput = useRef<HTMLInputElement>(null)
-  const [visibility, setVisibility] = useState<PostVisibility>(post.visibility ?? 'PUBLIC')
-  const [error, setError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const resetFileRef = useRef<() => void>(null)
   const mutation = useUpdatePostMutation(post.post_id!)
   const [uploading, setUploading] = useState(false)
   const busy = uploading || mutation.isPending
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        content: z.string().max(2000),
+        visibility: z.enum(['PUBLIC', 'FRIENDS', 'ONLY_ME']),
+      }),
+    []
+  )
+
+  const form = useForm<EditPostFormValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      content: post.content ?? '',
+      visibility: post.visibility ?? 'PUBLIC',
+    },
+    validate: schemaResolver(schema, { sync: true }),
+    onValuesChange: () => {
+      if (submitError) setSubmitError('')
+    },
+  })
+
+  async function handleSubmit(values: EditPostFormValues) {
     if (busy) return
-    if (!content.trim() && media.length === 0 && files.length === 0) {
-      setError(t('social.contentRequired'))
+    if (!values.content.trim() && media.length === 0 && files.length === 0) {
+      setSubmitError(t('social.contentRequired'))
       return
     }
     setUploading(true)
+    setSubmitError('')
     try {
       const uploaded = files.length > 0 ? await uploadMultipleMedia(files, 'POST') : []
       await mutation.mutateAsync({
-        content: content.trim(),
-        visibility,
+        content: values.content.trim(),
+        visibility: values.visibility,
         media_urls: [...media, ...uploaded],
       })
       toast.success(t('social.postUpdated'))
       onClose()
     } catch (cause) {
-      setError(getApiError(cause, t('zone2.actionError')))
+      setSubmitError(getApiError(cause, t('zone2.actionError')))
     } finally {
       setUploading(false)
     }
   }
+
   return (
     <Modal
-      open
+      opened
       onClose={() => {
         if (!busy) onClose()
       }}
       title={t('social.editPost')}
+      centered
     >
-      <Form onSubmit={submit} noValidate onInput={() => setError('')} className="space-y-4">
-        <fieldset disabled={busy} className="space-y-4">
-          {/* rogym-convention-exempt: NO_RAW_FORM_ELEMENTS [Native file picker for replacing post attachments] */}
-          <input
-            ref={fileInput}
-            type="file"
+      <Box
+        component="form"
+        noValidate
+        onSubmit={form.onSubmit((values) => void handleSubmit(values))}
+      >
+        <Stack gap="md">
+          <FileButton
+            resetRef={resetFileRef}
             multiple
             accept="image/*,video/*,application/pdf"
-            className="hidden"
-            aria-label={t('social.attachment')}
-            onChange={(event) => {
-              setFiles(Array.from(event.target.files ?? []))
-              setError('')
+            disabled={busy}
+            onChange={(selected) => {
+              setFiles(selected)
+              setSubmitError('')
             }}
+          >
+            {(props) => (
+              <Button {...props} type="button" variant="outline" color="neutral" w="fit-content" disabled={busy}>
+                {t('social.attachment')}
+                {files.length > 0 ? ` (${files.length})` : ''}
+              </Button>
+            )}
+          </FileButton>
+
+          <Textarea
+            label={t('feed.createPost.contentLabel')}
+            rows={6}
+            maxLength={2000}
+            disabled={busy}
+            key={form.key('content')}
+            {...form.getInputProps('content')}
           />
-          <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-            {t('social.attachment')}
-            {files.length > 0 ? ` (${files.length})` : ''}
-          </Button>
-          <FormField label={t('feed.createPost.contentLabel')}>
-            <Textarea
-              value={content}
-              rows={6}
-              maxLength={2000}
-              onChange={(event) => setContent(event.target.value)}
-            />
-          </FormField>
+
           <Select
-            ariaLabel={t('feed.createPost.visibility')}
-            value={visibility}
-            clearable={false}
-            onValueChange={(value) => setVisibility(value as PostVisibility)}
-            options={(['PUBLIC', 'FRIENDS', 'ONLY_ME'] as const).map((value) => ({
+            label={t('feed.createPost.visibility')}
+            aria-label={t('feed.createPost.visibility')}
+            allowDeselect={false}
+            disabled={busy}
+            data={(['PUBLIC', 'FRIENDS', 'ONLY_ME'] as const).map((value) => ({
               value,
               label: t(`social.visibility.${value}`),
             }))}
+            key={form.key('visibility')}
+            {...form.getInputProps('visibility')}
           />
+
           {media.map((item) => (
-            <p
+            <Paper
               key={item.key ?? item.url}
-              className="flex items-center justify-between gap-2 text-sm"
+              px="sm"
+              py={4}
+              className={surfaces.subtleSurface}
             >
-              <strong className="truncate">{item.name ?? t('social.attachment')}</strong>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setMedia((previous) => previous.filter((entry) => entry !== item))}
-              >
-                {t('social.remove')}
-              </Button>
-            </p>
+              <Group justify="space-between" gap="xs" wrap="nowrap">
+                <Text size="sm" fw={600} truncate="end" flex={1} miw={0}>
+                  {item.name ?? t('social.attachment')}
+                </Text>
+                <Button
+                  type="button"
+                  variant="subtle"
+                  color="neutral"
+                  size="compact-sm"
+                  disabled={busy}
+                  onClick={() => setMedia((previous) => previous.filter((entry) => entry !== item))}
+                >
+                  {t('social.remove')}
+                </Button>
+              </Group>
+            </Paper>
           ))}
-        </fieldset>
-        {error ? (
-          <p role="alert" className="text-status-danger-fg">
-            {error}
-          </p>
-        ) : null}
-        <SubmitButton loading={busy}>{t('button.save')}</SubmitButton>
-      </Form>
+
+          {submitError ? (
+            <Text role="alert" size="xs" c="danger">
+              {submitError}
+            </Text>
+          ) : null}
+
+          <Group justify="flex-end">
+            <Button type="submit" color="brand" loading={busy}>
+              {t('button.save')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

@@ -1,52 +1,54 @@
 <!--
-Cảm ơn bạn đã gửi Pull Request! Vui lòng điền đầy đủ các mục bên dưới.
-Tiêu đề PR nên theo Conventional Commits, ví dụ:
-  feat(client): thêm trang đăng ký hội viên
-  fix(server): sửa lỗi tính phí gia hạn gói tập
-  docs: cập nhật hướng dẫn cài đặt
-  ci: thêm workflow tự động kiểm thử
+Vui lòng điền đầy đủ các mục bên dưới trước khi mở Pull Request.
+Tiêu đề PR tuân thủ Conventional Commits, ví dụ:
+  feat(practice): bổ sung màn hình luyện tập câu hỏi theo môn học
+  fix(chat): sửa lỗi đồng bộ tin nhắn STOMP khi mất kết nối
+  docs: cập nhật quy chuẩn Mantine v9 và kiến trúc 4 miền
+  ci: bổ sung bước kiểm toán ui:lint và verify:docs
 -->
 
 ## Mô tả
 
-<!-- Mô tả ngắn gọn những thay đổi trong PR này và *vì sao* lại làm như vậy. -->
+<!-- Mô tả ngắn gọn thay đổi trong PR và lý do kỹ thuật. -->
 
 ## Issue liên quan
-
-<!-- Liên kết tới issue được giải quyết. Dùng từ khoá "Closes" để tự đóng issue khi merge. -->
 
 - Closes #
 
 ## Loại thay đổi
 
-- [ ] Bug fix (sửa lỗi, không phá vỡ API)
-- [ ] Feature (thêm tính năng mới, không phá vỡ API)
+- [ ] Bug fix (sửa lỗi, không phá vỡ tương thích)
+- [ ] Feature (thêm tính năng mới)
 - [ ] Breaking change (thay đổi phá vỡ tương thích ngược)
-- [ ] Documentation (chỉ thay đổi tài liệu)
-- [ ] Refactor (không thay đổi hành vi, không sửa bug)
-- [ ] Performance (cải thiện hiệu năng)
-- [ ] Test (bổ sung hoặc sửa test)
-- [ ] Chore / CI (build, công cụ, workflow)
+- [ ] Documentation (chỉ cập nhật tài liệu)
+- [ ] Refactor / Migration (chuyển đổi legacy sang Mantine v9, không đổi hành vi)
+- [ ] Performance (tối ưu hiệu năng / Core Web Vitals)
+- [ ] Test (bổ sung hoặc sửa unit / E2E test)
+- [ ] Chore / CI (build, cấu hình, script kiểm toán)
 
 ## Khu vực ảnh hưởng
 
-- [ ] `client/` (React/Vite)
-- [ ] `server/` (NestJS/API)
-- [ ] `server/prisma/` (Migration / Seed/ Models)
-- [ ] `docs/`
+- [ ] `src/` (React 19 + Vite 5 + Mantine v9 / legacy UI)
+- [ ] `docs/` (Hệ thống quy chuẩn 4 miền & `docs/mantine/`)
+- [ ] `scripts/` (`check-ui-rules.mjs`, `verify-docs-integrity.mjs`, `audit/`)
+- [ ] `.agents/` (Skills & Markdown rules)
 - [ ] `.github/` (CI / Templates)
 
-## Checklist của tác giả
+## Checklist Definition of Done (12 Tiêu Chí SQB HUST v9.0)
 
-- [ ] Code tuân thủ style guide (`npm run lint` và `npm run format` cho cả client/server đều pass).
-- [ ] `npm run build` chạy thành công cho phần liên quan (client hoặc server).
-- [ ] Đã tự kiểm thử các thay đổi trên máy local.
-- [ ] Đã cập nhật / bổ sung test cho thay đổi (khi có test framework).
-- [ ] Đã cập nhật README hoặc tài liệu trong `docs/` nếu thay đổi ảnh hưởng tới người dùng/dev.
-- [ ] Đã cập nhật `.env.example` nếu có thêm biến môi trường mới.
-- [ ] Không commit secret, key, hay file build (`dist/`, `node_modules/`).
-- [ ] CI (GitHub Actions) đã pass trên nhánh này.
+- [ ] Type safety: `npm run type-check` đạt Exit 0, không dùng `any` / `as unknown as`.
+- [ ] Mantine-First: Code mới/migrate đạt 0 raw HTML, 0 non-semantic `onClick`, 0 Tailwind/CVA/`cn()`.
+- [ ] Zero-Hex Styling: 100% dùng 5 vai trò ngữ nghĩa (`brand`, `success`, `warning`, `danger`, `neutral`), `c="dimmed"`, CSS Modules + `rem()`.
+- [ ] Forms & Zod v4: Form mới dùng `@mantine/form` (`uncontrolled`) + `schemaResolver` + `<Box component="form" noValidate>`.
+- [ ] State & Realtime: Không fetch trong `useEffect`; dùng TanStack Query v5 (`queryKeys`) + `AbortSignal` + đồng bộ STOMP vào `QueryClient`.
+- [ ] i18n & Time: Dùng `useTranslation()` (`vi`/`ja`), 0 chuỗi UI cứng; định dạng ngày giờ UTC+7 (`Asia/Ho_Chi_Minh`).
+- [ ] Accessibility: Đủ `aria-label`, heading tuyến tính, touch target `rem(44px)`, và `jest-axe` 0 vi phạm.
+- [ ] Testing: Unit test mới dùng `@test-utils`; `npm test` pass 100%.
+- [ ] Static UI & CSS Gate: `npm run lint`, `npm run stylelint`, `npm run ui:lint`, `npm run audit:strict` đều Exit 0.
+- [ ] Docs Gate: `npm run verify:docs` đạt 0 errors, 0 warnings (khi đụng tài liệu).
+- [ ] Build Gate: `npm run build` thành công không lỗi.
+- [ ] Security & Hygiene: Không commit `.env`, secrets, `console.log`, hay file build (`dist/`, `node_modules/`).
 
 ## Ghi chú dành cho Reviewer
 
-<!-- Lưu ý đặc biệt, vùng code muốn được review kỹ, hoặc trade-off bạn đã chọn. -->
+<!-- Lưu ý đặc biệt, vùng cần review kỹ, hoặc trade-off kỹ thuật. -->

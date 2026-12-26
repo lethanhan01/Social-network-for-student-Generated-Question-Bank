@@ -1,9 +1,8 @@
 import { createLogger, defineConfig, loadEnv } from 'vite'
-import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-const DEFAULT_API_PROXY_TARGET = 'https://snsqb.duckdns.org'
+const DEFAULT_API_PROXY_TARGET = 'https://hieudv.id.vn'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -23,10 +22,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     customLogger,
-    plugins: [tailwindcss(), react()],
+    plugins: [react()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
+        '@test-utils': path.resolve(__dirname, './src/test/test-utils'),
       },
     },
     server: {
@@ -73,16 +73,15 @@ export default defineConfig(({ mode }) => {
             if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/.test(id)) {
               return 'vendor-react'
             }
+            if (id.includes('@mantine/') || id.includes('@tabler/icons-react')) {
+              return 'vendor-mantine'
+            }
             if (id.includes('@tanstack/react-query')) return 'vendor-query'
             if (id.includes('emoji-picker-react')) return 'vendor-emoji'
             if (id.includes('@stomp/stompjs')) return 'vendor-stomp'
             if (id.includes('zod')) return 'vendor-zod'
-            if (id.includes('radix-ui') || id.includes('@radix-ui')) return 'vendor-radix'
             if (/[\\/]node_modules[\\/](i18next|react-i18next|i18next-browser-languagedetector)[\\/]/.test(id)) {
               return 'vendor-i18n'
-            }
-            if (/[\\/]node_modules[\\/](lucide-react|clsx|tailwind-merge)[\\/]/.test(id)) {
-              return 'vendor-ui'
             }
           },
         },

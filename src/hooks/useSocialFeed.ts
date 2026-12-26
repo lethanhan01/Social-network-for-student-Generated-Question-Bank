@@ -3,8 +3,8 @@ import { queryKeys } from '@/lib/query-keys'
 import { courseService } from '@/services/course.service'
 import { relationshipService } from '@/services/relationship.service'
 import { useAuthStore } from '@/stores/authStore'
-import { useMyProfileQuery } from './queries/useProfileQuery'
-import { useCreatePostMutation } from './queries/usePostsQuery'
+import { useMyProfileQuery } from '@/queries/useProfileQuery'
+import { useCreatePostMutation } from '@/queries/usePostsQuery'
 
 /** Shared sidebar data; the page owns its feed's infinite query. */
 export function useSocialFeed() {

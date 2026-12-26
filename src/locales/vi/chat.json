@@ -7,7 +7,7 @@
   "selectStudent": "Chọn học viên để bắt đầu trò chuyện",
   "selectStudentDesc": "Chọn một cuộc trò chuyện từ danh sách hoặc nhắn tin trực tiếp với Huấn luyện viên.",
   "searchStudents": "Tìm kiếm học viên theo tên hoặc mã...",
-  "searchConversations": "Tìm kiếm cuộc trò chuyện...",
+  "searchConversations": "Tìm kiếm cuộc trò chuyện…",
   "noConversations": "Chưa có cuộc trò chuyện nào",
   "noConversationsTrainerDesc": "Danh sách học viên sẽ xuất hiện khi bạn được phân công phụ trách.",
   "noMessages": "Chưa có tin nhắn nào",
@@ -108,7 +108,7 @@
   "markAllAsRead": "Đánh dấu tất cả là đã đọc",
   "markAsUnread": "Đánh dấu là chưa đọc",
   "muteConversation": "Tắt thông báo",
-  "typeMessage": "Nhập tin nhắn...",
+  "typeMessage": "Nhập tin nhắn…",
   "you": "Bạn",
   "sentFile": "đã gửi một tệp đính kèm",
   "sentImage": "đã gửi một ảnh",
@@ -138,5 +138,35 @@
   "reply": "Trả lời",
   "options": "Tùy chọn",
   "createGroupSuccess": "Tạo nhóm thành công",
-  "creating": "Đang tạo nhóm..."
+  "creating": "Đang tạo nhóm...",
+  "copyMessage": "Sao chép tin nhắn",
+  "copiedMessage": "Đã sao chép tin nhắn",
+  "edited": "đã chỉnh sửa",
+  "directChat": "Nhắn tin trực tiếp",
+  "memberCount": "{{count}} thành viên",
+  "noFilterMatch": "Không tìm thấy cuộc trò chuyện phù hợp",
+  "clearFilter": "Xóa bộ lọc",
+  "groupInvitations": {
+    "title": "Lời mời tham gia nhóm",
+    "empty": "Bạn chưa có lời mời tham gia nhóm nào.",
+    "invitedBy": "Được mời bởi {{name}}",
+    "expiresAt": "Hết hạn: {{date}}",
+    "accept": "Chấp nhận",
+    "decline": "Từ chối",
+    "acceptedSuccess": "Đã tham gia nhóm thành công",
+    "declinedSuccess": "Đã từ chối lời mời vào nhóm",
+    "loadMore": "Tải thêm lời mời"
+  },
+  "candidates": {
+    "friend": "Bạn bè",
+    "following": "Đang theo dõi",
+    "follower": "Người theo dõi",
+    "defaultMember": "Bạn học SQB",
+    "minMembersError": "Nhóm cần tối thiểu 2 thành viên khác bạn",
+    "loadMore": "Tải thêm ứng viên"
+  },
+  "presence": {
+    "online": "Đang hoạt động",
+    "offline": "Ngoại tuyến"
+  }
 }

@@ -42,6 +42,37 @@ export function formatTime(value?: string | Date | null): string {
   }).format(date)
 }
 
+const MINUTE_MS = 60_000
+const HOUR_MS = 60 * MINUTE_MS
+const DAY_MS = 24 * HOUR_MS
+const WEEK_MS = 7 * DAY_MS
+
+export function formatRelativeTime(
+  value?: string | Date | null,
+  now: Date = new Date()
+): string {
+  if (!value) return i18n.t('common:date.notAvailable')
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return i18n.t('common:date.invalid')
+
+  const diffMs = now.getTime() - date.getTime()
+  if (diffMs < 0 || diffMs >= WEEK_MS) return formatDate(date)
+  if (diffMs < MINUTE_MS) return i18n.t('common:notification.time.justNow')
+  if (diffMs < HOUR_MS) {
+    return i18n.t('common:notification.time.minutesAgo', {
+      count: Math.floor(diffMs / MINUTE_MS),
+    })
+  }
+  if (diffMs < DAY_MS) {
+    return i18n.t('common:notification.time.hoursAgo', {
+      count: Math.floor(diffMs / HOUR_MS),
+    })
+  }
+  return i18n.t('common:notification.time.daysAgo', {
+    count: Math.floor(diffMs / DAY_MS),
+  })
+}
+
 export function toDateInput(value?: string | Date | null): string {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(value)

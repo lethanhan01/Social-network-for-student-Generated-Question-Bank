@@ -1,10 +1,9 @@
-import { useLocation } from 'react-router-dom'
-import { ButtonLink } from '@/components/ui/actions/Button'
+import { Link, useLocation } from 'react-router-dom'
+import { ActionIcon, Group, Tooltip } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { Tooltip } from '@/components/ui/overlay'
 import { getPrimaryNavItems, resolveUserRoles } from '@/config/navigation.config'
 import { useAuthStore } from '@/stores/authStore'
-import { cn } from '@/utils/cn'
+import topbarClasses from './topbar.module.css'
 
 interface TopbarNavProps {
   className?: string
@@ -23,9 +22,14 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
   const navItems = getPrimaryNavItems(effectiveRoles)
 
   return (
-    <nav
+    <Group
+      component="nav"
       aria-label={t('nav.mainNav')}
-      className={cn('flex items-center justify-center h-full gap-1 sm:gap-2', className)}
+      gap="xs"
+      justify="center"
+      wrap="nowrap"
+      visibleFrom="md"
+      className={className}
     >
       {navItems.map((item) => {
         const label = t(item.labelKey)
@@ -34,25 +38,21 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
           (item.to !== '/feed' && pathname.startsWith(`${item.to}/`))
 
         return (
-          <Tooltip key={item.id} content={label} side="bottom" delayDuration={300}>
-            <ButtonLink
+          <Tooltip key={item.id} label={label} position="bottom" openDelay={300}>
+            <ActionIcon
+              component={Link}
               to={item.to}
-              variant="ghost"
+              variant={isActive ? 'transparent' : 'subtle'}
+              color={isActive ? 'brand' : 'neutral'}
+              className={topbarClasses.navIconBtn}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
-              title={label}
-              className={cn(
-                'h-full flex-1 max-w-24 min-w-11 rounded-none px-2 flex items-center justify-center transition-colors duration-200 min-h-11 border-b-2',
-                isActive
-                  ? 'border-action-accent text-action-accent font-semibold'
-                  : 'border-transparent text-fg-muted hover:text-fg-primary hover:bg-surface-card-hover'
-              )}
             >
               {item.icon}
-            </ButtonLink>
+            </ActionIcon>
           </Tooltip>
         )
       })}
-    </nav>
+    </Group>
   )
 }

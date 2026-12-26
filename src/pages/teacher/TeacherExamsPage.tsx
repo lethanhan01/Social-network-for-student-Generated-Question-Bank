@@ -1,14 +1,32 @@
 import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BookOpen, Plus, Download, FolderDown } from 'lucide-react'
+import {
+  Alert,
+  Box,
+  Button,
+  Container,
+  Divider,
+  Group,
+  Paper,
+  Select,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import {
+  IconAlertTriangle,
+  IconBook,
+  IconDownload,
+  IconFolderDown,
+  IconPlus,
+} from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Heading, Text } from '@/components/ui/typography'
-import { Card } from '@/components/ui/data-display'
-import { Button, ButtonAnchor } from '@/components/ui/actions'
-import { Select, Switch } from '@/components/ui/forms'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useSubjectsQuery } from '@/hooks/queries/useCourseQuery'
-import { useExportExamMutation, useInfiniteMyExamsQuery } from '@/hooks/queries/useExamQuery'
+import { useSubjectsQuery } from '@/queries/useCourseQuery'
+import { useExportExamMutation, useInfiniteMyExamsQuery } from '@/queries/useExamQuery'
 import type { ExamExportFormat } from '@/services/exam.service'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
@@ -81,112 +99,137 @@ export default function TeacherExamsPage() {
     examsContent = <AcademicFeedback empty={t('teacher.exams.empty')} />
   } else {
     examsContent = (
-      <section className="space-y-4">
-        <section aria-label={t('teacher.exams.listAria')} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {exams.map((exam) => (
-            <ExamCard
-              key={exam.exam_id}
-              exam={exam}
-              exportingKey={exportingKey}
-              onPreview={(id) => updateParam('preview', String(id))}
-              onExport={(id, format) => { void handleExportExam(id, format) }}
-            />
-          ))}
-        </section>
+      <Stack gap="md">
+        <Box component="section" aria-label={t('teacher.exams.listAria')}>
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+            {exams.map((exam) => (
+              <ExamCard
+                key={exam.exam_id}
+                exam={exam}
+                exportingKey={exportingKey}
+                onPreview={(id) => updateParam('preview', String(id))}
+                onExport={(id, format) => {
+                  void handleExportExam(id, format)
+                }}
+              />
+            ))}
+          </SimpleGrid>
+        </Box>
 
         {examsQuery.hasNextPage ? (
           <Button
-            variant="outline"
-            className="w-full min-h-11"
+            variant="default"
+            fullWidth
             loading={examsQuery.isFetchingNextPage}
-            onClick={() => { void examsQuery.fetchNextPage() }}
+            onClick={() => {
+              void examsQuery.fetchNextPage()
+            }}
           >
             {t('loadMore')}
           </Button>
         ) : null}
-      </section>
+      </Stack>
     )
   }
 
   return (
-    <section className="max-w-7xl mx-auto space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-line-subtle">
-        <section className="space-y-1">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Title icon and heading row] */}
-          <div className="flex items-center gap-2">
-            <BookOpen className="text-action-accent" size={26} />
-            <Heading level={1} className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg-primary">
-              {t('teacher.exams.title')}
-            </Heading>
-          </div>
-          <Text size="sm" tone="muted">{t('teacher.exams.subtitle')}</Text>
-        </section>
+    <Container size="xl" px={0}>
+      <Box component="section">
+        <Stack gap="lg">
+          <Box component="header">
+            <Stack gap="md">
+              <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
+                <Stack gap={4}>
+                  <Group gap="sm" align="center" wrap="nowrap">
+                    <ThemeIcon variant="light" color="brand" size="lg">
+                      <IconBook size={20} stroke={1.5} aria-hidden="true" />
+                    </ThemeIcon>
+                    <Title order={1} size="h2">
+                      {t('teacher.exams.title')}
+                    </Title>
+                  </Group>
+                  <Text size="sm" c="dimmed">
+                    {t('teacher.exams.subtitle')}
+                  </Text>
+                </Stack>
 
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Header action buttons group] */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="md"
-            className="min-h-11 gap-2 rounded-xl text-xs sm:text-sm"
-            leftIcon={<FolderDown size={18} />}
-            onClick={() => setExportBankOpen(true)}
-          >
-            {t('teacher.exams.exportBankButton')}
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            className="min-h-11 gap-2 rounded-xl text-xs sm:text-sm"
-            leftIcon={<Plus size={18} />}
-            onClick={() => setGenerateOpen(true)}
-          >
-            {t('teacher.exams.generateButton')}
-          </Button>
-        </div>
-      </header>
+                <Group gap="sm" wrap="wrap">
+                  <Button
+                    variant="default"
+                    leftSection={<IconFolderDown size={18} stroke={1.5} aria-hidden="true" />}
+                    onClick={() => setExportBankOpen(true)}
+                  >
+                    {t('teacher.exams.exportBankButton')}
+                  </Button>
+                  <Button
+                    color="brand"
+                    leftSection={<IconPlus size={18} stroke={1.5} aria-hidden="true" />}
+                    onClick={() => setGenerateOpen(true)}
+                  >
+                    {t('teacher.exams.generateButton')}
+                  </Button>
+                </Group>
+              </Group>
+              <Divider />
+            </Stack>
+          </Box>
 
-      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Subject filter select wrapper] */}
-        <div className="w-full sm:max-w-sm">
-          <Select
-            ariaLabel={t('teacher.exams.subjectFilterAria')}
-            value={subjectId ? String(subjectId) : ''}
-            placeholder={t('teacher.exams.allSubjects')}
-            options={subjectOptions}
-            onValueChange={(value) => updateParam('subjectId', value)}
-          />
-        </div>
-        <Switch
-          checked={includeAnswerKey}
-          onCheckedChange={setIncludeAnswerKey}
-          label={t('teacher.exams.includeAnswerKeyToggle')}
-        />
-      </section>
+          <Paper component="section" withBorder p="md">
+            <Group justify="space-between" align="center" wrap="wrap" gap="md">
+              <Select
+                aria-label={t('teacher.exams.subjectFilterAria')}
+                value={subjectId ? String(subjectId) : ''}
+                placeholder={t('teacher.exams.allSubjects')}
+                data={subjectOptions}
+                allowDeselect={false}
+                onChange={(value) => updateParam('subjectId', value || undefined)}
+                w={{ base: '100%', sm: 320 }}
+              />
+              <Switch
+                checked={includeAnswerKey}
+                onChange={(event) => setIncludeAnswerKey(event.currentTarget.checked)}
+                label={t('teacher.exams.includeAnswerKeyToggle')}
+              />
+            </Group>
+          </Paper>
 
-      {fallbackDownloadUrl ? (
-        <Card as="output" className="p-4 rounded-xl bg-surface-card border border-line-subtle flex flex-wrap items-center justify-between gap-3">
-          <Text size="sm" tone="muted">{t('teacher.exams.popupBlockedHint')}</Text>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Fallback download action buttons] */}
-          <div className="flex items-center gap-2">
-            <ButtonAnchor
-              href={fallbackDownloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="primary"
-              size="sm"
-              className="min-h-11 gap-1.5"
-              leftIcon={<Download size={16} />}
+          {fallbackDownloadUrl ? (
+            <Alert
+              variant="light"
+              color="warning"
+              role="status"
+              icon={<IconAlertTriangle size={18} stroke={1.5} aria-hidden="true" />}
             >
-              {t('teacher.exams.manualDownload')}
-            </ButtonAnchor>
-            <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setFallbackDownloadUrl(null)}>
-              {t('close')}
-            </Button>
-          </div>
-        </Card>
-      ) : null}
+              <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+                <Text size="sm">{t('teacher.exams.popupBlockedHint')}</Text>
+                <Group gap="xs">
+                  <Button
+                    component="a"
+                    href={fallbackDownloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    color="brand"
+                    size="xs"
+                    leftSection={<IconDownload size={16} stroke={1.5} aria-hidden="true" />}
+                  >
+                    {t('teacher.exams.manualDownload')}
+                  </Button>
+                  <Button
+                    variant="subtle"
+                    color="neutral"
+                    size="xs"
+                    onClick={() => setFallbackDownloadUrl(null)}
+                  >
+                    {t('close')}
+                  </Button>
+                </Group>
+              </Group>
+            </Alert>
+          ) : null}
 
-      {examsContent}
+          {examsContent}
+        </Stack>
+      </Box>
 
       {generateOpen ? (
         <GenerateExamModal
@@ -205,7 +248,9 @@ export default function TeacherExamsPage() {
           key={previewExamId}
           examId={previewExamId}
           exportingKey={exportingKey}
-          onExport={(examId, format) => { void handleExportExam(examId, format) }}
+          onExport={(examId, format) => {
+            void handleExportExam(examId, format)
+          }}
           onClose={() => updateParam('preview')}
         />
       ) : null}
@@ -217,6 +262,6 @@ export default function TeacherExamsPage() {
           onClose={() => setExportBankOpen(false)}
         />
       ) : null}
-    </section>
+    </Container>
   )
 }
