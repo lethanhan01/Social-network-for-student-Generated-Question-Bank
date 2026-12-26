@@ -23,6 +23,72 @@ function toPostResponseDto(item: VideoPostItemDto): PostResponseDto {
   }
 }
 
+function SubjectTopicsPanel({
+  query,
+}: Readonly<{
+  query: ReturnType<typeof useSubjectTopicsQuery>
+}>) {
+  const { t } = useTranslation('academic')
+  const topics = query.data ?? []
+
+  if (query.isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (query.isError) {
+    return <AcademicFeedback error={query.error} onRetry={query.refetch} />
+  }
+  if (topics.length === 0) {
+    return <AcademicFeedback empty={t('subjects.detail.emptyTopics')} />
+  }
+
+  return (
+    <Stack gap="xs">
+      {topics.map((topic, index) => (
+        <Paper key={topic.id ?? `${topic.name ?? 'topic'}-${index}`} withBorder p="sm">
+          <Group justify="space-between" gap="xs" wrap="wrap">
+            <Text size="sm" fw={500}>
+              {topic.name}
+            </Text>
+            {topic.active === false ? (
+              <Badge color="neutral" variant="outline" size="xs">
+                {t('subjects.detail.inactiveTopic')}
+              </Badge>
+            ) : null}
+          </Group>
+        </Paper>
+      ))}
+    </Stack>
+  )
+}
+
+function SubjectVideosPanel({
+  query,
+}: Readonly<{
+  query: ReturnType<typeof useInfiniteVideoPostsQuery>
+}>) {
+  const { t } = useTranslation('academic')
+  const videoPosts = (query.data?.pages ?? []).flatMap((page) => page.items ?? [])
+
+  if (query.isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (query.isError) {
+    return <AcademicFeedback error={query.error} onRetry={query.refetch} />
+  }
+  if (videoPosts.length === 0) {
+    return <AcademicFeedback empty={t('subjects.detail.emptyVideos')} />
+  }
+
+  return (
+    <Stack gap="md">
+      {videoPosts.map((item, index) => (
+        <PostCard key={item.post_id ?? `video-${index}`} post={toPostResponseDto(item)} />
+      ))}
+      <LoadMore query={query} />
+    </Stack>
+  )
+}
+
 export function SubjectDetailModal({ subject, onClose }: Readonly<SubjectDetailModalProps>) {
   const { t } = useTranslation('academic')
   const [activeTab, setActiveTab] = useState<DetailTab>('topics')
@@ -31,9 +97,6 @@ export function SubjectDetailModal({ subject, onClose }: Readonly<SubjectDetailM
 
   const topicsQuery = useSubjectTopicsQuery(subjectId, opened)
   const videosQuery = useInfiniteVideoPostsQuery(subjectId, 10, opened && activeTab === 'videos')
-
-  const topics = topicsQuery.data ?? []
-  const videoPosts = (videosQuery.data?.pages ?? []).flatMap((page) => page.items ?? [])
 
   return (
     <Modal
@@ -69,47 +132,11 @@ export function SubjectDetailModal({ subject, onClose }: Readonly<SubjectDetailM
         </Tabs.List>
 
         <Tabs.Panel value="topics" pt="md">
-          {topicsQuery.isPending ? (
-            <AcademicFeedback pending />
-          ) : topicsQuery.isError ? (
-            <AcademicFeedback error={topicsQuery.error} onRetry={topicsQuery.refetch} />
-          ) : topics.length === 0 ? (
-            <AcademicFeedback empty={t('subjects.detail.emptyTopics')} />
-          ) : (
-            <Stack gap="xs">
-              {topics.map((topic, index) => (
-                <Paper key={topic.id ?? `${topic.name ?? 'topic'}-${index}`} withBorder p="sm">
-                  <Group justify="space-between" gap="xs" wrap="wrap">
-                    <Text size="sm" fw={500}>
-                      {topic.name}
-                    </Text>
-                    {topic.active === false ? (
-                      <Badge color="neutral" variant="outline" size="xs">
-                        {t('subjects.detail.inactiveTopic')}
-                      </Badge>
-                    ) : null}
-                  </Group>
-                </Paper>
-              ))}
-            </Stack>
-          )}
+          <SubjectTopicsPanel query={topicsQuery} />
         </Tabs.Panel>
 
         <Tabs.Panel value="videos" pt="md">
-          {videosQuery.isPending ? (
-            <AcademicFeedback pending />
-          ) : videosQuery.isError ? (
-            <AcademicFeedback error={videosQuery.error} onRetry={videosQuery.refetch} />
-          ) : videoPosts.length === 0 ? (
-            <AcademicFeedback empty={t('subjects.detail.emptyVideos')} />
-          ) : (
-            <Stack gap="md">
-              {videoPosts.map((item, index) => (
-                <PostCard key={item.post_id ?? `video-${index}`} post={toPostResponseDto(item)} />
-              ))}
-              <LoadMore query={videosQuery} />
-            </Stack>
-          )}
+          <SubjectVideosPanel query={videosQuery} />
         </Tabs.Panel>
       </Tabs>
     </Modal>

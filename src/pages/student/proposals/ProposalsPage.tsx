@@ -24,6 +24,59 @@ import { ProposalComposer } from './ProposalComposer'
 
 const FILTERS = ['ALL', 'PENDING', 'REVIEWING', 'APPROVED', 'REJECTED', 'RESOLVED'] as const
 
+function ProposalsListSection({
+  isPending,
+  isError,
+  error,
+  onRetry,
+  visible,
+  hasNextPage,
+  isFetchingNextPage,
+  onFetchNextPage,
+  onOpenSession,
+}: Readonly<{
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  onRetry: () => void
+  visible: AcademicSession[]
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  onFetchNextPage: () => void
+  onOpenSession: (id: number) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (isError) {
+    return <AcademicFeedback error={error} onRetry={onRetry} />
+  }
+
+  return (
+    <Stack component="section" gap="md" aria-label={t('proposals.history')}>
+      {visible.length === 0 ? (
+        <AcademicFeedback empty={t('proposals.empty')} />
+      ) : (
+        visible.map((session) => (
+          <ProposalCard key={session.session_id} session={session} onOpen={onOpenSession} />
+        ))
+      )}
+      {hasNextPage ? (
+        <Button
+          variant="default"
+          fullWidth
+          loading={isFetchingNextPage}
+          onClick={onFetchNextPage}
+        >
+          {t('loadMore')}
+        </Button>
+      ) : null}
+    </Stack>
+  )
+}
+
 export default function ProposalsPage() {
   const { t } = useTranslation('academic')
   const [params, setParams] = useSearchParams()
@@ -110,37 +163,19 @@ export default function ProposalsPage() {
           </Stack>
         </Paper>
 
-        {sessions.isPending ? (
-          <AcademicFeedback pending />
-        ) : sessions.isError ? (
-          <AcademicFeedback error={sessions.error} onRetry={sessions.refetch} />
-        ) : (
-          <Stack component="section" gap="md" aria-label={t('proposals.history')}>
-            {visible.length === 0 ? (
-              <AcademicFeedback empty={t('proposals.empty')} />
-            ) : (
-              visible.map((session) => (
-                <ProposalCard
-                  key={session.session_id}
-                  session={session}
-                  onOpen={(id) => update('session', String(id))}
-                />
-              ))
-            )}
-            {sessions.hasNextPage ? (
-              <Button
-                variant="default"
-                fullWidth
-                loading={sessions.isFetchingNextPage}
-                onClick={() => {
-                  void sessions.fetchNextPage()
-                }}
-              >
-                {t('loadMore')}
-              </Button>
-            ) : null}
-          </Stack>
-        )}
+        <ProposalsListSection
+          isPending={sessions.isPending}
+          isError={sessions.isError}
+          error={sessions.error}
+          onRetry={sessions.refetch}
+          visible={visible}
+          hasNextPage={Boolean(sessions.hasNextPage)}
+          isFetchingNextPage={sessions.isFetchingNextPage}
+          onFetchNextPage={() => {
+            void sessions.fetchNextPage()
+          }}
+          onOpenSession={(id) => update('session', String(id))}
+        />
 
         {creating ? (
           <ProposalComposer subjectId={subjectId} onClose={() => setCreating(false)} />

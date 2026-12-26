@@ -26,6 +26,216 @@ export interface PickedUser {
   name: string
 }
 
+interface SearchUserOption {
+  user_id?: number
+  full_name?: string
+  avatar_url?: string | null
+}
+
+function mergeCandidatePages(
+  current: GroupCandidateDto[],
+  previous: GroupCandidateDto[],
+  isSameKey: boolean,
+  activeAfter?: number
+): GroupCandidateDto[] {
+  const activePrevious = isSameKey ? previous : []
+  if (activeAfter === undefined || activePrevious.length === 0) return current
+  const seen = new Set(activePrevious.map((item) => item.user_id))
+  return [...activePrevious, ...current.filter((item) => !seen.has(item.user_id))]
+}
+
+function filterPickableUsers<T extends { user_id?: number }>(
+  users: T[],
+  me: number,
+  excluded: number[]
+): T[] {
+  return users.filter(
+    (user) => user.user_id && user.user_id !== me && !excluded.includes(user.user_id)
+  )
+}
+
+function shouldShowEmptyState(params: {
+  isCandidateMode: boolean
+  isCandidateFetching: boolean
+  hasCandidateError: boolean
+  visibleCandidateCount: number
+  debounced: string
+  isSearchFetching: boolean
+  hasSearchError: boolean
+  searchUserCount: number
+}): boolean {
+  if (params.isCandidateMode) {
+    return (
+      !params.isCandidateFetching &&
+      !params.hasCandidateError &&
+      params.visibleCandidateCount === 0
+    )
+  }
+  return (
+    Boolean(params.debounced) &&
+    !params.isSearchFetching &&
+    !params.hasSearchError &&
+    params.searchUserCount === 0
+  )
+}
+
+function UserPickerFeedback({
+  isCandidateMode,
+  debounced,
+  candidateLoading,
+  candidateError,
+  onRetryCandidates,
+  searchLoading,
+  searchError,
+  onRetrySearch,
+}: Readonly<{
+  isCandidateMode: boolean
+  debounced: string
+  candidateLoading: boolean
+  candidateError: unknown
+  onRetryCandidates: () => void
+  searchLoading: boolean
+  searchError: unknown
+  onRetrySearch: () => void
+}>) {
+  const { t } = useTranslation('portal')
+
+  if (isCandidateMode) {
+    return (
+      <QueryFeedback
+        loading={candidateLoading}
+        error={candidateError}
+        retry={onRetryCandidates}
+      />
+    )
+  }
+
+  if (debounced) {
+    return <QueryFeedback loading={searchLoading} error={searchError} retry={onRetrySearch} />
+  }
+
+  return (
+    <Text size="xs" c="dimmed">
+      {t('messages.findHint')}
+    </Text>
+  )
+}
+
+function CandidateBadges({ user }: Readonly<{ user: GroupCandidateDto }>) {
+  const { t } = useTranslation('portal')
+  if (!user.friend && !user.following && !user.follower) {
+    return null
+  }
+  return (
+    <Group gap={4} wrap="wrap">
+      {user.friend ? (
+        <Badge size="xs" variant="light" color="brand">
+          {t('messages.candidateFriend')}
+        </Badge>
+      ) : null}
+      {user.following ? (
+        <Badge size="xs" variant="light" color="success">
+          {t('messages.candidateFollowing')}
+        </Badge>
+      ) : null}
+      {user.follower ? (
+        <Badge size="xs" variant="light" color="neutral">
+          {t('messages.candidateFollower')}
+        </Badge>
+      ) : null}
+    </Group>
+  )
+}
+
+function CandidateOptionList({
+  users,
+  selected,
+  onToggle,
+}: Readonly<{
+  users: GroupCandidateDto[]
+  selected: PickedUser[]
+  onToggle: (id: number, name: string) => void
+}>) {
+  return (
+    <>
+      {users.map((user) => {
+        const isSelected = selected.some((item) => item.id === user.user_id)
+        return (
+          <UnstyledButton
+            key={user.user_id}
+            aria-pressed={isSelected}
+            mod={{ selected: isSelected }}
+            className={interactions.selectableItem}
+            p="xs"
+            onClick={() => onToggle(user.user_id ?? 0, user.full_name ?? '')}
+          >
+            <Group justify="space-between" wrap="nowrap">
+              <Group gap="sm" wrap="nowrap" miw={0}>
+                <Avatar
+                  src={user.avatar_url ?? undefined}
+                  alt={user.full_name ?? ''}
+                  size="sm"
+                  color="brand"
+                />
+                <Stack gap={4} miw={0}>
+                  <Text size="sm" truncate>
+                    {user.full_name}
+                  </Text>
+                  <CandidateBadges user={user} />
+                </Stack>
+              </Group>
+              {isSelected ? <IconCheck size={16} /> : null}
+            </Group>
+          </UnstyledButton>
+        )
+      })}
+    </>
+  )
+}
+
+function SearchOptionList({
+  users,
+  selected,
+  onToggle,
+}: Readonly<{
+  users: SearchUserOption[]
+  selected: PickedUser[]
+  onToggle: (id: number, name: string) => void
+}>) {
+  return (
+    <>
+      {users.map((user) => {
+        const isSelected = selected.some((item) => item.id === user.user_id)
+        return (
+          <UnstyledButton
+            key={user.user_id}
+            aria-pressed={isSelected}
+            mod={{ selected: isSelected }}
+            className={interactions.selectableItem}
+            p="xs"
+            onClick={() => onToggle(user.user_id ?? 0, user.full_name ?? '')}
+          >
+            <Group justify="space-between" wrap="nowrap">
+              <Group gap="sm" wrap="nowrap" miw={0}>
+                <Avatar
+                  src={user.avatar_url ?? undefined}
+                  alt={user.full_name ?? ''}
+                  size="sm"
+                  color="brand"
+                />
+                <Text size="sm" truncate>
+                  {user.full_name}
+                </Text>
+              </Group>
+              {isSelected ? <IconCheck size={16} /> : null}
+            </Group>
+          </UnstyledButton>
+        )
+      })}
+    </>
+  )
+}
+
 export function UserPicker({
   selected,
   onChange,
@@ -52,7 +262,8 @@ export function UserPicker({
     previous: GroupCandidateDto[]
   }>({ key: '', after: undefined, previous: [] })
 
-  const activeAfter = candidatePaging.key === pagingKey ? candidatePaging.after : undefined
+  const isSamePagingKey = candidatePaging.key === pagingKey
+  const activeAfter = isSamePagingKey ? candidatePaging.after : undefined
 
   const searchQuery = useGlobalSearchQuery(
     {
@@ -75,25 +286,34 @@ export function UserPicker({
   const searchUsers =
     searchQuery.data?.items?.flatMap((item) => (item.user ? [item.user] : [])) ?? []
 
-  const candidates = useMemo(() => {
-    const current = candidatesQuery.data?.items ?? []
-    const activePrevious = candidatePaging.key === pagingKey ? candidatePaging.previous : []
-    if (activeAfter === undefined || activePrevious.length === 0) return current
-    const seen = new Set(activePrevious.map((item) => item.user_id))
-    return [...activePrevious, ...current.filter((item) => !seen.has(item.user_id))]
-  }, [activeAfter, candidatePaging.key, candidatePaging.previous, pagingKey, candidatesQuery.data?.items])
+  const candidates = useMemo(
+    () =>
+      mergeCandidatePages(
+        candidatesQuery.data?.items ?? [],
+        candidatePaging.previous,
+        isSamePagingKey,
+        activeAfter
+      ),
+    [activeAfter, candidatePaging.previous, isSamePagingKey, candidatesQuery.data?.items]
+  )
 
   const nextCandidateAfter = candidatesQuery.data?.pagination?.has_next
     ? candidatesQuery.data?.pagination?.after
     : undefined
 
-  const visibleCandidates = candidates.filter(
-    (user) => user.user_id && user.user_id !== me && !excluded.includes(user.user_id)
-  )
+  const visibleCandidates = filterPickableUsers(candidates, me, excluded)
+  const visibleSearchUsers = filterPickableUsers(searchUsers, me, excluded)
 
-  const visibleSearchUsers = searchUsers.filter(
-    (user) => user.user_id && user.user_id !== me && !excluded.includes(user.user_id)
-  )
+  const showEmpty = shouldShowEmptyState({
+    isCandidateMode,
+    isCandidateFetching: candidatesQuery.isFetching,
+    hasCandidateError: Boolean(candidatesQuery.error),
+    visibleCandidateCount: visibleCandidates.length,
+    debounced,
+    isSearchFetching: searchQuery.isFetching,
+    hasSearchError: Boolean(searchQuery.error),
+    searchUserCount: searchUsers.length,
+  })
 
   function handleToggle(id: number, name: string) {
     if (selected.some((user) => user.id === id)) {
@@ -129,104 +349,32 @@ export function UserPicker({
         </Group>
       ) : null}
 
-      {isCandidateMode ? (
-        <QueryFeedback
-          loading={candidatesQuery.isPending && candidates.length === 0}
-          error={candidatesQuery.error}
-          retry={() => void candidatesQuery.refetch()}
-        />
-      ) : debounced ? (
-        <QueryFeedback
-          loading={searchQuery.isFetching}
-          error={searchQuery.error}
-          retry={() => void searchQuery.refetch()}
-        />
-      ) : (
-        <Text size="xs" c="dimmed">
-          {t('messages.findHint')}
-        </Text>
-      )}
+      <UserPickerFeedback
+        isCandidateMode={isCandidateMode}
+        debounced={debounced}
+        candidateLoading={candidatesQuery.isPending && candidates.length === 0}
+        candidateError={candidatesQuery.error}
+        onRetryCandidates={() => void candidatesQuery.refetch()}
+        searchLoading={searchQuery.isFetching}
+        searchError={searchQuery.error}
+        onRetrySearch={() => void searchQuery.refetch()}
+      />
 
       <ScrollArea.Autosize mah={256}>
         <Stack gap={4}>
-          {isCandidateMode
-            ? visibleCandidates.map((user) => {
-                const isSelected = selected.some((item) => item.id === user.user_id)
-                return (
-                  <UnstyledButton
-                    key={user.user_id}
-                    aria-pressed={isSelected}
-                    mod={{ selected: isSelected }}
-                    className={interactions.selectableItem}
-                    p="xs"
-                    onClick={() => handleToggle(user.user_id ?? 0, user.full_name ?? '')}
-                  >
-                    <Group justify="space-between" wrap="nowrap">
-                      <Group gap="sm" wrap="nowrap" miw={0}>
-                        <Avatar
-                          src={user.avatar_url ?? undefined}
-                          alt={user.full_name ?? ''}
-                          size="sm"
-                          color="brand"
-                        />
-                        <Stack gap={4} miw={0}>
-                          <Text size="sm" truncate>
-                            {user.full_name}
-                          </Text>
-                          {user.friend || user.following || user.follower ? (
-                            <Group gap={4} wrap="wrap">
-                              {user.friend ? (
-                                <Badge size="xs" variant="light" color="brand">
-                                  {t('messages.candidateFriend')}
-                                </Badge>
-                              ) : null}
-                              {user.following ? (
-                                <Badge size="xs" variant="light" color="success">
-                                  {t('messages.candidateFollowing')}
-                                </Badge>
-                              ) : null}
-                              {user.follower ? (
-                                <Badge size="xs" variant="light" color="neutral">
-                                  {t('messages.candidateFollower')}
-                                </Badge>
-                              ) : null}
-                            </Group>
-                          ) : null}
-                        </Stack>
-                      </Group>
-                      {isSelected ? <IconCheck size={16} /> : null}
-                    </Group>
-                  </UnstyledButton>
-                )
-              })
-            : visibleSearchUsers.map((user) => {
-                const isSelected = selected.some((item) => item.id === user.user_id)
-                return (
-                  <UnstyledButton
-                    key={user.user_id}
-                    aria-pressed={isSelected}
-                    mod={{ selected: isSelected }}
-                    className={interactions.selectableItem}
-                    p="xs"
-                    onClick={() => handleToggle(user.user_id ?? 0, user.full_name ?? '')}
-                  >
-                    <Group justify="space-between" wrap="nowrap">
-                      <Group gap="sm" wrap="nowrap" miw={0}>
-                        <Avatar
-                          src={user.avatar_url ?? undefined}
-                          alt={user.full_name ?? ''}
-                          size="sm"
-                          color="brand"
-                        />
-                        <Text size="sm" truncate>
-                          {user.full_name}
-                        </Text>
-                      </Group>
-                      {isSelected ? <IconCheck size={16} /> : null}
-                    </Group>
-                  </UnstyledButton>
-                )
-              })}
+          {isCandidateMode ? (
+            <CandidateOptionList
+              users={visibleCandidates}
+              selected={selected}
+              onToggle={handleToggle}
+            />
+          ) : (
+            <SearchOptionList
+              users={visibleSearchUsers}
+              selected={selected}
+              onToggle={handleToggle}
+            />
+          )}
         </Stack>
       </ScrollArea.Autosize>
 
@@ -248,15 +396,7 @@ export function UserPicker({
         </Button>
       ) : null}
 
-      {isCandidateMode ? (
-        !candidatesQuery.isFetching &&
-        !candidatesQuery.error &&
-        visibleCandidates.length === 0 ? (
-          <Text size="sm" c="dimmed">
-            {t('messages.noPeople')}
-          </Text>
-        ) : null
-      ) : debounced && !searchQuery.isFetching && !searchQuery.error && searchUsers.length === 0 ? (
+      {showEmpty ? (
         <Text size="sm" c="dimmed">
           {t('messages.noPeople')}
         </Text>

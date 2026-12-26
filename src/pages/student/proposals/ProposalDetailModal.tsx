@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Badge,
   Button,
@@ -24,6 +24,49 @@ import {
 import surfaces from '@/styles/surfaces.module.css'
 import typography from '@/styles/typography.module.css'
 import { ProposalComposer } from './ProposalComposer'
+
+function ProposalQuestionCard({
+  question,
+  index,
+}: Readonly<{
+  question: NonNullable<AcademicSessionDetail['questions']>[number]
+  index: number
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <Paper component="article" withBorder p="md" className={surfaces.subtleSurface}>
+      <Stack gap="xs">
+        <Title order={3} size="h5">
+          {index + 1}. {question.content}
+        </Title>
+        <Stack gap={4}>
+          {(question.options ?? []).map((option) => (
+            <Group key={option.key} gap="xs" wrap="wrap">
+              <Text
+                size="sm"
+                fw={option.is_correct ? 600 : 400}
+                c={option.is_correct ? 'success' : 'dimmed'}
+              >
+                {option.key}. {option.text}
+              </Text>
+              {option.is_correct ? (
+                <Badge variant="light" color="success" size="xs">
+                  {t('composer.correct')}
+                </Badge>
+              ) : null}
+            </Group>
+          ))}
+        </Stack>
+        {question.explanation ? (
+          <Text size="sm" c="dimmed" className={typography.preWrap}>
+            {question.explanation}
+          </Text>
+        ) : null}
+      </Stack>
+    </Paper>
+  )
+}
 
 export function ProposalDetailModal({
   sessionId,
@@ -57,6 +100,35 @@ export function ProposalDetailModal({
     return <ProposalComposer detail={detail} onClose={() => setMode('view')} />
   }
 
+  let modalContent: ReactNode
+  if (query.isPending) {
+    modalContent = <AcademicFeedback pending />
+  } else if (query.isError) {
+    modalContent = <AcademicFeedback error={query.error} onRetry={query.refetch} />
+  } else {
+    modalContent = (
+      <Stack gap="md">
+        {detail?.subject_name ? (
+          <Badge variant="light" color="brand" w="fit-content">
+            {detail.subject_name}
+          </Badge>
+        ) : null}
+        {detail?.content ? (
+          <Text size="sm" className={typography.preWrap}>
+            {detail.content}
+          </Text>
+        ) : null}
+        {(detail?.questions ?? []).map((question, index) => (
+          <ProposalQuestionCard
+            key={question.question_id ?? index}
+            question={question}
+            index={index}
+          />
+        ))}
+      </Stack>
+    )
+  }
+
   return (
     <>
       <Modal
@@ -69,62 +141,7 @@ export function ProposalDetailModal({
         centered
       >
         <Stack gap="md">
-          {query.isPending ? (
-            <AcademicFeedback pending />
-          ) : query.isError ? (
-            <AcademicFeedback error={query.error} onRetry={query.refetch} />
-          ) : (
-            <Stack gap="md">
-              {detail?.subject_name ? (
-                <Badge variant="light" color="brand" w="fit-content">
-                  {detail.subject_name}
-                </Badge>
-              ) : null}
-              {detail?.content ? (
-                <Text size="sm" className={typography.preWrap}>
-                  {detail.content}
-                </Text>
-              ) : null}
-              {(detail?.questions ?? []).map((question, index) => (
-                <Paper
-                  component="article"
-                  key={question.question_id ?? index}
-                  withBorder
-                  p="md"
-                  className={surfaces.subtleSurface}
-                >
-                  <Stack gap="xs">
-                    <Title order={3} size="h5">
-                      {index + 1}. {question.content}
-                    </Title>
-                    <Stack gap={4}>
-                      {(question.options ?? []).map((option) => (
-                        <Group key={option.key} gap="xs" wrap="wrap">
-                          <Text
-                            size="sm"
-                            fw={option.is_correct ? 600 : 400}
-                            c={option.is_correct ? 'success' : 'dimmed'}
-                          >
-                            {option.key}. {option.text}
-                          </Text>
-                          {option.is_correct ? (
-                            <Badge variant="light" color="success" size="xs">
-                              {t('composer.correct')}
-                            </Badge>
-                          ) : null}
-                        </Group>
-                      ))}
-                    </Stack>
-                    {question.explanation ? (
-                      <Text size="sm" c="dimmed" className={typography.preWrap}>
-                        {question.explanation}
-                      </Text>
-                    ) : null}
-                  </Stack>
-                </Paper>
-              ))}
-            </Stack>
-          )}
+          {modalContent}
 
           <Divider />
 

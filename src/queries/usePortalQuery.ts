@@ -88,9 +88,10 @@ export function useMarkNotificationReadMutation() {
           }
           return item
         })
+        const unreadDelta = decremented ? 1 : 0
         const unreadCount =
           typeof previous.unread_count === 'number'
-            ? Math.max(0, previous.unread_count - (decremented ? 1 : 0))
+            ? Math.max(0, previous.unread_count - unreadDelta)
             : previous.unread_count
 
         client.setQueryData<NotificationListResponseDto>(topbarKey, {

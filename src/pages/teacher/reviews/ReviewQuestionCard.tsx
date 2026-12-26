@@ -51,6 +51,222 @@ function resolveStatusKey(status?: string): ReviewStatusKey {
   return 'UNKNOWN'
 }
 
+function DuplicateWarningsAlert({
+  warnings,
+  isPending,
+  question,
+  onInspectDuplicates,
+}: Readonly<{
+  warnings: DuplicateWarning[]
+  isPending: boolean
+  question: LiveSessionQuestionReviewDto
+  onInspectDuplicates?: (question: LiveSessionQuestionReviewDto) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (warnings.length === 0) {
+    return null
+  }
+
+  return (
+    <Alert
+      variant="light"
+      color="warning"
+      role="note"
+      icon={<IconAlertTriangle size={16} stroke={1.5} aria-hidden="true" />}
+    >
+      <Stack gap="xs">
+        {warnings.map((warning, wIdx) => (
+          <Stack key={`${warning.similar_question_id ?? wIdx}-${warning.tier ?? ''}`} gap={2}>
+            <Text size="xs" fw={600}>
+              {t('teacher.reviews.duplicateTitle', {
+                score: Math.round((warning.similarity_score ?? 0) * 100),
+                tier: warning.tier ?? 'MATCH',
+              })}
+              {warning.similar_question_id != null
+                ? ` · ${t('teacher.reviews.duplicateSimilarId', { id: warning.similar_question_id })}`
+                : ''}
+            </Text>
+            {warning.matched_snipet ? <Text size="xs">{warning.matched_snipet}</Text> : null}
+          </Stack>
+        ))}
+        {isPending && onInspectDuplicates ? (
+          <Button
+            type="button"
+            variant="light"
+            color="warning"
+            size="sm"
+            w="fit-content"
+            leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
+            onClick={() => onInspectDuplicates(question)}
+          >
+            {t('teacher.reviews.duplicates.inspectButton')}
+          </Button>
+        ) : null}
+      </Stack>
+    </Alert>
+  )
+}
+
+function ReviewOptionCard({
+  option,
+  correctAnswer,
+}: Readonly<{
+  option: NonNullable<LiveSessionQuestionReviewDto['options']>[number]
+  correctAnswer?: string
+}>) {
+  const isCorrect = Boolean(option.is_correct) || option.key === correctAnswer
+
+  return (
+    <Paper
+      withBorder
+      p="sm"
+      className={interactions.optionCard}
+      mod={{ selected: isCorrect }}
+      data-correct={isCorrect ? 'true' : undefined}
+    >
+      <Text size="sm" fw={isCorrect ? 500 : 400} c={isCorrect ? undefined : 'dimmed'}>
+        <Text component="span" fw={700} c={isCorrect ? 'brand' : undefined}>
+          {option.key}.
+        </Text>{' '}
+        {option.text}
+      </Text>
+    </Paper>
+  )
+}
+
+function ReviewAnswerSummary({
+  correctAnswer,
+  explanation,
+}: Readonly<{
+  correctAnswer?: string
+  explanation?: string
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (!correctAnswer && !explanation) {
+    return null
+  }
+
+  return (
+    <Paper component="section" withBorder p="sm" className={surfaces.subtleSurface}>
+      <Stack gap={4}>
+        {correctAnswer ? (
+          <Group gap={4} wrap="wrap">
+            <Text size="xs" c="dimmed">
+              {t('teacher.reviews.correctAnswerLabel')}
+            </Text>
+            <Text size="xs" fw={700} c="brand">
+              {correctAnswer}
+            </Text>
+          </Group>
+        ) : null}
+        {explanation ? (
+          <Text size="xs" c="dimmed">
+            {t('teacher.reviews.explanationLabel')} {explanation}
+          </Text>
+        ) : null}
+      </Stack>
+    </Paper>
+  )
+}
+
+function ReviewQuestionActions({
+  qId,
+  question,
+  approving,
+  retryingDuplicate,
+  showInspectAfterRetry,
+  onEdit,
+  onApprove,
+  onReject,
+  onRetryDuplicate,
+  onInspectDuplicates,
+}: Readonly<{
+  qId: number
+  question: LiveSessionQuestionReviewDto
+  approving: boolean
+  retryingDuplicate: boolean
+  showInspectAfterRetry: boolean
+  onEdit: (question: LiveSessionQuestionReviewDto) => void
+  onApprove: (id: number) => void
+  onReject: (id: number) => void
+  onRetryDuplicate?: (id: number) => void
+  onInspectDuplicates?: (question: LiveSessionQuestionReviewDto) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <>
+      <Divider />
+      <Group component="footer" justify="space-between" gap="xs" wrap="wrap">
+        <Group gap="xs" wrap="wrap">
+          <Button
+            type="button"
+            variant="outline"
+            color="neutral"
+            size="sm"
+            mih={44}
+            leftSection={<IconPencil size={15} stroke={1.5} aria-hidden="true" />}
+            onClick={() => onEdit(question)}
+          >
+            {t('teacher.reviews.editButton')}
+          </Button>
+          <Button
+            type="button"
+            variant="subtle"
+            color="neutral"
+            size="sm"
+            mih={44}
+            leftSection={<IconRefresh size={15} stroke={1.5} aria-hidden="true" />}
+            loading={retryingDuplicate}
+            onClick={() => onRetryDuplicate?.(qId)}
+          >
+            {t('teacher.reviews.duplicates.retryButton')}
+          </Button>
+          {showInspectAfterRetry && onInspectDuplicates ? (
+            <Button
+              type="button"
+              variant="light"
+              color="warning"
+              size="sm"
+              mih={44}
+              leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
+              onClick={() => onInspectDuplicates(question)}
+            >
+              {t('teacher.reviews.duplicates.inspectButton')}
+            </Button>
+          ) : null}
+        </Group>
+        <Group gap="xs" wrap="wrap">
+          <Button
+            type="button"
+            variant="light"
+            color="danger"
+            size="sm"
+            mih={44}
+            leftSection={<IconX size={16} stroke={1.5} aria-hidden="true" />}
+            onClick={() => onReject(qId)}
+          >
+            {t('teacher.reviews.rejectButton')}
+          </Button>
+          <Button
+            type="button"
+            color="brand"
+            size="sm"
+            mih={44}
+            leftSection={<IconCheck size={16} stroke={1.5} aria-hidden="true" />}
+            loading={approving}
+            onClick={() => onApprove(qId)}
+          >
+            {t('teacher.reviews.approveButton')}
+          </Button>
+        </Group>
+      </Group>
+    </>
+  )
+}
+
 export function ReviewQuestionCard({
   question,
   index,
@@ -103,44 +319,12 @@ export function ReviewQuestionCard({
           </Badge>
         </Group>
 
-        {warnings.length > 0 ? (
-          <Alert
-            variant="light"
-            color="warning"
-            role="note"
-            icon={<IconAlertTriangle size={16} stroke={1.5} aria-hidden="true" />}
-          >
-            <Stack gap="xs">
-              {warnings.map((warning, wIdx) => (
-                <Stack key={`${warning.similar_question_id ?? wIdx}-${warning.tier ?? ''}`} gap={2}>
-                  <Text size="xs" fw={600}>
-                    {t('teacher.reviews.duplicateTitle', {
-                      score: Math.round((warning.similarity_score ?? 0) * 100),
-                      tier: warning.tier ?? 'MATCH',
-                    })}
-                    {warning.similar_question_id != null
-                      ? ` · ${t('teacher.reviews.duplicateSimilarId', { id: warning.similar_question_id })}`
-                      : ''}
-                  </Text>
-                  {warning.matched_snipet ? <Text size="xs">{warning.matched_snipet}</Text> : null}
-                </Stack>
-              ))}
-              {isPending && onInspectDuplicates ? (
-                <Button
-                  type="button"
-                  variant="light"
-                  color="warning"
-                  size="sm"
-                  w="fit-content"
-                  leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
-                  onClick={() => onInspectDuplicates(question)}
-                >
-                  {t('teacher.reviews.duplicates.inspectButton')}
-                </Button>
-              ) : null}
-            </Stack>
-          </Alert>
-        ) : null}
+        <DuplicateWarningsAlert
+          warnings={warnings}
+          isPending={isPending}
+          question={question}
+          onInspectDuplicates={onInspectDuplicates}
+        />
 
         <Text size="md" fw={600} className={typography.preWrap}>
           {question.content}
@@ -162,123 +346,33 @@ export function ReviewQuestionCard({
         ) : null}
 
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-          {options.map((opt) => {
-            const isCorrect = Boolean(opt.is_correct) || opt.key === question.correct_answer
-            return (
-              <Paper
-                key={opt.key}
-                withBorder
-                p="sm"
-                className={interactions.optionCard}
-                mod={{ selected: isCorrect }}
-                data-correct={isCorrect ? 'true' : undefined}
-              >
-                <Text size="sm" fw={isCorrect ? 500 : 400} c={isCorrect ? undefined : 'dimmed'}>
-                  <Text component="span" fw={700} c={isCorrect ? 'brand' : undefined}>
-                    {opt.key}.
-                  </Text>{' '}
-                  {opt.text}
-                </Text>
-              </Paper>
-            )
-          })}
+          {options.map((opt) => (
+            <ReviewOptionCard
+              key={opt.key}
+              option={opt}
+              correctAnswer={question.correct_answer}
+            />
+          ))}
         </SimpleGrid>
 
-        {question.correct_answer || question.explanation ? (
-          <Paper
-            component="section"
-            withBorder
-            p="sm"
-            className={surfaces.subtleSurface}
-          >
-            <Stack gap={4}>
-              {question.correct_answer ? (
-                <Group gap={4} wrap="wrap">
-                  <Text size="xs" c="dimmed">
-                    {t('teacher.reviews.correctAnswerLabel')}
-                  </Text>
-                  <Text size="xs" fw={700} c="brand">
-                    {question.correct_answer}
-                  </Text>
-                </Group>
-              ) : null}
-              {question.explanation ? (
-                <Text size="xs" c="dimmed">
-                  {t('teacher.reviews.explanationLabel')} {question.explanation}
-                </Text>
-              ) : null}
-            </Stack>
-          </Paper>
-        ) : null}
+        <ReviewAnswerSummary
+          correctAnswer={question.correct_answer}
+          explanation={question.explanation}
+        />
 
         {isPending ? (
-          <>
-            <Divider />
-            <Group component="footer" justify="space-between" gap="xs" wrap="wrap">
-              <Group gap="xs" wrap="wrap">
-                <Button
-                  type="button"
-                  variant="outline"
-                  color="neutral"
-                  size="sm"
-                  mih={44}
-                  leftSection={<IconPencil size={15} stroke={1.5} aria-hidden="true" />}
-                  onClick={() => onEdit(question)}
-                >
-                  {t('teacher.reviews.editButton')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="subtle"
-                  color="neutral"
-                  size="sm"
-                  mih={44}
-                  leftSection={<IconRefresh size={15} stroke={1.5} aria-hidden="true" />}
-                  loading={retryingDuplicate}
-                  onClick={() => onRetryDuplicate?.(qId)}
-                >
-                  {t('teacher.reviews.duplicates.retryButton')}
-                </Button>
-                {warnings.length === 0 && hasRetriedDuplicate && onInspectDuplicates ? (
-                  <Button
-                    type="button"
-                    variant="light"
-                    color="warning"
-                    size="sm"
-                    mih={44}
-                    leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
-                    onClick={() => onInspectDuplicates(question)}
-                  >
-                    {t('teacher.reviews.duplicates.inspectButton')}
-                  </Button>
-                ) : null}
-              </Group>
-              <Group gap="xs" wrap="wrap">
-                <Button
-                  type="button"
-                  variant="light"
-                  color="danger"
-                  size="sm"
-                  mih={44}
-                  leftSection={<IconX size={16} stroke={1.5} aria-hidden="true" />}
-                  onClick={() => onReject(qId)}
-                >
-                  {t('teacher.reviews.rejectButton')}
-                </Button>
-                <Button
-                  type="button"
-                  color="brand"
-                  size="sm"
-                  mih={44}
-                  leftSection={<IconCheck size={16} stroke={1.5} aria-hidden="true" />}
-                  loading={approving}
-                  onClick={() => onApprove(qId)}
-                >
-                  {t('teacher.reviews.approveButton')}
-                </Button>
-              </Group>
-            </Group>
-          </>
+          <ReviewQuestionActions
+            qId={qId}
+            question={question}
+            approving={approving}
+            retryingDuplicate={retryingDuplicate}
+            showInspectAfterRetry={warnings.length === 0 && hasRetriedDuplicate}
+            onEdit={onEdit}
+            onApprove={onApprove}
+            onReject={onReject}
+            onRetryDuplicate={onRetryDuplicate}
+            onInspectDuplicates={onInspectDuplicates}
+          />
         ) : null}
       </Stack>
     </Card>

@@ -48,6 +48,12 @@ interface FormErrors {
   difficulty?: string
 }
 
+function parseNumericInput(value: string | number): number {
+  if (typeof value === 'number') return value
+  if (value === '') return 0
+  return Number(value)
+}
+
 export function GenerateExamModal({
   open,
   subjects,
@@ -239,9 +245,7 @@ export function GenerateExamModal({
               value={questionCount}
               error={Boolean(errors.questionCount)}
               onChange={(value) => {
-                setQuestionCount(
-                  typeof value === 'number' ? value : value === '' ? 0 : Number(value)
-                )
+                setQuestionCount(parseNumericInput(value))
                 setErrors((prev) => ({ ...prev, questionCount: undefined }))
               }}
             />
@@ -285,8 +289,7 @@ export function GenerateExamModal({
                       allowDecimal={false}
                       value={difficultyPct[field]}
                       onChange={(value) => {
-                        const next =
-                          typeof value === 'number' ? value : value === '' ? 0 : Number(value)
+                        const next = parseNumericInput(value)
                         setDifficultyPct((prev) => ({
                           ...prev,
                           [field]: Number.isFinite(next) ? next : 0,

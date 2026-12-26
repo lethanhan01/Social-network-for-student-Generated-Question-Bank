@@ -59,6 +59,36 @@ async function openRefineStream(
   })
 }
 
+async function readRefineSseStream(
+  body: ReadableStream<Uint8Array>,
+  onEvent: (event: AiRefineStreamEvent) => void
+): Promise<void> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  try {
+    let chunk = await reader.read()
+    while (!chunk.done) {
+      buffer += decoder.decode(chunk.value, { stream: true })
+      const blocks = buffer.split(/\r?\n\r?\n/)
+      buffer = blocks.pop() ?? ''
+      for (const block of blocks) {
+        const parsed = parseSseBlock(block)
+        if (parsed) onEvent(parsed)
+      }
+      chunk = await reader.read()
+    }
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      const parsed = parseSseBlock(buffer)
+      if (parsed) onEvent(parsed)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}
+
 export const aiService = {
   async refineQuestion(
     questionId: number,
@@ -116,33 +146,6 @@ export const aiService = {
       throw new Error('AI refine stream response has no readable body')
     }
 
-    const reader = response.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-
-    try {
-      let reading = true
-      while (reading) {
-        const { value, done } = await reader.read()
-        if (done) {
-          reading = false
-          break
-        }
-        buffer += decoder.decode(value, { stream: true })
-        const blocks = buffer.split(/\r?\n\r?\n/)
-        buffer = blocks.pop() ?? ''
-        for (const block of blocks) {
-          const parsed = parseSseBlock(block)
-          if (parsed) options.onEvent(parsed)
-        }
-      }
-      buffer += decoder.decode()
-      if (buffer.trim()) {
-        const parsed = parseSseBlock(buffer)
-        if (parsed) options.onEvent(parsed)
-      }
-    } finally {
-      reader.releaseLock()
-    }
+    await readRefineSseStream(response.body, options.onEvent)
   },
 }

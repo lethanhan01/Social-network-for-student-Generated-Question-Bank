@@ -42,7 +42,7 @@ export default function PostDetailPage() {
     setSearchParams(next, { replace: true })
   }
 
-  async function handleToggleReact(targetPostId: number) {
+  function handleToggleReact(targetPostId: number) {
     return toggleReactionMutation.mutateAsync({
       target_type: 'POST',
       target_id: targetPostId,

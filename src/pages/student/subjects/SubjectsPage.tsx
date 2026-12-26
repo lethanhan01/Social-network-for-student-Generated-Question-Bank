@@ -30,6 +30,134 @@ import { useEnrolledSubjectsQuery } from '@/queries/useSessionsQuery'
 import { SubjectDetailModal } from './SubjectDetailModal'
 import type { SubjectResponse } from '@/types'
 
+function SubjectCard({
+  subject,
+  isEnrolled,
+  onSelectSubject,
+}: Readonly<{
+  subject: SubjectResponse
+  isEnrolled: boolean
+  onSelectSubject: (subject: SubjectResponse) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <Card component="article" withBorder padding="lg">
+      <Stack gap="md" h="100%">
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Group align="flex-start" wrap="nowrap" gap="sm">
+            <ThemeIcon variant="light" color="brand" size="lg">
+              <IconBook size={20} stroke={1.5} aria-hidden="true" />
+            </ThemeIcon>
+            <Stack gap={2}>
+              <Text size="xs" c="dimmed" fw={500}>
+                {subject.code}
+              </Text>
+              <Title order={2} size="h5">
+                {subject.name}
+              </Title>
+            </Stack>
+          </Group>
+          {isEnrolled ? (
+            <Badge variant="light" color="success" size="sm">
+              {t('subjects.enrolled')}
+            </Badge>
+          ) : null}
+        </Group>
+
+        <Stack gap="sm" mt="auto">
+          <Divider />
+          <Group gap="xs" wrap="wrap">
+            {subject.subject_id ? (
+              <Button
+                component={Link}
+                to={`/student/practice?subjectId=${subject.subject_id}`}
+                variant="light"
+                color="brand"
+                size="sm"
+                leftSection={<IconPlayerPlay size={16} stroke={1.5} aria-hidden="true" />}
+              >
+                {t('subjects.practice')}
+              </Button>
+            ) : null}
+            {subject.subject_id ? (
+              <Button
+                variant="subtle"
+                color="brand"
+                size="sm"
+                leftSection={<IconListDetails size={16} stroke={1.5} aria-hidden="true" />}
+                onClick={() => onSelectSubject(subject)}
+              >
+                {t('subjects.detail.openButton')}
+              </Button>
+            ) : null}
+            {subject.subject_id && isEnrolled ? (
+              <Button
+                component={Link}
+                to={`/student/proposals?subjectId=${subject.subject_id}`}
+                variant="subtle"
+                color="neutral"
+                size="sm"
+                leftSection={<IconPencil size={16} stroke={1.5} aria-hidden="true" />}
+              >
+                {t('subjects.propose')}
+              </Button>
+            ) : null}
+          </Group>
+        </Stack>
+      </Stack>
+    </Card>
+  )
+}
+
+function SubjectsGridSection({
+  isPending,
+  isError,
+  error,
+  onRetry,
+  subjects,
+  enrolledIds,
+  onSelectSubject,
+}: Readonly<{
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  onRetry: () => void
+  subjects: SubjectResponse[]
+  enrolledIds: Set<number | undefined>
+  onSelectSubject: (subject: SubjectResponse) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (isError) {
+    return <AcademicFeedback error={error} onRetry={onRetry} />
+  }
+  if (subjects.length === 0) {
+    return <AcademicFeedback empty={t('subjects.empty')} />
+  }
+
+  return (
+    <SimpleGrid
+      component="section"
+      aria-label={t('subjects.title')}
+      cols={{ base: 1, sm: 2 }}
+      spacing="md"
+    >
+      {subjects.map((subject) => (
+        <SubjectCard
+          key={subject.subject_id ?? subject.code}
+          subject={subject}
+          isEnrolled={enrolledIds.has(subject.subject_id)}
+          onSelectSubject={onSelectSubject}
+        />
+      ))}
+    </SimpleGrid>
+  )
+}
+
 export default function SubjectsPage() {
   const { t } = useTranslation('academic')
   const [params, setParams] = useSearchParams()
@@ -100,96 +228,15 @@ export default function SubjectsPage() {
           <AcademicFeedback error={enrolled.error} onRetry={enrolled.refetch} />
         ) : null}
 
-        {active.isPending ? (
-          <AcademicFeedback pending />
-        ) : active.isError ? (
-          <AcademicFeedback error={active.error} onRetry={active.refetch} />
-        ) : filtered.length === 0 ? (
-          <AcademicFeedback empty={t('subjects.empty')} />
-        ) : (
-          <SimpleGrid
-            component="section"
-            aria-label={t('subjects.title')}
-            cols={{ base: 1, sm: 2 }}
-            spacing="md"
-          >
-            {filtered.map((subject) => {
-              const isEnrolled = enrolledIds.has(subject.subject_id)
-              return (
-                <Card
-                  component="article"
-                  key={subject.subject_id ?? subject.code}
-                  withBorder
-                  padding="lg"
-                >
-                  <Stack gap="md" h="100%">
-                    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-                      <Group align="flex-start" wrap="nowrap" gap="sm">
-                        <ThemeIcon variant="light" color="brand" size="lg">
-                          <IconBook size={20} stroke={1.5} aria-hidden="true" />
-                        </ThemeIcon>
-                        <Stack gap={2}>
-                          <Text size="xs" c="dimmed" fw={500}>
-                            {subject.code}
-                          </Text>
-                          <Title order={2} size="h5">
-                            {subject.name}
-                          </Title>
-                        </Stack>
-                      </Group>
-                      {isEnrolled ? (
-                        <Badge variant="light" color="success" size="sm">
-                          {t('subjects.enrolled')}
-                        </Badge>
-                      ) : null}
-                    </Group>
-
-                    <Stack gap="sm" mt="auto">
-                      <Divider />
-                      <Group gap="xs" wrap="wrap">
-                        {subject.subject_id ? (
-                          <Button
-                            component={Link}
-                            to={`/student/practice?subjectId=${subject.subject_id}`}
-                            variant="light"
-                            color="brand"
-                            size="sm"
-                            leftSection={<IconPlayerPlay size={16} stroke={1.5} aria-hidden="true" />}
-                          >
-                            {t('subjects.practice')}
-                          </Button>
-                        ) : null}
-                        {subject.subject_id ? (
-                          <Button
-                            variant="subtle"
-                            color="brand"
-                            size="sm"
-                            leftSection={<IconListDetails size={16} stroke={1.5} aria-hidden="true" />}
-                            onClick={() => setSelectedSubject(subject)}
-                          >
-                            {t('subjects.detail.openButton')}
-                          </Button>
-                        ) : null}
-                        {subject.subject_id && isEnrolled ? (
-                          <Button
-                            component={Link}
-                            to={`/student/proposals?subjectId=${subject.subject_id}`}
-                            variant="subtle"
-                            color="neutral"
-                            size="sm"
-                            leftSection={<IconPencil size={16} stroke={1.5} aria-hidden="true" />}
-                          >
-                            {t('subjects.propose')}
-                          </Button>
-                        ) : null}
-                      </Group>
-                    </Stack>
-                  </Stack>
-                </Card>
-              )
-            })}
-          </SimpleGrid>
-        )}
+        <SubjectsGridSection
+          isPending={active.isPending}
+          isError={active.isError}
+          error={active.error}
+          onRetry={active.refetch}
+          subjects={filtered}
+          enrolledIds={enrolledIds}
+          onSelectSubject={setSelectedSubject}
+        />
       </Stack>
 
       <SubjectDetailModal

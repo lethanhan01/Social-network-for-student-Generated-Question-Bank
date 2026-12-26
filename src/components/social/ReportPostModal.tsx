@@ -67,7 +67,7 @@ function ReportForm({
   targetId,
   postId,
   onClose,
-}: Omit<ReportModalProps, 'isOpen'>) {
+}: Readonly<Omit<ReportModalProps, 'isOpen'>>) {
   const { t } = useTranslation(['portal', 'common'])
   const mutation = useReportMutation()
   const uploadMutation = useUploadReportEvidenceMutation()

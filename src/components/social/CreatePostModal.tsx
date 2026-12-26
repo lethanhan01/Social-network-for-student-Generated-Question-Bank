@@ -50,6 +50,37 @@ interface ResumableLectureUpload {
   uploadId: string
 }
 
+function validateLectureVideoSelection(
+  subjectId: string | null,
+  files: File[]
+):
+  | { videoFile: File; otherFiles: File[]; errorKey?: undefined }
+  | { errorKey: 'social.videoRequired' | 'feed.createPost.lectureVideoFormat' } {
+  const videoFiles = files.filter((file) => file.type.startsWith('video/'))
+  const otherFiles = files.filter((file) => !file.type.startsWith('video/'))
+
+  if (!subjectId || videoFiles.length === 0) {
+    return { errorKey: 'social.videoRequired' }
+  }
+
+  const videoFile = videoFiles[0]
+  if (!LECTURE_VIDEO_MIME_TYPES.has(videoFile.type)) {
+    return { errorKey: 'feed.createPost.lectureVideoFormat' }
+  }
+
+  return { videoFile, otherFiles }
+}
+
+function resolveResumableUpload(
+  existing: ResumableLectureUpload | null,
+  videoFile: File
+): ResumableLectureUpload {
+  const fingerprint = getFileFingerprint(videoFile)
+  const uploadId =
+    existing?.fingerprint === fingerprint ? existing.uploadId : crypto.randomUUID()
+  return { fingerprint, uploadId }
+}
+
 interface CreatePostModalProps {
   isOpen: boolean
   onClose: () => void
@@ -131,73 +162,57 @@ export function CreatePostModal({
     toast.success(t('feed.createPost.uploadCancelled'))
   }
 
-  async function handleSubmit(values: CreatePostFormValues) {
-    if (isBusy) return
-    if (!values.content.trim() && files.length === 0) {
-      form.setFieldError('content', t('feed.createPost.contentRequired'))
+  async function submitLectureVideoPost(values: CreatePostFormValues) {
+    const validation = validateLectureVideoSelection(values.subjectId, files)
+    if (validation.errorKey) {
+      form.setFieldError('content', t(validation.errorKey))
       return
     }
 
-    if (values.postType === 'LEARNING_VIDEO') {
-      const videoFiles = files.filter((file) => file.type.startsWith('video/'))
-      const otherFiles = files.filter((file) => !file.type.startsWith('video/'))
+    const nextResumable = resolveResumableUpload(resumableRef.current, validation.videoFile)
+    resumableRef.current = nextResumable
+    setResumable(nextResumable)
 
-      if (!values.subjectId || videoFiles.length === 0) {
-        form.setFieldError('content', t('social.videoRequired'))
+    const attemptId = ++uploadAttemptRef.current
+    setBusy(true)
+    try {
+      const videoMedia = await lectureUpload.upload(
+        validation.videoFile,
+        nextResumable.uploadId
+      )
+      if (uploadAttemptRef.current !== attemptId) return
+
+      resumableRef.current = null
+      setResumable(null)
+
+      const otherMedia =
+        validation.otherFiles.length > 0
+          ? await uploadMultipleMedia(validation.otherFiles, 'POST')
+          : []
+      if (uploadAttemptRef.current !== attemptId) return
+
+      await onSubmit({
+        content: values.content.trim(),
+        visibility: values.visibility,
+        post_type: 'LEARNING_VIDEO',
+        subject_id: Number(values.subjectId),
+        media_urls: [videoMedia, ...otherMedia],
+      })
+      toast.success(t('social.postCreated'))
+      onClose()
+    } catch (cause) {
+      if (uploadAttemptRef.current !== attemptId || isAbortError(cause)) {
         return
       }
-
-      const videoFile = videoFiles[0]
-      if (!LECTURE_VIDEO_MIME_TYPES.has(videoFile.type)) {
-        form.setFieldError('content', t('feed.createPost.lectureVideoFormat'))
-        return
+      form.setFieldError('content', getApiError(cause, t('feed.createPost.uploadFailed')))
+    } finally {
+      if (uploadAttemptRef.current === attemptId) {
+        setBusy(false)
       }
-
-      const fingerprint = getFileFingerprint(videoFile)
-      const existingResumable = resumableRef.current
-      const uploadId =
-        existingResumable?.fingerprint === fingerprint
-          ? existingResumable.uploadId
-          : crypto.randomUUID()
-      const nextResumable: ResumableLectureUpload = { fingerprint, uploadId }
-      resumableRef.current = nextResumable
-      setResumable(nextResumable)
-
-      const attemptId = ++uploadAttemptRef.current
-      setBusy(true)
-      try {
-        const videoMedia = await lectureUpload.upload(videoFile, uploadId)
-        if (uploadAttemptRef.current !== attemptId) return
-
-        resumableRef.current = null
-        setResumable(null)
-
-        const otherMedia =
-          otherFiles.length > 0 ? await uploadMultipleMedia(otherFiles, 'POST') : []
-        if (uploadAttemptRef.current !== attemptId) return
-
-        await onSubmit({
-          content: values.content.trim(),
-          visibility: values.visibility,
-          post_type: 'LEARNING_VIDEO',
-          subject_id: Number(values.subjectId),
-          media_urls: [videoMedia, ...otherMedia],
-        })
-        toast.success(t('social.postCreated'))
-        onClose()
-      } catch (cause) {
-        if (uploadAttemptRef.current !== attemptId || isAbortError(cause)) {
-          return
-        }
-        form.setFieldError('content', getApiError(cause, t('feed.createPost.uploadFailed')))
-      } finally {
-        if (uploadAttemptRef.current === attemptId) {
-          setBusy(false)
-        }
-      }
-      return
     }
+  }
 
+  async function submitSocialPost(values: CreatePostFormValues) {
     setBusy(true)
     try {
       const media_urls = files.length > 0 ? await uploadMultipleMedia(files, 'POST') : undefined
@@ -215,6 +230,21 @@ export function CreatePostModal({
     } finally {
       setBusy(false)
     }
+  }
+
+  async function handleSubmit(values: CreatePostFormValues) {
+    if (isBusy) return
+    if (!values.content.trim() && files.length === 0) {
+      form.setFieldError('content', t('feed.createPost.contentRequired'))
+      return
+    }
+
+    if (values.postType === 'LEARNING_VIDEO') {
+      await submitLectureVideoPost(values)
+      return
+    }
+
+    await submitSocialPost(values)
   }
 
   const subjectOptions = subjects

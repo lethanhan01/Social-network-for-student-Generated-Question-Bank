@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -40,13 +40,291 @@ const LazyClassStudentsModal = lazy(() =>
   import('./classes/ClassStudentsModal').then((m) => ({ default: m.ClassStudentsModal }))
 )
 
+type ClassesTab = 'mine' | 'all' | 'topics'
+type AuthUser = ReturnType<typeof useAuthStore.getState>['user']
+
+const CLASS_TABS: ReadonlyArray<{
+  value: ClassesTab
+  param?: string
+  labelKey: 'teacher.classes.tabMine' | 'teacher.classes.tabAll' | 'teacher.classes.tabTopics'
+}> = [
+  { value: 'mine', labelKey: 'teacher.classes.tabMine' },
+  { value: 'all', param: 'all', labelKey: 'teacher.classes.tabAll' },
+  { value: 'topics', param: 'topics', labelKey: 'teacher.classes.tabTopics' },
+]
+
+function parseClassesTab(rawTab: string | null): ClassesTab {
+  if (rawTab === 'all' || rawTab === 'topics') return rawTab
+  return 'mine'
+}
+
+function parsePositiveInt(value: string | null): number | undefined {
+  if (!value) return undefined
+  const parsed = Number(value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
+}
+
+function formatLecturerLabel(item: {
+  id?: number
+  full_name?: string
+  student_lecturer_code?: string
+  email?: string
+}): string {
+  if (item.full_name) {
+    return [item.full_name, item.student_lecturer_code].filter(Boolean).join(' · ')
+  }
+  return item.email ?? String(item.id)
+}
+
+function filterVisibleClasses(
+  classes: CourseClassResponse[],
+  tab: ClassesTab,
+  subjectId: number | undefined,
+  lecturerId: number | undefined,
+  search: string
+): CourseClassResponse[] {
+  const keyword = search.trim().toLowerCase()
+  return classes.filter((cls) => {
+    if (subjectId && cls.subject_id !== subjectId) return false
+    if (tab === 'all' && lecturerId && cls.lecturer_id !== lecturerId) return false
+    if (!keyword) return true
+    return [cls.class_code, cls.subject_code, cls.subject_name, cls.lecturer_name]
+      .filter(Boolean)
+      .some((field) => field!.toLowerCase().includes(keyword))
+  })
+}
+
+function TeacherClassesTabs({
+  tab,
+  onSelectTab,
+}: Readonly<{
+  tab: ClassesTab
+  onSelectTab: (param?: string) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <Group component="nav" aria-label={t('teacher.classes.tabsAria')} gap="xs">
+      {CLASS_TABS.map((item) => {
+        const active = tab === item.value
+        return (
+          <Button
+            key={item.value}
+            size="sm"
+            variant={active ? 'light' : 'subtle'}
+            color={active ? 'brand' : 'neutral'}
+            aria-pressed={active}
+            onClick={() => onSelectTab(item.param)}
+          >
+            {t(item.labelKey)}
+          </Button>
+        )
+      })}
+    </Group>
+  )
+}
+
+function TeacherClassesFilters({
+  tab,
+  search,
+  onSearchChange,
+  subjectId,
+  subjectOptions,
+  onSubjectChange,
+  lecturerId,
+  lecturerOptions,
+  onLecturerChange,
+}: Readonly<{
+  tab: ClassesTab
+  search: string
+  onSearchChange: (value: string) => void
+  subjectId?: number
+  subjectOptions: Array<{ value: string; label: string }>
+  onSubjectChange: (value?: string) => void
+  lecturerId?: number
+  lecturerOptions: Array<{ value: string; label: string }>
+  onLecturerChange: (value?: number) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <Paper component="section" withBorder p="md">
+      <SimpleGrid cols={{ base: 1, sm: tab === 'all' ? 3 : 2 }} spacing="sm">
+        <TextInput
+          value={search}
+          onChange={(event) => onSearchChange(event.currentTarget.value)}
+          placeholder={t('teacher.classes.searchPlaceholder')}
+          aria-label={t('teacher.classes.searchAria')}
+          leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
+        />
+        <Select
+          aria-label={t('teacher.classes.subjectFilterAria')}
+          placeholder={t('teacher.classes.allSubjects')}
+          clearable
+          searchable
+          data={subjectOptions}
+          value={subjectId != null ? String(subjectId) : null}
+          onChange={(value) => onSubjectChange(value ?? undefined)}
+        />
+        {tab === 'all' ? (
+          <Select
+            aria-label={t('teacher.classes.lecturerFilterAria')}
+            placeholder={t('teacher.classes.allLecturers')}
+            clearable
+            searchable
+            data={lecturerOptions}
+            value={lecturerId != null ? String(lecturerId) : null}
+            onChange={(value) => onLecturerChange(parsePositiveInt(value))}
+          />
+        ) : null}
+      </SimpleGrid>
+    </Paper>
+  )
+}
+
+function TeacherClassCard({
+  courseClass,
+  manageable,
+  onSelect,
+}: Readonly<{
+  courseClass: CourseClassResponse
+  manageable: boolean
+  onSelect: (cls: CourseClassResponse) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  return (
+    <Card component="article" withBorder padding="lg">
+      <Stack gap="md" h="100%">
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Stack gap={4} flex={1} miw={0}>
+            <Badge variant="light" color="brand" size="sm" w="fit-content">
+              {[courseClass.class_code, courseClass.subject_code].filter(Boolean).join(' · ')}
+            </Badge>
+            <Title order={2} size="h4">
+              {courseClass.subject_name}
+            </Title>
+          </Stack>
+          {courseClass.semester_name ? (
+            <Badge variant="outline" color="neutral" size="sm">
+              {courseClass.semester_name}
+            </Badge>
+          ) : null}
+        </Group>
+
+        <Stack gap={4}>
+          <Group gap="xs" wrap="wrap">
+            <Text size="sm" c="dimmed">
+              {t('teacher.classes.lecturerLabel')}
+            </Text>
+            <Text size="sm" fw={500}>
+              {courseClass.lecturer_name}
+            </Text>
+          </Group>
+          <Group gap="xs" wrap="wrap">
+            <Text size="sm" c="dimmed">
+              {t('teacher.classes.studentsLabel')}
+            </Text>
+            <Text size="sm" fw={500} className={typography.tabularNums}>
+              {t('teacher.classes.studentsCount', { count: courseClass.total_students ?? 0 })}
+            </Text>
+          </Group>
+          {courseClass.created_at ? (
+            <Group gap="xs" wrap="wrap">
+              <Text size="sm" c="dimmed">
+                {t('teacher.classes.createdAtLabel')}
+              </Text>
+              <Text size="sm" fw={500}>
+                {formatDate(courseClass.created_at)}
+              </Text>
+            </Group>
+          ) : null}
+        </Stack>
+
+        <Stack gap="sm" mt="auto">
+          <Divider />
+          <Group justify="space-between" align="center" gap="xs">
+            {manageable ? (
+              <Button
+                variant="light"
+                color="brand"
+                size="sm"
+                leftSection={<IconUsers size={16} stroke={1.5} aria-hidden="true" />}
+                onClick={() => onSelect(courseClass)}
+              >
+                {t('teacher.classes.viewStudents', { count: courseClass.total_students ?? 0 })}
+              </Button>
+            ) : (
+              <Badge variant="outline" color="neutral" size="sm">
+                {t('teacher.classes.readOnlyBadge')}
+              </Badge>
+            )}
+          </Group>
+        </Stack>
+      </Stack>
+    </Card>
+  )
+}
+
+function TeacherClassesContent({
+  isPending,
+  isError,
+  error,
+  onRetry,
+  visibleClasses,
+  tab,
+  currentUser,
+  onSelectClass,
+}: Readonly<{
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  onRetry: () => void
+  visibleClasses: CourseClassResponse[]
+  tab: ClassesTab
+  currentUser: AuthUser
+  onSelectClass: (cls: CourseClassResponse) => void
+}>) {
+  const { t } = useTranslation('academic')
+
+  if (isPending) {
+    return <AcademicFeedback pending />
+  }
+  if (isError) {
+    return <AcademicFeedback error={error} onRetry={onRetry} />
+  }
+  if (visibleClasses.length === 0) {
+    return (
+      <AcademicFeedback
+        empty={tab === 'mine' ? t('teacher.classes.emptyMine') : t('teacher.classes.emptyAll')}
+      />
+    )
+  }
+
+  return (
+    <SimpleGrid
+      component="section"
+      aria-label={t('teacher.classes.listAria')}
+      cols={{ base: 1, md: 2 }}
+      spacing="md"
+    >
+      {visibleClasses.map((cls) => (
+        <TeacherClassCard
+          key={cls.course_class_id ?? cls.class_code}
+          courseClass={cls}
+          manageable={tab === 'mine' || canManageCourseClass(cls, currentUser)}
+          onSelect={onSelectClass}
+        />
+      ))}
+    </SimpleGrid>
+  )
+}
+
 export default function TeacherClassesPage() {
   const { t } = useTranslation('academic')
   const [params, setParams] = useSearchParams()
   const currentUser = useAuthStore((state) => state.user)
-  const rawTab = params.get('tab')
-  const tab: 'mine' | 'all' | 'topics' =
-    rawTab === 'all' ? 'all' : rawTab === 'topics' ? 'topics' : 'mine'
+  const tab = parseClassesTab(params.get('tab'))
   const subjectId = positiveId(params.get('subjectId'))
   const [search, setSearch] = useState('')
   const [lecturerId, setLecturerId] = useState<number | undefined>(undefined)
@@ -72,20 +350,16 @@ export default function TeacherClassesPage() {
     .filter((item) => item.id != null)
     .map((item) => ({
       value: String(item.id),
-      label: item.full_name
-        ? [item.full_name, item.student_lecturer_code].filter(Boolean).join(' · ')
-        : (item.email ?? String(item.id)),
+      label: formatLecturerLabel(item),
     }))
 
-  const keyword = search.trim().toLowerCase()
-  const visibleClasses = (activeQuery.data ?? []).filter((cls) => {
-    if (subjectId && cls.subject_id !== subjectId) return false
-    if (tab === 'all' && lecturerId && cls.lecturer_id !== lecturerId) return false
-    if (!keyword) return true
-    return [cls.class_code, cls.subject_code, cls.subject_name, cls.lecturer_name]
-      .filter(Boolean)
-      .some((field) => field!.toLowerCase().includes(keyword))
-  })
+  const visibleClasses = filterVisibleClasses(
+    activeQuery.data ?? [],
+    tab,
+    subjectId,
+    lecturerId,
+    search
+  )
 
   function updateParam(key: string, value?: string) {
     setParams((prev) => {
@@ -94,108 +368,6 @@ export default function TeacherClassesPage() {
       else next.delete(key)
       return next
     })
-  }
-
-  let classesContent: ReactNode
-  if (activeQuery.isPending) {
-    classesContent = <AcademicFeedback pending />
-  } else if (activeQuery.isError) {
-    classesContent = <AcademicFeedback error={activeQuery.error} onRetry={activeQuery.refetch} />
-  } else if (visibleClasses.length === 0) {
-    classesContent = (
-      <AcademicFeedback
-        empty={tab === 'mine' ? t('teacher.classes.emptyMine') : t('teacher.classes.emptyAll')}
-      />
-    )
-  } else {
-    classesContent = (
-      <SimpleGrid
-        component="section"
-        aria-label={t('teacher.classes.listAria')}
-        cols={{ base: 1, md: 2 }}
-        spacing="md"
-      >
-        {visibleClasses.map((cls) => {
-          const manageable = tab === 'mine' || canManageCourseClass(cls, currentUser)
-          return (
-            <Card
-              key={cls.course_class_id ?? cls.class_code}
-              component="article"
-              withBorder
-              padding="lg"
-            >
-              <Stack gap="md" h="100%">
-                <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-                  <Stack gap={4} flex={1} miw={0}>
-                    <Badge variant="light" color="brand" size="sm" w="fit-content">
-                      {[cls.class_code, cls.subject_code].filter(Boolean).join(' · ')}
-                    </Badge>
-                    <Title order={2} size="h4">
-                      {cls.subject_name}
-                    </Title>
-                  </Stack>
-                  {cls.semester_name ? (
-                    <Badge variant="outline" color="neutral" size="sm">
-                      {cls.semester_name}
-                    </Badge>
-                  ) : null}
-                </Group>
-
-                <Stack gap={4}>
-                  <Group gap="xs" wrap="wrap">
-                    <Text size="sm" c="dimmed">
-                      {t('teacher.classes.lecturerLabel')}
-                    </Text>
-                    <Text size="sm" fw={500}>
-                      {cls.lecturer_name}
-                    </Text>
-                  </Group>
-                  <Group gap="xs" wrap="wrap">
-                    <Text size="sm" c="dimmed">
-                      {t('teacher.classes.studentsLabel')}
-                    </Text>
-                    <Text size="sm" fw={500} className={typography.tabularNums}>
-                      {t('teacher.classes.studentsCount', { count: cls.total_students ?? 0 })}
-                    </Text>
-                  </Group>
-                  {cls.created_at ? (
-                    <Group gap="xs" wrap="wrap">
-                      <Text size="sm" c="dimmed">
-                        {t('teacher.classes.createdAtLabel')}
-                      </Text>
-                      <Text size="sm" fw={500}>
-                        {formatDate(cls.created_at)}
-                      </Text>
-                    </Group>
-                  ) : null}
-                </Stack>
-
-                <Stack gap="sm" mt="auto">
-                  <Divider />
-                  <Group justify="space-between" align="center" gap="xs">
-                    {manageable ? (
-                      <Button
-                        variant="light"
-                        color="brand"
-                        size="sm"
-                        leftSection={<IconUsers size={16} stroke={1.5} aria-hidden="true" />}
-                        onClick={() => setSelectedClass(cls)}
-                      >
-                        {t('teacher.classes.viewStudents', { count: cls.total_students ?? 0 })}
-                      </Button>
-                    ) : (
-                      <Badge variant="outline" color="neutral" size="sm">
-                        {t('teacher.classes.readOnlyBadge')}
-                      </Badge>
-                    )}
-                  </Group>
-                </Stack>
-              </Stack>
-            </Card>
-          )
-        })}
-      </SimpleGrid>
-    )
   }
 
   return (
@@ -228,35 +400,7 @@ export default function TeacherClassesPage() {
 
         <Divider />
 
-        <Group component="nav" aria-label={t('teacher.classes.tabsAria')} gap="xs">
-          <Button
-            size="sm"
-            variant={tab === 'mine' ? 'light' : 'subtle'}
-            color={tab === 'mine' ? 'brand' : 'neutral'}
-            aria-pressed={tab === 'mine'}
-            onClick={() => updateParam('tab')}
-          >
-            {t('teacher.classes.tabMine')}
-          </Button>
-          <Button
-            size="sm"
-            variant={tab === 'all' ? 'light' : 'subtle'}
-            color={tab === 'all' ? 'brand' : 'neutral'}
-            aria-pressed={tab === 'all'}
-            onClick={() => updateParam('tab', 'all')}
-          >
-            {t('teacher.classes.tabAll')}
-          </Button>
-          <Button
-            size="sm"
-            variant={tab === 'topics' ? 'light' : 'subtle'}
-            color={tab === 'topics' ? 'brand' : 'neutral'}
-            aria-pressed={tab === 'topics'}
-            onClick={() => updateParam('tab', 'topics')}
-          >
-            {t('teacher.classes.tabTopics')}
-          </Button>
-        </Group>
+        <TeacherClassesTabs tab={tab} onSelectTab={(param) => updateParam('tab', param)} />
 
         {tab === 'topics' ? (
           <TeacherTopicsPanel
@@ -266,44 +410,28 @@ export default function TeacherClassesPage() {
           />
         ) : (
           <>
-            <Paper component="section" withBorder p="md">
-              <SimpleGrid cols={{ base: 1, sm: tab === 'all' ? 3 : 2 }} spacing="sm">
-                <TextInput
-                  value={search}
-                  onChange={(event) => setSearch(event.currentTarget.value)}
-                  placeholder={t('teacher.classes.searchPlaceholder')}
-                  aria-label={t('teacher.classes.searchAria')}
-                  leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
-                />
-                <Select
-                  aria-label={t('teacher.classes.subjectFilterAria')}
-                  placeholder={t('teacher.classes.allSubjects')}
-                  clearable
-                  searchable
-                  data={subjectOptions}
-                  value={subjectId != null ? String(subjectId) : null}
-                  onChange={(value) => updateParam('subjectId', value ?? undefined)}
-                />
-                {tab === 'all' ? (
-                  <Select
-                    aria-label={t('teacher.classes.lecturerFilterAria')}
-                    placeholder={t('teacher.classes.allLecturers')}
-                    clearable
-                    searchable
-                    data={lecturerOptions}
-                    value={lecturerId != null ? String(lecturerId) : null}
-                    onChange={(value) => {
-                      const parsed = value ? Number(value) : undefined
-                      setLecturerId(
-                        parsed && Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
-                      )
-                    }}
-                  />
-                ) : null}
-              </SimpleGrid>
-            </Paper>
+            <TeacherClassesFilters
+              tab={tab}
+              search={search}
+              onSearchChange={setSearch}
+              subjectId={subjectId}
+              subjectOptions={subjectOptions}
+              onSubjectChange={(value) => updateParam('subjectId', value)}
+              lecturerId={lecturerId}
+              lecturerOptions={lecturerOptions}
+              onLecturerChange={setLecturerId}
+            />
 
-            {classesContent}
+            <TeacherClassesContent
+              isPending={activeQuery.isPending}
+              isError={activeQuery.isError}
+              error={activeQuery.error}
+              onRetry={activeQuery.refetch}
+              visibleClasses={visibleClasses}
+              tab={tab}
+              currentUser={currentUser}
+              onSelectClass={setSelectedClass}
+            />
           </>
         )}
 

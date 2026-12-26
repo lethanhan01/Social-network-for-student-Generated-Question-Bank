@@ -24,6 +24,85 @@ const warningStatusBadge = {
   DISCONNECTED: { tone: 'danger', key: 'disconnected', label: 'Mất kết nối' },
 } as const
 
+function getConnectionBadge(status: WsConnectionStatus) {
+  if (status === 'CONNECTED') return null
+  return warningStatusBadge[status] ?? warningStatusBadge.DISCONNECTED
+}
+
+function ChatHeaderAvatar({
+  avatarKey,
+  avatarSrc,
+  displayName,
+  isDirect,
+  isOnline,
+}: Readonly<{
+  avatarKey: string | number
+  avatarSrc?: string
+  displayName: string
+  isDirect: boolean
+  isOnline?: boolean
+}>) {
+  const avatarNode = (
+    <Avatar
+      key={avatarKey}
+      aria-hidden="true"
+      src={avatarSrc}
+      alt=""
+      name={displayName}
+      size="md"
+      color="brand"
+      className={layout.shrink0}
+    />
+  )
+
+  if (!isDirect) {
+    return avatarNode
+  }
+
+  return (
+    <Indicator
+      disabled={!isOnline}
+      inline
+      size={10}
+      offset={4}
+      position="bottom-end"
+      color="success"
+      withBorder
+      className={layout.shrink0}
+    >
+      {avatarNode}
+    </Indicator>
+  )
+}
+
+function ChatHeaderSubtitle({
+  conversation,
+  isOnline,
+}: Readonly<{
+  conversation?: ConversationDto
+  isOnline?: boolean
+}>) {
+  const { t } = useTranslation('chat')
+  const isDirect = conversation?.type === 'DIRECT'
+
+  let subtitle: string | null = null
+  if (conversation?.type === 'GROUP' && conversation.member_count != null) {
+    subtitle = t('memberCount', { count: conversation.member_count })
+  } else if (isDirect) {
+    subtitle = isOnline ? t('presence.online') : t('directChat')
+  }
+
+  if (!subtitle) return null
+
+  const color = isDirect && isOnline ? 'success' : 'dimmed'
+
+  return (
+    <Text size="xs" c={color} truncate="end">
+      {subtitle}
+    </Text>
+  )
+}
+
 export function ChatConversationHeader({
   conversation,
   status,
@@ -41,31 +120,14 @@ export function ChatConversationHeader({
 }>) {
   const { t } = useTranslation('chat')
   const { t: tp } = useTranslation('portal')
-  const badge = status === 'CONNECTED' ? null : (warningStatusBadge[status] ?? warningStatusBadge.DISCONNECTED)
+  const badge = getConnectionBadge(status)
   const controls = detailsOpen ? 'conversation-details' : undefined
   const displayName = conversation?.display_name || t('messengerTitle')
   const avatarSrc = normalizeAvatarUrl(conversation?.display_avatar_url)
+  const avatarKey = avatarSrc ?? conversation?.conversation_id ?? 'header'
   const isDirect = conversation?.type === 'DIRECT'
-
-  let subtitle: string | null = null
-  if (conversation?.type === 'GROUP' && conversation.member_count != null) {
-    subtitle = t('memberCount', { count: conversation.member_count })
-  } else if (isDirect) {
-    subtitle = isOnline ? t('presence.online') : t('directChat')
-  }
-
-  const avatarNode = (
-    <Avatar
-      key={avatarSrc ?? conversation?.conversation_id ?? 'header'}
-      aria-hidden="true"
-      src={avatarSrc}
-      alt=""
-      name={displayName}
-      size="md"
-      color="brand"
-      className={layout.shrink0}
-    />
-  )
+  const detailsVariant = detailsOpen ? 'light' : 'subtle'
+  const detailsColor = detailsOpen ? 'brand' : 'neutral'
 
   return (
     <Box component="header" className={classes.chatHeader}>
@@ -88,31 +150,18 @@ export function ChatConversationHeader({
           aria-controls={controls}
           onClick={onToggleDetails}
         >
-          {isDirect ? (
-            <Indicator
-              disabled={!isOnline}
-              inline
-              size={10}
-              offset={4}
-              position="bottom-end"
-              color="success"
-              withBorder
-              className={layout.shrink0}
-            >
-              {avatarNode}
-            </Indicator>
-          ) : (
-            avatarNode
-          )}
+          <ChatHeaderAvatar
+            avatarKey={avatarKey}
+            avatarSrc={avatarSrc}
+            displayName={displayName}
+            isDirect={isDirect}
+            isOnline={isOnline}
+          />
           <Stack gap={0} miw={0}>
             <Text size="sm" fw={600} truncate="end">
               {displayName}
             </Text>
-            {subtitle ? (
-              <Text size="xs" c={isDirect && isOnline ? 'success' : 'dimmed'} truncate="end">
-                {subtitle}
-              </Text>
-            ) : null}
+            <ChatHeaderSubtitle conversation={conversation} isOnline={isOnline} />
           </Stack>
         </UnstyledButton>
       </Group>
@@ -124,8 +173,8 @@ export function ChatConversationHeader({
         ) : null}
         <Tooltip label={tp('messages.details')} withArrow>
           <ActionIcon
-            variant={detailsOpen ? 'light' : 'subtle'}
-            color={detailsOpen ? 'brand' : 'neutral'}
+            variant={detailsVariant}
+            color={detailsColor}
             size="lg"
             aria-label={tp('messages.details')}
             aria-expanded={detailsOpen}

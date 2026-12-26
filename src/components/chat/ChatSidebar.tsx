@@ -57,6 +57,91 @@ function renderStatusIndicator(unreadCount: number, isMuted?: boolean) {
   return null
 }
 
+function ConversationAvatar({
+  conversation,
+  cid,
+  name,
+  isOnline,
+  onlineLabel,
+}: Readonly<{
+  conversation: ConversationDto
+  cid: number
+  name: string
+  isOnline: boolean
+  onlineLabel: string
+}>) {
+  const avatarSrc = normalizeAvatarUrl(conversation.display_avatar_url)
+  const avatarNode = (
+    <Avatar
+      key={avatarSrc ?? cid}
+      src={avatarSrc}
+      alt=""
+      name={name}
+      size="md"
+      color="brand"
+      className={layout.shrink0}
+    />
+  )
+
+  if (conversation.type === 'GROUP') {
+    return (
+      <Indicator
+        inline
+        size={18}
+        offset={4}
+        position="bottom-end"
+        color="neutral"
+        withBorder
+        label={<IconUsers size={10} aria-hidden="true" />}
+        className={layout.shrink0}
+      >
+        {avatarNode}
+      </Indicator>
+    )
+  }
+
+  if (conversation.type === 'DIRECT' && isOnline) {
+    return (
+      <Indicator
+        inline
+        size={10}
+        offset={4}
+        position="bottom-end"
+        color="success"
+        withBorder
+        className={layout.shrink0}
+        aria-label={onlineLabel}
+      >
+        {avatarNode}
+      </Indicator>
+    )
+  }
+
+  return avatarNode
+}
+
+function ChatSidebarEmptyState({
+  hasActiveFilter,
+  onClearFilter,
+}: Readonly<{
+  hasActiveFilter: boolean
+  onClearFilter: () => void
+}>) {
+  const { t } = useTranslation('chat')
+  return (
+    <Stack align="center" gap="xs" py="xl" px="sm" ta="center">
+      <Text size="sm" c="dimmed">
+        {hasActiveFilter ? t('noFilterMatch') : t('noConversations')}
+      </Text>
+      {hasActiveFilter ? (
+        <Button variant="subtle" color="brand" size="xs" onClick={onClearFilter}>
+          {t('clearFilter')}
+        </Button>
+      ) : null}
+    </Stack>
+  )
+}
+
 export function ChatSidebar({
   activeId,
   onSelectConversation,
@@ -201,127 +286,81 @@ export function ChatSidebar({
         {query.isPending || (query.isError && !query.data) ? (
           <QueryFeedback pending={query.isPending} error={query.error} onRetry={query.refetch} />
         ) : null}
-        {filteredConversations.length > 0 ? (
-          filteredConversations.map((c) => {
-            const cid = c.conversation_id ?? 0
-            const isActive = activeId === cid
-            const unreadCount = c.unread_count ?? 0
-            const hasUnread = unreadCount > 0
-            const name = c.display_name || t('messengerTitle')
-            const timestamp = c.last_message?.created_at || c.updated_at
-            const shortTime = formatChatShortTime(timestamp)
-            const avatarSrc = normalizeAvatarUrl(c.display_avatar_url)
+        {filteredConversations.map((c) => {
+          const cid = c.conversation_id ?? 0
+          const isActive = activeId === cid
+          const unreadCount = c.unread_count ?? 0
+          const hasUnread = unreadCount > 0
+          const name = c.display_name || t('messengerTitle')
+          const timestamp = c.last_message?.created_at || c.updated_at
+          const shortTime = formatChatShortTime(timestamp)
+          const isOnline = presenceMap.get(cid) === true
 
-            const avatarNode = (
-              <Avatar
-                key={avatarSrc ?? cid}
-                src={avatarSrc}
-                alt=""
-                name={name}
-                size="md"
-                color="brand"
-                className={layout.shrink0}
-              />
-            )
-
-            return (
-              <UnstyledButton
-                key={cid}
-                onClick={() => onSelectConversation(cid)}
-                className={classes.chatSidebarItem}
-                mod={{ active: isActive }}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
-                  {c.type === 'GROUP' ? (
-                    <Indicator
-                      inline
-                      size={18}
-                      offset={4}
-                      position="bottom-end"
-                      color="neutral"
-                      withBorder
-                      label={<IconUsers size={10} aria-hidden="true" />}
-                      className={layout.shrink0}
+          return (
+            <UnstyledButton
+              key={cid}
+              onClick={() => onSelectConversation(cid)}
+              className={classes.chatSidebarItem}
+              mod={{ active: isActive }}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
+                <ConversationAvatar
+                  conversation={c}
+                  cid={cid}
+                  name={name}
+                  isOnline={isOnline}
+                  onlineLabel={t('presence.online')}
+                />
+                <Stack gap={2} flex={1} miw={0}>
+                  <Group justify="space-between" gap="xs" wrap="nowrap">
+                    <Text
+                      size="sm"
+                      fw={hasUnread ? 700 : 600}
+                      c={isActive ? 'brand' : undefined}
+                      truncate="end"
+                      title={name}
                     >
-                      {avatarNode}
-                    </Indicator>
-                  ) : c.type === 'DIRECT' && presenceMap.get(cid) === true ? (
-                    <Indicator
-                      inline
-                      size={10}
-                      offset={4}
-                      position="bottom-end"
-                      color="success"
-                      withBorder
-                      className={layout.shrink0}
-                      aria-label={t('presence.online')}
+                      {name}
+                    </Text>
+                    {timestamp && shortTime ? (
+                      <Tooltip label={formatDateTime(timestamp)} openDelay={400}>
+                        <Text
+                          component="time"
+                          dateTime={timestamp}
+                          size="xs"
+                          c={isActive ? undefined : 'dimmed'}
+                          className={classes.chatTimestamp}
+                        >
+                          {shortTime}
+                        </Text>
+                      </Tooltip>
+                    ) : null}
+                  </Group>
+                  <Group justify="space-between" gap="xs" wrap="nowrap">
+                    <Text
+                      size="xs"
+                      fw={hasUnread ? 600 : 400}
+                      c={hasUnread || isActive ? undefined : 'dimmed'}
+                      truncate="end"
                     >
-                      {avatarNode}
-                    </Indicator>
-                  ) : (
-                    avatarNode
-                  )}
-                  <Stack gap={2} flex={1} miw={0}>
-                    <Group justify="space-between" gap="xs" wrap="nowrap">
-                      <Text
-                        size="sm"
-                        fw={hasUnread ? 700 : 600}
-                        c={isActive ? 'brand' : undefined}
-                        truncate="end"
-                        title={name}
-                      >
-                        {name}
-                      </Text>
-                      {timestamp && shortTime ? (
-                        <Tooltip label={formatDateTime(timestamp)} openDelay={400}>
-                          <Text
-                            component="time"
-                            dateTime={timestamp}
-                            size="xs"
-                            c={isActive ? undefined : 'dimmed'}
-                            className={classes.chatTimestamp}
-                          >
-                            {shortTime}
-                          </Text>
-                        </Tooltip>
-                      ) : null}
-                    </Group>
-                    <Group justify="space-between" gap="xs" wrap="nowrap">
-                      <Text
-                        size="xs"
-                        fw={hasUnread ? 600 : 400}
-                        c={hasUnread || isActive ? undefined : 'dimmed'}
-                        truncate="end"
-                      >
-                        {renderSnippet(c)}
-                      </Text>
-                      {renderStatusIndicator(unreadCount, c.muted)}
-                    </Group>
-                  </Stack>
-                </Group>
-              </UnstyledButton>
-            )
-          })
-        ) : query.isSuccess ? (
-          <Stack align="center" gap="xs" py="xl" px="sm" ta="center">
-            <Text size="sm" c="dimmed">
-              {hasActiveFilter ? t('noFilterMatch') : t('noConversations')}
-            </Text>
-            {hasActiveFilter ? (
-              <Button
-                variant="subtle"
-                color="brand"
-                size="xs"
-                onClick={() => {
-                  setSearch('')
-                  setTab('ALL')
-                }}
-              >
-                {t('clearFilter')}
-              </Button>
-            ) : null}
-          </Stack>
+                      {renderSnippet(c)}
+                    </Text>
+                    {renderStatusIndicator(unreadCount, c.muted)}
+                  </Group>
+                </Stack>
+              </Group>
+            </UnstyledButton>
+          )
+        })}
+        {filteredConversations.length === 0 && query.isSuccess ? (
+          <ChatSidebarEmptyState
+            hasActiveFilter={hasActiveFilter}
+            onClearFilter={() => {
+              setSearch('')
+              setTab('ALL')
+            }}
+          />
         ) : null}
         <LoadMore query={query} />
       </Box>
