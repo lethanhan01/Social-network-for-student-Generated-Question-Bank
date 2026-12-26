@@ -7,3 +7,9 @@ export function useReportMutation() {
     mutationFn: (payload: CreateReportRequestDto) => utilityService.createReport(payload),
   })
 }
+
+export function useUploadReportEvidenceMutation() {
+  return useMutation({
+    mutationFn: (file: File) => utilityService.uploadReportEvidence(file),
+  })
+}

@@ -97,3 +97,11 @@ export function useDeleteCommentMutation(postId: number) {
     },
   })
 }
+
+export function useCommentContextQuery(commentId: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.comments.context(commentId),
+    queryFn: ({ signal }) => commentService.getCommentContext(commentId, { signal }),
+    enabled: enabled && Number.isFinite(commentId) && commentId > 0,
+  })
+}

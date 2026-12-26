@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useToggleReactionMutation } from './queries/usePostsQuery'
+import { useToggleReactionMutation } from '@/queries/usePostsQuery'
 import { queryKeys } from '@/lib/query-keys'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'

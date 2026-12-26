@@ -4,6 +4,7 @@ import type {
   ExamDetailResponse,
   ExamListResponse,
   ExportResponse,
+  ExamBankSummary,
 } from '@/types'
 
 export type ExamExportFormat = 'PDF' | 'EXCEL'
@@ -65,6 +66,18 @@ export const examService = {
         params,
         signal: options?.signal,
       })
+    )
+  },
+
+  async getExamBankSummary(
+    subjectId: number,
+    options?: { signal?: AbortSignal }
+  ): Promise<ExamBankSummary> {
+    return requestData<ExamBankSummary>(
+      api.get<GlobalResponse<ExamBankSummary>>(
+        `/lecturer/exams/question-bank/${subjectId}/summary`,
+        { signal: options?.signal }
+      )
     )
   },
 }

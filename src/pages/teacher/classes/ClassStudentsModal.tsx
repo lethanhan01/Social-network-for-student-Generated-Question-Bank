@@ -16,7 +16,7 @@ import {
 } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useAssignStudentsMutation, useClassStudentsQuery } from '@/hooks/queries/useCourseQuery'
+import { useAssignStudentsMutation, useClassStudentsQuery } from '@/queries/useCourseQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { formatDate } from '@/utils/date'

@@ -9,8 +9,8 @@ import {
   useSendMessageMutation,
   useAutoMarkAsRead,
   resolveCurrentUserId,
-} from '@/hooks/queries/useChatQuery'
-import { useInfiniteConversationsQuery } from '@/hooks/queries/useMessengerQuery'
+} from '@/queries/useChatQuery'
+import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
 import { type WsConnectionStatus } from '@/services/websocket.service'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from '@/lib/toast'

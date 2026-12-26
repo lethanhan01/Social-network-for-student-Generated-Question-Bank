@@ -4,7 +4,7 @@ import { QueryFeedback } from '@/components/portal/QueryFeedback'
 import {
   usePushSettingsQuery,
   useUpdatePushMutation,
-} from '@/hooks/queries/usePortalQuery'
+} from '@/queries/usePortalQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { UpdatePushSettingsRequestDto } from '@/types'

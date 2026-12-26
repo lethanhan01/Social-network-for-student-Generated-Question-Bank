@@ -17,8 +17,8 @@ import {
   Title,
 } from '@mantine/core'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useSubjectsQuery } from '@/hooks/queries/useCourseQuery'
-import { useInfinitePendingSessionsQuery } from '@/hooks/queries/useReviewQuery'
+import { useSubjectsQuery } from '@/queries/useCourseQuery'
+import { useInfinitePendingSessionsQuery } from '@/queries/useReviewQuery'
 import interactions from '@/styles/interactions.module.css'
 import surfaces from '@/styles/surfaces.module.css'
 import { positiveId } from '@/types/academic.types'

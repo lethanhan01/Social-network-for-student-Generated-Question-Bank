@@ -23,7 +23,7 @@
   "src/components/social/EditPostModal.tsx": {
     "FORMS_LABEL_ASSOC": 1
   },
-  "src/hooks/queries/useChatQuery.ts": {
+  "src/queries/useChatQuery.ts": {
     "NO_EFFECT_FETCH": 4
   },
   "src/pages/common/profile/EditProfileModal.tsx": {

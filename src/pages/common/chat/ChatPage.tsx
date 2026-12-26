@@ -6,7 +6,7 @@ import { ChatSidebar } from '@/components/chat/ChatSidebar'
 import { ChatConversationView } from '@/components/chat/ChatConversationView'
 import { NewChatModal } from '@/components/chat/NewChatModal'
 import { StartConversationPanel } from '@/components/chat/StartConversationPanel'
-import { useChatRealtimeSync } from '@/hooks/queries/useChatQuery'
+import { useChatRealtimeSync } from '@/queries/useChatQuery'
 import classes from '@/components/chat/chat.module.css'
 
 function validId(value: string | null | undefined) {

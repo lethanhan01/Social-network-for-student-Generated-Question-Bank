@@ -22,7 +22,7 @@
 
 | Nhóm hook | Trạng thái hiện tại | Hướng chuyển đổi Pha 2 |
 | :--- | :--- | :--- |
-| `src/hooks/queries/*` (18 files) | `[Active]` TanStack Query v5 + `queryKeys` + STOMP | Giữ nguyên kiến trúc cốt lõi; ưu tiên tách `queryOptions()` tái sử dụng và chuẩn hóa Zod v4 |
+| `src/queries/*` (18 files) | `[Active]` TanStack Query v5 + `queryKeys` + STOMP | Giữ nguyên kiến trúc cốt lõi; ưu tiên tách `queryOptions()` tái sử dụng và chuẩn hóa Zod v4 |
 | Browser & UI helper hooks | `[Active]` `useDebounce`, `useNetworkStatus`, `useLanguageSwitch` | Với nhu cầu DOM/UI mới (`useDisclosure`, `useDebouncedValue`, `useMediaQuery`, `useNetwork`, `useReducedMotion`), dùng trực tiếp `@mantine/hooks` |
 | Feedback side-effects trong hooks | `[Legacy -> Migrating]` Đang dùng `@/lib/toast` (Sonner) | Chuyển dần sang `@mantine/notifications` (`notifications.show`) và chuẩn hóa lỗi qua `ApiClientError` |
 
@@ -30,7 +30,7 @@
 
 ## 3. Quy tắc trọng tâm
 
-- **Cấm fetch API trong `useEffect` (`STD-ASYNC-001`):** Mọi server state phải đi qua TanStack Query v5 (`useQuery`, `useInfiniteQuery`, `useMutation`) trong `src/hooks/queries/`, tuyệt đối không tự viết `useEffect` + `useState` để gọi API trên UI.
+- **Cấm fetch API trong `useEffect` (`STD-ASYNC-001`):** Mọi server state phải đi qua TanStack Query v5 (`useQuery`, `useInfiniteQuery`, `useMutation`) trong `src/queries/`, tuyệt đối không tự viết `useEffect` + `useState` để gọi API trên UI.
 - **Query Keys SSOT & `queryOptions()`:** Mọi `queryKey` bắt buộc lấy từ factory tập trung `@/lib/query-keys` (17 domains), không dùng chuỗi tự do; luôn gọi `queryClient.invalidateQueries` hoặc cập nhật cache trong `onSuccess` của mutation.
 - **Bắt buộc truyền `AbortSignal` (`API-003`):** Mọi `queryFn` phải giải nén `{ signal }` từ `QueryFunctionContext` và chuyển xuống hàm tương ứng trong `src/services/`.
 - **Ưu tiên `@mantine/hooks` & không sao chép Derived State:** Không viết lại hook mới cho debounce, disclosure, intersection, clipboard hay media query khi `@mantine/hooks` đã có; không dùng `useEffect` để đồng bộ props/query data sang local state.

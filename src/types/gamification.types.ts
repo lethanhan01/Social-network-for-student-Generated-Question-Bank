@@ -21,5 +21,15 @@ export type {
   LeaderboardEntryDto,
   LeaderboardResponse,
   CheckInStatusResponse,
-  UserBadgeResponseDto
+  UserBadgeResponseDto,
+  LeaderboardSearchResponse,
+  Game5ReportStatus,
+  Game5ErrorReportGroup,
+  Game5PageGroup,
+  Game5ErrorReportItem,
+  Game5Detail,
+  Game5ErrorReportSubmission,
+  Game5PageSubmission,
+  Game5Counts,
+  ReviewErrorRequest
 } from './api.generated'

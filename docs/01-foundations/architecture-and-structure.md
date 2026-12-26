@@ -48,7 +48,7 @@ flowchart TD
     LAYOUTS --> PAGES["src/pages/ (Thin Route Entry Shells)"]
     PAGES --> COMP["src/components/<domain>/ (Domain Co-location)<br/>academic, social, chat, gamification, portal, shared"]
     COMP --> STYLES["src/styles/*.module.css (Tier 1) & src/theme.ts (Zero-Hex)"]
-    COMP --> HOOKS["src/hooks/ & src/hooks/queries/ (TanStack Query v5)"]
+    COMP --> HOOKS["src/hooks/ & src/queries/ (TanStack Query v5)"]
     COMP --> STORES["src/stores/authStore.ts (Zustand Session)"]
     HOOKS --> QKEYS["src/lib/query-keys.ts (17 Domains)"]
     HOOKS --> SVC["src/services/*.service.ts & websocket.service.ts"]
@@ -60,7 +60,7 @@ flowchart TD
 - `src/routes/` và `src/layouts/` điều phối điều hướng, phân quyền (`ProtectedRoute`), và khung `AppShell`; được import `pages/`, `components/shared/`, `stores/`, `config/`, `lib/lazyWithRetry.ts`.
 - `src/pages/` đóng vai trò vỏ trang mỏng (Thin Page Shell): đọc route params / `useSearchParams`, nối query hooks và render các khối từ `src/components/<domain>/`. **Cấm** chứa hàng trăm dòng logic nghiệp vụ hay gọi Axios trực tiếp.
 - `src/components/` được import `@mantine/*`, `@tabler/icons-react`, `react-router-dom`, `react-i18next`, `styles/`, `hooks/`, `stores/`, `types/`, `lib/`, `utils/`, và tệp trong cùng miền `components/<domain>/`. **Cấm** import ngược từ `pages/` hoặc `routes/`; **cấm** import CSS Module chéo giữa hai miền độc lập.
-- `src/hooks/queries/` chỉ phụ thuộc `@tanstack/react-query`, `lib/query-keys.ts`, `services/`, `types/`, `lib/api-error.ts`. **Cấm** import UI component hay CSS Module.
+- `src/queries/` chỉ phụ thuộc `@tanstack/react-query`, `lib/query-keys.ts`, `services/`, `types/`, `lib/api-error.ts`. **Cấm** import UI component hay CSS Module.
 - `src/services/` chỉ phụ thuộc Axios instance (`services/api.ts`), `@stomp/stompjs`, `zod`, `types/`, `lib/`. **Tuyệt đối không** import `react`, `react-router-dom`, `components/`, hay `@mantine/core`.
 - `src/types/`, `src/utils/`, và `src/lib/` (trừ UI toast helper) giữ nguyên tính thuần khiết (Pure TypeScript), không phụ thuộc vòng tròn vào `components/` hay `pages/`.
 - **Kiến trúc CSS Modules 2 tầng (`src/styles/*.module.css` -> Domain `*.module.css`):** Ưu tiên Mantine Style Props -> Tái sử dụng **Tier 1 Shared CSS Modules** (`layout.module.css`, `surfaces.module.css`, `interactions.module.css`, `typography.module.css`) -> Chỉ tạo **Tier 2 Domain CSS Modules** (`src/components/<domain>/<domain>.module.css`) cho layout/animation đặc thù của miền đó.

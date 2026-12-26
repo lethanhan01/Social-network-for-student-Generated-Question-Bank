@@ -86,6 +86,19 @@ export function useDeclineFriendRequestMutation() {
   })
 }
 
+export function useCancelSentFriendRequestMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (receiverId: number) => relationshipService.cancelSentFriendRequest(receiverId),
+    onSuccess: (_, receiverId) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.relationships.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.users.relationshipStats(receiverId),
+      })
+    },
+  })
+}
+
 export function useUnfriendMutation() {
   const queryClient = useQueryClient()
   return useMutation({

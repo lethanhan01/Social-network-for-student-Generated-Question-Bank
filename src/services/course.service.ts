@@ -7,6 +7,10 @@ import type {
   AssignStudentsRequest,
   AssignStudentsResponse,
   LecturerSummaryResponse,
+  TopicResponse,
+  ManagedTopicResponse,
+  CreateTopicRequest,
+  UpdateTopicRequest,
 } from '@/types'
 
 export const courseService = {
@@ -84,6 +88,53 @@ export const courseService = {
       api.get<GlobalResponse<LecturerSummaryResponse[]>>('/lecturer/course-classes/lecturers', {
         signal: options?.signal,
       })
+    )
+  },
+
+  async getSubjectTopics(
+    subjectId: number,
+    options?: { signal?: AbortSignal }
+  ): Promise<TopicResponse[]> {
+    return requestData<TopicResponse[]>(
+      api.get<GlobalResponse<TopicResponse[]>>(`/subjects/${subjectId}/topics`, {
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async getManagedSubjectTopics(
+    subjectId: number,
+    options?: { signal?: AbortSignal }
+  ): Promise<ManagedTopicResponse[]> {
+    return requestData<ManagedTopicResponse[]>(
+      api.get<GlobalResponse<ManagedTopicResponse[]>>(`/lecturer/subjects/${subjectId}/topics`, {
+        signal: options?.signal,
+      })
+    )
+  },
+
+  async createSubjectTopic(
+    subjectId: number,
+    payload: CreateTopicRequest
+  ): Promise<ManagedTopicResponse> {
+    return requestData<ManagedTopicResponse>(
+      api.post<GlobalResponse<ManagedTopicResponse>>(
+        `/lecturer/subjects/${subjectId}/topics`,
+        payload
+      )
+    )
+  },
+
+  async updateSubjectTopic(
+    subjectId: number,
+    topicId: number,
+    payload: UpdateTopicRequest
+  ): Promise<ManagedTopicResponse> {
+    return requestData<ManagedTopicResponse>(
+      api.put<GlobalResponse<ManagedTopicResponse>>(
+        `/lecturer/subjects/${subjectId}/topics/${topicId}`,
+        payload
+      )
     )
   },
 }

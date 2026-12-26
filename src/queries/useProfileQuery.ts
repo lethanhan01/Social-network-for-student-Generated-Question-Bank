@@ -41,3 +41,33 @@ export function useUpdateProfileMutation() {
     },
   })
 }
+
+export function useAccountDeletionStatusQuery(enabled = true) {
+  const isAuthReady = useAuthStore((s) => s.isAuthenticated && Boolean(s.token))
+  return useQuery({
+    queryKey: queryKeys.users.deletionStatus(),
+    queryFn: ({ signal }) => userService.getAccountDeletionStatus({ signal }),
+    enabled: isAuthReady && enabled,
+  })
+}
+
+export function useRequestAccountDeletionMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => userService.deleteMyProfile(),
+    onSuccess: (status) => {
+      queryClient.setQueryData(queryKeys.users.deletionStatus(), status)
+    },
+  })
+}
+
+export function useCancelAccountDeletionMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => userService.cancelAccountDeletion(),
+    onSuccess: (status) => {
+      queryClient.setQueryData(queryKeys.users.deletionStatus(), status)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users.deletionStatus() })
+    },
+  })
+}

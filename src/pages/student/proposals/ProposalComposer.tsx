@@ -22,8 +22,8 @@ import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import {
   useEnrolledCourseClassesQuery,
   useProposeSessionMutation,
-} from '@/hooks/queries/useSessionsQuery'
-import { useManageProposalMutation } from '@/hooks/queries/useAcademicQuery'
+} from '@/queries/useSessionsQuery'
+import { useManageProposalMutation } from '@/queries/useAcademicQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { AcademicSessionDetail, EnrolledCourseClass } from '@/types/academic.types'

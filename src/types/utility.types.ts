@@ -33,5 +33,9 @@ export type {
   CursorResponseAiChatSessionSummaryResponse,
   AiChatHistoryResponse,
   CursorResponseAiChatHistoryResponse,
-  DeleteSavedSearchResponseDto
+  DeleteSavedSearchResponseDto,
+  ReportEvidenceUploadResponse,
+  LectureUploadStartRequest,
+  LectureUploadStatus,
+  LectureUploadPartUrl
 } from './api.generated'

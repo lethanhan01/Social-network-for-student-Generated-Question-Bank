@@ -4,7 +4,7 @@ import { IconHistory, IconTrendingUp, IconX } from '@tabler/icons-react'
 import {
   useSavedAndTrendingSearchesQuery,
   useDeleteSavedSearchMutation,
-} from '@/hooks/queries/useSearchQuery'
+} from '@/queries/useSearchQuery'
 
 interface SearchHistorySectionProps {
   onSelectKeyword: (keyword: string) => void

@@ -14,7 +14,7 @@ import {
 } from '@mantine/core'
 import { schemaResolver, useForm } from '@mantine/form'
 import { z } from 'zod'
-import { useUpdatePostMutation } from '@/hooks/queries/usePostsQuery'
+import { useUpdatePostMutation } from '@/queries/usePostsQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { uploadMultipleMedia } from '@/services/media-upload.service'

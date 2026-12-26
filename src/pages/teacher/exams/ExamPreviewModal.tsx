@@ -15,7 +15,7 @@ import {
 import { IconDownload, IconFileSpreadsheet } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useExamDetailQuery } from '@/hooks/queries/useExamQuery'
+import { useExamDetailQuery } from '@/queries/useExamQuery'
 import type { ExamExportFormat } from '@/services/exam.service'
 import { formatDateTime } from '@/utils/date'
 import interactions from '@/styles/interactions.module.css'

@@ -4,7 +4,7 @@ import { IconSchool } from '@tabler/icons-react'
 import { Box, Button, Group, Modal, Paper, Stack, Text, Textarea, ThemeIcon } from '@mantine/core'
 import { schemaResolver, useForm } from '@mantine/form'
 import { z } from 'zod'
-import { useUpdateLecturerNoteMutation } from '@/hooks/queries/usePostsQuery'
+import { useUpdateLecturerNoteMutation } from '@/queries/usePostsQuery'
 import { toast } from '@/lib/toast'
 import classes from './social.module.css'
 

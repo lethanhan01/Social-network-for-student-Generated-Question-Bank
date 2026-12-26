@@ -21,7 +21,7 @@ src/stores/
 | :--- | :--- | :--- |
 | Phiên đăng nhập (`authStore.ts`) | `useAuthStore` + `onLogout` Pub/Sub | SSOT phiên client & dọn cache TanStack Query + STOMP khi đăng xuất (`SEC-*`) |
 | Color Scheme | `useMantineColorScheme` + `MantineProvider` (`data-mantine-color-scheme`) | Quản lý hoàn toàn bởi `@mantine/core` (`mantine-color-scheme-value`) |
-| Server State (Đề thi, Bài viết, Chat) | TanStack Query v5 (`src/hooks/queries/`) | Quản lý tập trung qua `src/lib/query-keys.ts` (17 domains) |
+| Server State (Đề thi, Bài viết, Chat) | TanStack Query v5 (`src/queries/`) | Quản lý tập trung qua `src/lib/query-keys.ts` (17 domains) |
 | URL & Local UI State | `useSearchParams` / `useState` / `@mantine/hooks` | Filter/tab/pagination nằm trên URL |
 
 ---

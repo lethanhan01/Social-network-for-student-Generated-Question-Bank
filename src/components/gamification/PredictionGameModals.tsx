@@ -4,7 +4,7 @@ import {
   usePredictGame1Mutation,
   usePredictGame4Mutation,
   useSubjectListQuery,
-} from '@/hooks/queries/useGamificationQuery'
+} from '@/queries/useGamificationQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import { NumberPredictionModal } from './NumberPredictionModal'

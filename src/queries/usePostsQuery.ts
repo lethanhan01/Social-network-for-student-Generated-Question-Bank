@@ -82,6 +82,31 @@ export function useNewFeedCountQuery(since?: string, enabled = true) {
   })
 }
 
+export function useVideoPostsQuery(
+  params?: { subject_id?: number; cursor?: string; limit?: number },
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.posts.videos(params),
+    queryFn: ({ signal }) => postService.getVideoPosts(params, { signal }),
+    enabled,
+  })
+}
+
+export function useInfiniteVideoPostsQuery(subjectId?: number, limit = 10, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.posts.videos({ subject_id: subjectId, limit, infinite: true }),
+    queryFn: ({ pageParam, signal }) =>
+      postService.getVideoPosts(
+        { subject_id: subjectId, cursor: pageParam as string | undefined, limit },
+        { signal }
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => getNextCursor(lastPage.pagination),
+    enabled,
+  })
+}
+
 export function useCreatePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({

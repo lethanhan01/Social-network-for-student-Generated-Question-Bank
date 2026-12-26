@@ -29,8 +29,8 @@ import { useAuthStore } from '@/stores/authStore'
 import {
   useMyProfileQuery,
   useUserProfileQuery,
-} from '@/hooks/queries/useProfileQuery'
-import { useInfiniteUserPostsQuery } from '@/hooks/queries/usePostsQuery'
+} from '@/queries/useProfileQuery'
+import { useInfiniteUserPostsQuery } from '@/queries/usePostsQuery'
 import { LoadMore } from '@/components/social/LoadMore'
 import { PostCard } from '@/components/social/PostCard'
 import { ReportModal } from '@/components/social/ReportPostModal'

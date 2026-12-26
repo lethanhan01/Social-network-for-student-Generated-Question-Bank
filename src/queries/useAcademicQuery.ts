@@ -3,7 +3,12 @@ import { courseService } from '@/services/course.service'
 import { sessionService } from '@/services/session.service'
 import { practiceService } from '@/services/practice.service'
 import { queryKeys } from '@/lib/query-keys'
-import type { AnswerQuestionRequest, RateQuestionRequest, UpdateSubmissionSessionRequest } from '@/types'
+import type {
+  AnswerQuestionRequest,
+  RateQuestionRequest,
+  ReportQuestionRequest,
+  UpdateSubmissionSessionRequest,
+} from '@/types'
 
 export function useSubjectsQuery() {
   return useQuery({
@@ -88,5 +93,29 @@ export function useManageProposalMutation() {
       void client.invalidateQueries({ queryKey: queryKeys.sessions.all })
       if (!payload) client.removeQueries({ queryKey: queryKeys.sessions.detail(id), type: 'inactive' })
     },
+  })
+}
+
+export function useReportQuestionMutation(questionId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: ReportQuestionRequest) =>
+      practiceService.reportQuestion(questionId, payload),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.gamification.myErrorReports() })
+      void client.invalidateQueries({ queryKey: queryKeys.gamification.errorReportCounts() })
+    },
+  })
+}
+
+export function useUserProposedSessionsQuery(
+  userId: number,
+  params?: { cursor?: string; limit?: number },
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.practice.userSessions(userId),
+    queryFn: ({ signal }) => practiceService.getUserProposedSessions(userId, params, { signal }),
+    enabled: enabled && Number.isFinite(userId) && userId > 0,
   })
 }

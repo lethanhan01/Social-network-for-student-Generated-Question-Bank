@@ -6,7 +6,7 @@ import {
   useCreateCommentMutation,
   useUpdateCommentMutation,
   useDeleteCommentMutation,
-} from '@/hooks/queries/useCommentsQuery'
+} from '@/queries/useCommentsQuery'
 import { CommentItem } from './CommentItem'
 import { CommentForm } from './CommentForm'
 import { QueryFeedback } from './QueryFeedback'

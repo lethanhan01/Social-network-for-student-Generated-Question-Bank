@@ -76,3 +76,11 @@ export function useExportQuestionsMutation() {
       }),
   })
 }
+
+export function useExamBankSummaryQuery(subjectId?: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.exams.bankSummary(subjectId ?? 0),
+    queryFn: ({ signal }) => examService.getExamBankSummary(subjectId!, { signal }),
+    enabled: enabled && subjectId != null && Number.isFinite(subjectId) && subjectId > 0,
+  })
+}

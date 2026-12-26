@@ -9,6 +9,7 @@ import type {
   QuestionStatisticsResponse,
   QuestionRatingsResponse,
   MySubmissionDetailResponse,
+  ReportQuestionRequest,
 } from '@/types'
 
 export const practiceService = {
@@ -21,14 +22,16 @@ export const practiceService = {
     )
   },
 
+  async reportQuestion(questionId: number, payload: ReportQuestionRequest): Promise<void> {
+    await api.put<GlobalResponse<void>>(`/questions/${questionId}/report`, payload)
+  },
+
   async rateQuestion(
     questionId: number,
     payload: RateQuestionRequest
   ): Promise<RateQuestionResponse> {
     if (payload.is_error && payload.comment?.trim()) {
-      await api.put<GlobalResponse<void>>(`/questions/${questionId}/report`, {
-        description: payload.comment.trim(),
-      })
+      await this.reportQuestion(questionId, { description: payload.comment.trim() })
     }
     return requestData<RateQuestionResponse>(
       api.post<GlobalResponse<RateQuestionResponse>>(`/questions/${questionId}/rate`, {

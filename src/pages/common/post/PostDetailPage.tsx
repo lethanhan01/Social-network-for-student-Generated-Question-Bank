@@ -20,7 +20,7 @@ import { PostCard } from '@/components/social/PostCard'
 import {
   usePostDetailQuery,
   useToggleReactionMutation,
-} from '@/hooks/queries/usePostsQuery'
+} from '@/queries/usePostsQuery'
 import { useAuthStore } from '@/stores/authStore'
 
 export default function PostDetailPage() {

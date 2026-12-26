@@ -22,7 +22,7 @@ import {
   IconUserOff,
   IconX,
 } from '@tabler/icons-react'
-import type { ConnectionEntry, ConnectionTab } from '@/hooks/queries/useSocialListsQuery'
+import type { ConnectionEntry, ConnectionTab } from '@/queries/useSocialListsQuery'
 import interactions from '@/styles/interactions.module.css'
 
 export type ConnectionAction = 'accept' | 'decline' | 'unfriend' | 'unblock' | 'unfollow'

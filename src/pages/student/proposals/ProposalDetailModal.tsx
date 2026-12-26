@@ -12,8 +12,8 @@ import {
 } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useMySubmissionDetailQuery } from '@/hooks/queries/useSessionsQuery'
-import { useManageProposalMutation } from '@/hooks/queries/useAcademicQuery'
+import { useMySubmissionDetailQuery } from '@/queries/useSessionsQuery'
+import { useManageProposalMutation } from '@/queries/useAcademicQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import {

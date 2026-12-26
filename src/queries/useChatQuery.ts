@@ -18,6 +18,8 @@ import type {
   ConversationDto,
   ConversationListResponseDto,
   MessageDto,
+  UnlockHiddenChatDto,
+  SetHiddenChatPinDto,
 } from '@/types'
 
 export function useConversationsQuery(params?: { after?: number; limit?: number }) {
@@ -86,6 +88,114 @@ export function useRecallMessageMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
     },
+  })
+}
+
+export function useGroupCandidatesQuery(
+  params?: { conversation_id?: number; search?: string; after?: number; limit?: number },
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.conversations.groupCandidates(params),
+    queryFn: ({ signal }) => chatService.getGroupCandidates(params, { signal }),
+    enabled,
+  })
+}
+
+export function useGroupInvitationsQuery(
+  params?: { after?: number; limit?: number },
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.conversations.groupInvitations(params),
+    queryFn: ({ signal }) => chatService.getGroupInvitations(params, { signal }),
+    enabled,
+  })
+}
+
+export function useAcceptGroupInvitationMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (invitationId: number) => chatService.acceptGroupInvitation(invitationId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+    },
+  })
+}
+
+export function useDeclineGroupInvitationMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (invitationId: number) => chatService.declineGroupInvitation(invitationId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.groupInvitations() })
+    },
+  })
+}
+
+export function useConversationsPresenceQuery(conversationIds: number[], enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.conversations.presence(conversationIds),
+    queryFn: ({ signal }) => chatService.getConversationsPresence(conversationIds, { signal }),
+    enabled: enabled && conversationIds.length > 0,
+    staleTime: 15_000,
+  })
+}
+
+export function useHiddenConversationsQuery(
+  params?: { after?: number; limit?: number },
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.conversations.hiddenList(params),
+    queryFn: ({ signal }) => chatService.getHiddenConversations(params, { signal }),
+    enabled,
+  })
+}
+
+export function useUnlockHiddenChatMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: UnlockHiddenChatDto) => chatService.unlockHiddenChat(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.hiddenList() })
+    },
+  })
+}
+
+export function useLockHiddenChatMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => chatService.lockHiddenChat(),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['conversations', 'hidden'] })
+    },
+  })
+}
+
+export function useHideConversationMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (conversationId: number) => chatService.hideConversation(conversationId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+    },
+  })
+}
+
+export function useUnhideConversationMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (conversationId: number) => chatService.unhideConversation(conversationId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+    },
+  })
+}
+
+export function useSetHiddenChatPinMutation() {
+  return useMutation({
+    mutationFn: (payload: SetHiddenChatPinDto) => chatService.setHiddenChatPin(payload),
   })
 }
 

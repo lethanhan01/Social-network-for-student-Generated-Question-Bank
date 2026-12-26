@@ -25,7 +25,7 @@ import {
   useQuestionRatingsQuery,
   useQuestionStatisticsQuery,
   useSessionQuestionsQuery,
-} from '@/hooks/queries/useAcademicQuery'
+} from '@/queries/useAcademicQuery'
 import { positiveId } from '@/types/academic.types'
 import { formatDateTime } from '@/utils/date'
 import surfaces from '@/styles/surfaces.module.css'

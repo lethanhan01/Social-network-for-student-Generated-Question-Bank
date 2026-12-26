@@ -23,7 +23,7 @@ import {
 } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAnswerQuestionMutation } from '@/hooks/queries/useAcademicQuery'
+import { useAnswerQuestionMutation } from '@/queries/useAcademicQuery'
 import { getApiError } from '@/lib/api-error'
 import type { AnswerQuestionResponse, PracticeQuestionDto } from '@/types'
 import interactions from '@/styles/interactions.module.css'

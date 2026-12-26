@@ -4,5 +4,6 @@
 export type {
   UpdateProfileRequest,
   ProfileResponse,
-  UserSummaryDto
+  UserSummaryDto,
+  AccountDeletionResponse
 } from './api.generated'

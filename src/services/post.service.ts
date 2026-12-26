@@ -43,12 +43,16 @@ export const postService = {
   },
 
   async getVideoPosts(
-    params?: { cursor?: string; limit?: number },
+    params?: { subject_id?: number; after?: number; cursor?: string; limit?: number },
     options?: { signal?: AbortSignal }
   ): Promise<CursorResponseVideoPostItemDto> {
+    const queryParams = {
+      ...afterParams(params),
+      ...(params?.subject_id != null ? { subject_id: params.subject_id } : {}),
+    }
     return requestData<CursorResponseVideoPostItemDto>(
       api.get<GlobalResponse<CursorResponseVideoPostItemDto>>('/video-posts', {
-        params: afterParams(params),
+        params: queryParams,
         signal: options?.signal,
       })
     )

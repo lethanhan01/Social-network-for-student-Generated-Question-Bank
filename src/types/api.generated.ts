@@ -629,9 +629,11 @@ export interface ReactResponseDto {
  * Yêu cầu giảng viên/quản trị viên thẩm định báo lỗi câu hỏi (Game 5)
  */
 export interface ReviewErrorRequest {
-  /** Xác nhận câu hỏi có bị lỗi thực sự hay không (true: chấp nhận lỗi và thưởng điểm người báo, phạt tác giả; false: từ chối) */
-  is_comfirmed: boolean
-  /** Ghi chú hoặc giải thích của người thẩm định */
+  /** Mã định danh phiếu dùng khi xét duyệt */
+  report_key: string
+  /** Xác nhận câu hỏi có sai sót */
+  confirmed: boolean
+  /** Ghi chú khi xử lý phiếu */
   notes?: string
 }
 
@@ -2801,4 +2803,274 @@ export interface UnfollowResponseDto {
 export interface UnblockResponseDto {
   unblocked_user_id?: number
   blocked?: boolean
+}
+
+/**
+ * Yêu cầu xác thực email của tài khoản đang đăng nhập
+ */
+export interface ConfirmEmailVerificationRequest {
+  /** Mã OTP 6 chữ số đã gửi tới email của người dùng */
+  verify_code: string
+}
+
+/**
+ * Thời điểm dự kiến xóa tài khoản cùng khả năng hủy yêu cầu
+ */
+export interface AccountDeletionResponse {
+  scheduled_for?: string
+  can_cancel?: boolean
+}
+
+/**
+ * Ứng viên thêm/mời nhóm từ quan hệ bạn bè hoặc theo dõi
+ */
+export interface GroupCandidateDto {
+  user_id?: number
+  full_name?: string
+  avatar_url?: string
+  friend?: boolean
+  following?: boolean
+  follower?: boolean
+}
+
+export interface CursorResponseGroupCandidateDto {
+  items?: GroupCandidateDto[]
+  pagination?: CursorPaginationDto
+}
+
+/**
+ * Lời mời tham gia nhóm còn hiệu lực của người dùng hiện tại
+ */
+export interface GroupInvitationDto {
+  invitation_id?: number
+  group_name?: string
+  group_avatar_url?: string
+  inviter_name?: string
+  expires_at?: string
+}
+
+export interface CursorResponseGroupInvitationDto {
+  items?: GroupInvitationDto[]
+  pagination?: CursorPaginationDto
+}
+
+/**
+ * Trạng thái hoạt động của người đối thoại trong một cuộc chat trực tiếp
+ */
+export interface ChatPresenceDto {
+  conversation_id?: number
+  active?: boolean
+  observed_at?: number
+}
+
+/**
+ * Kết quả mở kho chat ẩn của phiên JWT hiện tại
+ */
+export interface HiddenChatUnlockDto {
+  expires_at?: string
+}
+
+/**
+ * Chủ đề trong danh mục của một môn học
+ */
+export interface TopicResponse {
+  id?: number
+  name?: string
+  active?: boolean
+}
+
+/**
+ * Chủ đề kèm phiên bản để quản trị viên và giảng viên quản lý
+ */
+export interface ManagedTopicResponse {
+  id?: number
+  name?: string
+  active?: boolean
+  version?: number
+}
+
+export interface CreateTopicRequest {
+  name: string
+  active?: boolean
+}
+
+export interface UpdateTopicRequest {
+  name: string
+  active?: boolean
+  version: number
+}
+
+/**
+ * Thông tin bộ câu hỏi công khai cho người dùng đã đăng nhập
+ */
+export interface PracticeSetDto {
+  session_id?: number
+  session_code?: string
+  title?: string
+  content?: string
+  subject_name?: string
+  subject_code?: string
+  question_counts?: number
+  created_at?: string
+  react_count?: number
+  my_reaction?: ReactionType | null
+  comment_count?: number
+}
+
+export interface PracticeCatalogResponse {
+  contents?: PracticeSetDto[]
+  pagination?: CursorPaginationDto
+}
+
+export type BankConflictAction = 'WITHDRAW' | 'REQUEST_REVIEW'
+
+/**
+ * Yêu cầu xử lý câu trong ngân hàng có đáp án mâu thuẫn
+ */
+export interface BankConflictRequest {
+  action: BankConflictAction
+  reason: string
+}
+
+/**
+ * Chi tiết của một câu đối sánh trong cảnh báo trùng khi duyệt
+ */
+export interface DuplicateMatchResponse {
+  question_id?: number
+  content?: string
+  image_urls?: string[]
+  options?: QuestionOption[]
+  explanation?: string
+  bank_action?: BankConflictAction
+  review_requested?: boolean
+  withdrawn?: boolean
+}
+
+/**
+ * Nội dung báo lỗi câu hỏi
+ */
+export interface ReportQuestionRequest {
+  description: string
+}
+
+/**
+ * Số lượng câu hỏi trong ngân hàng của một chủ đề
+ */
+export interface ExamBankTopicStock {
+  topic_id?: number
+  topic_name?: string
+  total_questions?: number
+  statistic?: Statistic
+}
+
+/**
+ * Số lượng câu hỏi trong ngân hàng có thể dùng để tạo đề của một môn
+ */
+export interface ExamBankSummary {
+  subject_id?: number
+  total_questions?: number
+  statistic?: Statistic
+  topics?: ExamBankTopicStock[]
+}
+
+/**
+ * Kết quả tìm người dùng trong bảng xếp hạng
+ */
+export interface LeaderboardSearchResponse {
+  entries?: LeaderboardEntryDto[]
+  after?: string
+}
+
+export type Game5ReportStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED'
+
+export interface Game5ErrorReportGroup {
+  question_id?: number
+  subject_name?: string
+  class_code?: string
+  content?: string
+  report_count?: number
+  last_activity?: string
+  confirmed_error?: boolean
+}
+
+export interface Game5PageGroup {
+  items?: Game5ErrorReportGroup[]
+  has_more?: boolean
+}
+
+export interface Game5ErrorReportItem {
+  report_key?: string
+  description?: string
+  created_at?: string
+  updated_at?: string
+  status?: Game5ReportStatus
+  reviewed_at?: string
+  review_note?: string
+  staff_request?: boolean
+}
+
+export interface Game5Detail {
+  question_id?: number
+  subject_name?: string
+  class_code?: string
+  content?: string
+  image_urls?: string[]
+  options?: QuestionOption[]
+  explanation?: string
+  confirmed_error?: boolean
+  reports?: Game5ErrorReportItem[]
+}
+
+export interface Game5ErrorReportSubmission {
+  question_id?: number
+  session_id?: number
+  subject_name?: string
+  content?: string
+  description?: string
+  submitted_at?: string
+  reviewed?: boolean
+}
+
+export interface Game5PageSubmission {
+  items?: Game5ErrorReportSubmission[]
+  has_more?: boolean
+}
+
+export interface Game5Counts {
+  pending?: number
+  confirmed?: number
+  rejected?: number
+}
+
+/**
+ * Kết quả tải ảnh bằng chứng báo cáo vào kho riêng tư
+ */
+export interface ReportEvidenceUploadResponse {
+  key: string
+}
+
+/**
+ * Metadata khởi tạo phiên video MP4/WebM; payload video được PUT trực tiếp lên R2
+ */
+export interface LectureUploadStartRequest {
+  file_name: string
+  content_type: string
+  file_size?: number
+}
+
+/**
+ * Trạng thái phiên multipart video bài giảng
+ */
+export interface LectureUploadStatus {
+  id?: string
+  part_size?: number
+  uploaded_parts?: number[]
+  media?: MediaItem
+}
+
+/**
+ * URL PUT có chữ ký cho một phần của phiên multipart video
+ */
+export interface LectureUploadPartUrl {
+  upload_url?: string
 }

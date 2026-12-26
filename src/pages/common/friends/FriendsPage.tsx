@@ -28,13 +28,13 @@ import {
   useConnectionsQuery,
   useFollowMutation,
   type ConnectionTab,
-} from '@/hooks/queries/useSocialListsQuery'
+} from '@/queries/useSocialListsQuery'
 import {
   useAcceptFriendRequestMutation,
   useDeclineFriendRequestMutation,
   useUnfriendMutation,
   useUnblockUserMutation,
-} from '@/hooks/queries/useRelationshipsQuery'
+} from '@/queries/useRelationshipsQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { ConnectionGrid, type ConnectionAction } from './ConnectionCard'

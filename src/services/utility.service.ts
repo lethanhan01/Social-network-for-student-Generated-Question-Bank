@@ -12,6 +12,7 @@ import type {
   AiRefineRequest,
   AiRefineResponse,
   AiApplyRequest,
+  ReportEvidenceUploadResponse,
 } from '@/types'
 
 export const utilityService = {
@@ -58,6 +59,16 @@ export const utilityService = {
   async createReport(payload: CreateReportRequestDto): Promise<ReportResponseDto> {
     return requestData<ReportResponseDto>(
       api.post<GlobalResponse<ReportResponseDto>>('/report', payload)
+    )
+  },
+
+  async uploadReportEvidence(file: File): Promise<ReportEvidenceUploadResponse> {
+    const formData = new FormData()
+    formData.append('file', file)
+    return requestData<ReportEvidenceUploadResponse>(
+      api.post<GlobalResponse<ReportEvidenceUploadResponse>>('/report/evidence', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
     )
   },
 

@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Box, Container, Grid, Group, SegmentedControl, Stack, Text, Title } from '@mantine/core'
 import { CheckInCard, LeaderboardTable, MyRankCard } from '@/components/gamification'
-import { useLeaderboardQuery, type LeaderboardPeriod } from '@/hooks/queries/useGamificationQuery'
+import { useLeaderboardQuery, type LeaderboardPeriod } from '@/queries/useGamificationQuery'
 import { getApiError } from '@/lib/api-error'
 
 const PERIODS: readonly LeaderboardPeriod[] = ['WEEKLY', 'MONTHLY', 'ALL_TIME']

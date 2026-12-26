@@ -21,11 +21,14 @@ export const queryKeys = {
     all: ['exams'] as const,
     list: (params?: Record<string, unknown>) => ['exams', 'list', params] as const,
     detail: (id: string | number) => ['exams', 'detail', id] as const,
+    bankSummary: (subjectId: number) => ['exams', 'bankSummary', subjectId] as const,
   },
   subjects: {
     all: ['subjects'] as const,
     list: () => ['subjects', 'list'] as const,
     detail: (id: string | number) => ['subjects', 'detail', id] as const,
+    topics: (subjectId: number) => ['subjects', subjectId, 'topics'] as const,
+    managedTopics: (subjectId: number) => ['subjects', subjectId, 'managedTopics'] as const,
   },
   posts: {
     all: ['posts'] as const,
@@ -49,12 +52,14 @@ export const queryKeys = {
       ['comments', 'post', postId, params] as const,
     replies: (postId: number, parentId: number, params?: Record<string, unknown>) =>
       ['comments', 'replies', postId, parentId, params] as const,
+    context: (commentId: number) => ['comments', 'context', commentId] as const,
   },
   users: {
     all: ['users'] as const,
     profile: (id?: string | number) => ['users', 'profile', id] as const,
     search: (query: string) => ['users', 'search', query] as const,
     relationshipStats: (id: number) => ['users', 'relationshipStats', id] as const,
+    deletionStatus: () => ['users', 'deletionStatus'] as const,
   },
   relationships: {
     all: ['relationships'] as const,
@@ -87,6 +92,14 @@ export const queryKeys = {
       ['conversations', 'messages', id, params] as const,
     infiniteList: () => ['conversations', 'infiniteList'] as const,
     infiniteMessages: (id: number) => ['conversations', 'infiniteMessages', id] as const,
+    groupCandidates: (params?: Record<string, unknown>) =>
+      ['conversations', 'group', 'candidates', params] as const,
+    groupInvitations: (params?: Record<string, unknown>) =>
+      ['conversations', 'group', 'invitations', params] as const,
+    presence: (conversationIds: number[]) =>
+      ['conversations', 'presence', conversationIds] as const,
+    hiddenList: (params?: Record<string, unknown>) =>
+      ['conversations', 'hidden', params] as const,
   },
   courses: {
     all: ['courses'] as const,
@@ -95,6 +108,7 @@ export const queryKeys = {
     students: (id: number) => ['courses', 'students', id] as const,
     myClasses: () => ['courses', 'myClasses'] as const,
     lecturers: () => ['courses', 'lecturers'] as const,
+    lectureUploadStatus: (uploadId: string) => ['courses', 'lectureUpload', uploadId] as const,
   },
   sessions: {
     all: ['sessions'] as const,
@@ -104,6 +118,10 @@ export const queryKeys = {
     enrolledSubjects: () => ['sessions', 'enrolledSubjects'] as const,
     enrolledClasses: () => ['sessions', 'enrolledClasses'] as const,
     pending: (params?: Record<string, unknown>) => ['sessions', 'pending', params] as const,
+    practiceCatalog: (params?: Record<string, unknown>) =>
+      ['sessions', 'practiceCatalog', params] as const,
+    duplicateMatches: (sessionId: number, questionId: number) =>
+      ['sessions', sessionId, 'questions', questionId, 'duplicateMatches'] as const,
   },
   practice: {
     all: ['practice'] as const,
@@ -117,13 +135,23 @@ export const queryKeys = {
     checkIn: () => ['gamification', 'checkIn'] as const,
     leaderboard: (params?: Record<string, unknown>) =>
       ['gamification', 'leaderboard', params] as const,
+    leaderboardSearch: (params: Record<string, unknown>) =>
+      ['gamification', 'leaderboard', 'search', params] as const,
     myPredictions: (params?: Record<string, unknown>) =>
       ['gamification', 'predictions', params] as const,
     activeSession: () => ['gamification', 'activeSession'] as const,
     game1Classes: () => ['gamification', 'game1Classes'] as const,
     badges: () => ['gamification', 'badges'] as const,
+    badgeDetail: (badgeId: number) => ['gamification', 'badges', 'detail', badgeId] as const,
     myBadges: () => ['gamification', 'myBadges'] as const,
     userBadges: (userId: number) => ['gamification', 'badges', 'user', userId] as const,
+    errorReports: (params?: Record<string, unknown>) =>
+      ['gamification', 'errorReports', params] as const,
+    errorReportDetail: (questionId: number) =>
+      ['gamification', 'errorReports', 'detail', questionId] as const,
+    myErrorReports: (params?: Record<string, unknown>) =>
+      ['gamification', 'errorReports', 'mine', params] as const,
+    errorReportCounts: () => ['gamification', 'errorReports', 'counts'] as const,
   },
   cosmetics: {
     all: ['cosmetics'] as const,
@@ -134,6 +162,7 @@ export const queryKeys = {
     all: ['notifications'] as const,
     unread: () => ['notifications', 'unread'] as const,
     list: (params?: Record<string, unknown>) => ['notifications', 'list', params] as const,
+    detail: (id: number) => ['notifications', 'detail', id] as const,
     pushSettings: () => ['notifications', 'pushSettings'] as const,
   },
   search: {

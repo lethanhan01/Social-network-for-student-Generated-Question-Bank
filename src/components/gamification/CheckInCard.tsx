@@ -1,7 +1,7 @@
 import { Button, Group, Paper, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { IconCalendarCheck, IconFlame } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { useCheckInMutation, useCheckInStatusQuery } from '@/hooks/queries/useGamificationQuery'
+import { useCheckInMutation, useCheckInStatusQuery } from '@/queries/useGamificationQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import { formatDate } from '@/utils/date'

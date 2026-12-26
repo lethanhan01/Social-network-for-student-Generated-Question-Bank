@@ -22,7 +22,7 @@ import { QueryFeedback } from '@/components/portal/QueryFeedback'
 import {
   useNotificationsQuery,
   usePortalMutation,
-} from '@/hooks/queries/usePortalQuery'
+} from '@/queries/usePortalQuery'
 import { notificationService } from '@/services/notification.service'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'

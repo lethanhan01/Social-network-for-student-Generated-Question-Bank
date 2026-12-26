@@ -20,7 +20,7 @@ import {
   useCourseClassesQuery,
   useMyClassesQuery,
   useSubjectsQuery,
-} from '@/hooks/queries/useCourseQuery'
+} from '@/queries/useCourseQuery'
 import { useAuthStore } from '@/stores/authStore'
 import { positiveId } from '@/types/academic.types'
 import type { CourseClassResponse } from '@/types'

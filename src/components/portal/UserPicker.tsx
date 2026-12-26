@@ -11,7 +11,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { IconCheck, IconSearch } from '@tabler/icons-react'
-import { useGlobalSearchQuery } from '@/hooks/queries/useSearchQuery'
+import { useGlobalSearchQuery } from '@/queries/useSearchQuery'
 import { useDebounceValue } from '@/hooks/useDebounce'
 import { useAuthStore } from '@/stores/authStore'
 import { QueryFeedback } from './QueryFeedback'

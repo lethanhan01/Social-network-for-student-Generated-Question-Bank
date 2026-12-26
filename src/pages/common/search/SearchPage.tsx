@@ -17,7 +17,7 @@ import {
   useInfiniteSearchQuery,
   useRecordSearchMutation,
   type SearchType,
-} from '@/hooks/queries/useSocialListsQuery'
+} from '@/queries/useSocialListsQuery'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { LoadMore } from '@/components/social/LoadMore'
 import { SearchResultItemCard } from './SearchResultItemCard'

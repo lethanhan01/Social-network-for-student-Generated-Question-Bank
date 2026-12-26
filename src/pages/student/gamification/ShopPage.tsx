@@ -9,7 +9,7 @@ import {
   ShopItemsPanel,
   type CosmeticTypeFilter,
 } from '@/components/gamification'
-import { useCosmeticShopQuery } from '@/hooks/queries/useCosmeticsQuery'
+import { useCosmeticShopQuery } from '@/queries/useCosmeticsQuery'
 import { getApiError } from '@/lib/api-error'
 
 type ShopTab = 'shop' | 'inventory'

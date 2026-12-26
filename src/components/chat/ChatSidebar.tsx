@@ -19,7 +19,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { IconBellOff, IconEdit, IconSearch, IconUsers } from '@tabler/icons-react'
-import { useInfiniteConversationsQuery } from '@/hooks/queries/useMessengerQuery'
+import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { LoadMore } from '@/components/social/LoadMore'
 import { formatDateTime } from '@/utils/date'

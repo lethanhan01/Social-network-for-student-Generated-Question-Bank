@@ -18,8 +18,8 @@ Sau khi đồng bộ main, giao diện chat mới của nhóm tiếp tục phụ
 
 - [Components](./): hộp thoại dùng Modal/Drawer của Mantine UI v9 để giữ focus, Escape và khôi phục focus; danh sách hội thoại, khung tin nhắn, bộ chọn người dùng.
 - [Pages](../../pages/common/chat/ChatPage.tsx): điều phối route; các trang thông báo và cài đặt nằm trong `pages/common/`.
-- [Query hooks](../../hooks/queries/usePortalQuery.ts): API state, phân trang cursor, invalidation và AbortSignal.
-- [Realtime hook](../../hooks/queries/useChatQuery.ts): kết nối STOMP và cập nhật query cache.
+- [Query hooks](../../queries/usePortalQuery.ts): API state, phân trang cursor, invalidation và AbortSignal.
+- [Realtime hook](../../queries/useChatQuery.ts): kết nối STOMP và cập nhật query cache.
 - [Styles](../../styles/layout.module.css): bố cục hộp thư dùng Tier-1 CSS Modules và Mantine v9 semantic tokens.
 - [Bản dịch](../../locales/vi/portal.json): namespace portal; có bản tiếng Nhật tương ứng.
 

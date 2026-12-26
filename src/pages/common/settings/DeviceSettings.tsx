@@ -20,7 +20,7 @@ import { QueryFeedback } from '@/components/portal/QueryFeedback'
 import {
   useDevicesQuery,
   useRevokeDeviceMutation,
-} from '@/hooks/queries/usePortalQuery'
+} from '@/queries/usePortalQuery'
 import { formatDateTime } from '@/utils/date'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'

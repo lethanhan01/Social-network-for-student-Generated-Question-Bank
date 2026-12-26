@@ -15,7 +15,7 @@ import {
 } from '@mantine/core'
 import { IconAlertCircle, IconBuildingStore, IconRefresh } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { useBuyCosmeticMutation } from '@/hooks/queries/useCosmeticsQuery'
+import { useBuyCosmeticMutation } from '@/queries/useCosmeticsQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import { formatNumber } from '@/utils/formatters'

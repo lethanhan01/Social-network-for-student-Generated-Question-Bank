@@ -47,7 +47,7 @@ src/components/
 - **Mantine-First, Zero Raw HTML & Zero-Hex:** Trong code Mantine v9 mới/migrate, cấm thẻ HTML thô (`<div>`, `<span>`, `<p>`, `<h1>`–`<h6>`, `<button>`, `<a>`, `<form>`, `<input>`, `<table>`, `<svg>`), cấm gắn `onClick` vào `<Box>`/`<Paper>`/`<Card>`/`<Text>`, cấm `style={{...}}`, `bd=`, `bdrs=`, `cn()`, Tailwind, mã HEX/RGB/HSL hoặc màu vật lý. Chỉ dùng 5 vai trò ngữ nghĩa (`brand`, `success`, `warning`, `danger`, `neutral`) và `c="dimmed"`.
 - **Compound & Polymorphic Composition:** Dựng widget tùy biến trên Mantine primitives (`Box`, `Paper`, `UnstyledButton`, `Group`, `Stack`, `createPolymorphicComponent`) thay cho boolean prop proliferation (`hasHeader`, `isCompact`, `showFooter`).
 - **Biên giới kích thước & domain:** Giữ file `.tsx` <= 250 dòng; không import CSS Module chéo giữa các domain khác nhau; component chỉ dùng cho một trang phải co-locate tại `src/pages/` (chỉ đưa vào `shared/` khi đạt Rule of Three).
-- **Biên giới dữ liệu & kiểm thử:** Cấm gọi `axios` trực tiếp trong UI; dùng query/mutation hooks từ `src/hooks/queries/`. Unit test Mantine phải import `{ render, screen, userEvent }` từ `@test-utils`.
+- **Biên giới dữ liệu & kiểm thử:** Cấm gọi `axios` trực tiếp trong UI; dùng query/mutation hooks từ `src/queries/`. Unit test Mantine phải import `{ render, screen, userEvent }` từ `@test-utils`.
 - **Chuyển tiếp legacy có kiểm soát:** Không sửa đổi hành vi ngoài phạm vi trên component legacy đang hoạt động; mọi ngoại lệ DOM ref hiếm gặp phải gắn chú thích `// rogym-convention-exempt: <RULE_ID> <reason> until: YYYY-MM-DD`.
 
 ---

@@ -11,7 +11,7 @@ import {
   Title,
 } from '@mantine/core'
 import { IconAward, IconShieldExclamation } from '@tabler/icons-react'
-import { useUserBadgesQuery } from '@/hooks/queries/useGamificationQuery'
+import { useUserBadgesQuery } from '@/queries/useGamificationQuery'
 import { formatDate } from '@/utils/date'
 import surfaces from '@/styles/surfaces.module.css'
 

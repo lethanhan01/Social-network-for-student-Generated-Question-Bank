@@ -18,8 +18,8 @@ import { IconBook, IconPencil, IconPlayerPlay, IconSearch } from '@tabler/icons-
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useSubjectsQuery } from '@/hooks/queries/useAcademicQuery'
-import { useEnrolledSubjectsQuery } from '@/hooks/queries/useSessionsQuery'
+import { useSubjectsQuery } from '@/queries/useAcademicQuery'
+import { useEnrolledSubjectsQuery } from '@/queries/useSessionsQuery'
 
 export default function SubjectsPage() {
   const { t } = useTranslation('academic')

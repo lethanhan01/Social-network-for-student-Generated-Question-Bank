@@ -19,7 +19,7 @@ import typography from '@/styles/typography.module.css'
 import {
   useMyInventoryQuery,
   useToggleEquipCosmeticMutation,
-} from '@/hooks/queries/useCosmeticsQuery'
+} from '@/queries/useCosmeticsQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { InventoryItemDto } from '@/types'

@@ -14,7 +14,7 @@ import {
   Title,
 } from '@mantine/core'
 import { IconSettings, IconUsers } from '@tabler/icons-react'
-import { useGroupMembersQuery } from '@/hooks/queries/usePortalQuery'
+import { useGroupMembersQuery } from '@/queries/usePortalQuery'
 import { normalizeAvatarUrl } from '@/components/chat/chat-utils'
 import type { ConversationDto } from '@/types'
 import { GroupSettingsModal } from './GroupSettingsModal'

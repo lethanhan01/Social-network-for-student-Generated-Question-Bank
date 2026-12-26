@@ -19,7 +19,7 @@ import {
   useInfiniteActivityFeedQuery,
   useInfinitePostsFeedQuery,
   useNewFeedCountQuery,
-} from '@/hooks/queries/usePostsQuery'
+} from '@/queries/usePostsQuery'
 import { queryKeys } from '@/lib/query-keys'
 import type { ActivityFeedItemDto, PostResponseDto } from '@/types'
 

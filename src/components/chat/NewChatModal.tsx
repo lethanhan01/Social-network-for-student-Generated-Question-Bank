@@ -16,11 +16,11 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { IconCheck, IconSearch, IconUser, IconUsers } from '@tabler/icons-react'
-import { useFriendsQuery } from '@/hooks/queries/useRelationshipsQuery'
+import { useFriendsQuery } from '@/queries/useRelationshipsQuery'
 import {
   useCreateDirectConversationMutation,
   useCreateGroupConversationMutation,
-} from '@/hooks/queries/useChatQuery'
+} from '@/queries/useChatQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import layout from '@/styles/layout.module.css'

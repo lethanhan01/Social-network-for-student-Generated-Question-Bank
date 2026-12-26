@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Center, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { IconArrowLeft, IconMessageCircle } from '@tabler/icons-react'
-import { useCreateDirectConversationMutation } from '@/hooks/queries/useChatQuery'
+import { useCreateDirectConversationMutation } from '@/queries/useChatQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import layout from '@/styles/layout.module.css'

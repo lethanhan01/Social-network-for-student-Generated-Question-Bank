@@ -16,7 +16,7 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core'
-import { useEditQuestionMutation } from '@/hooks/queries/useReviewQuery'
+import { useEditQuestionMutation } from '@/queries/useReviewQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { LiveSessionQuestionReviewDto } from '@/types/review.types'

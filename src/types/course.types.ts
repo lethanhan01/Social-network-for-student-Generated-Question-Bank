@@ -11,5 +11,9 @@ export type {
   SubjectSearchResultDto,
   ClassStudentResponse,
   LecturerSummaryResponse,
-  MyCourseClassPredictionDto
+  MyCourseClassPredictionDto,
+  TopicResponse,
+  ManagedTopicResponse,
+  CreateTopicRequest,
+  UpdateTopicRequest
 } from './api.generated'

@@ -28,7 +28,7 @@
 
 ## 3. Quy tắc trọng tâm
 
-- **Cấm gọi `axios` trực tiếp trong UI (`NO_DIRECT_AXIOS_IN_UI`):** Component và page chỉ gọi qua `src/hooks/queries/`, tuyệt đối không import `axios` hay `api.ts` trong UI hoặc `useEffect`.
+- **Cấm gọi `axios` trực tiếp trong UI (`NO_DIRECT_AXIOS_IN_UI`):** Component và page chỉ gọi qua `src/queries/`, tuyệt đối không import `axios` hay `api.ts` trong UI hoặc `useEffect`.
 - **Một Axios client duy nhất (`api.ts`):** Mọi request HTTP phải đi qua instance `api` để tự gắn `Authorization`, `X-Device-Id`, `traceparent` và dùng hàng đợi Mutex Silent Refresh khi gặp `401`.
 - **Bắt buộc nhận `signal?: AbortSignal` (`API-003`):** Mọi hàm fetch/search phải nhận `{ signal }` từ TanStack Query `queryFn` và truyền vào `api.get/post(...)` để hủy request khi chuyển trang.
 - **Service thuần vận chuyển dữ liệu (Dumb Transport):** Bóc tách phản hồi máy chủ qua `requestData<T>` (`GlobalResponse<T>` -> `data`). Cấm gọi `toast`, `notifications`, `navigate` hoặc giữ state UI bên trong service.

@@ -19,7 +19,7 @@ import {
   useCompleteSessionReviewMutation,
   useRejectQuestionsMutation,
   useSessionReviewDetailQuery,
-} from '@/hooks/queries/useReviewQuery'
+} from '@/queries/useReviewQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import typography from '@/styles/typography.module.css'

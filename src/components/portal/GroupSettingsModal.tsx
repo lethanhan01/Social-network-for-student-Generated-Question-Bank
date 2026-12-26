@@ -22,7 +22,7 @@ import { QueryFeedback } from './QueryFeedback'
 import {
   useGroupMembersQuery,
   usePortalMutation,
-} from '@/hooks/queries/usePortalQuery'
+} from '@/queries/usePortalQuery'
 import { chatService } from '@/services/chat.service'
 import { useAuthStore } from '@/stores/authStore'
 import { getApiError } from '@/lib/api-error'

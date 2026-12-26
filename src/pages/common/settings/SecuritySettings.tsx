@@ -4,7 +4,7 @@ import { Box, Button, PasswordInput, Stack, Title } from '@mantine/core'
 import { useForm, schemaResolver } from '@mantine/form'
 import { z } from 'zod'
 import { passwordSchema } from '@/components/portal/portal.schemas'
-import { usePasswordMutation } from '@/hooks/queries/usePortalQuery'
+import { usePasswordMutation } from '@/queries/usePortalQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 

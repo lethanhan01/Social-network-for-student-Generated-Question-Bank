@@ -23,7 +23,7 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
   useTopbarNotificationsQuery,
-} from '@/hooks/queries/usePortalQuery'
+} from '@/queries/usePortalQuery'
 import { useAuthStore } from '@/stores/authStore'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'

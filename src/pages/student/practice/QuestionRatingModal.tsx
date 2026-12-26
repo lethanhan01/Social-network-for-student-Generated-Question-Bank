@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Box, Button, Checkbox, Group, Modal, Select, Stack, Textarea } from '@mantine/core'
 import { IconAlertCircle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { useRateQuestionMutation } from '@/hooks/queries/useAcademicQuery'
+import { useRateQuestionMutation } from '@/queries/useAcademicQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 

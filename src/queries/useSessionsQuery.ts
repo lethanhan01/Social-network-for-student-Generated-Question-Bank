@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { getNextCursor } from '@/lib/pagination'
 import { sessionService } from '@/services/session.service'
 import { queryKeys } from '@/lib/query-keys'
 import { useAuthStore } from '@/stores/authStore'
@@ -66,5 +67,38 @@ export function useDeleteSubmissionMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.mySubmissions() })
     },
+  })
+}
+
+export function usePracticeCatalogQuery(
+  params?: { subject_id?: number; q?: string; cursor?: string; limit?: number },
+  enabled = true
+) {
+  return useQuery({
+    queryKey: queryKeys.sessions.practiceCatalog(params),
+    queryFn: ({ signal }) => sessionService.getPracticeCatalog(params, { signal }),
+    enabled,
+  })
+}
+
+export function useInfinitePracticeCatalogQuery(
+  params?: { subject_id?: number; q?: string; limit?: number },
+  enabled = true
+) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.sessions.practiceCatalog({ ...params, infinite: true }),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      sessionService.getPracticeCatalog(
+        {
+          subject_id: params?.subject_id,
+          q: params?.q,
+          limit: params?.limit ?? 20,
+          cursor: pageParam,
+        },
+        { signal }
+      ),
+    getNextPageParam: (lastPage) => getNextCursor(lastPage.pagination),
+    enabled,
   })
 }

@@ -12,7 +12,7 @@ import {
   Title,
 } from '@mantine/core'
 import { IconAlertCircle, IconHistory, IconRefresh } from '@tabler/icons-react'
-import { useMyPredictionsQuery } from '@/hooks/queries/useGamificationQuery'
+import { useMyPredictionsQuery } from '@/queries/useGamificationQuery'
 import { getApiError } from '@/lib/api-error'
 import { formatDateTime } from '@/utils/date'
 import type { SemanticColor } from '@/theme'

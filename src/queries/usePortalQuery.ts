@@ -6,6 +6,7 @@ import { deviceService } from '@/services/device.service'
 import { authService } from '@/services/auth.service'
 import type {
   ChangePasswordRequest,
+  ConfirmEmailVerificationRequest,
   NotificationListResponseDto,
   UpdatePushSettingsRequestDto,
 } from '@/types'
@@ -179,6 +180,29 @@ export function useDevicesQuery() {
 export function useRevokeDeviceMutation() {
   return usePortalMutation((id: string) => deviceService.revokeDevice(id), 'auth')
 }
+export function useDeleteDeviceMutation() {
+  return usePortalMutation((id: string) => deviceService.deleteDevice(id), 'auth')
+}
+export function useNotificationDetailQuery(id: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.notifications.detail(id),
+    queryFn: ({ signal }) => notificationService.getNotificationDetail(id, { signal }),
+    enabled: enabled && Number.isFinite(id) && id > 0,
+  })
+}
 export function usePasswordMutation() {
   return useMutation({ mutationFn: (payload: ChangePasswordRequest) => authService.changePassword(payload) })
+}
+export function useRequestEmailVerificationMutation() {
+  return useMutation({ mutationFn: () => authService.requestEmailVerification() })
+}
+export function useConfirmEmailVerificationMutation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: ConfirmEmailVerificationRequest) =>
+      authService.confirmEmailVerification(payload),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.users.profile('me') })
+    },
+  })
 }

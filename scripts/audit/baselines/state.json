@@ -1,5 +1,5 @@
 {
-  "src/hooks/queries/useChatQuery.ts": {
+  "src/queries/useChatQuery.ts": {
     "NO_EFFECT_FETCH": 4
   }
 }

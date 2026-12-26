@@ -9,8 +9,8 @@ import {
   useBlockUserMutation,
   useUnblockUserMutation,
   useRelationshipStatsQuery,
-} from '@/hooks/queries/useRelationshipsQuery'
-import { useFollowMutation } from '@/hooks/queries/useSocialListsQuery'
+} from '@/queries/useRelationshipsQuery'
+import { useFollowMutation } from '@/queries/useSocialListsQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { ProfileResponse } from '@/types'

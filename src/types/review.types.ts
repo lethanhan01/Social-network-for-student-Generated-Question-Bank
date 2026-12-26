@@ -12,6 +12,9 @@ export type {
   ReviewErrorRequest,
   SessionDetailReviewResponse,
   SessionQuestionReviewDto,
+  BankConflictAction,
+  BankConflictRequest,
+  DuplicateMatchResponse,
 } from './api.generated'
 
 export type QuestionDifficulty = 'UNCLASSIFIED' | 'EASY' | 'MEDIUM' | 'HARD'

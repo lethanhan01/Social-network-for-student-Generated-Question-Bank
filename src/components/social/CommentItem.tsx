@@ -15,7 +15,7 @@ import {
   Text,
   UnstyledButton,
 } from '@mantine/core'
-import { useInfinitePostCommentsQuery } from '@/hooks/queries/useCommentsQuery'
+import { useInfinitePostCommentsQuery } from '@/queries/useCommentsQuery'
 import { formatDateTime } from '@/utils/date'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'

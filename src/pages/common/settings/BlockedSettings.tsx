@@ -11,7 +11,7 @@ import {
 } from '@mantine/core'
 import { QueryFeedback } from '@/components/portal/QueryFeedback'
 import { PortalDialog } from '@/components/portal/PortalDialog'
-import { useBlockedSettings } from '@/hooks/queries/useBlockedSettings'
+import { useBlockedSettings } from '@/queries/useBlockedSettings'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { BlockedUserDto } from '@/types'

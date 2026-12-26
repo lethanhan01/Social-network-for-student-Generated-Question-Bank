@@ -14,7 +14,7 @@ import {
 } from '@mantine/core'
 import { IconAlertCircle, IconAlertTriangle, IconDownload } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { useExportQuestionsMutation } from '@/hooks/queries/useExamQuery'
+import { useExportQuestionsMutation } from '@/queries/useExamQuery'
 import type { ExamExportFormat } from '@/services/exam.service'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'

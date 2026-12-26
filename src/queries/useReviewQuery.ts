@@ -1,7 +1,12 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { reviewService } from '@/services/review.service'
 import { queryKeys } from '@/lib/query-keys'
-import type { ApproveQuestionsRequest, RejectQuestionsRequest, EditQuestionRequest } from '@/types'
+import type {
+  ApproveQuestionsRequest,
+  RejectQuestionsRequest,
+  EditQuestionRequest,
+  BankConflictRequest,
+} from '@/types'
 
 export function usePendingSessionsQuery(params?: { cursor?: string; limit?: number; subject_id?: number }) {
   return useQuery({
@@ -72,6 +77,49 @@ export function useCompleteSessionReviewMutation() {
     mutationFn: (sessionId: number) => reviewService.completeSessionReview(sessionId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
+    },
+  })
+}
+
+export function useRetryDuplicateCheckMutation(sessionId?: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (questionId: number) => reviewService.retryDuplicateCheck(questionId),
+    onSuccess: (_, questionId) => {
+      if (sessionId) {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.sessions.duplicateMatches(sessionId, questionId),
+        })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.detail(sessionId) })
+      }
+    },
+  })
+}
+
+export function useDuplicateMatchesQuery(sessionId?: number, questionId?: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.sessions.duplicateMatches(sessionId ?? 0, questionId ?? 0),
+    queryFn: ({ signal }) =>
+      reviewService.getDuplicateMatches(sessionId!, questionId!, { signal }),
+    enabled:
+      enabled &&
+      sessionId != null &&
+      questionId != null &&
+      sessionId > 0 &&
+      questionId > 0,
+  })
+}
+
+export function useResolveBankConflictMutation(sessionId: number, questionId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ matchId, payload }: { matchId: number; payload: BankConflictRequest }) =>
+      reviewService.resolveBankConflict(sessionId, questionId, matchId, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.sessions.duplicateMatches(sessionId, questionId),
+      })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.detail(sessionId) })
     },
   })
 }

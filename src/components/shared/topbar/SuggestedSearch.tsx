@@ -16,7 +16,7 @@ import { useDebounceValue } from '@/hooks/useDebounce'
 import {
   useInfiniteSearchQuery,
   type SearchType,
-} from '@/hooks/queries/useSocialListsQuery'
+} from '@/queries/useSocialListsQuery'
 import type { SearchResultItemDto } from '@/types'
 import interactions from '@/styles/interactions.module.css'
 
