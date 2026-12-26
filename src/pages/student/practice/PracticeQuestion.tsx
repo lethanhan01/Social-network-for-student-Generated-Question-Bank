@@ -18,6 +18,7 @@ import {
   IconBulb,
   IconChartBar,
   IconCheck,
+  IconFlag,
   IconStar,
   IconX,
 } from '@tabler/icons-react'
@@ -29,6 +30,7 @@ import type { AnswerQuestionResponse, PracticeQuestionDto } from '@/types'
 import interactions from '@/styles/interactions.module.css'
 import typography from '@/styles/typography.module.css'
 import { QuestionRatingModal } from './QuestionRatingModal'
+import { ReportQuestionModal } from './ReportQuestionModal'
 
 type BackendHiddenFields = PracticeQuestionDto['hidden_fields'] & {
   selected_options?: Array<string | { key?: string }>
@@ -257,6 +259,7 @@ export function PracticeQuestion({
     undefined
   )
   const [rating, setRating] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const answer = useAnswerQuestionMutation(question.question_id ?? 0)
   const result = isHistory ? server.result : (answer.data ?? fallbackResult)
   const optionsDisabled = isHistory || answer.isPending || Boolean(result)
@@ -338,11 +341,31 @@ export function PracticeQuestion({
             onNext={onNext}
             onRate={() => setRating(true)}
           />
+          {question.question_id ? (
+            <Button
+              variant="subtle"
+              color="danger"
+              size="sm"
+              ml="auto"
+              leftSection={<IconFlag size={16} stroke={1.5} aria-hidden="true" />}
+              onClick={() => setReporting(true)}
+            >
+              {t('practice.reportError')}
+            </Button>
+          ) : null}
         </Group>
       </Stack>
 
       {rating && question.question_id ? (
         <QuestionRatingModal questionId={question.question_id} onClose={() => setRating(false)} />
+      ) : null}
+
+      {question.question_id ? (
+        <ReportQuestionModal
+          questionId={question.question_id}
+          opened={reporting}
+          onClose={() => setReporting(false)}
+        />
       ) : null}
     </Paper>
   )

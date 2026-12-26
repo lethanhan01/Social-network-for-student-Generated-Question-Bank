@@ -25,6 +25,7 @@ import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { GenerateExamRequest, SubjectResponse } from '@/types'
 import surfaces from '@/styles/surfaces.module.css'
+import { ExamBankSummaryCard } from './ExamBankSummaryCard'
 
 interface GenerateExamModalProps {
   open: boolean
@@ -168,6 +169,7 @@ export function GenerateExamModal({
       opened={open}
       onClose={onClose}
       title={t('teacher.exams.generateModal.title')}
+      closeButtonProps={{ 'aria-label': t('close') }}
       size="xl"
       centered
     >
@@ -181,6 +183,11 @@ export function GenerateExamModal({
             data={subjectOptions}
             error={Boolean(errors.subjectId)}
             onChange={(value) => handleSubjectChange(value ?? '')}
+          />
+
+          <ExamBankSummaryCard
+            subjectId={parsedSubjectId > 0 ? parsedSubjectId : undefined}
+            requestedCount={questionCount}
           />
 
           {parsedSubjectId > 0 ? (

@@ -78,7 +78,16 @@
     "notEnrolled": "この科目は履修していません。",
     "viewProposals": "提案セッションを見る",
     "viewProposalsAria": "{{name}}の提案セッションを見る",
-    "loadError": "科目一覧を読み込めませんでした。"
+    "loadError": "科目一覧を読み込めませんでした。",
+    "detail": {
+      "openButton": "トピック・講義動画",
+      "title": "科目の詳細 · {{name}}",
+      "tabTopics": "科目トピック",
+      "tabVideos": "講義動画",
+      "emptyTopics": "この科目にはまだトピックが登録されていません。",
+      "emptyVideos": "この科目の講義動画はまだありません。",
+      "inactiveTopic": "非公開"
+    }
   },
   "status": {
     "ALL": "すべて",
@@ -250,7 +259,26 @@
     "newAttempt": "新しく練習する",
     "historyMode": "解答履歴",
     "prev": "前の問題",
-    "notAnsweredYet": "前回の練習ではこの問題に未回答です。"
+    "notAnsweredYet": "前回の練習ではこの問題に未回答です。",
+    "reportError": "誤りを報告",
+    "catalog": {
+      "tabCatalog": "公開問題集",
+      "tabMine": "自分の問題集",
+      "searchPlaceholder": "練習問題集を検索...",
+      "subjectPlaceholder": "科目で絞り込み",
+      "allSubjects": "すべての科目",
+      "questionCount": "{{count}}問"
+    },
+    "reportModal": {
+      "title": "問題の誤りを報告",
+      "description": "問題文・選択肢・解説の誤りを記載してください。教員が確認します。",
+      "fieldLabel": "誤りの詳細",
+      "placeholder": "例：選択肢BとCが重複している、正解が誤っているなど...",
+      "submit": "報告を送信",
+      "tooShort": "5文字以上で入力してください。",
+      "tooLong": "1,000文字以内で入力してください。",
+      "success": "問題の誤りを報告しました。ご協力ありがとうございます！"
+    }
   },
   "rating": {
     "0": "0 · 内容に誤り",
@@ -354,6 +382,28 @@
       "tabsAria": "クラス表示範囲",
       "tabMine": "担当クラス",
       "tabAll": "今学期の全クラス",
+      "tabTopics": "科目トピック",
+      "lecturerFilterAria": "担当教員で絞り込み",
+      "allLecturers": "すべての教員",
+      "topics": {
+        "selectSubject": "管理する科目を選択",
+        "createButton": "トピックを追加",
+        "editButton": "編集",
+        "empty": "この科目にはまだトピックがありません。",
+        "nameLabel": "トピック名",
+        "namePlaceholder": "例: 第1章 - 線形データ構造",
+        "activeLabel": "有効",
+        "activeBadge": "有効",
+        "inactiveBadge": "無効",
+        "versionLabel": "バージョン",
+        "actionsLabel": "操作",
+        "createTitle": "新規トピック作成",
+        "editTitle": "トピックを編集",
+        "nameRequired": "トピック名は2〜120文字で入力してください。",
+        "createSuccess": "トピックを作成しました。",
+        "updateSuccess": "トピックを更新しました。",
+        "conflictError": "他のセッションで更新されました。最新の一覧を再取得しました。"
+      },
       "searchPlaceholder": "クラスコード・科目名・教員名で検索...",
       "searchAria": "クラスを検索",
       "subjectFilterAria": "科目でクラスを絞り込み",
@@ -459,6 +509,57 @@
         "reasonPlaceholder": "修正点や専門的なフィードバックを入力してください...",
         "reasonRequired": "却下理由を入力してください。",
         "submit": "却下を確定"
+      },
+      "tabs": {
+        "sessions": "審査待ちセッション",
+        "reports": "問題エラー報告"
+      },
+      "duplicates": {
+        "retryButton": "重複を再チェック",
+        "retrySuccess": "重複の再チェックを依頼しました。",
+        "retryError": "重複チェックを再実行できませんでした。",
+        "inspectButton": "類似問題を確認・解決",
+        "modalTitle": "重複照合・バンク競合の解決",
+        "currentQuestionLabel": "審査中の問題",
+        "matchesHeading": "問題バンク内の類似問題 ({{count}}件)",
+        "emptyMatches": "類似する問題は見つかりませんでした。",
+        "withdrawnBadge": "バンクから取下げ済み",
+        "reviewRequestedBadge": "再確認依頼済み",
+        "resolveToggle": "この競合を処理",
+        "actionLabel": "処理内容",
+        "actionWithdraw": "バンクから取り下げ",
+        "actionRequestReview": "再確認を依頼",
+        "reasonLabel": "処理理由",
+        "reasonPlaceholder": "解答の矛盾や取り下げ理由を入力してください...",
+        "reasonRequired": "5〜500文字で理由を入力してください。",
+        "submitResolve": "処理を確定",
+        "resolveSuccess": "競合を処理しました。",
+        "resolveError": "競合を処理できませんでした。"
+      },
+      "errorReports": {
+        "statusPending": "未処理 ({{count}})",
+        "statusConfirmed": "確認済み ({{count}})",
+        "statusRejected": "却下 ({{count}})",
+        "classPlaceholder": "クラスで絞り込み",
+        "allClasses": "すべての担当クラス",
+        "searchPlaceholder": "問題文で検索...",
+        "empty": "条件に一致するエラー報告はありません。",
+        "reportCount": "報告 {{count}}件",
+        "lastActivity": "更新: {{date}}",
+        "openDetail": "確認・処理",
+        "modalTitle": "問題 #{{id}} のエラー報告詳細",
+        "reportsHeading": "報告一覧 ({{count}}件)",
+        "staffRequestBadge": "教員からの再確認依頼",
+        "notesLabel": "処理メモ（任意）",
+        "notesPlaceholder": "確認結果や補足メモを入力...",
+        "confirmErrorButton": "誤りありとして確定",
+        "rejectErrorButton": "報告を却下",
+        "reviewSuccess": "エラー報告の審査を完了しました。",
+        "reviewError": "エラー報告を処理できませんでした。",
+        "reviewedAtLabel": "{{date}} に処理済み",
+        "prevPage": "前のページ",
+        "nextPage": "次のページ",
+        "pageIndicator": "ページ {{page}}"
       }
     },
     "exams": {
@@ -523,6 +624,14 @@
         "includeAnswerKey": "解答・解説を含める",
         "submit": "出力する",
         "subjectRequired": "科目を選択してください。"
+      },
+      "bankSummary": {
+        "title": "利用可能な問題バンク統計",
+        "totalQuestions": "承認済み問題数: {{count}}問",
+        "topicsHeading": "トピック別内訳",
+        "insufficientWarning": "指定問題数（{{requested}}問）が利用可能数（{{available}}問）を超えています。",
+        "emptyBankWarning": "この科目にはまだ承認済みの問題がありません。",
+        "loadError": "問題バンク統計を読み込めませんでした。"
       }
     }
   }

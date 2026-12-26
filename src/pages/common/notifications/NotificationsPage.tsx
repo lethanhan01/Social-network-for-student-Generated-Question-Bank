@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,18 +18,21 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core'
-import { IconBell, IconChecks, IconSettings } from '@tabler/icons-react'
+import { IconBell, IconChecks, IconEye, IconSettings } from '@tabler/icons-react'
 import { QueryFeedback } from '@/components/portal/QueryFeedback'
+import { isTeacherRole, resolveUserRoles } from '@/config/navigation.config'
 import {
   useNotificationsQuery,
   usePortalMutation,
 } from '@/queries/usePortalQuery'
 import { notificationService } from '@/services/notification.service'
+import { useAuthStore } from '@/stores/authStore'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { formatDateTime } from '@/utils/date'
 import { notificationPath } from '@/utils/notification-target'
 import type { NotificationDto } from '@/types'
+import { NotificationDetailModal } from './NotificationDetailModal'
 import interactions from '@/styles/interactions.module.css'
 import typography from '@/styles/typography.module.css'
 
@@ -36,6 +40,9 @@ export default function NotificationsPage() {
   const { t } = useTranslation('portal')
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const isTeacher = isTeacherRole(resolveUserRoles(user?.roles, user?.role))
+  const [detailId, setDetailId] = useState<number | null>(null)
   const unreadOnly = params.get('filter') === 'unread'
   const query = useNotificationsQuery()
   const read = usePortalMutation(
@@ -61,8 +68,12 @@ export default function NotificationsPage() {
       if (!item.read_at && item.notification_id) {
         await read.mutateAsync(item.notification_id)
       }
-      const path = notificationPath(item.target)
-      if (path) navigate(path)
+      const path = notificationPath(item.target, { isTeacher })
+      if (path) {
+        navigate(path)
+      } else if (item.notification_id) {
+        setDetailId(item.notification_id)
+      }
     } catch (cause) {
       toast.error(getApiError(cause, t('error')))
     }
@@ -155,42 +166,67 @@ export default function NotificationsPage() {
               return (
                 <Stack key={item.notification_id} gap={0}>
                   {index > 0 ? <Divider /> : null}
-                  <UnstyledButton
-                    w="100%"
-                    p="md"
-                    disabled={read.isPending}
-                    mod={{ unread }}
-                    className={interactions.hoverRow}
-                    onClick={() => void handleOpen(item)}
-                  >
-                    <Group wrap="nowrap" align="flex-start" gap="md">
-                      <Indicator disabled={!unread} color="brand" size={8}>
-                        <Avatar
-                          src={item.actor?.avatar_url || item.icon_url || undefined}
-                          alt={item.actor?.full_name || item.title || ''}
-                          color="brand"
-                        />
-                      </Indicator>
+                  <Group wrap="nowrap" align="flex-start" gap="xs" pr="sm">
+                    <UnstyledButton
+                      flex={1}
+                      p="md"
+                      disabled={read.isPending}
+                      mod={{ unread }}
+                      className={interactions.hoverRow}
+                      onClick={() => void handleOpen(item)}
+                    >
+                      <Group wrap="nowrap" align="flex-start" gap="md">
+                        <Indicator disabled={!unread} color="brand" size={8}>
+                          <Avatar
+                            src={
+                              item.actor?.avatar_url ||
+                              item.icon_url ||
+                              undefined
+                            }
+                            alt={item.actor?.full_name || item.title || ''}
+                            color="brand"
+                          />
+                        </Indicator>
 
-                      <Stack gap={2} flex={1} miw={0}>
-                        <Text size="sm" fw={700}>
-                          {item.title || t('notifications.title')}
-                        </Text>
-                        <Text size="sm" c="dimmed" className={typography.preLine}>
-                          {item.body}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {formatDateTime(item.created_at)}
-                        </Text>
-                      </Stack>
+                        <Stack gap={2} flex={1} miw={0}>
+                          <Text size="sm" fw={700}>
+                            {item.title || t('notifications.title')}
+                          </Text>
+                          <Text
+                            size="sm"
+                            c="dimmed"
+                            className={typography.preLine}
+                          >
+                            {item.body}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {formatDateTime(item.created_at)}
+                          </Text>
+                        </Stack>
 
-                      {unread ? (
-                        <Badge size="xs" variant="light" color="brand">
-                          {t('notifications.new')}
-                        </Badge>
-                      ) : null}
-                    </Group>
-                  </UnstyledButton>
+                        {unread ? (
+                          <Badge size="xs" variant="light" color="brand">
+                            {t('notifications.new')}
+                          </Badge>
+                        ) : null}
+                      </Group>
+                    </UnstyledButton>
+
+                    <ActionIcon
+                      variant="subtle"
+                      color="neutral"
+                      size="md"
+                      mt="md"
+                      aria-label={t('notifications.viewDetail')}
+                      onClick={() => {
+                        if (item.notification_id) {
+                          setDetailId(item.notification_id)
+                        }
+                      }}
+                    >
+                      <IconEye size={16} aria-hidden="true" />
+                    </ActionIcon>
+                  </Group>
                 </Stack>
               )
             })}
@@ -208,6 +244,13 @@ export default function NotificationsPage() {
           </Button>
         ) : null}
       </Stack>
+
+      <NotificationDetailModal
+        notificationId={detailId}
+        isTeacher={isTeacher}
+        onClose={() => setDetailId(null)}
+        onNavigate={(path) => navigate(path)}
+      />
     </Container>
   )
 }

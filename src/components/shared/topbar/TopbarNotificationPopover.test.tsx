@@ -157,7 +157,7 @@ describe('TopbarNotificationPopover', () => {
           notification_id: 11,
           title: 'Câu hỏi được duyệt',
           created_at: new Date().toISOString(),
-          target: { type: 'QUESTION', target_id: 99 },
+          target: { type: 'QUESTION', target_id: -1 },
         },
       ],
       unread_count: 1,

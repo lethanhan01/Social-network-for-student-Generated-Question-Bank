@@ -5,6 +5,7 @@ import { useMediaQuery } from '@mantine/hooks'
 import { IconAlertCircle, IconEdit, IconMessageCircle } from '@tabler/icons-react'
 import {
   useConversationMessagesInfiniteQuery,
+  useConversationsPresenceQuery,
   useRecallMessageMutation,
   useSendMessageMutation,
   useAutoMarkAsRead,
@@ -66,6 +67,14 @@ export function ChatConversationView({
         .find((c) => c.conversation_id === conversationId),
     [convListData, conversationId]
   )
+
+  const isDirectConversation = activeConv?.type === 'DIRECT' && conversationId != null
+  const presenceIds = useMemo(
+    () => (isDirectConversation && conversationId != null ? [conversationId] : []),
+    [isDirectConversation, conversationId]
+  )
+  const presenceQuery = useConversationsPresenceQuery(presenceIds, isDirectConversation)
+  const isOnline = Boolean(presenceQuery.data?.[0]?.active)
 
   const messagesQuery = useConversationMessagesInfiniteQuery(conversationId ?? 0)
   const recallMutation = useRecallMessageMutation()
@@ -176,6 +185,7 @@ export function ChatConversationView({
         <ChatConversationHeader
           conversation={activeConv}
           status={connectionStatus}
+          isOnline={isOnline}
           onBack={onBackToList}
           detailsOpen={isDetailsOpen}
           onToggleDetails={(event) => {

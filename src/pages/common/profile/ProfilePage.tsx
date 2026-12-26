@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
@@ -15,6 +15,7 @@ import {
   Image,
   Loader,
   Paper,
+  SegmentedControl,
   Stack,
   Text,
   Title,
@@ -23,6 +24,7 @@ import {
   IconBook,
   IconCalendar,
   IconEdit,
+  IconMailExclamation,
   IconSchool,
 } from '@tabler/icons-react'
 import { useAuthStore } from '@/stores/authStore'
@@ -39,6 +41,7 @@ import { formatDate } from '@/utils/date'
 import { ProfileActions } from './ProfileActions'
 import { EditProfileModal } from './EditProfileModal'
 import { ProfileBadgesCard } from './ProfileBadgesCard'
+import { ProfileProposedSessions } from './ProfileProposedSessions'
 import typography from '@/styles/typography.module.css'
 import classes from './ProfilePage.module.css'
 
@@ -55,6 +58,10 @@ export default function ProfilePage() {
     currentUser?.user_id ??
     (Number(currentUser?.userId) || myProfileQuery.data?.user_id)
   const isMe = !userId || userId === 'me' || routeId === currentUserId
+
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab =
+    searchParams.get('tab') === 'sessions' ? 'sessions' : 'posts'
 
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
@@ -123,6 +130,29 @@ export default function ProfilePage() {
   return (
     <Container size="lg" py="sm">
       <Stack gap="lg">
+        {isMe && profile.verified === false ? (
+          <Alert
+            variant="light"
+            color="warning"
+            icon={<IconMailExclamation size={18} />}
+            title={t('profile.emailUnverifiedTitle')}
+          >
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">{t('profile.emailUnverifiedDesc')}</Text>
+              <Button
+                component={Link}
+                to="/settings?tab=security"
+                variant="light"
+                color="brand"
+                size="xs"
+                mt="xs"
+              >
+                {t('profile.verifyNow')}
+              </Button>
+            </Stack>
+          </Alert>
+        ) : null}
+
         <Card component="section" withBorder padding="lg">
           <Card.Section>
             <Box className={classes.coverBanner}>
@@ -248,41 +278,75 @@ export default function ProfilePage() {
           <Grid.Col span={{ base: 12, md: 8 }}>
             <Stack
               component="section"
-              aria-label={t('social.profilePosts')}
+              aria-label={
+                activeTab === 'sessions'
+                  ? t('profile.tabSessions')
+                  : t('social.profilePosts')
+              }
               gap="md"
             >
-              <Title order={2} size="h4">
-                {t('profile.userPosts')} ({posts.length})
-              </Title>
-
-              {postsQuery.isPending || postsQuery.isError ? (
-                <QueryFeedback
-                  pending={postsQuery.isPending}
-                  error={postsQuery.error}
-                  onRetry={postsQuery.refetch}
+              <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+                <Title order={2} size="h4">
+                  {activeTab === 'sessions'
+                    ? t('profile.tabSessions')
+                    : `${t('profile.userPosts')} (${posts.length})`}
+                </Title>
+                <SegmentedControl
+                  size="sm"
+                  aria-label={t('profile.title')}
+                  value={activeTab}
+                  onChange={(value) => {
+                    const next = new URLSearchParams(searchParams)
+                    if (value === 'sessions') {
+                      next.set('tab', 'sessions')
+                    } else {
+                      next.set('tab', 'posts')
+                    }
+                    setSearchParams(next, { replace: true })
+                  }}
+                  data={[
+                    { value: 'posts', label: t('profile.tabPosts') },
+                    { value: 'sessions', label: t('profile.tabSessions') },
+                  ]}
                 />
-              ) : posts.length > 0 ? (
-                <Stack gap="md">
-                  {posts.map((p) => (
-                    <PostCard
-                      key={p.post_id}
-                      post={p}
-                      currentUserAvatar={currentUser?.avatar_url || undefined}
-                      currentUserName={
-                        currentUser?.fullName || t('social.you', 'Bạn')
-                      }
-                    />
-                  ))}
-                </Stack>
-              ) : (
-                <Paper withBorder p="xl">
-                  <Text size="sm" c="dimmed" ta="center">
-                    {t('profile.noPosts')}
-                  </Text>
-                </Paper>
-              )}
+              </Group>
 
-              <LoadMore query={postsQuery} />
+              {activeTab === 'sessions' ? (
+                <ProfileProposedSessions userId={targetId} />
+              ) : (
+                <>
+                  {postsQuery.isPending || postsQuery.isError ? (
+                    <QueryFeedback
+                      pending={postsQuery.isPending}
+                      error={postsQuery.error}
+                      onRetry={postsQuery.refetch}
+                    />
+                  ) : posts.length > 0 ? (
+                    <Stack gap="md">
+                      {posts.map((p) => (
+                        <PostCard
+                          key={p.post_id}
+                          post={p}
+                          currentUserAvatar={
+                            currentUser?.avatar_url || undefined
+                          }
+                          currentUserName={
+                            currentUser?.fullName || t('social.you', 'Bạn')
+                          }
+                        />
+                      ))}
+                    </Stack>
+                  ) : (
+                    <Paper withBorder p="xl">
+                      <Text size="sm" c="dimmed" ta="center">
+                        {t('profile.noPosts')}
+                      </Text>
+                    </Paper>
+                  )}
+
+                  <LoadMore query={postsQuery} />
+                </>
+              )}
             </Stack>
           </Grid.Col>
         </Grid>

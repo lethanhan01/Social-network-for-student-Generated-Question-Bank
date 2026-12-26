@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge,
+  Button,
   Group,
   Image,
   Paper,
@@ -9,11 +11,14 @@ import {
   Text,
   ThemeIcon,
   Title,
+  UnstyledButton,
 } from '@mantine/core'
 import { IconAward, IconShieldExclamation } from '@tabler/icons-react'
 import { useUserBadgesQuery } from '@/queries/useGamificationQuery'
 import { formatDate } from '@/utils/date'
+import { BadgesCatalogModal } from './BadgesCatalogModal'
 import surfaces from '@/styles/surfaces.module.css'
+import interactions from '@/styles/interactions.module.css'
 
 interface ProfileBadgesCardProps {
   userId?: number
@@ -24,6 +29,14 @@ export function ProfileBadgesCard({
 }: Readonly<ProfileBadgesCardProps>) {
   const { t } = useTranslation()
   const { data: badges = [], isLoading } = useUserBadgesQuery(userId)
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const [selectedBadgeId, setSelectedBadgeId] = useState<number | null>(null)
+
+  const earnedBadgeIds = new Set(
+    badges
+      .map((b) => b.badge_id)
+      .filter((id): id is number => id != null)
+  )
 
   return (
     <Paper withBorder p="md">
@@ -49,50 +62,54 @@ export function ProfileBadgesCard({
         ) : badges.length > 0 ? (
           <SimpleGrid cols={2} spacing="xs">
             {badges.map((badge) => (
-              <Paper
+              <UnstyledButton
                 key={badge.badge_id || badge.name}
-                withBorder
-                p="sm"
-                className={surfaces.subtleSurface}
+                className={`${interactions.cardLink} ${interactions.focusRing}`}
+                onClick={() => {
+                  setSelectedBadgeId(badge.badge_id ?? null)
+                  setCatalogOpen(true)
+                }}
               >
-                <Stack align="center" gap={4}>
-                  {badge.icon_url ? (
-                    <Image
-                      src={badge.icon_url}
-                      alt={badge.name || t('profile.badgeUnit')}
-                      h={40}
-                      w={40}
-                      fit="contain"
-                    />
-                  ) : (
-                    <ThemeIcon
-                      size={40}
-                      variant="light"
-                      color="warning"
-                    >
-                      <IconAward size={20} />
-                    </ThemeIcon>
-                  )}
-                  <Text size="xs" fw={600} ta="center" lineClamp={1}>
-                    {badge.name}
-                  </Text>
-                  {badge.description ? (
-                    <Text size="xs" c="dimmed" ta="center" lineClamp={2}>
-                      {badge.description}
+                <Paper
+                  withBorder
+                  p="sm"
+                  className={`${surfaces.subtleSurface} ${interactions.interactiveCard}`}
+                >
+                  <Stack align="center" gap={4}>
+                    {badge.icon_url ? (
+                      <Image
+                        src={badge.icon_url}
+                        alt={badge.name || t('profile.badgeUnit')}
+                        h={40}
+                        w={40}
+                        fit="contain"
+                      />
+                    ) : (
+                      <ThemeIcon size={40} variant="light" color="warning">
+                        <IconAward size={20} />
+                      </ThemeIcon>
+                    )}
+                    <Text size="xs" fw={600} ta="center" lineClamp={1}>
+                      {badge.name}
                     </Text>
-                  ) : null}
-                  {badge.earned_at ? (
-                    <Text
-                      component="time"
-                      dateTime={badge.earned_at}
-                      size="xs"
-                      c="dimmed"
-                    >
-                      {formatDate(badge.earned_at)}
-                    </Text>
-                  ) : null}
-                </Stack>
-              </Paper>
+                    {badge.description ? (
+                      <Text size="xs" c="dimmed" ta="center" lineClamp={2}>
+                        {badge.description}
+                      </Text>
+                    ) : null}
+                    {badge.earned_at ? (
+                      <Text
+                        component="time"
+                        dateTime={badge.earned_at}
+                        size="xs"
+                        c="dimmed"
+                      >
+                        {formatDate(badge.earned_at)}
+                      </Text>
+                    ) : null}
+                  </Stack>
+                </Paper>
+              </UnstyledButton>
             ))}
           </SimpleGrid>
         ) : (
@@ -105,7 +122,29 @@ export function ProfileBadgesCard({
             </Text>
           </Stack>
         )}
+        <Button
+          variant="subtle"
+          color="brand"
+          size="xs"
+          fullWidth
+          onClick={() => {
+            setSelectedBadgeId(null)
+            setCatalogOpen(true)
+          }}
+        >
+          {t('profile.viewAllBadges')}
+        </Button>
       </Stack>
+
+      <BadgesCatalogModal
+        opened={catalogOpen}
+        initialBadgeId={selectedBadgeId}
+        earnedBadgeIds={earnedBadgeIds}
+        onClose={() => {
+          setCatalogOpen(false)
+          setSelectedBadgeId(null)
+        }}
+      />
     </Paper>
   )
 }

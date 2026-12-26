@@ -204,6 +204,7 @@ export function GroupSettingsModal({
         >
           <Stack gap="sm">
             <UserPicker
+              conversationId={id}
               selected={invitees}
               excluded={(members.data ?? []).flatMap((member) =>
                 member.user_id ? [member.user_id] : []

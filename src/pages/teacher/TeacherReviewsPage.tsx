@@ -12,27 +12,34 @@ import {
   Paper,
   Select,
   Stack,
+  Tabs,
   Text,
   ThemeIcon,
   Title,
 } from '@mantine/core'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useSubjectsQuery } from '@/queries/useCourseQuery'
+import { useErrorReportCountsQuery } from '@/queries/useGamificationQuery'
 import { useInfinitePendingSessionsQuery } from '@/queries/useReviewQuery'
 import interactions from '@/styles/interactions.module.css'
 import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import { positiveId } from '@/types/academic.types'
 import { formatDateTime } from '@/utils/date'
+import { ErrorReportsPanel } from './reviews/ErrorReportsPanel'
 import { ReviewSessionPanel } from './reviews/ReviewSessionPanel'
 
 export default function TeacherReviewsPage() {
   const { t } = useTranslation('academic')
   const [params, setParams] = useSearchParams()
+  const activeTab = params.get('tab') === 'reports' ? 'reports' : 'sessions'
   const subjectId = positiveId(params.get('subjectId'))
   const selectedSessionId = positiveId(params.get('session'))
 
   const subjectsQuery = useSubjectsQuery()
   const sessionsQuery = useInfinitePendingSessionsQuery(subjectId)
+  const errorCountsQuery = useErrorReportCountsQuery()
+  const pendingReportsCount = errorCountsQuery.data?.pending ?? 0
   const sessions = sessionsQuery.data?.pages.flatMap((page) => page.items ?? []) ?? []
   const selectedSummary = sessions.find((item) => item.session_id === selectedSessionId)
 
@@ -158,38 +165,65 @@ export default function TeacherReviewsPage() {
           </Text>
         </Stack>
 
-        <Grid gap="lg" align="flex-start">
-          <Grid.Col span={{ base: 12, lg: 4 }} visibleFrom={selectedSessionId ? 'lg' : undefined}>
-            <Stack component="aside" aria-label={t('teacher.reviews.sessionListAria')} gap="sm">
-              <Select
-                aria-label={t('teacher.reviews.subjectFilterAria')}
-                value={subjectId ? String(subjectId) : ''}
-                placeholder={t('teacher.reviews.allSubjects')}
-                data={subjectOptions}
-                allowDeselect={false}
-                onChange={(value) => updateParam('subjectId', value || undefined)}
-              />
+        <Tabs
+          value={activeTab}
+          onChange={(value) => updateParam('tab', value === 'reports' ? 'reports' : undefined)}
+        >
+          <Tabs.List>
+            <Tabs.Tab value="sessions">{t('teacher.reviews.tabs.sessions')}</Tabs.Tab>
+            <Tabs.Tab
+              value="reports"
+              rightSection={
+                pendingReportsCount > 0 ? (
+                  <Badge variant="light" color="danger" size="xs" className={typography.tabularNums}>
+                    {pendingReportsCount}
+                  </Badge>
+                ) : undefined
+              }
+            >
+              {t('teacher.reviews.tabs.reports')}
+            </Tabs.Tab>
+          </Tabs.List>
 
-              {sessionsContent}
-            </Stack>
-          </Grid.Col>
+          <Tabs.Panel value="sessions" pt="md">
+            <Grid gap="lg" align="flex-start">
+              <Grid.Col span={{ base: 12, lg: 4 }} visibleFrom={selectedSessionId ? 'lg' : undefined}>
+                <Stack component="aside" aria-label={t('teacher.reviews.sessionListAria')} gap="sm">
+                  <Select
+                    aria-label={t('teacher.reviews.subjectFilterAria')}
+                    value={subjectId ? String(subjectId) : ''}
+                    placeholder={t('teacher.reviews.allSubjects')}
+                    data={subjectOptions}
+                    allowDeselect={false}
+                    onChange={(value) => updateParam('subjectId', value || undefined)}
+                  />
 
-          <Grid.Col span={{ base: 12, lg: 8 }} visibleFrom={!selectedSessionId ? 'lg' : undefined}>
-            <Box component="section">
-              {selectedSessionId ? (
-                <ReviewSessionPanel
-                  key={selectedSessionId}
-                  sessionId={selectedSessionId}
-                  summary={selectedSummary}
-                  onBack={() => updateParam('session')}
-                  onCompleted={() => updateParam('session')}
-                />
-              ) : (
-                <AcademicFeedback empty={t('teacher.reviews.selectPrompt')} />
-              )}
-            </Box>
-          </Grid.Col>
-        </Grid>
+                  {sessionsContent}
+                </Stack>
+              </Grid.Col>
+
+              <Grid.Col span={{ base: 12, lg: 8 }} visibleFrom={!selectedSessionId ? 'lg' : undefined}>
+                <Box component="section">
+                  {selectedSessionId ? (
+                    <ReviewSessionPanel
+                      key={selectedSessionId}
+                      sessionId={selectedSessionId}
+                      summary={selectedSummary}
+                      onBack={() => updateParam('session')}
+                      onCompleted={() => updateParam('session')}
+                    />
+                  ) : (
+                    <AcademicFeedback empty={t('teacher.reviews.selectPrompt')} />
+                  )}
+                </Box>
+              </Grid.Col>
+            </Grid>
+          </Tabs.Panel>
+
+          <Tabs.Panel value="reports" pt="md">
+            {activeTab === 'reports' ? <ErrorReportsPanel /> : null}
+          </Tabs.Panel>
+        </Tabs>
       </Stack>
     </Container>
   )

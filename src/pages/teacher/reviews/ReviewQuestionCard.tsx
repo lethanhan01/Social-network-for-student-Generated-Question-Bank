@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconCheck, IconPencil, IconX } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCheck, IconPencil, IconRefresh, IconX } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
@@ -27,10 +27,14 @@ interface ReviewQuestionCardProps {
   selected: boolean
   isResolved: boolean
   approving: boolean
+  retryingDuplicate?: boolean
+  hasRetriedDuplicate?: boolean
   onToggleSelect: (id: number, checked: boolean) => void
   onEdit: (question: LiveSessionQuestionReviewDto) => void
   onApprove: (id: number) => void
   onReject: (id: number) => void
+  onRetryDuplicate?: (id: number) => void
+  onInspectDuplicates?: (question: LiveSessionQuestionReviewDto) => void
 }
 
 function statusTone(status?: string): 'success' | 'danger' | 'warning' | 'neutral' {
@@ -54,10 +58,14 @@ export function ReviewQuestionCard({
   selected,
   isResolved,
   approving,
+  retryingDuplicate = false,
+  hasRetriedDuplicate = false,
   onToggleSelect,
   onEdit,
   onApprove,
   onReject,
+  onRetryDuplicate,
+  onInspectDuplicates,
 }: Readonly<ReviewQuestionCardProps>) {
   const { t } = useTranslation('academic')
   const qId = question.question_id
@@ -117,6 +125,19 @@ export function ReviewQuestionCard({
                   {warning.matched_snipet ? <Text size="xs">{warning.matched_snipet}</Text> : null}
                 </Stack>
               ))}
+              {isPending && onInspectDuplicates ? (
+                <Button
+                  type="button"
+                  variant="light"
+                  color="warning"
+                  size="sm"
+                  w="fit-content"
+                  leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
+                  onClick={() => onInspectDuplicates(question)}
+                >
+                  {t('teacher.reviews.duplicates.inspectButton')}
+                </Button>
+              ) : null}
             </Stack>
           </Alert>
         ) : null}
@@ -194,17 +215,44 @@ export function ReviewQuestionCard({
           <>
             <Divider />
             <Group component="footer" justify="space-between" gap="xs" wrap="wrap">
-              <Button
-                type="button"
-                variant="outline"
-                color="neutral"
-                size="sm"
-                mih={44}
-                leftSection={<IconPencil size={15} stroke={1.5} aria-hidden="true" />}
-                onClick={() => onEdit(question)}
-              >
-                {t('teacher.reviews.editButton')}
-              </Button>
+              <Group gap="xs" wrap="wrap">
+                <Button
+                  type="button"
+                  variant="outline"
+                  color="neutral"
+                  size="sm"
+                  mih={44}
+                  leftSection={<IconPencil size={15} stroke={1.5} aria-hidden="true" />}
+                  onClick={() => onEdit(question)}
+                >
+                  {t('teacher.reviews.editButton')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="subtle"
+                  color="neutral"
+                  size="sm"
+                  mih={44}
+                  leftSection={<IconRefresh size={15} stroke={1.5} aria-hidden="true" />}
+                  loading={retryingDuplicate}
+                  onClick={() => onRetryDuplicate?.(qId)}
+                >
+                  {t('teacher.reviews.duplicates.retryButton')}
+                </Button>
+                {warnings.length === 0 && hasRetriedDuplicate && onInspectDuplicates ? (
+                  <Button
+                    type="button"
+                    variant="light"
+                    color="warning"
+                    size="sm"
+                    mih={44}
+                    leftSection={<IconAlertTriangle size={15} stroke={1.5} aria-hidden="true" />}
+                    onClick={() => onInspectDuplicates(question)}
+                  >
+                    {t('teacher.reviews.duplicates.inspectButton')}
+                  </Button>
+                ) : null}
+              </Group>
               <Group gap="xs" wrap="wrap">
                 <Button
                   type="button"

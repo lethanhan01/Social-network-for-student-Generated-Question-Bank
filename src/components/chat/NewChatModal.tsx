@@ -1,9 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { useForm, schemaResolver } from '@mantine/form'
 import {
   Avatar,
+  Badge,
   Box,
   Button,
   CloseButton,
@@ -15,14 +16,18 @@ import {
   TextInput,
   UnstyledButton,
 } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
 import { IconCheck, IconSearch, IconUser, IconUsers } from '@tabler/icons-react'
 import { useFriendsQuery } from '@/queries/useRelationshipsQuery'
 import {
   useCreateDirectConversationMutation,
   useCreateGroupConversationMutation,
+  useGroupCandidatesQuery,
 } from '@/queries/useChatQuery'
+import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
+import type { GroupCandidateDto } from '@/types'
 import layout from '@/styles/layout.module.css'
 import classes from './chat.module.css'
 
@@ -36,7 +41,22 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
   const { t } = useTranslation('chat')
   const [mode, setMode] = useState<'DIRECT' | 'GROUP'>('DIRECT')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearch] = useDebouncedValue(searchQuery, 300)
   const [selectedFriendIds, setSelectedFriendIds] = useState<number[]>([])
+  const [candidatePaging, setCandidatePaging] = useState<{
+    search: string
+    after?: number
+    previous: GroupCandidateDto[]
+  }>({ search: '', after: undefined, previous: [] })
+
+  useEffect(() => {
+    if (!open) {
+      setCandidatePaging({ search: '', after: undefined, previous: [] })
+    }
+  }, [open])
+
+  const trimmedSearch = debouncedSearch.trim()
+  const activeAfter = candidatePaging.search === trimmedSearch ? candidatePaging.after : undefined
 
   const groupSchema = useMemo(
     () =>
@@ -55,6 +75,14 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
   })
 
   const friendsQuery = useFriendsQuery()
+  const candidatesQuery = useGroupCandidatesQuery(
+    {
+      search: trimmedSearch || undefined,
+      after: activeAfter,
+      limit: 20,
+    },
+    open && mode === 'GROUP'
+  )
   const createDirectMutation = useCreateDirectConversationMutation()
   const createGroupMutation = useCreateGroupConversationMutation()
 
@@ -65,6 +93,19 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
     if (!q) return friends
     return friends.filter((f) => (f.full_name || '').toLowerCase().includes(q))
   }, [friends, searchQuery])
+
+  const candidates = useMemo(() => {
+    const current = candidatesQuery.data?.items ?? []
+    const activePrevious =
+      candidatePaging.search === trimmedSearch ? candidatePaging.previous : []
+    if (activeAfter === undefined || activePrevious.length === 0) return current
+    const seen = new Set(activePrevious.map((item) => item.user_id))
+    return [...activePrevious, ...current.filter((item) => !seen.has(item.user_id))]
+  }, [activeAfter, candidatePaging.previous, candidatePaging.search, trimmedSearch, candidatesQuery.data?.items])
+
+  const nextCandidateAfter = candidatesQuery.data?.pagination?.has_next
+    ? candidatesQuery.data?.pagination?.after
+    : undefined
 
   function toggleFriend(id: number) {
     setSelectedFriendIds((prev) =>
@@ -86,7 +127,7 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
 
   async function handleCreateGroup(values: { groupName: string }) {
     if (selectedFriendIds.length < 2) {
-      toast.error('Nhóm cần tối thiểu 2 thành viên khác bạn')
+      toast.error(t('candidates.minMembersError'))
       return
     }
 
@@ -108,7 +149,14 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
   }
 
   return (
-    <Modal opened={open} onClose={onClose} title={t('newMessage')} size="md" centered>
+    <Modal
+      opened={open}
+      onClose={onClose}
+      title={t('newMessage')}
+      size="md"
+      centered
+      closeButtonProps={{ 'aria-label': t('close') }}
+    >
       <Stack gap="md">
         <SegmentedControl
           fullWidth
@@ -179,21 +227,106 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
         />
 
         <Box className={classes.chatFriendList}>
-          {filteredFriends.length > 0 ? (
+          {mode === 'GROUP' ? (
+            (candidatesQuery.isPending && candidates.length === 0) ||
+            (candidatesQuery.isError && candidates.length === 0) ? (
+              <QueryFeedback
+                pending={candidatesQuery.isPending}
+                error={candidatesQuery.error}
+                onRetry={candidatesQuery.refetch}
+              />
+            ) : candidates.length > 0 ? (
+              <>
+                {candidates.map((candidate) => {
+                  const candidateId = candidate.user_id ?? 0
+                  const isSelected = selectedFriendIds.includes(candidateId)
+                  const name = candidate.full_name || t('candidates.defaultMember')
+
+                  return (
+                    <UnstyledButton
+                      key={candidateId}
+                      onClick={() => toggleFriend(candidateId)}
+                      className={classes.chatFriendItem}
+                    >
+                      <Group gap="sm" wrap="nowrap" miw={0} flex={1}>
+                        <Avatar
+                          src={candidate.avatar_url ?? undefined}
+                          name={name}
+                          size="sm"
+                          color="brand"
+                          className={layout.shrink0}
+                        />
+                        <Stack gap={4} miw={0} flex={1}>
+                          <Text size="sm" fw={600} truncate="end">
+                            {name}
+                          </Text>
+                          {candidate.friend || candidate.following || candidate.follower ? (
+                            <Group gap={4} wrap="wrap">
+                              {candidate.friend ? (
+                                <Badge size="xs" variant="light" color="brand">
+                                  {t('candidates.friend')}
+                                </Badge>
+                              ) : null}
+                              {candidate.following ? (
+                                <Badge size="xs" variant="light" color="success">
+                                  {t('candidates.following')}
+                                </Badge>
+                              ) : null}
+                              {candidate.follower ? (
+                                <Badge size="xs" variant="light" color="neutral">
+                                  {t('candidates.follower')}
+                                </Badge>
+                              ) : null}
+                            </Group>
+                          ) : null}
+                        </Stack>
+                      </Group>
+
+                      <Box
+                        className={classes.chatFriendCheck}
+                        mod={{ selected: isSelected }}
+                        aria-hidden="true"
+                      >
+                        {isSelected ? <IconCheck size={14} /> : null}
+                      </Box>
+                    </UnstyledButton>
+                  )
+                })}
+                {nextCandidateAfter != null ? (
+                  <Box p="xs">
+                    <Button
+                      variant="default"
+                      size="xs"
+                      fullWidth
+                      loading={candidatesQuery.isFetching}
+                      onClick={() =>
+                        setCandidatePaging({
+                          search: trimmedSearch,
+                          after: nextCandidateAfter,
+                          previous: candidates,
+                        })
+                      }
+                    >
+                      {t('candidates.loadMore')}
+                    </Button>
+                  </Box>
+                ) : null}
+              </>
+            ) : (
+              <Text ta="center" p="md" size="sm" c="dimmed">
+                {t('noFriendsFound')}
+              </Text>
+            )
+          ) : filteredFriends.length > 0 ? (
             filteredFriends.map((friend) => {
               const friendId = friend.user_id ?? 0
-              const isSelected = selectedFriendIds.includes(friendId)
-              const name = friend.full_name || 'Bạn học SQB'
+              const name = friend.full_name || t('candidates.defaultMember')
 
               return (
                 <UnstyledButton
                   key={friendId}
                   onClick={() => {
-                    if (mode === 'DIRECT') {
-                      void handleDirectChat(friendId)
-                    } else {
-                      toggleFriend(friendId)
-                    }
+                    void handleDirectChat(friendId)
                   }}
                   className={classes.chatFriendItem}
                 >
@@ -216,16 +349,6 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
                       </Text>
                     </Stack>
                   </Group>
-
-                  {mode === 'GROUP' ? (
-                    <Box
-                      className={classes.chatFriendCheck}
-                      mod={{ selected: isSelected }}
-                      aria-hidden="true"
-                    >
-                      {isSelected ? <IconCheck size={14} /> : null}
-                    </Box>
-                  ) : null}
                 </UnstyledButton>
               )
             })

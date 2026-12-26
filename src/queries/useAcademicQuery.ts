@@ -58,9 +58,13 @@ export function useRateQuestionMutation(questionId: number) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (payload: RateQuestionRequest) => practiceService.rateQuestion(questionId, payload),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       void client.invalidateQueries({ queryKey: queryKeys.questions.statistics(questionId) })
       void client.invalidateQueries({ queryKey: queryKeys.questions.ratings(questionId) })
+      if (variables.is_error && variables.comment?.trim()) {
+        void client.invalidateQueries({ queryKey: queryKeys.gamification.myErrorReports() })
+        void client.invalidateQueries({ queryKey: queryKeys.gamification.errorReportCounts() })
+      }
     },
   })
 }
@@ -103,6 +107,10 @@ export function useReportQuestionMutation(questionId: number) {
       practiceService.reportQuestion(questionId, payload),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: queryKeys.gamification.myErrorReports() })
+      void client.invalidateQueries({ queryKey: queryKeys.gamification.errorReports() })
+      void client.invalidateQueries({
+        queryKey: queryKeys.gamification.errorReportDetail(questionId),
+      })
       void client.invalidateQueries({ queryKey: queryKeys.gamification.errorReportCounts() })
     },
   })
@@ -114,7 +122,7 @@ export function useUserProposedSessionsQuery(
   enabled = true
 ) {
   return useQuery({
-    queryKey: queryKeys.practice.userSessions(userId),
+    queryKey: queryKeys.practice.userSessions(userId, params),
     queryFn: ({ signal }) => practiceService.getUserProposedSessions(userId, params, { signal }),
     enabled: enabled && Number.isFinite(userId) && userId > 0,
   })

@@ -16,7 +16,11 @@ import {
 } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useAssignStudentsMutation, useClassStudentsQuery } from '@/queries/useCourseQuery'
+import {
+  useAssignStudentsMutation,
+  useClassStudentsQuery,
+  useCourseClassDetailQuery,
+} from '@/queries/useCourseQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { formatDate } from '@/utils/date'
@@ -38,8 +42,11 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
   const [assignResult, setAssignResult] = useState<AssignStudentsResponse | null>(null)
   const [search, setSearch] = useState('')
 
+  const detailQuery = useCourseClassDetailQuery(classId)
   const studentsQuery = useClassStudentsQuery(classId)
   const assignMutation = useAssignStudentsMutation(classId)
+
+  const detail = detailQuery.data ?? courseClass
 
   const allStudents = studentsQuery.data ?? []
   const keyword = search.trim().toLowerCase()
@@ -121,24 +128,47 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
     )
   }
 
-  const subjectSummary = [courseClass.subject_code, courseClass.subject_name]
-    .filter(Boolean)
-    .join(' · ')
+  const subjectSummary = [detail.subject_code, detail.subject_name].filter(Boolean).join(' · ')
 
   return (
     <Modal
       opened
       onClose={onClose}
-      title={t('teacher.classes.studentsModal.title', { code: courseClass.class_code ?? '' })}
+      title={t('teacher.classes.studentsModal.title', { code: detail.class_code ?? '' })}
+      closeButtonProps={{ 'aria-label': t('common.back') }}
       size="xl"
       centered
     >
       <Stack gap="md">
-        {subjectSummary ? (
-          <Text size="sm" c="dimmed">
-            {subjectSummary}
-          </Text>
-        ) : null}
+        <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+          <Stack gap={4} flex={1} miw={0}>
+            {subjectSummary ? (
+              <Text size="sm" fw={500}>
+                {subjectSummary}
+              </Text>
+            ) : null}
+            {detail.lecturer_name ? (
+              <Group gap="xs" wrap="wrap">
+                <Text size="xs" c="dimmed">
+                  {t('teacher.classes.lecturerLabel')}
+                </Text>
+                <Text size="xs" fw={500}>
+                  {detail.lecturer_name}
+                </Text>
+              </Group>
+            ) : null}
+          </Stack>
+          <Group gap="xs" wrap="wrap">
+            {detail.semester_name ? (
+              <Badge variant="outline" color="neutral" size="sm">
+                {detail.semester_name}
+              </Badge>
+            ) : null}
+            <Badge variant="light" color="brand" size="sm" className={typography.tabularNums}>
+              {t('teacher.classes.studentsCount', { count: detail.total_students ?? 0 })}
+            </Badge>
+          </Group>
+        </Group>
 
         <Paper className={surfaces.subtleSurface} withBorder p="md">
           <Stack gap="sm">

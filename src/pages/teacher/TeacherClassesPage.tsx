@@ -8,16 +8,20 @@ import {
   Container,
   Divider,
   Group,
+  Paper,
+  Select,
   SimpleGrid,
   Stack,
   Text,
+  TextInput,
   ThemeIcon,
   Title,
 } from '@mantine/core'
-import { IconPlus, IconUsers } from '@tabler/icons-react'
+import { IconPlus, IconSearch, IconUsers } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import {
   useCourseClassesQuery,
+  useLecturersQuery,
   useMyClassesQuery,
   useSubjectsQuery,
 } from '@/queries/useCourseQuery'
@@ -27,6 +31,7 @@ import type { CourseClassResponse } from '@/types'
 import { formatDate } from '@/utils/date'
 import typography from '@/styles/typography.module.css'
 import { canManageCourseClass } from './classes/class-utils'
+import { TeacherTopicsPanel } from './classes/TeacherTopicsPanel'
 
 const LazyCreateCourseClassModal = lazy(() =>
   import('./classes/CreateCourseClassModal').then((m) => ({ default: m.CreateCourseClassModal }))
@@ -39,22 +44,43 @@ export default function TeacherClassesPage() {
   const { t } = useTranslation('academic')
   const [params, setParams] = useSearchParams()
   const currentUser = useAuthStore((state) => state.user)
-  const tab = params.get('tab') === 'all' ? 'all' : 'mine'
+  const rawTab = params.get('tab')
+  const tab: 'mine' | 'all' | 'topics' =
+    rawTab === 'all' ? 'all' : rawTab === 'topics' ? 'topics' : 'mine'
   const subjectId = positiveId(params.get('subjectId'))
-  const [search] = useState('')
+  const [search, setSearch] = useState('')
+  const [lecturerId, setLecturerId] = useState<number | undefined>(undefined)
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedClass, setSelectedClass] = useState<CourseClassResponse | null>(null)
 
   const subjectsQuery = useSubjectsQuery()
   const myClassesQuery = useMyClassesQuery(tab === 'mine')
   const allClassesQuery = useCourseClassesQuery(undefined, tab === 'all')
+  const lecturersQuery = useLecturersQuery(tab === 'all')
   const activeQuery = tab === 'all' ? allClassesQuery : myClassesQuery
 
   const subjects = subjectsQuery.data ?? []
 
+  const subjectOptions = subjects
+    .filter((item) => item.subject_id != null)
+    .map((item) => ({
+      value: String(item.subject_id),
+      label: [item.code, item.name].filter(Boolean).join(' · '),
+    }))
+
+  const lecturerOptions = (lecturersQuery.data ?? [])
+    .filter((item) => item.id != null)
+    .map((item) => ({
+      value: String(item.id),
+      label: item.full_name
+        ? [item.full_name, item.student_lecturer_code].filter(Boolean).join(' · ')
+        : (item.email ?? String(item.id)),
+    }))
+
   const keyword = search.trim().toLowerCase()
   const visibleClasses = (activeQuery.data ?? []).filter((cls) => {
     if (subjectId && cls.subject_id !== subjectId) return false
+    if (tab === 'all' && lecturerId && cls.lecturer_id !== lecturerId) return false
     if (!keyword) return true
     return [cls.class_code, cls.subject_code, cls.subject_name, cls.lecturer_name]
       .filter(Boolean)
@@ -221,9 +247,65 @@ export default function TeacherClassesPage() {
           >
             {t('teacher.classes.tabAll')}
           </Button>
+          <Button
+            size="sm"
+            variant={tab === 'topics' ? 'light' : 'subtle'}
+            color={tab === 'topics' ? 'brand' : 'neutral'}
+            aria-pressed={tab === 'topics'}
+            onClick={() => updateParam('tab', 'topics')}
+          >
+            {t('teacher.classes.tabTopics')}
+          </Button>
         </Group>
 
-        {classesContent}
+        {tab === 'topics' ? (
+          <TeacherTopicsPanel
+            subjects={subjects}
+            initialSubjectId={subjectId}
+            onSubjectChange={(id) => updateParam('subjectId', id ? String(id) : undefined)}
+          />
+        ) : (
+          <>
+            <Paper component="section" withBorder p="md">
+              <SimpleGrid cols={{ base: 1, sm: tab === 'all' ? 3 : 2 }} spacing="sm">
+                <TextInput
+                  value={search}
+                  onChange={(event) => setSearch(event.currentTarget.value)}
+                  placeholder={t('teacher.classes.searchPlaceholder')}
+                  aria-label={t('teacher.classes.searchAria')}
+                  leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
+                />
+                <Select
+                  aria-label={t('teacher.classes.subjectFilterAria')}
+                  placeholder={t('teacher.classes.allSubjects')}
+                  clearable
+                  searchable
+                  data={subjectOptions}
+                  value={subjectId != null ? String(subjectId) : null}
+                  onChange={(value) => updateParam('subjectId', value ?? undefined)}
+                />
+                {tab === 'all' ? (
+                  <Select
+                    aria-label={t('teacher.classes.lecturerFilterAria')}
+                    placeholder={t('teacher.classes.allLecturers')}
+                    clearable
+                    searchable
+                    data={lecturerOptions}
+                    value={lecturerId != null ? String(lecturerId) : null}
+                    onChange={(value) => {
+                      const parsed = value ? Number(value) : undefined
+                      setLecturerId(
+                        parsed && Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
+                      )
+                    }}
+                  />
+                ) : null}
+              </SimpleGrid>
+            </Paper>
+
+            {classesContent}
+          </>
+        )}
 
         {createOpen ? (
           <Suspense fallback={null}>

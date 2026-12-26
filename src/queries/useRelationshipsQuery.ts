@@ -21,10 +21,14 @@ export function useReceivedFriendRequestsQuery(params?: { cursor?: string; limit
   })
 }
 
-export function useSentFriendRequestsQuery(params?: { cursor?: string; limit?: number }) {
+export function useSentFriendRequestsQuery(
+  params?: { cursor?: string; limit?: number },
+  enabled = true
+) {
   return useQuery({
     queryKey: queryKeys.relationships.sentRequests(params as Record<string, unknown>),
     queryFn: ({ signal }) => relationshipService.getSentFriendRequests(params, { signal }),
+    enabled,
   })
 }
 

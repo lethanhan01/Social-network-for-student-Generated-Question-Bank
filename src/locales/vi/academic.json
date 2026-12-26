@@ -78,7 +78,16 @@
     "notEnrolled": "Bạn chưa tham gia môn học này.",
     "viewProposals": "Xem phiên đề xuất",
     "viewProposalsAria": "Xem phiên đề xuất của môn {{name}}",
-    "loadError": "Không tải được danh mục môn học."
+    "loadError": "Không tải được danh mục môn học.",
+    "detail": {
+      "openButton": "Chủ đề & Video",
+      "title": "Chi tiết môn học · {{name}}",
+      "tabTopics": "Chủ đề môn học",
+      "tabVideos": "Video bài giảng",
+      "emptyTopics": "Môn học này chưa có chủ đề nào được thiết lập.",
+      "emptyVideos": "Chưa có video bài giảng nào cho môn học này.",
+      "inactiveTopic": "Đã ẩn"
+    }
   },
   "status": {
     "ALL": "Tất cả",
@@ -250,7 +259,26 @@
     "newAttempt": "Làm bài mới",
     "historyMode": "Lịch sử bài làm",
     "prev": "Câu trước",
-    "notAnsweredYet": "Bạn chưa trả lời câu này trong lần làm trước."
+    "notAnsweredYet": "Bạn chưa trả lời câu này trong lần làm trước.",
+    "reportError": "Báo lỗi câu hỏi",
+    "catalog": {
+      "tabCatalog": "Kho đề công khai",
+      "tabMine": "Đề của tôi",
+      "searchPlaceholder": "Tìm kiếm bộ đề luyện tập...",
+      "subjectPlaceholder": "Lọc theo môn học",
+      "allSubjects": "Tất cả môn học",
+      "questionCount": "{{count}} câu hỏi"
+    },
+    "reportModal": {
+      "title": "Báo lỗi câu hỏi",
+      "description": "Mô tả lỗi sai ở đề bài, đáp án hoặc lời giải để giảng viên kiểm tra và cập nhật.",
+      "fieldLabel": "Mô tả chi tiết lỗi",
+      "placeholder": "Ví dụ: Đáp án B và C trùng nhau hoặc đáp án đúng bị đánh dấu sai...",
+      "submit": "Gửi báo lỗi",
+      "tooShort": "Vui lòng mô tả ít nhất 5 ký tự.",
+      "tooLong": "Mô tả tối đa 1.000 ký tự.",
+      "success": "Đã gửi báo lỗi câu hỏi. Cảm ơn đóng góp của bạn!"
+    }
   },
   "rating": {
     "0": "0 · Sai kiến thức",
@@ -354,6 +382,28 @@
       "tabsAria": "Phạm vi lớp học phần",
       "tabMine": "Lớp của tôi",
       "tabAll": "Tất cả lớp trong kỳ",
+      "tabTopics": "Chủ đề môn học",
+      "lecturerFilterAria": "Lọc lớp theo giảng viên",
+      "allLecturers": "Tất cả giảng viên",
+      "topics": {
+        "selectSubject": "Chọn môn học để quản lý chủ đề",
+        "createButton": "Thêm chủ đề",
+        "editButton": "Chỉnh sửa",
+        "empty": "Môn học này chưa có chủ đề nào.",
+        "nameLabel": "Tên chủ đề",
+        "namePlaceholder": "Ví dụ: Chương 1 - Cấu trúc dữ liệu tuyến tính",
+        "activeLabel": "Đang hoạt động",
+        "activeBadge": "Hoạt động",
+        "inactiveBadge": "Đã ẩn",
+        "versionLabel": "Phiên bản",
+        "actionsLabel": "Thao tác",
+        "createTitle": "Thêm chủ đề mới",
+        "editTitle": "Cập nhật chủ đề",
+        "nameRequired": "Tên chủ đề cần từ 2 đến 120 ký tự.",
+        "createSuccess": "Đã tạo chủ đề mới.",
+        "updateSuccess": "Đã cập nhật chủ đề.",
+        "conflictError": "Chủ đề đã được cập nhật bởi phiên khác. Danh sách vừa được tải lại."
+      },
       "searchPlaceholder": "Tìm theo mã lớp, môn học hoặc giảng viên...",
       "searchAria": "Tìm kiếm lớp học phần",
       "subjectFilterAria": "Lọc lớp theo môn học",
@@ -459,6 +509,57 @@
         "reasonPlaceholder": "Nhập nhận xét chuyên môn hoặc lỗi sai để sinh viên rút kinh nghiệm...",
         "reasonRequired": "Vui lòng nhập lý do từ chối.",
         "submit": "Xác nhận từ chối"
+      },
+      "tabs": {
+        "sessions": "Phiên đề xuất chờ duyệt",
+        "reports": "Báo lỗi câu hỏi"
+      },
+      "duplicates": {
+        "retryButton": "Kiểm tra lại trùng",
+        "retrySuccess": "Đã gửi yêu cầu kiểm tra lại trùng lặp.",
+        "retryError": "Không thể kiểm tra lại trùng lặp.",
+        "inspectButton": "Xem câu trùng & xử lý xung đột",
+        "modalTitle": "Đối chiếu trùng lặp & Xử lý xung đột kho",
+        "currentQuestionLabel": "Câu hỏi đang thẩm định",
+        "matchesHeading": "Các câu tương đồng trong ngân hàng ({{count}})",
+        "emptyMatches": "Không tìm thấy câu hỏi trùng khớp nào trong ngân hàng.",
+        "withdrawnBadge": "Đã rút khỏi ngân hàng",
+        "reviewRequestedBadge": "Đã yêu cầu rà soát",
+        "resolveToggle": "Xử lý xung đột câu này",
+        "actionLabel": "Hành động xử lý",
+        "actionWithdraw": "Rút khỏi ngân hàng",
+        "actionRequestReview": "Yêu cầu rà soát lại",
+        "reasonLabel": "Lý do xử lý",
+        "reasonPlaceholder": "Mô tả sự mâu thuẫn đáp án hoặc lý do rút câu hỏi cũ...",
+        "reasonRequired": "Vui lòng nhập lý do từ 5 đến 500 ký tự.",
+        "submitResolve": "Xác nhận xử lý",
+        "resolveSuccess": "Đã xử lý xung đột ngân hàng thành công.",
+        "resolveError": "Không thể xử lý xung đột ngân hàng."
+      },
+      "errorReports": {
+        "statusPending": "Chờ duyệt ({{count}})",
+        "statusConfirmed": "Đã xác nhận ({{count}})",
+        "statusRejected": "Đã từ chối ({{count}})",
+        "classPlaceholder": "Lọc theo lớp học phần",
+        "allClasses": "Tất cả lớp của tôi",
+        "searchPlaceholder": "Tìm theo nội dung câu hỏi...",
+        "empty": "Không có báo lỗi câu hỏi nào phù hợp.",
+        "reportCount": "{{count}} lượt báo lỗi",
+        "lastActivity": "Cập nhật: {{date}}",
+        "openDetail": "Xem & xử lý",
+        "modalTitle": "Chi tiết báo lỗi câu hỏi #{{id}}",
+        "reportsHeading": "Danh sách phiếu báo lỗi ({{count}})",
+        "staffRequestBadge": "Yêu cầu rà soát từ GV",
+        "notesLabel": "Ghi chú phản hồi (tùy chọn)",
+        "notesPlaceholder": "Nhập ghi chú giải thích kết quả xét duyệt...",
+        "confirmErrorButton": "Xác nhận câu hỏi lỗi",
+        "rejectErrorButton": "Từ chối báo lỗi",
+        "reviewSuccess": "Đã cập nhật kết quả duyệt báo lỗi.",
+        "reviewError": "Không thể duyệt báo lỗi câu hỏi.",
+        "reviewedAtLabel": "Đã duyệt lúc {{date}}",
+        "prevPage": "Trang trước",
+        "nextPage": "Trang sau",
+        "pageIndicator": "Trang {{page}}"
       }
     },
     "exams": {
@@ -523,6 +624,14 @@
         "includeAnswerKey": "Kèm đáp án và lời giải",
         "submit": "Xuất tệp",
         "subjectRequired": "Vui lòng chọn môn học."
+      },
+      "bankSummary": {
+        "title": "Thống kê kho câu hỏi khả dụng",
+        "totalQuestions": "Tổng số câu đã duyệt: {{count}}",
+        "topicsHeading": "Phân bổ theo chủ đề",
+        "insufficientWarning": "Số câu yêu cầu ({{requested}}) lớn hơn số câu khả dụng trong kho ({{available}}).",
+        "emptyBankWarning": "Môn học này hiện chưa có câu hỏi nào trong ngân hàng đề.",
+        "loadError": "Không tải được thống kê kho câu hỏi."
       }
     }
   }

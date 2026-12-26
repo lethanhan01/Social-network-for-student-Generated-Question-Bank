@@ -95,7 +95,9 @@ export const queryKeys = {
     groupCandidates: (params?: Record<string, unknown>) =>
       ['conversations', 'group', 'candidates', params] as const,
     groupInvitations: (params?: Record<string, unknown>) =>
-      ['conversations', 'group', 'invitations', params] as const,
+      params
+        ? (['conversations', 'group', 'invitations', params] as const)
+        : (['conversations', 'group', 'invitations'] as const),
     presence: (conversationIds: number[]) =>
       ['conversations', 'presence', conversationIds] as const,
     hiddenList: (params?: Record<string, unknown>) =>
@@ -113,8 +115,11 @@ export const queryKeys = {
   sessions: {
     all: ['sessions'] as const,
     mySubmissions: (params?: Record<string, unknown>) =>
-      ['sessions', 'mySubmissions', params] as const,
+      params
+        ? (['sessions', 'mySubmissions', params] as const)
+        : (['sessions', 'mySubmissions'] as const),
     detail: (id: number) => ['sessions', 'detail', id] as const,
+    reviewDetail: (id: number) => ['sessions', 'reviewDetail', id] as const,
     enrolledSubjects: () => ['sessions', 'enrolledSubjects'] as const,
     enrolledClasses: () => ['sessions', 'enrolledClasses'] as const,
     pending: (params?: Record<string, unknown>) => ['sessions', 'pending', params] as const,
@@ -128,7 +133,10 @@ export const queryKeys = {
     answer: (questionId: number, updatedAt?: string) =>
       ['practice', 'answer', questionId, updatedAt] as const,
     questions: (sessionId: number) => ['practice', 'session', sessionId, 'questions'] as const,
-    userSessions: (userId: number) => ['practice', 'user', userId, 'sessions'] as const,
+    userSessions: (userId: number, params?: Record<string, unknown>) =>
+      params
+        ? (['practice', 'user', userId, 'sessions', params] as const)
+        : (['practice', 'user', userId, 'sessions'] as const),
   },
   gamification: {
     all: ['gamification'] as const,
@@ -146,11 +154,15 @@ export const queryKeys = {
     myBadges: () => ['gamification', 'myBadges'] as const,
     userBadges: (userId: number) => ['gamification', 'badges', 'user', userId] as const,
     errorReports: (params?: Record<string, unknown>) =>
-      ['gamification', 'errorReports', params] as const,
+      params
+        ? (['gamification', 'errorReports', params] as const)
+        : (['gamification', 'errorReports'] as const),
     errorReportDetail: (questionId: number) =>
       ['gamification', 'errorReports', 'detail', questionId] as const,
     myErrorReports: (params?: Record<string, unknown>) =>
-      ['gamification', 'errorReports', 'mine', params] as const,
+      params
+        ? (['gamification', 'errorReports', 'mine', params] as const)
+        : (['gamification', 'errorReports', 'mine'] as const),
     errorReportCounts: () => ['gamification', 'errorReports', 'counts'] as const,
   },
   cosmetics: {

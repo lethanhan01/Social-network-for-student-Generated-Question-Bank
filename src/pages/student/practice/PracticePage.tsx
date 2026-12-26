@@ -1,12 +1,27 @@
-import { type ReactNode, useState } from 'react'
-import { Button, Container, Group, Stack, Text, Title } from '@mantine/core'
-import { IconList } from '@tabler/icons-react'
+import { type ReactNode, useEffect, useState } from 'react'
+import {
+  Button,
+  CloseButton,
+  Container,
+  Group,
+  Paper,
+  SegmentedControl,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
+import { IconList, IconSearch } from '@tabler/icons-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query-keys'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useAcademicSessionsQuery, useSessionQuestionsQuery } from '@/queries/useAcademicQuery'
+import { useSubjectsQuery } from '@/queries/useCourseQuery'
+import { useInfinitePracticeCatalogQuery } from '@/queries/useSessionsQuery'
 import { canPracticeSession, positiveId, type AcademicSession } from '@/types/academic.types'
 import { PracticeSessionBody } from './PracticeSessionBody'
 import { PracticeSessionList } from './PracticeSessionList'
@@ -17,14 +32,142 @@ function parseQuestionIndex(raw: string | null) {
   return { index: valid ? num : 0, valid }
 }
 
+function PracticeCatalogSection() {
+  const { t } = useTranslation('academic')
+  const [params, setParams] = useSearchParams()
+  const source = params.get('source') === 'mine' ? 'mine' : 'catalog'
+  const subjectId = positiveId(params.get('subjectId'))
+  const urlQ = params.get('q') ?? ''
+  const [searchInput, setSearchInput] = useState(urlQ)
+  const [debouncedQ] = useDebouncedValue(searchInput, 300)
+
+  useEffect(() => {
+    const nextQ = debouncedQ.trim()
+    if (nextQ === urlQ) return
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (nextQ) next.set('q', nextQ)
+        else next.delete('q')
+        return next
+      },
+      { replace: true }
+    )
+  }, [debouncedQ, setParams, urlQ])
+
+  const subjectsQuery = useSubjectsQuery()
+  const catalogQuery = useInfinitePracticeCatalogQuery(
+    { subject_id: subjectId, q: debouncedQ.trim() || undefined, limit: 12 },
+    source === 'catalog'
+  )
+  const mySessionsQuery = useAcademicSessionsQuery('RESOLVED', source === 'mine')
+
+  const subjectOptions = (subjectsQuery.data ?? [])
+    .filter((subject) => subject.subject_id != null)
+    .map((subject) => ({
+      value: String(subject.subject_id),
+      label:
+        subject.code && subject.name
+          ? `${subject.code} · ${subject.name}`
+          : subject.name ?? subject.code ?? String(subject.subject_id),
+    }))
+
+  const catalogSessions = catalogQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? []
+  const allMySessions = mySessionsQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? []
+  const normalizedQ = debouncedQ.trim().toLocaleLowerCase()
+  const mySessions = allMySessions.filter((session) => {
+    const matchesSubject = !subjectId || session.subject_id === subjectId
+    const playable = !('status' in session) || canPracticeSession(session as AcademicSession)
+    const matchesQuery =
+      !normalizedQ ||
+      `${session.title ?? ''} ${session.content ?? ''} ${session.subject_name ?? ''} ${session.subject_code ?? ''}`
+        .toLocaleLowerCase()
+        .includes(normalizedQ)
+    return matchesSubject && playable && matchesQuery
+  })
+
+  const activeQuery = source === 'catalog' ? catalogQuery : mySessionsQuery
+  const visibleSessions = source === 'catalog' ? catalogSessions : mySessions
+
+  function updateParam(key: string, value?: string) {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: true }
+    )
+  }
+
+  return (
+    <Stack gap="lg">
+      <Paper component="section" withBorder p="md">
+        <Group justify="space-between" wrap="wrap" gap="sm">
+          <SegmentedControl
+            size="sm"
+            aria-label={t('practice.title')}
+            value={source}
+            onChange={(value) => updateParam('source', value === 'mine' ? 'mine' : undefined)}
+            data={[
+              { value: 'catalog', label: t('practice.catalog.tabCatalog') },
+              { value: 'mine', label: t('practice.catalog.tabMine') },
+            ]}
+          />
+          <TextInput
+            flex={1}
+            miw={220}
+            aria-label={t('practice.catalog.searchPlaceholder')}
+            placeholder={t('practice.catalog.searchPlaceholder')}
+            leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
+            rightSection={
+              searchInput ? (
+                <CloseButton
+                  size="sm"
+                  aria-label={t('close')}
+                  onClick={() => setSearchInput('')}
+                />
+              ) : null
+            }
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.currentTarget.value)}
+          />
+          <Select
+            miw={220}
+            aria-label={t('practice.catalog.subjectPlaceholder')}
+            placeholder={t('practice.catalog.subjectPlaceholder')}
+            clearable
+            clearButtonProps={{ 'aria-label': t('practice.catalog.allSubjects') }}
+            value={subjectId ? String(subjectId) : null}
+            onChange={(value) => updateParam('subjectId', value ?? undefined)}
+            data={subjectOptions}
+          />
+        </Group>
+      </Paper>
+
+      <PracticeSessionList
+        sessions={visibleSessions}
+        isPending={activeQuery.isPending}
+        isError={activeQuery.isError}
+        error={activeQuery.error}
+        onRetry={activeQuery.refetch}
+        hasNextPage={activeQuery.hasNextPage}
+        isFetchingNextPage={activeQuery.isFetchingNextPage}
+        onLoadMore={() => {
+          void activeQuery.fetchNextPage()
+        }}
+      />
+    </Stack>
+  )
+}
+
 export default function PracticePage() {
   const { t } = useTranslation('academic')
   const client = useQueryClient()
   const { sessionId: rawId } = useParams()
   const id = positiveId(rawId)
   const [params, setParams] = useSearchParams()
-  const subjectId = positiveId(params.get('subjectId'))
-  const sessions = useAcademicSessionsQuery('RESOLVED', !rawId)
   const query = useSessionQuestionsQuery(id)
   const questions = query.data?.questions ?? []
   const { index, valid: validIndex } = parseQuestionIndex(params.get('question'))
@@ -38,13 +181,6 @@ export default function PracticePage() {
     setMode('practice')
     setRunKey((key) => key + 1)
   }
-
-  const allSessions = sessions.data?.pages.flatMap((page) => page.contents ?? []) ?? []
-  const list = allSessions.filter((session) => {
-    const matchesSubject = !subjectId || session.subject_id === subjectId
-    const playable = !('status' in session) || canPracticeSession(session as AcademicSession)
-    return matchesSubject && playable
-  })
 
   const hasHistory = questions.some((question) => Boolean(question.my_interaction?.answered))
   const isCompleted =
@@ -81,20 +217,7 @@ export default function PracticePage() {
   if (rawId && !id) {
     body = <AcademicFeedback empty={t('practice.invalid')} />
   } else if (!id) {
-    body = (
-      <PracticeSessionList
-        sessions={list}
-        isPending={sessions.isPending}
-        isError={sessions.isError}
-        error={sessions.error}
-        onRetry={sessions.refetch}
-        hasNextPage={sessions.hasNextPage}
-        isFetchingNextPage={sessions.isFetchingNextPage}
-        onLoadMore={() => {
-          void sessions.fetchNextPage()
-        }}
-      />
-    )
+    body = <PracticeCatalogSection />
   } else {
     body = (
       <PracticeSessionBody

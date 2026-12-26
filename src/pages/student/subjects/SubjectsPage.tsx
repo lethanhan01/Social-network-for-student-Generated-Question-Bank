@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Badge,
   Button,
@@ -14,16 +15,25 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core'
-import { IconBook, IconPencil, IconPlayerPlay, IconSearch } from '@tabler/icons-react'
+import {
+  IconBook,
+  IconListDetails,
+  IconPencil,
+  IconPlayerPlay,
+  IconSearch,
+} from '@tabler/icons-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useSubjectsQuery } from '@/queries/useAcademicQuery'
 import { useEnrolledSubjectsQuery } from '@/queries/useSessionsQuery'
+import { SubjectDetailModal } from './SubjectDetailModal'
+import type { SubjectResponse } from '@/types'
 
 export default function SubjectsPage() {
   const { t } = useTranslation('academic')
   const [params, setParams] = useSearchParams()
+  const [selectedSubject, setSelectedSubject] = useState<SubjectResponse | null>(null)
   const subjects = useSubjectsQuery()
   const enrolled = useEnrolledSubjectsQuery()
   const mine = params.get('tab') === 'mine'
@@ -149,6 +159,17 @@ export default function SubjectsPage() {
                             {t('subjects.practice')}
                           </Button>
                         ) : null}
+                        {subject.subject_id ? (
+                          <Button
+                            variant="subtle"
+                            color="brand"
+                            size="sm"
+                            leftSection={<IconListDetails size={16} stroke={1.5} aria-hidden="true" />}
+                            onClick={() => setSelectedSubject(subject)}
+                          >
+                            {t('subjects.detail.openButton')}
+                          </Button>
+                        ) : null}
                         {subject.subject_id && isEnrolled ? (
                           <Button
                             component={Link}
@@ -170,6 +191,12 @@ export default function SubjectsPage() {
           </SimpleGrid>
         )}
       </Stack>
+
+      <SubjectDetailModal
+        key={selectedSubject?.subject_id ?? 'closed'}
+        subject={selectedSubject}
+        onClose={() => setSelectedSubject(null)}
+      />
     </Container>
   )
 }

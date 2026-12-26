@@ -145,5 +145,28 @@
   "directChat": "ダイレクトメッセージ",
   "memberCount": "{{count}} 人のメンバー",
   "noFilterMatch": "一致する会話が見つかりません",
-  "clearFilter": "フィルターをクリア"
+  "clearFilter": "フィルターをクリア",
+  "groupInvitations": {
+    "title": "グループ招待",
+    "empty": "現在グループ招待はありません。",
+    "invitedBy": "{{name}} からの招待",
+    "expiresAt": "有効期限: {{date}}",
+    "accept": "承認",
+    "decline": "辞退",
+    "acceptedSuccess": "グループに参加しました",
+    "declinedSuccess": "グループ招待を辞退しました",
+    "loadMore": "さらに読み込む"
+  },
+  "candidates": {
+    "friend": "友達",
+    "following": "フォロー中",
+    "follower": "フォロワー",
+    "defaultMember": "SQBメンバー",
+    "minMembersError": "グループには自分以外に2人以上のメンバーが必要です",
+    "loadMore": "さらに読み込む"
+  },
+  "presence": {
+    "online": "オンライン",
+    "offline": "オフライン"
+  }
 }

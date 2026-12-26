@@ -25,7 +25,13 @@ import {
 import type { ConnectionEntry, ConnectionTab } from '@/queries/useSocialListsQuery'
 import interactions from '@/styles/interactions.module.css'
 
-export type ConnectionAction = 'accept' | 'decline' | 'unfriend' | 'unblock' | 'unfollow'
+export type ConnectionAction =
+  | 'accept'
+  | 'decline'
+  | 'cancelSent'
+  | 'unfriend'
+  | 'unblock'
+  | 'unfollow'
 
 export function ConnectionCard({
   entry,
@@ -113,9 +119,21 @@ export function ConnectionCard({
                 {t('profile.unblock_user')}
               </Button>
             ) : tab === 'SENT' ? (
-              <Badge color="neutral" variant="light" size="sm">
-                {t('social.pendingConnection')}
-              </Badge>
+              <Group gap="xs" justify="space-between" flex={1} wrap="wrap">
+                <Badge color="neutral" variant="light" size="sm">
+                  {t('social.pendingConnection')}
+                </Badge>
+                <Button
+                  disabled={busy}
+                  variant="light"
+                  color="danger"
+                  size="sm"
+                  leftSection={<IconX size={14} />}
+                  onClick={() => onAction('cancelSent', person.user_id!)}
+                >
+                  {t('profile.cancelSentRequest')}
+                </Button>
+              </Group>
             ) : (
               <Button
                 component={Link}

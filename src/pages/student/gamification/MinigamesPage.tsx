@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Container, SimpleGrid, Stack, Text, Title } from '@mantine/core'
-import { IconDatabase, IconUsers } from '@tabler/icons-react'
+import { IconDatabase, IconRobot, IconUsers } from '@tabler/icons-react'
 import {
   Game1Modal,
+  Game2Modal,
   Game4Modal,
   Game6Panel,
   GameCard,
+  MyErrorReportsSection,
   PredictionHistoryList,
 } from '@/components/gamification'
 
-type ActiveGame = 'game1' | 'game4' | null
+type ActiveGame = 'game1' | 'game2' | 'game4' | null
 
 export default function MinigamesPage() {
   const { t } = useTranslation('gamification')
@@ -35,13 +37,20 @@ export default function MinigamesPage() {
           <Title order={2} size="h4" id="minigames-heading">
             {t('minigames.gamesTitle')}
           </Title>
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+          <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
             <GameCard
               icon={<IconUsers size={22} stroke={1.5} />}
               title={t('minigames.game1.title')}
               description={t('minigames.game1.description')}
               joinLabel={t('minigames.join')}
               onJoin={() => setActiveGame('game1')}
+            />
+            <GameCard
+              icon={<IconRobot size={22} stroke={1.5} />}
+              title={t('minigames.game2.title')}
+              description={t('minigames.game2.description')}
+              joinLabel={t('minigames.join')}
+              onJoin={() => setActiveGame('game2')}
             />
             <GameCard
               icon={<IconDatabase size={22} stroke={1.5} />}
@@ -54,9 +63,12 @@ export default function MinigamesPage() {
           <Game6Panel />
         </Stack>
 
+        <MyErrorReportsSection />
+
         <PredictionHistoryList />
 
         <Game1Modal open={activeGame === 'game1'} onClose={() => setActiveGame(null)} />
+        <Game2Modal open={activeGame === 'game2'} onClose={() => setActiveGame(null)} />
         <Game4Modal open={activeGame === 'game4'} onClose={() => setActiveGame(null)} />
       </Stack>
     </Container>

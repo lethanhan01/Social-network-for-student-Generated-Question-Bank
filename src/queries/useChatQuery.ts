@@ -139,6 +139,7 @@ export function useConversationsPresenceQuery(conversationIds: number[], enabled
     queryFn: ({ signal }) => chatService.getConversationsPresence(conversationIds, { signal }),
     enabled: enabled && conversationIds.length > 0,
     staleTime: 15_000,
+    refetchInterval: 30_000,
   })
 }
 

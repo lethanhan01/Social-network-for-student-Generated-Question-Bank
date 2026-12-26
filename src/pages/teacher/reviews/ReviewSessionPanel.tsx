@@ -18,6 +18,7 @@ import {
   useApproveQuestionsMutation,
   useCompleteSessionReviewMutation,
   useRejectQuestionsMutation,
+  useRetryDuplicateCheckMutation,
   useSessionReviewDetailQuery,
 } from '@/queries/useReviewQuery'
 import { getApiError } from '@/lib/api-error'
@@ -25,6 +26,7 @@ import { toast } from '@/lib/toast'
 import typography from '@/styles/typography.module.css'
 import type { DuplicateWarning, PendingSessionItemDto } from '@/types'
 import type { LiveSessionQuestionReviewDto } from '@/types/review.types'
+import { DuplicateMatchesModal } from './DuplicateMatchesModal'
 import { EditReviewQuestionModal } from './EditReviewQuestionModal'
 import { RejectQuestionsModal } from './RejectQuestionsModal'
 import { ReviewQuestionCard } from './ReviewQuestionCard'
@@ -67,11 +69,16 @@ export function ReviewSessionPanel({
   const approveMutation = useApproveQuestionsMutation()
   const rejectMutation = useRejectQuestionsMutation()
   const completeMutation = useCompleteSessionReviewMutation()
+  const retryDuplicateMutation = useRetryDuplicateCheckMutation(sessionId)
 
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [editingQuestion, setEditingQuestion] = useState<LiveSessionQuestionReviewDto | null>(null)
   const [rejectTargetIds, setRejectTargetIds] = useState<number[] | null>(null)
   const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false)
+  const [retryingQuestionId, setRetryingQuestionId] = useState<number | null>(null)
+  const [retriedQuestionIds, setRetriedQuestionIds] = useState<number[]>([])
+  const [inspectDuplicateQuestion, setInspectDuplicateQuestion] =
+    useState<LiveSessionQuestionReviewDto | null>(null)
 
   const questions = detailQuery.data?.items ?? []
   const isResolved = detailQuery.data?.session_status === 'RESOLVED'
@@ -131,6 +138,19 @@ export function ReviewSessionPanel({
     }
   }
 
+  async function handleRetryDuplicate(qId: number) {
+    setRetryingQuestionId(qId)
+    try {
+      await retryDuplicateMutation.mutateAsync(qId)
+      setRetriedQuestionIds((prev) => (prev.includes(qId) ? prev : [...prev, qId]))
+      toast.success(t('teacher.reviews.duplicates.retrySuccess'))
+    } catch (error) {
+      toast.error(getApiError(error, t('teacher.reviews.duplicates.retryError')))
+    } finally {
+      setRetryingQuestionId((current) => (current === qId ? null : current))
+    }
+  }
+
   let questionsContent: ReactNode
   if (detailQuery.isPending) {
     questionsContent = <AcademicFeedback pending />
@@ -152,12 +172,20 @@ export function ReviewSessionPanel({
             }
             isResolved={isResolved}
             approving={approveMutation.isPending}
+            retryingDuplicate={retryingQuestionId === question.question_id}
+            hasRetriedDuplicate={
+              question.question_id != null && retriedQuestionIds.includes(question.question_id)
+            }
             onToggleSelect={handleToggleSelect}
             onEdit={setEditingQuestion}
             onApprove={(id) => {
               void handleApprove([id])
             }}
             onReject={(id) => setRejectTargetIds([id])}
+            onRetryDuplicate={(id) => {
+              void handleRetryDuplicate(id)
+            }}
+            onInspectDuplicates={setInspectDuplicateQuestion}
           />
         ))}
       </Stack>
@@ -304,6 +332,15 @@ export function ReviewSessionPanel({
           loading={rejectMutation.isPending}
           onConfirm={handleRejectConfirm}
           onClose={() => setRejectTargetIds(null)}
+        />
+      ) : null}
+
+      {inspectDuplicateQuestion ? (
+        <DuplicateMatchesModal
+          key={inspectDuplicateQuestion.question_id}
+          sessionId={sessionId}
+          question={inspectDuplicateQuestion}
+          onClose={() => setInspectDuplicateQuestion(null)}
         />
       ) : null}
 

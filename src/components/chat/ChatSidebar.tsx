@@ -18,14 +18,19 @@ import {
   Tooltip,
   UnstyledButton,
 } from '@mantine/core'
-import { IconBellOff, IconEdit, IconSearch, IconUsers } from '@tabler/icons-react'
+import { IconBellOff, IconEdit, IconMailOpened, IconSearch, IconUsers } from '@tabler/icons-react'
 import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
+import {
+  useConversationsPresenceQuery,
+  useGroupInvitationsQuery,
+} from '@/queries/useChatQuery'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { LoadMore } from '@/components/social/LoadMore'
 import { formatDateTime } from '@/utils/date'
 import type { ConversationDto } from '@/types'
 import layout from '@/styles/layout.module.css'
 import { formatChatShortTime, normalizeAvatarUrl } from './chat-utils'
+import { GroupInvitationsModal } from './GroupInvitationsModal'
 import classes from './chat.module.css'
 
 interface ChatSidebarProps {
@@ -60,12 +65,34 @@ export function ChatSidebar({
   const { t } = useTranslation('chat')
   const [search, setSearch] = useState('')
   const [tab, setTab] = useState<'ALL' | 'UNREAD' | 'GROUP'>('ALL')
+  const [invitesOpen, setInvitesOpen] = useState(false)
 
   const query = useInfiniteConversationsQuery()
+  const invitationsQuery = useGroupInvitationsQuery({ limit: 20 })
+  const inviteCount = invitationsQuery.data?.items?.length ?? 0
 
   const allConversations = useMemo(
     () => query.data?.pages.flatMap((page) => page.items ?? []) ?? [],
     [query.data]
+  )
+
+  const directConversationIds = useMemo(
+    () =>
+      allConversations
+        .filter((c) => c.type === 'DIRECT' && c.conversation_id != null)
+        .map((c) => c.conversation_id!)
+        .sort((a, b) => a - b),
+    [allConversations]
+  )
+
+  const presenceQuery = useConversationsPresenceQuery(directConversationIds)
+
+  const presenceMap = useMemo(
+    () =>
+      new Map(
+        (presenceQuery.data ?? []).map((p) => [p.conversation_id, Boolean(p.active)])
+      ),
+    [presenceQuery.data]
   )
 
   const unreadConversationsCount = useMemo(
@@ -105,17 +132,32 @@ export function ChatSidebar({
           <Title order={1} size="h3">
             {t('messengerTitle')}
           </Title>
-          <Tooltip label={t('newMessage')} withArrow>
-            <ActionIcon
-              variant="subtle"
-              color="neutral"
-              size="lg"
-              onClick={onOpenNewChat}
-              aria-label={t('newMessage')}
-            >
-              <IconEdit size={18} />
-            </ActionIcon>
-          </Tooltip>
+          <Group gap="xs" wrap="nowrap">
+            <Tooltip label={t('groupInvitations.title')} withArrow>
+              <Indicator disabled={inviteCount === 0} label={inviteCount} size={16} color="danger">
+                <ActionIcon
+                  variant="subtle"
+                  color="neutral"
+                  size="lg"
+                  onClick={() => setInvitesOpen(true)}
+                  aria-label={t('groupInvitations.title')}
+                >
+                  <IconMailOpened size={18} />
+                </ActionIcon>
+              </Indicator>
+            </Tooltip>
+            <Tooltip label={t('newMessage')} withArrow>
+              <ActionIcon
+                variant="subtle"
+                color="neutral"
+                size="lg"
+                onClick={onOpenNewChat}
+                aria-label={t('newMessage')}
+              >
+                <IconEdit size={18} />
+              </ActionIcon>
+            </Tooltip>
+          </Group>
         </Group>
       </Box>
 
@@ -204,6 +246,19 @@ export function ChatSidebar({
                     >
                       {avatarNode}
                     </Indicator>
+                  ) : c.type === 'DIRECT' && presenceMap.get(cid) === true ? (
+                    <Indicator
+                      inline
+                      size={10}
+                      offset={4}
+                      position="bottom-end"
+                      color="success"
+                      withBorder
+                      className={layout.shrink0}
+                      aria-label={t('presence.online')}
+                    >
+                      {avatarNode}
+                    </Indicator>
                   ) : (
                     avatarNode
                   )}
@@ -270,6 +325,12 @@ export function ChatSidebar({
         ) : null}
         <LoadMore query={query} />
       </Box>
+
+      <GroupInvitationsModal
+        opened={invitesOpen}
+        onClose={() => setInvitesOpen(false)}
+        onAccepted={onSelectConversation}
+      />
     </Box>
   )
 }

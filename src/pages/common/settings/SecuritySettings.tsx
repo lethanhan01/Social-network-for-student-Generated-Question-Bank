@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, PasswordInput, Stack, Title } from '@mantine/core'
+import { Box, Button, Divider, PasswordInput, Stack, Title } from '@mantine/core'
 import { useForm, schemaResolver } from '@mantine/form'
 import { z } from 'zod'
 import { passwordSchema } from '@/components/portal/portal.schemas'
 import { usePasswordMutation } from '@/queries/usePortalQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
+import { AccountDeletionSection } from './AccountDeletionSection'
+import { EmailVerificationSection } from './EmailVerificationSection'
 
 interface SecurityFormValues {
   oldPassword: string
@@ -59,57 +61,67 @@ export function SecuritySettings() {
   }
 
   return (
-    <Stack component="section" gap="md">
-      <Title order={2} size="h3">
-        {t('security.title')}
-      </Title>
+    <Stack gap="lg">
+      <Stack component="section" gap="md">
+        <Title order={2} size="h3">
+          {t('security.title')}
+        </Title>
 
-      <Box
-        component="form"
-        noValidate
-        aria-label={t('security.title')}
-        maw={480}
-        onSubmit={form.onSubmit((values) => void handleSubmit(values))}
-      >
-        <Stack gap="md">
-          <PasswordInput
-            label={t('security.old')}
-            aria-label={t('security.old')}
-            autoComplete="current-password"
-            withAsterisk
-            key={form.key('oldPassword')}
-            {...form.getInputProps('oldPassword')}
-          />
+        <Box
+          component="form"
+          noValidate
+          aria-label={t('security.title')}
+          maw={480}
+          onSubmit={form.onSubmit((values) => void handleSubmit(values))}
+        >
+          <Stack gap="md">
+            <PasswordInput
+              label={t('security.old')}
+              aria-label={t('security.old')}
+              autoComplete="current-password"
+              withAsterisk
+              key={form.key('oldPassword')}
+              {...form.getInputProps('oldPassword')}
+            />
 
-          <PasswordInput
-            label={t('security.new')}
-            description={t('security.hint')}
-            aria-label={t('security.new')}
-            autoComplete="new-password"
-            withAsterisk
-            key={form.key('password')}
-            {...form.getInputProps('password')}
-          />
+            <PasswordInput
+              label={t('security.new')}
+              description={t('security.hint')}
+              aria-label={t('security.new')}
+              autoComplete="new-password"
+              withAsterisk
+              key={form.key('password')}
+              {...form.getInputProps('password')}
+            />
 
-          <PasswordInput
-            label={t('security.confirm')}
-            aria-label={t('security.confirm')}
-            autoComplete="new-password"
-            withAsterisk
-            key={form.key('confirmation')}
-            {...form.getInputProps('confirmation')}
-          />
+            <PasswordInput
+              label={t('security.confirm')}
+              aria-label={t('security.confirm')}
+              autoComplete="new-password"
+              withAsterisk
+              key={form.key('confirmation')}
+              {...form.getInputProps('confirmation')}
+            />
 
-          <Button
-            type="submit"
-            color="brand"
-            w="fit-content"
-            loading={mutation.isPending}
-          >
-            {t('security.change')}
-          </Button>
-        </Stack>
-      </Box>
+            <Button
+              type="submit"
+              color="brand"
+              w="fit-content"
+              loading={mutation.isPending}
+            >
+              {t('security.change')}
+            </Button>
+          </Stack>
+        </Box>
+      </Stack>
+
+      <Divider />
+
+      <EmailVerificationSection />
+
+      <Divider />
+
+      <AccountDeletionSection />
     </Stack>
   )
 }

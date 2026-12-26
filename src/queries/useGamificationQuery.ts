@@ -107,7 +107,7 @@ export function useSubmitGame6Mutation() {
 export function useUserBadgesQuery(userId?: number) {
   const isMe = !userId || userId === 0
   return useQuery({
-    queryKey: isMe ? queryKeys.gamification.badges() : ['gamification', 'badges', 'user', userId],
+    queryKey: isMe ? queryKeys.gamification.myBadges() : queryKeys.gamification.userBadges(userId),
     queryFn: ({ signal }) =>
       isMe
         ? gamificationService.getMyBadges({ signal })

@@ -145,5 +145,28 @@
   "directChat": "Nhắn tin trực tiếp",
   "memberCount": "{{count}} thành viên",
   "noFilterMatch": "Không tìm thấy cuộc trò chuyện phù hợp",
-  "clearFilter": "Xóa bộ lọc"
+  "clearFilter": "Xóa bộ lọc",
+  "groupInvitations": {
+    "title": "Lời mời tham gia nhóm",
+    "empty": "Bạn chưa có lời mời tham gia nhóm nào.",
+    "invitedBy": "Được mời bởi {{name}}",
+    "expiresAt": "Hết hạn: {{date}}",
+    "accept": "Chấp nhận",
+    "decline": "Từ chối",
+    "acceptedSuccess": "Đã tham gia nhóm thành công",
+    "declinedSuccess": "Đã từ chối lời mời vào nhóm",
+    "loadMore": "Tải thêm lời mời"
+  },
+  "candidates": {
+    "friend": "Bạn bè",
+    "following": "Đang theo dõi",
+    "follower": "Người theo dõi",
+    "defaultMember": "Bạn học SQB",
+    "minMembersError": "Nhóm cần tối thiểu 2 thành viên khác bạn",
+    "loadMore": "Tải thêm ứng viên"
+  },
+  "presence": {
+    "online": "Đang hoạt động",
+    "offline": "Ngoại tuyến"
+  }
 }

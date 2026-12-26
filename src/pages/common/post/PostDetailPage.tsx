@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -16,7 +16,9 @@ import {
   IconArrowLeft,
   IconFileUnknown,
 } from '@tabler/icons-react'
+import { CommentContextBanner } from '@/components/social/CommentContextBanner'
 import { PostCard } from '@/components/social/PostCard'
+import { positiveId } from '@/types/academic.types'
 import {
   usePostDetailQuery,
   useToggleReactionMutation,
@@ -25,12 +27,20 @@ import { useAuthStore } from '@/stores/authStore'
 
 export default function PostDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const postId = Number(id)
+  const commentId = positiveId(searchParams.get('commentId'))
   const { t } = useTranslation()
   const currentUser = useAuthStore((s) => s.user)
 
   const { data: post, isLoading, isError, error } = usePostDetailQuery(postId)
   const toggleReactionMutation = useToggleReactionMutation()
+
+  function handleDismissContext() {
+    const next = new URLSearchParams(searchParams)
+    next.delete('commentId')
+    setSearchParams(next, { replace: true })
+  }
 
   async function handleToggleReact(targetPostId: number) {
     return toggleReactionMutation.mutateAsync({
@@ -140,6 +150,13 @@ export default function PostDetailPage() {
           currentUserName={currentUser?.fullName || t('social.you', 'Bạn')}
           onToggleReact={handleToggleReact}
         />
+
+        {commentId !== undefined ? (
+          <CommentContextBanner
+            commentId={commentId}
+            onDismiss={handleDismissContext}
+          />
+        ) : null}
       </Stack>
     </Container>
   )

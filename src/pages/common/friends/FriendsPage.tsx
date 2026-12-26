@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   Box,
   Button,
@@ -31,10 +32,12 @@ import {
 } from '@/queries/useSocialListsQuery'
 import {
   useAcceptFriendRequestMutation,
+  useCancelSentFriendRequestMutation,
   useDeclineFriendRequestMutation,
   useUnfriendMutation,
   useUnblockUserMutation,
 } from '@/queries/useRelationshipsQuery'
+import { queryKeys } from '@/lib/query-keys'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { ConnectionGrid, type ConnectionAction } from './ConnectionCard'
@@ -52,11 +55,13 @@ const TAB_ICONS = {
 
 export default function FriendsPage() {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const tab = TABS.find((value) => value === params.get('tab')) ?? 'FRIENDS'
   const query = useConnectionsQuery(tab)
   const accept = useAcceptFriendRequestMutation()
   const decline = useDeclineFriendRequestMutation()
+  const cancelSent = useCancelSentFriendRequestMutation()
   const unfriend = useUnfriendMutation()
   const unblock = useUnblockUserMutation()
   const follow = useFollowMutation()
@@ -65,6 +70,7 @@ export default function FriendsPage() {
   const busy =
     accept.isPending ||
     decline.isPending ||
+    cancelSent.isPending ||
     unfriend.isPending ||
     unblock.isPending ||
     follow.isPending
@@ -76,13 +82,19 @@ export default function FriendsPage() {
     try {
       if (action === 'accept') await accept.mutateAsync({ requester_id: id })
       else if (action === 'decline') await decline.mutateAsync({ requester_id: id })
-      else if (action === 'unfriend') await unfriend.mutateAsync(id)
+      else if (action === 'cancelSent') {
+        await cancelSent.mutateAsync(id)
+        toast.success(t('profile.cancelSentSuccess'))
+        setConfirmation(undefined)
+        return
+      } else if (action === 'unfriend') await unfriend.mutateAsync(id)
       else if (action === 'unblock') await unblock.mutateAsync(id)
       else await follow.mutateAsync({ id, following: true })
       toast.success(t('social.saved'))
       setConfirmation(undefined)
     } catch (error) {
       toast.error(getApiError(error, t('zone2.actionError')))
+      void queryClient.invalidateQueries({ queryKey: queryKeys.relationships.all })
     }
   }
 

@@ -1,6 +1,17 @@
 import type { MouseEventHandler } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActionIcon, Avatar, Badge, Box, Group, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import {
+  ActionIcon,
+  Avatar,
+  Badge,
+  Box,
+  Group,
+  Indicator,
+  Stack,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from '@mantine/core'
 import { IconArrowLeft, IconInfoCircle } from '@tabler/icons-react'
 import type { WsConnectionStatus } from '@/services/websocket.service'
 import type { ConversationDto } from '@/types'
@@ -16,12 +27,14 @@ const warningStatusBadge = {
 export function ChatConversationHeader({
   conversation,
   status,
+  isOnline,
   onBack,
   detailsOpen,
   onToggleDetails,
 }: Readonly<{
   conversation?: ConversationDto
   status: WsConnectionStatus
+  isOnline?: boolean
   onBack?: () => void
   detailsOpen: boolean
   onToggleDetails: MouseEventHandler<HTMLButtonElement>
@@ -32,13 +45,27 @@ export function ChatConversationHeader({
   const controls = detailsOpen ? 'conversation-details' : undefined
   const displayName = conversation?.display_name || t('messengerTitle')
   const avatarSrc = normalizeAvatarUrl(conversation?.display_avatar_url)
+  const isDirect = conversation?.type === 'DIRECT'
 
   let subtitle: string | null = null
   if (conversation?.type === 'GROUP' && conversation.member_count != null) {
     subtitle = t('memberCount', { count: conversation.member_count })
-  } else if (conversation?.type === 'DIRECT') {
-    subtitle = t('directChat')
+  } else if (isDirect) {
+    subtitle = isOnline ? t('presence.online') : t('directChat')
   }
+
+  const avatarNode = (
+    <Avatar
+      key={avatarSrc ?? conversation?.conversation_id ?? 'header'}
+      aria-hidden="true"
+      src={avatarSrc}
+      alt=""
+      name={displayName}
+      size="md"
+      color="brand"
+      className={layout.shrink0}
+    />
+  )
 
   return (
     <Box component="header" className={classes.chatHeader}>
@@ -61,22 +88,28 @@ export function ChatConversationHeader({
           aria-controls={controls}
           onClick={onToggleDetails}
         >
-          <Avatar
-            key={avatarSrc ?? conversation?.conversation_id ?? 'header'}
-            aria-hidden="true"
-            src={avatarSrc}
-            alt=""
-            name={displayName}
-            size="md"
-            color="brand"
-            className={layout.shrink0}
-          />
+          {isDirect ? (
+            <Indicator
+              disabled={!isOnline}
+              inline
+              size={10}
+              offset={4}
+              position="bottom-end"
+              color="success"
+              withBorder
+              className={layout.shrink0}
+            >
+              {avatarNode}
+            </Indicator>
+          ) : (
+            avatarNode
+          )}
           <Stack gap={0} miw={0}>
             <Text size="sm" fw={600} truncate="end">
               {displayName}
             </Text>
             {subtitle ? (
-              <Text size="xs" c="dimmed" truncate="end">
+              <Text size="xs" c={isDirect && isOnline ? 'success' : 'dimmed'} truncate="end">
                 {subtitle}
               </Text>
             ) : null}

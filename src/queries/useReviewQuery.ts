@@ -33,7 +33,7 @@ export function useInfinitePendingSessionsQuery(subjectId?: number) {
 
 export function useSessionReviewDetailQuery(sessionId?: number) {
   return useQuery({
-    queryKey: queryKeys.sessions.detail(sessionId ?? 0),
+    queryKey: queryKeys.sessions.reviewDetail(sessionId ?? 0),
     queryFn: ({ signal }) => reviewService.getSessionDetailForReview(sessionId!, { signal }),
     enabled: sessionId != null && Number.isFinite(sessionId) && sessionId > 0,
   })
@@ -45,6 +45,7 @@ export function useApproveQuestionsMutation() {
     mutationFn: (payload: ApproveQuestionsRequest) => reviewService.approveQuestions(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
     },
   })
 }
@@ -67,6 +68,9 @@ export function useEditQuestionMutation() {
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.detail(variables.questionId) })
+      if (variables.payload.auto_approve) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
+      }
     },
   })
 }
@@ -77,6 +81,7 @@ export function useCompleteSessionReviewMutation() {
     mutationFn: (sessionId: number) => reviewService.completeSessionReview(sessionId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
     },
   })
 }
@@ -90,7 +95,7 @@ export function useRetryDuplicateCheckMutation(sessionId?: number) {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.sessions.duplicateMatches(sessionId, questionId),
         })
-        void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.detail(sessionId) })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.reviewDetail(sessionId) })
       }
     },
   })
@@ -115,11 +120,14 @@ export function useResolveBankConflictMutation(sessionId: number, questionId: nu
   return useMutation({
     mutationFn: ({ matchId, payload }: { matchId: number; payload: BankConflictRequest }) =>
       reviewService.resolveBankConflict(sessionId, questionId, matchId, payload),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.sessions.duplicateMatches(sessionId, questionId),
       })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.detail(sessionId) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.reviewDetail(sessionId) })
+      if (variables.payload.action === 'WITHDRAW') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
+      }
     },
   })
 }

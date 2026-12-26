@@ -20,6 +20,7 @@ import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { SubjectResponse } from '@/types'
 import { triggerExportDownload } from './exam-export'
+import { ExamBankSummaryCard } from './ExamBankSummaryCard'
 
 interface ExportQuestionBankModalProps {
   open: boolean
@@ -39,6 +40,7 @@ export function ExportQuestionBankModal({
   const [error, setError] = useState<string | undefined>()
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null)
   const exportMutation = useExportQuestionsMutation()
+  const parsedSubjectId = Number(subjectId)
 
   const subjectOptions = subjects
     .filter((item) => item.subject_id != null)
@@ -55,7 +57,6 @@ export function ExportQuestionBankModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const parsedSubjectId = Number(subjectId)
     if (!Number.isInteger(parsedSubjectId) || parsedSubjectId <= 0) {
       setError(t('teacher.exams.exportBankModal.subjectRequired'))
       return
@@ -85,6 +86,7 @@ export function ExportQuestionBankModal({
       opened={open}
       onClose={handleClose}
       title={t('teacher.exams.exportBankModal.title')}
+      closeButtonProps={{ 'aria-label': t('close') }}
       size="md"
       centered
     >
@@ -102,6 +104,8 @@ export function ExportQuestionBankModal({
               setError(undefined)
             }}
           />
+
+          <ExamBankSummaryCard subjectId={parsedSubjectId > 0 ? parsedSubjectId : undefined} />
 
           <Radio.Group
             label={t('teacher.exams.exportBankModal.formatLabel')}

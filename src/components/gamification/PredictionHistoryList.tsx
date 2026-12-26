@@ -41,6 +41,19 @@ function getPredictionValue(prediction: GamePredictionResponse): number | undefi
   return typeof raw === 'number' ? raw : undefined
 }
 
+function getGame2Counts(
+  prediction: GamePredictionResponse
+): { llm: number; human: number } | undefined {
+  if (prediction.game_type !== 'GAME_2_APPROVED_QUESTIONS') return undefined
+  const llm = prediction.prediction_data?.predicted_llm_count
+  const human = prediction.prediction_data?.predicted_human_count
+  if (typeof llm !== 'number' && typeof human !== 'number') return undefined
+  return {
+    llm: typeof llm === 'number' ? llm : 0,
+    human: typeof human === 'number' ? human : 0,
+  }
+}
+
 function getStatusColor(prediction: GamePredictionResponse): SemanticColor {
   if (prediction.status !== 'RESOLVED') return 'warning'
   if (prediction.is_correct === undefined) return 'neutral'
@@ -51,12 +64,28 @@ function PredictionHistoryItem({ prediction }: Readonly<{ prediction: GamePredic
   const { t } = useTranslation('gamification')
   const gameType = prediction.game_type
   const value = getPredictionValue(prediction)
+  const game2Counts = getGame2Counts(prediction)
+
+  function getPredictionSummary() {
+    if (game2Counts) {
+      return t('minigames.history.prediction.GAME_2_APPROVED_QUESTIONS', {
+        llm: game2Counts.llm,
+        human: game2Counts.human,
+      })
+    }
+    if (gameType && isSummarizedGame(gameType) && value !== undefined) {
+      return t(`minigames.history.prediction.${gameType}`, { value })
+    }
+    return null
+  }
 
   function getStatusLabel() {
     if (prediction.status !== 'RESOLVED') return t('minigames.history.status.PENDING')
     if (prediction.is_correct === undefined) return t('minigames.history.status.RESOLVED')
     return prediction.is_correct ? t('minigames.history.correct') : t('minigames.history.wrong')
   }
+
+  const summary = getPredictionSummary()
 
   return (
     <Paper component="article" withBorder p="md">
@@ -65,9 +94,9 @@ function PredictionHistoryItem({ prediction }: Readonly<{ prediction: GamePredic
           <Text size="sm" fw={600}>
             {gameType ? t(`minigames.gameType.${gameType}`) : '—'}
           </Text>
-          {gameType && isSummarizedGame(gameType) && value !== undefined ? (
+          {summary ? (
             <Text size="sm" c="dimmed" className={typography.tabularNums}>
-              {t(`minigames.history.prediction.${gameType}`, { value })}
+              {summary}
             </Text>
           ) : null}
           <Text size="xs" c="dimmed">

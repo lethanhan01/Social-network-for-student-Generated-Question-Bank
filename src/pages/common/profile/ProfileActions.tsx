@@ -5,21 +5,17 @@ import { ActionIcon, Button, Group, Menu, Modal, Stack, Text } from '@mantine/co
 import { IconDots, IconFlag, IconUserOff } from '@tabler/icons-react'
 import {
   useSendFriendRequestMutation,
+  useCancelSentFriendRequestMutation,
   useUnfriendMutation,
   useBlockUserMutation,
   useUnblockUserMutation,
   useRelationshipStatsQuery,
+  useSentFriendRequestsQuery,
 } from '@/queries/useRelationshipsQuery'
 import { useFollowMutation } from '@/queries/useSocialListsQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { ProfileResponse } from '@/types'
-
-function getFriendLabelKey(isFriend: boolean, pending: boolean) {
-  if (isFriend) return 'profile.is_friend' as const
-  if (pending) return 'profile.cancel_friend_request' as const
-  return 'profile.send_friend_request' as const
-}
 
 function getRelationshipView(
   profile: ProfileResponse,
@@ -44,8 +40,6 @@ function getRelationshipView(
     pending,
     sameRole:
       (myRole === 'STUDENT' || myRole === 'LECTURER') && myRole === profile.role,
-    friendLabelKey: getFriendLabelKey(isFriend, pending),
-    friendVariant: isFriend ? ('default' as const) : ('filled' as const),
     followLabelKey: following
       ? ('social.unfollow' as const)
       : ('social.follow' as const),
@@ -65,31 +59,35 @@ export function ProfileActions({
   const { t: tp } = useTranslation('portal')
   const [confirm, setConfirm] = useState<'unfriend' | 'block' | 'unblock'>()
   const stats = useRelationshipStatsQuery(profile.user_id ?? 0)
+  const { blocked, isFriend, following, pending, sameRole, followLabelKey } =
+    getRelationshipView(profile, stats.data?.relationship_with_me, myRole)
+  const sentRequests = useSentFriendRequestsQuery({ limit: 100 }, pending)
   const send = useSendFriendRequestMutation()
+  const cancelSent = useCancelSentFriendRequestMutation()
   const unfriend = useUnfriendMutation()
   const block = useBlockUserMutation()
   const unblock = useUnblockUserMutation()
   const follow = useFollowMutation()
-  const busy = [send, unfriend, block, unblock, follow].some((m) => m.isPending)
+  const busy = [send, cancelSent, unfriend, block, unblock, follow].some(
+    (m) => m.isPending
+  )
 
-  const {
-    blocked,
-    isFriend,
-    following,
-    pending,
-    sameRole,
-    friendLabelKey,
-    friendVariant,
-    followLabelKey,
-  } = getRelationshipView(profile, stats.data?.relationship_with_me, myRole)
+  const isSentByMe =
+    pending &&
+    Boolean(
+      sentRequests.data?.items?.some(
+        (item) => item.receiver?.user_id === profile.user_id
+      )
+    )
 
   async function perform(
-    action: 'send' | 'unfriend' | 'block' | 'unblock' | 'follow'
+    action: 'send' | 'cancelSent' | 'unfriend' | 'block' | 'unblock' | 'follow'
   ) {
     const userId = profile.user_id
     if (!userId || busy) return
     const handlers = {
       send: () => send.mutateAsync({ addressee_id: userId }),
+      cancelSent: () => cancelSent.mutateAsync(userId),
       unfriend: () => unfriend.mutateAsync(userId),
       block: () => block.mutateAsync(userId),
       unblock: () => unblock.mutateAsync(userId),
@@ -97,11 +95,75 @@ export function ProfileActions({
     }
     try {
       await handlers[action]()
-      toast.success(t('social.saved'))
+      toast.success(
+        action === 'cancelSent'
+          ? t('profile.cancelSentSuccess')
+          : t('social.saved')
+      )
       setConfirm(undefined)
     } catch (error) {
       toast.error(getApiError(error, t('zone2.actionError')))
     }
+  }
+
+  function renderFriendAction() {
+    if (!sameRole) return null
+    if (isFriend) {
+      return (
+        <Button
+          size="sm"
+          disabled={busy}
+          variant="default"
+          color="brand"
+          onClick={() => setConfirm('unfriend')}
+        >
+          {t('profile.is_friend')}
+        </Button>
+      )
+    }
+    if (isSentByMe) {
+      return (
+        <Button
+          size="sm"
+          disabled={busy}
+          variant="light"
+          color="danger"
+          onClick={() => void perform('cancelSent')}
+        >
+          {t('profile.cancelSentRequest')}
+        </Button>
+      )
+    }
+    if (pending) {
+      if (sentRequests.isLoading) {
+        return (
+          <Button size="sm" disabled color="brand">
+            {t('profile.cancel_friend_request')}
+          </Button>
+        )
+      }
+      return (
+        <Button
+          component={Link}
+          to="/friends?tab=RECEIVED"
+          size="sm"
+          variant="light"
+          color="brand"
+        >
+          {t('friends.tab_received')}
+        </Button>
+      )
+    }
+    return (
+      <Button
+        size="sm"
+        disabled={busy}
+        color="brand"
+        onClick={() => void perform('send')}
+      >
+        {t('profile.send_friend_request')}
+      </Button>
+    )
   }
 
   return (
@@ -126,19 +188,7 @@ export function ProfileActions({
           >
             {t('profile.message_integration')}
           </Button>
-          {sameRole ? (
-            <Button
-              size="sm"
-              disabled={busy || pending}
-              variant={friendVariant}
-              color="brand"
-              onClick={() =>
-                isFriend ? setConfirm('unfriend') : void perform('send')
-              }
-            >
-              {t(friendLabelKey)}
-            </Button>
-          ) : null}
+          {renderFriendAction()}
           <Button
             size="sm"
             disabled={busy}

@@ -41,6 +41,13 @@
       "empty": "ランキングデータがありません",
       "emptyDescription": "今期最初にポイントを獲得しましょう。",
       "error": "ランキングを読み込めませんでした。"
+    },
+    "search": {
+      "placeholder": "氏名または学籍番号で検索...",
+      "subjectPlaceholder": "科目で絞り込み",
+      "allSubjects": "すべての科目",
+      "loadMore": "さらに読み込む",
+      "resultHint": "「{{query}}」の検索結果"
     }
   },
   "shop": {
@@ -149,6 +156,30 @@
       "selectRequired": "少なくとも1問選択してください。",
       "endsAt": "終了: {{date}}"
     },
+    "game2": {
+      "title": "ゲーム2 · AI vs 人間予想",
+      "description": "提案セッション内で承認されるAI作成問題数と自作問題数を予想します。",
+      "sessionLabel": "審査待ちの提案セッション",
+      "sessionPlaceholder": "提案セッションを選択",
+      "sessionRequired": "提案セッションを選択してください。",
+      "noPendingSessions": "現在、ゲーム2に参加できる審査待ちセッションがありません。",
+      "llmCountLabel": "承認されるAI作成問題数",
+      "humanCountLabel": "承認される自作問題数",
+      "countInvalid": "0以上の整数を入力してください。"
+    },
+    "game5": {
+      "title": "問題エラー報告履歴（ゲーム5）",
+      "description": "練習中に報告した問題の誤りと教員の確認状況を確認できます。",
+      "empty": "まだ問題エラーの報告はありません。",
+      "statusReviewed": "確認済み",
+      "statusPending": "確認待ち",
+      "submittedAt": "報告日時 {{date}}",
+      "reportContent": "報告内容:",
+      "openSession": "練習セッションを開く",
+      "prevPage": "前のページ",
+      "nextPage": "次のページ",
+      "pageIndicator": "ページ {{page}}"
+    },
     "history": {
       "title": "予想履歴",
       "empty": "予想履歴はまだありません",
@@ -163,6 +194,7 @@
       "wrong": "不正解",
       "prediction": {
         "GAME_1_PARTICIPANTS": "提出者 {{value}} 人と予想",
+        "GAME_2_APPROVED_QUESTIONS": "AI {{llm}}問 · 自作 {{human}}問と予想",
         "GAME_4_SUBJECT_BANK_SIZE": "問題バンク {{value}} 問と予想",
         "GAME_6_LLM_IDENTIFICATION": "AI作成として {{value}} 問を選択"
       }
@@ -174,6 +206,22 @@
       "GAME_4_SUBJECT_BANK_SIZE": "ゲーム4 · 問題バンク規模",
       "GAME_5_REPORT_ERROR": "ゲーム5 · 問題エラー報告",
       "GAME_6_LLM_IDENTIFICATION": "ゲーム6 · AIはどれ？"
+    }
+  },
+  "badges": {
+    "catalogTitle": "システムバッジ一覧",
+    "detailTitle": "バッジ詳細",
+    "earned": "獲得済み",
+    "locked": "未獲得",
+    "earnedUsersCount": "{{count}} 人が獲得",
+    "triggerEvent": "獲得条件",
+    "backToList": "一覧に戻る",
+    "emptyCatalog": "システムにバッジが登録されていません。",
+    "tier": {
+      "BRONZE": "ブロンズ",
+      "SILVER": "シルバー",
+      "GOLD": "ゴールド",
+      "PLATINUM": "プラチナ"
     }
   }
 }
