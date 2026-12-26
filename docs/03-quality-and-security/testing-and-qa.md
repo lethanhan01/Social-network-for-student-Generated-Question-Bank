@@ -50,7 +50,7 @@ flowchart TD
 
 - **Runner & Môi trường ([`vitest.config.ts`](../../vitest.config.ts)):** Chạy trên `jsdom 25` cùng `@vitejs/plugin-react`, alias `@ -> ./src`, và bộ đo coverage `@vitest/coverage-v8` (`npm run test:coverage`).
 - **Setup toàn cục ([`src/test/setup.ts`](../../src/test/setup.ts)):** Nạp `@testing-library/jest-dom/vitest`, gọi `cleanup()` trong `afterEach`, và đăng ký đồng bộ các gói ngôn ngữ tiếng Việt (`auth`, `validation`, `chat`, `portal`, `gamification`, `academic`) vào `i18next` để bài test không bị treo bởi async Suspense.
-- **Query Wrapper hiện hành ([`src/test/query-test-utils.tsx`](../../src/test/query-test-utils.tsx)):** Cung cấp `createTestQueryClient()` (`retry: false`, `gcTime: Infinity`, `staleTime: 0`) và `renderWithQueryClient()`.
+- **Test Wrapper chuẩn Mantine v9 ([`src/test/test-utils/render.tsx`](../../src/test/test-utils/render.tsx)):** Hợp nhất `QueryClientProvider` (`createTestQueryClient()`), `MemoryRouter`, `MantineProvider` (`theme={theme}`, `env="test"`), `DatesProvider`, `Notifications`, và `ModalsProvider`, re-export qua alias `@test-utils`.
 - **Nâng cấp Phase 2 (`@test-utils` tại `src/test/test-utils/render.tsx`):** Hợp nhất `QueryClientProvider`, `MemoryRouter`, `MantineProvider` (`theme={theme}`, `env="test"`), `DatesProvider`, `Notifications`, và `ModalsProvider`, đồng thời bổ sung polyfill `matchMedia`, `ResizeObserver`, `scrollIntoView` và matcher `jest-axe` vào `src/test/setup.ts`.
 
 ### 2.2. 3 Quy Tắc Bắt Buộc Khi Test Component Mantine v9 (`mantine.dev/guides/vitest/`)

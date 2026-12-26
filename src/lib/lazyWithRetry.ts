@@ -1,19 +1,17 @@
-// rogym-convention-exempt: NO_TS_ANY [React.lazy internal generic constraint requires ComponentType<any>]
-import { lazy, ComponentType, LazyExoticComponent } from 'react'
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
 /**
  * Lazy Loading with Automatic Chunk Retry (PERF-003)
  * Wraps React.lazy with automatic retry when a dynamic chunk import fails
  * due to transient network drops or new version deployment invalidating older chunks.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function lazyWithRetry<T extends ComponentType<any>>(
-  componentImport: () => Promise<{ default: T }>,
+export function lazyWithRetry<P extends object = Record<string, never>>(
+  componentImport: () => Promise<{ default: ComponentType<P> }>,
   maxRetries = 2,
   intervalMs = 800
-): LazyExoticComponent<T> {
+): LazyExoticComponent<ComponentType<P>> {
   return lazy(() => {
-    return new Promise<{ default: T }>((resolve, reject) => {
+    return new Promise<{ default: ComponentType<P> }>((resolve, reject) => {
       let attempts = 0
 
       const tryImport = () => {

@@ -18,7 +18,8 @@ function usePredictionToasts() {
   const { t } = useTranslation('gamification')
   return {
     onSuccess: () => toast.success(t('minigames.success')),
-    onError: (error: unknown) => toast.error(t('minigames.error'), { description: getApiError(error) }),
+    onError: (error: unknown) =>
+      toast.error(t('minigames.error'), { description: getApiError(error) }),
   }
 }
 

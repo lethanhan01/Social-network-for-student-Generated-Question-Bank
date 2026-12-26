@@ -1,12 +1,34 @@
 import { useState } from 'react'
+import {
+  Accordion,
+  Alert,
+  Button,
+  Checkbox,
+  Divider,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
+import {
+  IconAlertCircle,
+  IconArrowRight,
+  IconBulb,
+  IconChartBar,
+  IconCheck,
+  IconStar,
+  IconX,
+} from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@/lib/query-keys'
 import { useTranslation } from 'react-i18next'
-import { Card } from '@/components/ui/data-display/Card'
-import { Button, ButtonLink } from '@/components/ui/actions/Button'
+import { queryKeys } from '@/lib/query-keys'
 import { useAnswerQuestionMutation } from '@/hooks/queries/useAcademicQuery'
 import { getApiError } from '@/lib/api-error'
 import type { AnswerQuestionResponse, PracticeQuestionDto } from '@/types'
+import interactions from '@/styles/interactions.module.css'
+import typography from '@/styles/typography.module.css'
 import { QuestionRatingModal } from './QuestionRatingModal'
 
 type BackendHiddenFields = PracticeQuestionDto['hidden_fields'] & {
@@ -49,80 +71,153 @@ export function PracticeQuestion({
   const [rating, setRating] = useState(false)
   const answer = useAnswerQuestionMutation(question.question_id ?? 0)
   const result = answer.data ?? saved?.result ?? serverResult
-  function toggle(key: string) {
-    answer.reset()
-    setSelected((previous) =>
-      previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]
-    )
-  }
+
   return (
-    <Card as="article" className="space-y-5 rounded-2xl">
-      <h2 className="whitespace-pre-wrap text-lg font-semibold">{question.content}</h2>
-      <p className="text-sm text-text-muted">{t('practice.select')}</p>
-      <section className="space-y-3" aria-label={t('composer.options')}>
-        {(question.options ?? []).map((option) => (
-          <Button
-            key={option.key}
-            variant={selected.includes(option.key ?? '') ? 'secondary' : 'outline'}
-            aria-pressed={selected.includes(option.key ?? '')}
-            disabled={answer.isPending || Boolean(result) || !option.key}
-            className="min-h-12 w-full justify-start whitespace-normal text-left"
-            onClick={() => toggle(option.key ?? '')}
+    <Paper component="article" withBorder radius="md" p="lg">
+      <Stack gap="md">
+        <Title order={2} size="h4" className={typography.preWrap}>
+          {question.content}
+        </Title>
+        <Text size="sm" c="dimmed">
+          {t('practice.select')}
+        </Text>
+
+        <Checkbox.Group
+          value={selected}
+          onChange={(next) => {
+            answer.reset()
+            setSelected(next)
+          }}
+          aria-label={t('composer.options')}
+        >
+          <Stack gap="sm">
+            {(question.options ?? []).map((option) => {
+              const key = option.key ?? ''
+              const checked = selected.includes(key)
+              return (
+                <Checkbox.Card
+                  key={key}
+                  value={key}
+                  radius="md"
+                  p="md"
+                  disabled={answer.isPending || Boolean(result) || !key}
+                  className={interactions.optionCard}
+                  mod={{ checked }}
+                >
+                  <Group wrap="nowrap" align="flex-start" gap="sm">
+                    <Checkbox.Indicator />
+                    <Text size="sm" fw={checked ? 600 : 400}>
+                      {option.key}. {option.text}
+                    </Text>
+                  </Group>
+                </Checkbox.Card>
+              )
+            })}
+          </Stack>
+        </Checkbox.Group>
+
+        {answer.isError ? (
+          <Alert
+            variant="light"
+            color="danger"
+            radius="md"
+            role="alert"
+            icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
           >
-            {option.key}. {option.text}
-          </Button>
-        ))}
-      </section>
-      {answer.isError ? (
-        <p role="alert" className="text-status-danger-fg">
-          {getApiError(answer.error, t('saveError'))}
-        </p>
-      ) : null}
-      {result ? (
-        <output className="block space-y-3 rounded-xl bg-surface-sunken p-4">
-          <h3 className="font-semibold">
-            {t(result.is_correct ? 'practice.correct' : 'practice.incorrect')}
-          </h3>
-          {result.correct_answer ? (
-            <p>{t('practice.correctAnswer', { answer: result.correct_answer })}</p>
-          ) : null}
-          {result.explanation ? (
-            <p className="whitespace-pre-wrap text-sm">{result.explanation}</p>
-          ) : null}
-        </output>
-      ) : null}
-      <footer className="flex flex-wrap gap-2 border-t border-line-subtle pt-4">
-        {!result ? (
-          <Button
-            loading={answer.isPending}
-            disabled={!selected.length || !question.question_id}
-            onClick={() =>
-              answer.mutate({
-                selected_options: selected,
-                question_updated_at: question.updated_at,
-              })
-            }
-          >
-            {t('practice.submit')}
-          </Button>
-        ) : (
-          <>
-            <Button onClick={onNext}>{t('practice.next')}</Button>
-            <Button variant="ghost" onClick={() => setRating(true)}>
-              {t('practice.rate')}
-            </Button>
-            <ButtonLink
-              variant="ghost"
-              to={`/questions/${question.question_id}/analytics?sessionId=${sessionId}&question=${questionIndex}`}
+            {getApiError(answer.error, t('saveError'))}
+          </Alert>
+        ) : null}
+
+        {result ? (
+          <Stack gap="sm">
+            <Alert
+              variant="light"
+              color={result.is_correct ? 'success' : 'danger'}
+              radius="md"
+              role="status"
+              icon={
+                result.is_correct ? (
+                  <IconCheck size={18} stroke={1.5} aria-hidden="true" />
+                ) : (
+                  <IconX size={18} stroke={1.5} aria-hidden="true" />
+                )
+              }
+              title={t(result.is_correct ? 'practice.correct' : 'practice.incorrect')}
             >
-              {t('analytics.title')}
-            </ButtonLink>
-          </>
-        )}
-      </footer>
+              {result.correct_answer ? (
+                <Text size="sm" fw={500}>
+                  {t('practice.correctAnswer', { answer: result.correct_answer })}
+                </Text>
+              ) : null}
+            </Alert>
+
+            {result.explanation ? (
+              <Accordion variant="separated" radius="md" defaultValue="explanation">
+                <Accordion.Item value="explanation">
+                  <Accordion.Control icon={<IconBulb size={16} stroke={1.5} aria-hidden="true" />}>
+                    {t('composer.explanation')}
+                  </Accordion.Control>
+                  <Accordion.Panel>
+                    <Text size="sm" className={typography.preWrap}>
+                      {result.explanation}
+                    </Text>
+                  </Accordion.Panel>
+                </Accordion.Item>
+              </Accordion>
+            ) : null}
+          </Stack>
+        ) : null}
+
+        <Divider />
+
+        <Group gap="xs" wrap="wrap">
+          {!result ? (
+            <Button
+              color="brand"
+              loading={answer.isPending}
+              disabled={!selected.length || !question.question_id}
+              onClick={() =>
+                answer.mutate({
+                  selected_options: selected,
+                  question_updated_at: question.updated_at,
+                })
+              }
+            >
+              {t('practice.submit')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                color="brand"
+                rightSection={<IconArrowRight size={16} stroke={1.5} aria-hidden="true" />}
+                onClick={onNext}
+              >
+                {t('practice.next')}
+              </Button>
+              <Button
+                variant="default"
+                leftSection={<IconStar size={16} stroke={1.5} aria-hidden="true" />}
+                onClick={() => setRating(true)}
+              >
+                {t('practice.rate')}
+              </Button>
+              <Button
+                component={Link}
+                variant="subtle"
+                color="neutral"
+                leftSection={<IconChartBar size={16} stroke={1.5} aria-hidden="true" />}
+                to={`/student/questions/${question.question_id}/analytics?sessionId=${sessionId}&question=${questionIndex}`}
+              >
+                {t('analytics.title')}
+              </Button>
+            </>
+          )}
+        </Group>
+      </Stack>
+
       {rating && question.question_id ? (
         <QuestionRatingModal questionId={question.question_id} onClose={() => setRating(false)} />
       ) : null}
-    </Card>
+    </Paper>
   )
 }

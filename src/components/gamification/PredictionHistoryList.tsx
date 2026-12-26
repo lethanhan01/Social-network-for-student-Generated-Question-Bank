@@ -1,15 +1,27 @@
 import { useTranslation } from 'react-i18next'
-import { Badge, Card } from '@/components/ui/data-display'
-import { PageEmptyState, PageErrorState, PageSkeleton } from '@/components/ui/layout'
-import { Heading, Text } from '@/components/ui/typography'
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Paper,
+  Skeleton,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import { IconAlertCircle, IconHistory, IconRefresh } from '@tabler/icons-react'
 import { useMyPredictionsQuery } from '@/hooks/queries/useGamificationQuery'
 import { getApiError } from '@/lib/api-error'
 import { formatDateTime } from '@/utils/date'
-import type { Tone } from '@/lib/variants'
+import type { SemanticColor } from '@/theme'
 import type { GamePredictionResponse } from '@/types'
+import typography from '@/styles/typography.module.css'
 
 type GameType = NonNullable<GamePredictionResponse['game_type']>
-type SummarizedGame = 'GAME_1_PARTICIPANTS' | 'GAME_4_SUBJECT_BANK_SIZE' | 'GAME_6_LLM_IDENTIFICATION'
+type SummarizedGame =
+  'GAME_1_PARTICIPANTS' | 'GAME_4_SUBJECT_BANK_SIZE' | 'GAME_6_LLM_IDENTIFICATION'
 
 const PREDICTION_FIELDS: Record<SummarizedGame, string> = {
   GAME_1_PARTICIPANTS: 'predicted_count',
@@ -29,8 +41,9 @@ function getPredictionValue(prediction: GamePredictionResponse): number | undefi
   return typeof raw === 'number' ? raw : undefined
 }
 
-function getStatusTone(prediction: GamePredictionResponse): Tone {
+function getStatusColor(prediction: GamePredictionResponse): SemanticColor {
   if (prediction.status !== 'RESOLVED') return 'warning'
+  if (prediction.is_correct === undefined) return 'neutral'
   return prediction.is_correct ? 'success' : 'danger'
 }
 
@@ -46,66 +59,103 @@ function PredictionHistoryItem({ prediction }: Readonly<{ prediction: GamePredic
   }
 
   return (
-    <Card as="article" variant="compact" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <section className="min-w-0 space-y-0.5">
-        <Text size="sm" weight="semibold">
-          {gameType ? t(`minigames.gameType.${gameType}`) : '—'}
-        </Text>
-        {gameType && isSummarizedGame(gameType) && value !== undefined ? (
-          <Text size="sm" tone="muted">
-            {t(`minigames.history.prediction.${gameType}`, { value })}
+    <Paper component="article" withBorder radius="md" p="md">
+      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+        <Stack gap={2} flex={1} miw={0}>
+          <Text size="sm" fw={600}>
+            {gameType ? t(`minigames.gameType.${gameType}`) : '—'}
           </Text>
-        ) : null}
-        <Text size="xs" tone="dim">
-          {t('minigames.history.predictedAt', { date: formatDateTime(prediction.created_at) })}
-        </Text>
-      </section>
-      <Badge tone={getStatusTone(prediction)} size="sm" className="self-start sm:self-center">
-        {getStatusLabel()}
-      </Badge>
-    </Card>
+          {gameType && isSummarizedGame(gameType) && value !== undefined ? (
+            <Text size="sm" c="dimmed" className={typography.tabularNums}>
+              {t(`minigames.history.prediction.${gameType}`, { value })}
+            </Text>
+          ) : null}
+          <Text size="xs" c="dimmed">
+            {t('minigames.history.predictedAt', { date: formatDateTime(prediction.created_at) })}
+          </Text>
+        </Stack>
+        <Badge variant="light" color={getStatusColor(prediction)} size="sm">
+          {getStatusLabel()}
+        </Badge>
+      </Group>
+    </Paper>
   )
 }
 
 export function PredictionHistoryList() {
   const { t } = useTranslation('gamification')
+  const { t: tCommon } = useTranslation('common')
   const historyQuery = useMyPredictionsQuery()
   const predictions = historyQuery.data?.contents ?? []
 
   function renderBody() {
     if (historyQuery.isLoading) {
-      return <PageSkeleton rows={3} />
+      return (
+        <Stack gap="sm">
+          <Skeleton height={72} radius="md" />
+          <Skeleton height={72} radius="md" />
+          <Skeleton height={72} radius="md" />
+        </Stack>
+      )
     }
     if (historyQuery.isError) {
       return (
-        <PageErrorState
-          message={getApiError(historyQuery.error, t('minigames.history.error'))}
-          onRetry={() => void historyQuery.refetch()}
-        />
+        <Alert
+          color="danger"
+          variant="light"
+          icon={<IconAlertCircle size={18} stroke={1.5} />}
+          role="alert"
+        >
+          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+            <Text size="sm">{getApiError(historyQuery.error, t('minigames.history.error'))}</Text>
+            <Button
+              variant="light"
+              color="danger"
+              size="xs"
+              leftSection={<IconRefresh size={14} stroke={1.5} />}
+              onClick={() => void historyQuery.refetch()}
+            >
+              {tCommon('button.retry')}
+            </Button>
+          </Group>
+        </Alert>
       )
     }
     if (predictions.length === 0) {
       return (
-        <PageEmptyState title={t('minigames.history.empty')} description={t('minigames.history.emptyDescription')} />
+        <Paper withBorder radius="md" p="xl">
+          <Stack align="center" gap="xs">
+            <ThemeIcon size="xl" radius="xl" variant="light" color="neutral">
+              <IconHistory size={22} stroke={1.5} />
+            </ThemeIcon>
+            <Text size="sm" fw={600} ta="center">
+              {t('minigames.history.empty')}
+            </Text>
+            <Text size="sm" c="dimmed" ta="center">
+              {t('minigames.history.emptyDescription')}
+            </Text>
+          </Stack>
+        </Paper>
       )
     }
     return (
-      <ol className="space-y-2">
+      <Stack gap="xs">
         {predictions.map((prediction) => (
-          <li key={prediction.prediction_id ?? prediction.created_at}>
-            <PredictionHistoryItem prediction={prediction} />
-          </li>
+          <PredictionHistoryItem
+            key={prediction.prediction_id ?? prediction.created_at}
+            prediction={prediction}
+          />
         ))}
-      </ol>
+      </Stack>
     )
   }
 
   return (
-    <section aria-labelledby="prediction-history-heading" className="space-y-3">
-      <Heading level={2} size="sm" id="prediction-history-heading">
+    <Stack component="section" aria-labelledby="prediction-history-heading" gap="sm">
+      <Title order={2} size="h4" id="prediction-history-heading">
         {t('minigames.history.title')}
-      </Heading>
+      </Title>
       {renderBody()}
-    </section>
+    </Stack>
   )
 }

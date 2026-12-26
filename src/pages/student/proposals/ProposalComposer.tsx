@@ -1,30 +1,45 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Divider,
+  Group,
+  Modal,
+  Paper,
+  Select,
+  Stack,
+  Stepper,
+  Text,
+  TextInput,
+  Textarea,
+  Title,
+} from '@mantine/core'
+import { IconAlertCircle, IconArrowLeft, IconArrowRight, IconPlus } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay/Modal'
-import { Form } from '@/components/ui/forms/Form'
-import { FormField } from '@/components/ui/forms/FormField'
-import { Input } from '@/components/ui/forms/Input'
-import { Textarea } from '@/components/ui/forms/Textarea'
-import { Select } from '@/components/ui/forms/Select'
-import { Button } from '@/components/ui/actions/Button'
-import { SubmitButton } from '@/components/ui/actions/SubmitButton'
-import { Text } from '@/components/ui/typography/Text'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { useEnrolledCourseClassesQuery, useProposeSessionMutation } from '@/hooks/queries/useSessionsQuery'
+import {
+  useEnrolledCourseClassesQuery,
+  useProposeSessionMutation,
+} from '@/hooks/queries/useSessionsQuery'
 import { useManageProposalMutation } from '@/hooks/queries/useAcademicQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { AcademicSessionDetail, EnrolledCourseClass } from '@/types/academic.types'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import {
   buildProposalPayload,
   buildUpdateProposalPayload,
   createDraftQuestion,
   draftFromDetail,
   filterEligibleClasses,
+  isValidSourceUrl,
   removeDraftQuestion,
   replaceDraftQuestion,
   resolveDefaultClassId,
+  validDraftQuestions,
   validateProposalDraft,
   type ProposalFormValues,
 } from './proposal-draft'
@@ -32,7 +47,11 @@ import { QuestionDraftEditor } from './QuestionDraftEditor'
 
 type ClassesQueryResult = ReturnType<typeof useEnrolledCourseClassesQuery>
 
-function renderClassesFeedback(classes: ClassesQueryResult, eligibleCount: number, emptyMessage: string): ReactNode {
+function renderClassesFeedback(
+  classes: ClassesQueryResult,
+  eligibleCount: number,
+  emptyMessage: string
+): ReactNode {
   if (classes.isPending) return <AcademicFeedback pending />
   if (classes.isError) return <AcademicFeedback error={classes.error} onRetry={classes.refetch} />
   if (eligibleCount === 0) return <AcademicFeedback empty={emptyMessage} />
@@ -64,19 +83,53 @@ function ProposalComposerForm({
   onSubmitValues,
 }: Readonly<ProposalComposerFormProps>) {
   const { t } = useTranslation('academic')
+  const [step, setStep] = useState(0)
   const [title, setTitle] = useState(detail?.title ?? '')
   const [content, setContent] = useState(detail?.content ?? '')
   const [source, setSource] = useState(detail?.source_url ?? '')
-  const [selected, setSelected] = useState(detail?.course_class_id ? String(detail.course_class_id) : '')
+  const [selected, setSelected] = useState(
+    detail?.course_class_id ? String(detail.course_class_id) : ''
+  )
   const selectedClass = selected || resolveDefaultClassId(eligible, subjectId)
   const [questions, setQuestions] = useState(() => draftFromDetail(detail))
   const [error, setError] = useState('')
   const submitLabel = t(detail ? 'composer.save' : 'composer.send')
+  const selectedClassObj = eligible.find((item) => String(item.course_class_id) === selectedClass)
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
+  function handleNextStep() {
+    if (step === 0) {
+      if (!selectedClass || !title.trim()) {
+        setError(t('composer.invalid'))
+        return
+      }
+      if (!isValidSourceUrl(source)) {
+        setError(t('composer.invalidSource'))
+        return
+      }
+      setError('')
+      setStep(1)
+      return
+    }
+    if (step === 1) {
+      if (!validDraftQuestions(questions)) {
+        setError(t('composer.invalid'))
+        return
+      }
+      setError('')
+      setStep(2)
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    const values: ProposalFormValues = { title, content, source, courseClassId: Number(selectedClass), questions }
+    const values: ProposalFormValues = {
+      title,
+      content,
+      source,
+      courseClassId: Number(selectedClass),
+      questions,
+    }
     const validationError = validateProposalDraft(values, eligible)
     if (validationError) {
       setError(t(validationError))
@@ -90,58 +143,216 @@ function ProposalComposerForm({
   }
 
   return (
-    <Form onSubmit={submit} noValidate onInput={() => setError('')} className="space-y-5">
-      <fieldset disabled={busy} className="space-y-4">
-        <FormField label={t('composer.courseClass')} required>
-          <Select
-            ariaLabel={t('composer.courseClass')}
+    <Box component="form" onSubmit={submit} noValidate>
+      <Stack gap="lg">
+        <Stepper active={step} onStepClick={setStep} color="brand" size="sm">
+          <Stepper.Step label={t('composer.steps.info')} description={t('composer.steps.infoDesc')}>
+            <Stack gap="md" mt="md">
+              <Select
+                label={t('composer.courseClass')}
+                placeholder={t('composer.chooseClass')}
+                withAsterisk
+                searchable
+                allowDeselect={false}
+                disabled={busy}
+                value={selectedClass || null}
+                onChange={(value) => {
+                  setSelected(value ?? '')
+                  setError('')
+                }}
+                data={eligible.map(formatClassOption)}
+              />
+
+              <TextInput
+                label={t('composer.sessionTitle')}
+                withAsterisk
+                disabled={busy}
+                value={title}
+                onChange={(event) => {
+                  setTitle(event.currentTarget.value)
+                  setError('')
+                }}
+              />
+
+              <Textarea
+                label={t('composer.description')}
+                autosize
+                minRows={2}
+                disabled={busy}
+                value={content}
+                onChange={(event) => setContent(event.currentTarget.value)}
+              />
+
+              <TextInput
+                type="url"
+                label={t('composer.source')}
+                disabled={busy}
+                value={source}
+                onChange={(event) => {
+                  setSource(event.currentTarget.value)
+                  setError('')
+                }}
+              />
+            </Stack>
+          </Stepper.Step>
+
+          <Stepper.Step
+            label={t('composer.steps.questions')}
+            description={t('composer.steps.questionsDesc')}
+          >
+            <Stack gap="md" mt="md">
+              {questions.map((question, index) => (
+                <QuestionDraftEditor
+                  key={question.draftId}
+                  question={question}
+                  index={index}
+                  canRemove={questions.length > 1}
+                  disabled={busy}
+                  onRemove={() =>
+                    setQuestions((previous) => removeDraftQuestion(previous, question.draftId))
+                  }
+                  onChange={(next) => {
+                    setError('')
+                    setQuestions((previous) => replaceDraftQuestion(previous, next))
+                  }}
+                />
+              ))}
+
+              <Button
+                type="button"
+                variant="light"
+                color="brand"
+                fullWidth
+                disabled={busy}
+                leftSection={<IconPlus size={16} stroke={1.5} aria-hidden="true" />}
+                onClick={() => setQuestions((previous) => [...previous, createDraftQuestion()])}
+              >
+                {t('composer.add')}
+              </Button>
+            </Stack>
+          </Stepper.Step>
+
+          <Stepper.Step
+            label={t('composer.steps.review')}
+            description={t('composer.steps.reviewDesc')}
+          >
+            <Stack gap="md" mt="md">
+              <Text size="sm" c="dimmed">
+                {t('composer.reviewSummary')}
+              </Text>
+
+              <Paper withBorder radius="md" p="md" className={surfaces.subtleSurface}>
+                <Stack gap="xs">
+                  {selectedClassObj ? (
+                    <Badge variant="light" color="brand" w="fit-content">
+                      {formatClassOption(selectedClassObj).label}
+                    </Badge>
+                  ) : null}
+                  <Title order={3} size="h5">
+                    {title || t('proposals.untitled')}
+                  </Title>
+                  {content ? (
+                    <Text size="sm" c="dimmed" className={typography.preWrap}>
+                      {content}
+                    </Text>
+                  ) : null}
+                  <Text size="xs" c="dimmed">
+                    {t('questionCount', { count: questions.length })}
+                  </Text>
+                </Stack>
+              </Paper>
+
+              <Stack gap="sm">
+                {questions.map((question, index) => {
+                  const correctKey = question.options.find((opt) => opt.is_correct)?.key
+                  return (
+                    <Paper key={question.draftId} withBorder radius="md" p="md">
+                      <Stack gap="xs">
+                        <Group justify="space-between" wrap="wrap" gap="xs">
+                          <Text size="sm" fw={600}>
+                            {index + 1}. {question.content}
+                          </Text>
+                          {correctKey ? (
+                            <Badge variant="light" color="success" size="sm">
+                              {t('composer.correct')}: {correctKey}
+                            </Badge>
+                          ) : null}
+                        </Group>
+                        {question.options.map((opt) => (
+                          <Text
+                            key={opt.key}
+                            size="xs"
+                            fw={opt.is_correct ? 600 : 400}
+                            c={opt.is_correct ? 'success' : 'dimmed'}
+                          >
+                            {opt.key}. {opt.text}
+                          </Text>
+                        ))}
+                      </Stack>
+                    </Paper>
+                  )
+                })}
+              </Stack>
+            </Stack>
+          </Stepper.Step>
+        </Stepper>
+
+        {error ? (
+          <Alert
+            variant="light"
+            color="danger"
+            radius="md"
+            role="alert"
+            icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
+          >
+            {error}
+          </Alert>
+        ) : null}
+
+        <Divider />
+
+        <Group justify="space-between" wrap="wrap" gap="sm">
+          <Button
+            type="button"
+            variant="default"
             disabled={busy}
-            value={selectedClass}
-            placeholder={t('composer.chooseClass')}
-            onValueChange={(value) => { setSelected(value); setError('') }}
-            options={eligible.map(formatClassOption)}
-          />
-        </FormField>
-        <FormField label={t('composer.sessionTitle')} required>
-          <Input value={title} onChange={(event) => setTitle(event.target.value)} />
-        </FormField>
-        <FormField label={t('composer.description')}>
-          <Textarea value={content} onChange={(event) => setContent(event.target.value)} rows={2} />
-        </FormField>
-        <FormField label={t('composer.source')}>
-          <Input type="url" value={source} onChange={(event) => setSource(event.target.value)} />
-        </FormField>
-        {questions.map((question, index) => (
-          <QuestionDraftEditor
-            key={question.draftId}
-            question={question}
-            index={index}
-            canRemove={questions.length > 1}
-            onRemove={() => setQuestions((previous) => removeDraftQuestion(previous, question.draftId))}
-            onChange={(next) => { setError(''); setQuestions((previous) => replaceDraftQuestion(previous, next)) }}
-          />
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          leftIcon={<Plus size={18} />}
-          onClick={() => setQuestions((previous) => [...previous, createDraftQuestion()])}
-        >
-          {t('composer.add')}
-        </Button>
-      </fieldset>
-      {error ? <Text role="alert" className="text-status-danger-fg">{error}</Text> : null}
-      <footer className="flex justify-end gap-2 border-t border-line-subtle pt-4">
-        <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>{t('cancel')}</Button>
-        <SubmitButton loading={busy}>{submitLabel}</SubmitButton>
-      </footer>
-    </Form>
+            leftSection={
+              step > 0 ? <IconArrowLeft size={16} stroke={1.5} aria-hidden="true" /> : undefined
+            }
+            onClick={step === 0 ? onClose : () => setStep((current) => current - 1)}
+          >
+            {step === 0 ? t('cancel') : t('composer.prevStep')}
+          </Button>
+
+          {step < 2 ? (
+            <Button
+              type="button"
+              color="brand"
+              disabled={busy}
+              rightSection={<IconArrowRight size={16} stroke={1.5} aria-hidden="true" />}
+              onClick={handleNextStep}
+            >
+              {t('composer.nextStep')}
+            </Button>
+          ) : (
+            <Button type="submit" color="brand" loading={busy}>
+              {submitLabel}
+            </Button>
+          )}
+        </Group>
+      </Stack>
+    </Box>
   )
 }
 
-export function ProposalComposer({ subjectId, detail, onClose }: Readonly<{
-  subjectId?: number; detail?: AcademicSessionDetail; onClose: () => void
+export function ProposalComposer({
+  subjectId,
+  detail,
+  onClose,
+}: Readonly<{
+  subjectId?: number
+  detail?: AcademicSessionDetail
+  onClose: () => void
 }>) {
   const { t } = useTranslation('academic')
   const create = useProposeSessionMutation()
@@ -164,7 +375,15 @@ export function ProposalComposer({ subjectId, detail, onClose }: Readonly<{
   }
 
   return (
-    <Modal open onClose={() => { if (!busy) onClose() }} title={modalTitle} size="2xl">
+    <Modal
+      opened
+      onClose={() => {
+        if (!busy) onClose()
+      }}
+      title={modalTitle}
+      size="xl"
+      centered
+    >
       {feedback ?? (
         <ProposalComposerForm
           eligible={eligible}

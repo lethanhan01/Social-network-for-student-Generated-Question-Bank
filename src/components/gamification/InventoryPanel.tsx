@@ -1,11 +1,25 @@
-import { Store } from 'lucide-react'
+import {
+  Alert,
+  Button,
+  Card,
+  Grid,
+  Group,
+  Paper,
+  Progress,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import { IconAlertCircle, IconBackpack, IconBuildingStore, IconRefresh } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/actions'
-import { Card } from '@/components/ui/data-display'
-import { ProgressBar } from '@/components/ui/feedback'
-import { PageEmptyState, PageErrorState, PageSkeleton } from '@/components/ui/layout'
-import { Heading, Text } from '@/components/ui/typography'
-import { useMyInventoryQuery, useToggleEquipCosmeticMutation } from '@/hooks/queries/useCosmeticsQuery'
+import typography from '@/styles/typography.module.css'
+import {
+  useMyInventoryQuery,
+  useToggleEquipCosmeticMutation,
+} from '@/hooks/queries/useCosmeticsQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { InventoryItemDto } from '@/types'
@@ -17,8 +31,10 @@ interface InventoryPanelProps {
   onGoShop: () => void
 }
 
+const SKELETON_KEYS = ['inv-1', 'inv-2', 'inv-3', 'inv-4'] as const
+
 export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanelProps>) {
-  const { t } = useTranslation('gamification')
+  const { t } = useTranslation(['gamification', 'common'])
   const inventoryQuery = useMyInventoryQuery()
   const toggleEquipMutation = useToggleEquipCosmeticMutation()
 
@@ -43,70 +59,136 @@ export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanel
   }
 
   if (inventoryQuery.isLoading) {
-    return <PageSkeleton rows={3} />
+    return (
+      <Stack gap="md">
+        <Paper withBorder radius="md" p="md">
+          <Skeleton h={48} radius="sm" />
+        </Paper>
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3, xl: 4 }} spacing="md">
+          {SKELETON_KEYS.map((key) => (
+            <Card key={key} withBorder radius="md" padding="md">
+              <Stack gap="sm">
+                <Skeleton h={180} radius="sm" />
+                <Skeleton h={18} w="70%" radius="sm" />
+                <Skeleton h={36} radius="md" mt="sm" />
+              </Stack>
+            </Card>
+          ))}
+        </SimpleGrid>
+      </Stack>
+    )
   }
 
   if (inventoryQuery.isError) {
     return (
-      <PageErrorState
-        message={getApiError(inventoryQuery.error, t('shop.inventory.loadError'))}
-        onRetry={() => void inventoryQuery.refetch()}
-      />
+      <Alert
+        color="danger"
+        variant="light"
+        radius="md"
+        icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
+      >
+        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+          <Text size="sm">{getApiError(inventoryQuery.error, t('shop.inventory.loadError'))}</Text>
+          <Button
+            variant="light"
+            color="danger"
+            size="xs"
+            leftSection={<IconRefresh size={14} stroke={1.5} aria-hidden="true" />}
+            onClick={() => void inventoryQuery.refetch()}
+          >
+            {t('common:button.retry')}
+          </Button>
+        </Group>
+      </Alert>
     )
   }
 
   const summary = inventoryQuery.data?.summary
+  const completionPercent = summary?.collection_completion_percent ?? 0
   const equippedIds = getEquippedIds(inventoryQuery.data?.currently_equipped)
   const visibleItems = (inventoryQuery.data?.inventory ?? []).filter((item) =>
     matchesTypeFilter(item.type, typeFilter)
   )
-  const pendingId = toggleEquipMutation.isPending ? toggleEquipMutation.variables?.cosmeticId : undefined
+  const pendingId = toggleEquipMutation.isPending
+    ? toggleEquipMutation.variables?.cosmeticId
+    : undefined
 
   return (
-    <section className="space-y-4" aria-labelledby="inventory-summary-heading">
-      <Card as="section" variant="compact" className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-center">
-        <hgroup>
-          <Heading level={2} size="xs" id="inventory-summary-heading">
-            {t('shop.inventory.summaryTitle')}
-          </Heading>
-          <Text size="sm" tone="muted">
-            {t('shop.inventory.unlocked')}: <strong className="text-fg-primary">{summary?.total_unlocked ?? 0}</strong>
-          </Text>
-        </hgroup>
-        <ProgressBar
-          className="sm:col-span-2"
-          value={summary?.collection_completion_percent ?? 0}
-          max={100}
-          tone="accent"
-          label={t('shop.inventory.completion')}
-          showValue
-        />
-      </Card>
+    <Stack component="section" gap="md" aria-labelledby="inventory-summary-heading">
+      <Paper component="section" withBorder radius="md" p="md">
+        <Grid align="center" gap="md">
+          <Grid.Col span={{ base: 12, sm: 4 }}>
+            <Stack gap={4}>
+              <Title order={2} size="h5" id="inventory-summary-heading">
+                {t('shop.inventory.summaryTitle')}
+              </Title>
+              <Group gap={4}>
+                <Text size="sm" c="dimmed">
+                  {t('shop.inventory.unlocked')}:
+                </Text>
+                <Text size="sm" fw={700} className={typography.tabularNums}>
+                  {summary?.total_unlocked ?? 0}
+                </Text>
+              </Group>
+            </Stack>
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, sm: 8 }}>
+            <Stack gap={6}>
+              <Group justify="space-between" gap="xs">
+                <Text size="xs" c="dimmed" fw={500}>
+                  {t('shop.inventory.completion')}
+                </Text>
+                <Text size="xs" fw={600} className={typography.tabularNums}>
+                  {`${completionPercent}%`}
+                </Text>
+              </Group>
+              <Progress
+                value={completionPercent}
+                color="brand"
+                radius="xl"
+                size="md"
+                aria-label={t('shop.inventory.completion')}
+              />
+            </Stack>
+          </Grid.Col>
+        </Grid>
+      </Paper>
 
       {visibleItems.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3, xl: 4 }} spacing="md">
           {visibleItems.map((item) => (
-            <li key={item.cosmetic_id ?? item.name} className="flex">
-              <InventoryItemCard
-                item={item}
-                equipped={item.cosmetic_id !== undefined && equippedIds.has(item.cosmetic_id)}
-                pending={pendingId !== undefined && pendingId === item.cosmetic_id}
-                onToggleEquip={handleToggleEquip}
-              />
-            </li>
+            <InventoryItemCard
+              key={item.cosmetic_id ?? item.name}
+              item={item}
+              equipped={item.cosmetic_id !== undefined && equippedIds.has(item.cosmetic_id)}
+              pending={pendingId !== undefined && pendingId === item.cosmetic_id}
+              onToggleEquip={handleToggleEquip}
+            />
           ))}
-        </ul>
+        </SimpleGrid>
       ) : (
-        <PageEmptyState
-          title={t('shop.inventory.empty')}
-          description={t('shop.inventory.emptyDescription')}
-          action={
-            <Button variant="primary" leftIcon={<Store size={16} />} onClick={onGoShop}>
+        <Paper withBorder radius="md" p="xl">
+          <Stack align="center" gap="xs">
+            <ThemeIcon variant="light" color="neutral" size="lg" radius="md" aria-hidden="true">
+              <IconBackpack size={20} stroke={1.5} />
+            </ThemeIcon>
+            <Title order={3} size="h4">
+              {t('shop.inventory.empty')}
+            </Title>
+            <Text size="sm" c="dimmed" ta="center">
+              {t('shop.inventory.emptyDescription')}
+            </Text>
+            <Button
+              color="brand"
+              mt="xs"
+              leftSection={<IconBuildingStore size={16} stroke={1.5} aria-hidden="true" />}
+              onClick={onGoShop}
+            >
               {t('shop.inventory.goShop')}
             </Button>
-          }
-        />
+          </Stack>
+        </Paper>
       )}
-    </section>
+    </Stack>
   )
 }

@@ -11,7 +11,7 @@ const lazyWithNs = <T extends { default: ComponentType }>(
 
 const DashboardLayout = lazy(() => import('@/layouts/DashboardLayout'))
 
-const DashboardPage = lazy(() => import('@/pages/student/dashboard/DashboardPage'))
+const DashboardPage = lazyWithNs(() => import('@/pages/student/dashboard/DashboardPage'), ['academic'])
 const PracticePage = lazyWithNs(() => import('@/pages/student/practice/PracticePage'), ['academic', 'portal'])
 const ProposalsPage = lazyWithNs(() => import('@/pages/student/proposals/ProposalsPage'), ['academic', 'portal'])
 const SubjectsPage = lazyWithNs(() => import('@/pages/student/subjects/SubjectsPage'), ['academic', 'portal'])

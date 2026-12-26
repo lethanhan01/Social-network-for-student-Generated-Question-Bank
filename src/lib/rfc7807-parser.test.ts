@@ -11,7 +11,7 @@ describe('RFC 7807 Problem Details Parser (rfc7807-parser.ts)', () => {
       response: {
         status: 400,
         data: {
-          type: 'https://api.rogym.com/errors/invalid-booking',
+          type: 'https://api.sqb.hust.edu.vn/errors/invalid-booking',
           title: 'Khung giờ không hợp lệ',
           status: 400,
           detail: 'Huấn luyện viên đã có lịch tập vào khung giờ này.',

@@ -1,16 +1,28 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay'
-import { Form, FormField, SearchInput, Textarea } from '@/components/ui/forms'
-import { SubmitButton } from '@/components/ui/actions'
-import { Badge, Card } from '@/components/ui/data-display'
-import { Text } from '@/components/ui/typography'
+import {
+  Badge,
+  Box,
+  Button,
+  Divider,
+  Group,
+  Modal,
+  Paper,
+  ScrollArea,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+} from '@mantine/core'
+import { IconSearch } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useAssignStudentsMutation, useClassStudentsQuery } from '@/hooks/queries/useCourseQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { formatDate } from '@/utils/date'
 import type { AssignStudentsResponse, CourseClassResponse } from '@/types'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import { parseStudentCodes } from './class-utils'
 
 interface ClassStudentsModalProps {
@@ -39,7 +51,7 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
       )
     : allStudents
 
-  async function handleAssign(event: SubmitEvent<HTMLFormElement>) {
+  async function handleAssign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const codes = parseStudentCodes(rawCodes)
     if (codes.length === 0) {
@@ -63,7 +75,9 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
   if (studentsQuery.isPending) {
     studentsContent = <AcademicFeedback pending />
   } else if (studentsQuery.isError) {
-    studentsContent = <AcademicFeedback error={studentsQuery.error} onRetry={studentsQuery.refetch} />
+    studentsContent = (
+      <AcademicFeedback error={studentsQuery.error} onRetry={studentsQuery.refetch} />
+    )
   } else if (filteredStudents.length === 0) {
     const emptyMsg =
       allStudents.length === 0
@@ -72,94 +86,144 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
     studentsContent = <AcademicFeedback empty={emptyMsg} />
   } else {
     studentsContent = (
-      <ul className="space-y-2 max-h-96 overflow-y-auto pr-1">
-        {filteredStudents.map((student) => (
-          <li
-            key={student.user_id ?? student.student_code}
-            className="p-3 rounded-xl bg-surface-base border border-line-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-          >
-            <section className="space-y-0.5 min-w-0">
-              <p className="text-sm font-semibold text-fg-primary truncate">{student.full_name}</p>
-              <Text size="xs" tone="muted" className="truncate">
-                {[student.student_code, student.email, student.class_name].filter(Boolean).join(' · ')}
-              </Text>
-            </section>
-            {student.enrolled_at ? (
-              <Text size="xs" tone="muted" className="shrink-0">
-                {t('teacher.classes.studentsModal.enrolledAt', { date: formatDate(student.enrolled_at) })}
-              </Text>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <ScrollArea.Autosize mah={360}>
+        <Stack gap="xs">
+          {filteredStudents.map((student) => (
+            <Paper
+              key={student.user_id ?? student.student_code}
+              className={surfaces.subtleSurface}
+              withBorder
+              radius="md"
+              p="sm"
+            >
+              <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+                <Stack gap={2} flex={1} miw={0}>
+                  <Text size="sm" fw={600} truncate>
+                    {student.full_name}
+                  </Text>
+                  <Text size="xs" c="dimmed" truncate className={typography.tabularNums}>
+                    {[student.student_code, student.email, student.class_name]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
+                </Stack>
+                {student.enrolled_at ? (
+                  <Text size="xs" c="dimmed">
+                    {t('teacher.classes.studentsModal.enrolledAt', {
+                      date: formatDate(student.enrolled_at),
+                    })}
+                  </Text>
+                ) : null}
+              </Group>
+            </Paper>
+          ))}
+        </Stack>
+      </ScrollArea.Autosize>
     )
   }
 
+  const subjectSummary = [courseClass.subject_code, courseClass.subject_name]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <Modal
-      open
-      size="2xl"
-      title={t('teacher.classes.studentsModal.title', { code: courseClass.class_code ?? '' })}
-      description={[courseClass.subject_code, courseClass.subject_name].filter(Boolean).join(' · ')}
+      opened
       onClose={onClose}
+      title={t('teacher.classes.studentsModal.title', { code: courseClass.class_code ?? '' })}
+      size="xl"
+      centered
     >
-      <section className="space-y-6">
-        <Card as="section" className="p-4 rounded-xl bg-surface-base border border-line-subtle space-y-3">
-          <Form onSubmit={handleAssign} className="space-y-3" noValidate>
-            <FormField
-              label={t('teacher.classes.studentsModal.assignLabel')}
-              hint={t('teacher.classes.studentsModal.assignHint')}
-              error={assignError}
+      <Stack gap="md">
+        {subjectSummary ? (
+          <Text size="sm" c="dimmed">
+            {subjectSummary}
+          </Text>
+        ) : null}
+
+        <Paper className={surfaces.subtleSurface} withBorder radius="md" p="md">
+          <Stack gap="sm">
+            <Box
+              component="form"
+              onSubmit={(event) => {
+                void handleAssign(event)
+              }}
+              noValidate
             >
-              <Textarea
-                rows={2}
-                value={rawCodes}
-                placeholder={t('teacher.classes.studentsModal.assignPlaceholder')}
-                onChange={(event) => {
-                  setRawCodes(event.target.value)
-                  if (assignError) setAssignError(undefined)
-                }}
-              />
-            </FormField>
-            <footer className="flex justify-end">
-              <SubmitButton size="sm" className="min-h-11" loading={assignMutation.isPending}>
-                {t('teacher.classes.studentsModal.assignSubmit')}
-              </SubmitButton>
-            </footer>
-          </Form>
+              <Stack gap="sm">
+                <Textarea
+                  label={t('teacher.classes.studentsModal.assignLabel')}
+                  description={t('teacher.classes.studentsModal.assignHint')}
+                  placeholder={t('teacher.classes.studentsModal.assignPlaceholder')}
+                  autosize
+                  minRows={2}
+                  value={rawCodes}
+                  error={assignError}
+                  onChange={(event) => {
+                    setRawCodes(event.currentTarget.value)
+                    if (assignError) setAssignError(undefined)
+                  }}
+                />
+                <Group justify="flex-end">
+                  <Button type="submit" color="brand" size="sm" loading={assignMutation.isPending}>
+                    {t('teacher.classes.studentsModal.assignSubmit')}
+                  </Button>
+                </Group>
+              </Stack>
+            </Box>
 
-          {assignResult ? (
-            <output className="flex flex-wrap items-center gap-2 pt-2 border-t border-line-subtle">
-              <Badge tone="success" emphasis="subtle" size="sm">
-                {t('teacher.classes.studentsModal.resultEnrolled', { count: assignResult.total_enrolled ?? 0 })}
-              </Badge>
-              <Badge tone="neutral" emphasis="subtle" size="sm">
-                {t('teacher.classes.studentsModal.resultExisting', { count: assignResult.already_enrolled_count ?? 0 })}
-              </Badge>
-              {(assignResult.not_found_count ?? 0) > 0 ? (
-                <Badge tone="warning" emphasis="subtle" size="sm">
-                  {t('teacher.classes.studentsModal.resultNotFound', {
-                    count: assignResult.not_found_count ?? 0,
-                    codes: (assignResult.not_found_codes ?? []).join(', '),
-                  })}
-                </Badge>
-              ) : null}
-            </output>
-          ) : null}
-        </Card>
+            {assignResult ? (
+              <>
+                <Divider />
+                <Group gap="xs" wrap="wrap" role="status">
+                  <Badge variant="light" color="success" size="sm">
+                    {t('teacher.classes.studentsModal.resultEnrolled', {
+                      count: assignResult.total_enrolled ?? 0,
+                    })}
+                  </Badge>
+                  <Badge variant="light" color="neutral" size="sm">
+                    {t('teacher.classes.studentsModal.resultExisting', {
+                      count: assignResult.already_enrolled_count ?? 0,
+                    })}
+                  </Badge>
+                  {(assignResult.not_found_count ?? 0) > 0 ? (
+                    <Badge variant="light" color="warning" size="sm">
+                      {t('teacher.classes.studentsModal.resultNotFound', {
+                        count: assignResult.not_found_count ?? 0,
+                        codes: (assignResult.not_found_codes ?? []).join(', '),
+                      })}
+                    </Badge>
+                  ) : null}
+                </Group>
+              </>
+            ) : null}
+          </Stack>
+        </Paper>
 
-        <section className="space-y-3" aria-label={t('teacher.classes.studentsModal.studentListAria')}>
-          <SearchInput
+        <Stack
+          component="section"
+          gap="sm"
+          aria-label={t('teacher.classes.studentsModal.studentListAria')}
+        >
+          <TextInput
             value={search}
-            onChange={setSearch}
-            debounceMs={0}
+            onChange={(event) => setSearch(event.currentTarget.value)}
             aria-label={t('teacher.classes.studentsModal.searchAria')}
             placeholder={t('teacher.classes.studentsModal.searchPlaceholder')}
+            leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
           />
 
           {studentsContent}
-        </section>
-      </section>
+        </Stack>
+
+        <Divider />
+
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>
+            {t('close')}
+          </Button>
+        </Group>
+      </Stack>
     </Modal>
   )
 }

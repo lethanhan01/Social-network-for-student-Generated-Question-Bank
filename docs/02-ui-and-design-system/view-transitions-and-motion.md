@@ -9,7 +9,7 @@
 >
 > - **Track 1 — Micro-Interactions & Local UI (`[Active]`):** Mantine `<Transition>` / `<Collapse>` và CSS Modules (`transform`/`opacity`) kết hợp `useReducedMotion()`.
 > - **Track 2 — Route & Shared Element View Transitions (`[Active]` + `[Target]`):**
->   - **`[Active]` trên Vite 5 + React Router v6:** Sử dụng `document.startViewTransition()` (qua helper an toàn có kiểm tra feature detection & `unstable_viewTransition` trên React Router v6 `Link` / `navigate`) kết hợp stylesheet chuẩn [`src/styles/view-transitions.css`](../../src/styles/view-transitions.css).
+>   - **`[Active]` trên Vite 5 + React Router v6:** Sử dụng `document.startViewTransition()` (qua helper an toàn có kiểm tra feature detection & `unstable_viewTransition` trên React Router v6 `Link` / `navigate`) kết hợp CSS Module / pseudo-elements `::view-transition-*` khi kích hoạt.
 >   - **`[Target]` (React `<ViewTransition>` + `addTransitionType`):** Áp dụng khi React 19 stable phát hành chính thức `<ViewTransition>` cho Vite SPA mà không cần cài `react@canary`.
 >
 > **Cơ sở tham chiếu quốc tế:**

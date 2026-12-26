@@ -1,9 +1,14 @@
 import { useState } from 'react'
-import { Database, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Page, PageHeader } from '@/components/ui/layout'
-import { Heading } from '@/components/ui/typography'
-import { Game1Modal, Game4Modal, Game6Panel, GameCard, PredictionHistoryList } from '@/components/gamification'
+import { Container, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { IconDatabase, IconUsers } from '@tabler/icons-react'
+import {
+  Game1Modal,
+  Game4Modal,
+  Game6Panel,
+  GameCard,
+  PredictionHistoryList,
+} from '@/components/gamification'
 
 type ActiveGame = 'game1' | 'game4' | null
 
@@ -12,40 +17,48 @@ export default function MinigamesPage() {
   const [activeGame, setActiveGame] = useState<ActiveGame>(null)
 
   return (
-    <Page>
-      <PageHeader eyebrow={t('eyebrow')} title={t('minigames.title')} description={t('minigames.description')} />
+    <Container size="lg" py="sm">
+      <Stack gap="lg">
+        <Stack component="header" gap={4}>
+          <Text size="xs" fw={600} c="brand" tt="uppercase">
+            {t('eyebrow')}
+          </Text>
+          <Title order={1} size="h2">
+            {t('minigames.title')}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {t('minigames.description')}
+          </Text>
+        </Stack>
 
-      <section aria-labelledby="minigames-heading" className="space-y-4">
-        <Heading level={2} size="sm" id="minigames-heading">
-          {t('minigames.gamesTitle')}
-        </Heading>
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <li>
+        <Stack component="section" aria-labelledby="minigames-heading" gap="md">
+          <Title order={2} size="h4" id="minigames-heading">
+            {t('minigames.gamesTitle')}
+          </Title>
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
             <GameCard
-              icon={<Users size={22} />}
+              icon={<IconUsers size={22} stroke={1.5} />}
               title={t('minigames.game1.title')}
               description={t('minigames.game1.description')}
               joinLabel={t('minigames.join')}
               onJoin={() => setActiveGame('game1')}
             />
-          </li>
-          <li>
             <GameCard
-              icon={<Database size={22} />}
+              icon={<IconDatabase size={22} stroke={1.5} />}
               title={t('minigames.game4.title')}
               description={t('minigames.game4.description')}
               joinLabel={t('minigames.join')}
               onJoin={() => setActiveGame('game4')}
             />
-          </li>
-        </ul>
-        <Game6Panel />
-      </section>
+          </SimpleGrid>
+          <Game6Panel />
+        </Stack>
 
-      <PredictionHistoryList />
+        <PredictionHistoryList />
 
-      <Game1Modal open={activeGame === 'game1'} onClose={() => setActiveGame(null)} />
-      <Game4Modal open={activeGame === 'game4'} onClose={() => setActiveGame(null)} />
-    </Page>
+        <Game1Modal open={activeGame === 'game1'} onClose={() => setActiveGame(null)} />
+        <Game4Modal open={activeGame === 'game4'} onClose={() => setActiveGame(null)} />
+      </Stack>
+    </Container>
   )
 }

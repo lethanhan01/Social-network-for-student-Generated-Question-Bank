@@ -1,8 +1,5 @@
-import { MemoryRouter } from 'react-router-dom'
-import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { render, screen, userEvent, waitFor, within } from '@test-utils'
 import { useAuthStore } from '@/stores/authStore'
 import { courseService } from '@/services/course.service'
 import { reviewService } from '@/services/review.service'
@@ -49,11 +46,7 @@ const mockedReview = vi.mocked(reviewService)
 const mockedExam = vi.mocked(examService)
 
 function renderInRouter(ui: React.ReactElement, initialEntries = ['/']) {
-  return renderWithQueryClient(
-    <MemoryRouter initialEntries={initialEntries} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      {ui}
-    </MemoryRouter>
-  )
+  return render(ui, { initialEntries })
 }
 
 describe('Teacher Portal pages', () => {
@@ -294,8 +287,10 @@ describe('Teacher Portal pages', () => {
     await user.click(screen.getByRole('button', { name: /xem trước/i }))
     const previewDialog = await screen.findByRole('dialog')
     expect(await within(previewDialog).findByText('Ba cây cấu trúc Flutter là gì?')).toBeInTheDocument()
-    const correctOption = within(previewDialog).getByText('Widget, Element, RenderObject').closest('li')
-    expect(correctOption).toHaveClass('bg-action-accent-soft', 'border-action-accent')
+    const correctOption = within(previewDialog)
+      .getByText('Widget, Element, RenderObject')
+      .closest('[data-correct]')
+    expect(correctOption).toHaveAttribute('data-correct', 'true')
     expect(within(previewDialog).queryByText(/đáp án đúng/i)).not.toBeInTheDocument()
     await user.click(within(previewDialog).getByRole('button', { name: /đóng/i }))
 

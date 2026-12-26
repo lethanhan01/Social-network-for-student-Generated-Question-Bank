@@ -1,8 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Page, PageHeader } from '@/components/ui/layout'
-import { SegmentedControl } from '@/components/ui/navigation'
-import { Heading } from '@/components/ui/typography'
+import { Box, Container, Grid, Group, SegmentedControl, Stack, Text, Title } from '@mantine/core'
 import { CheckInCard, LeaderboardTable, MyRankCard } from '@/components/gamification'
 import { useLeaderboardQuery, type LeaderboardPeriod } from '@/hooks/queries/useGamificationQuery'
 import { getApiError } from '@/lib/api-error'
@@ -30,38 +28,74 @@ export default function LeaderboardPage() {
     )
   }
 
-  const periodOptions = PERIODS.map((value) => ({ value, label: t(`leaderboard.period.${value}`) }))
+  const periodOptions = PERIODS.map((value) => ({
+    value,
+    label: t(`leaderboard.period.${value}`),
+  }))
 
   return (
-    <Page>
-      <PageHeader
-        eyebrow={t('eyebrow')}
-        title={t('leaderboard.title')}
-        description={t('leaderboard.description')}
-      />
+    <Container size="xl" py="md">
+      <Stack gap="lg">
+        <Box component="header">
+          <Stack gap={4}>
+            <Text size="xs" fw={600} tt="uppercase" c="brand">
+              {t('eyebrow')}
+            </Text>
+            <Title order={1} size="h2">
+              {t('leaderboard.title')}
+            </Title>
+            <Text size="sm" c="dimmed" maw={720}>
+              {t('leaderboard.description')}
+            </Text>
+          </Stack>
+        </Box>
 
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <aside className="space-y-4">
-          <CheckInCard />
-          <MyRankCard myRank={leaderboardQuery.data?.my_rank} loading={leaderboardQuery.isLoading} />
-        </aside>
+        <Grid gap="lg" align="flex-start">
+          <Grid.Col span={{ base: 12, lg: 4 }}>
+            <Box component="aside">
+              <Stack gap="md">
+                <CheckInCard />
+                <MyRankCard
+                  myRank={leaderboardQuery.data?.my_rank}
+                  loading={leaderboardQuery.isLoading}
+                />
+              </Stack>
+            </Box>
+          </Grid.Col>
 
-        <section aria-labelledby="leaderboard-heading" className="space-y-4 lg:col-span-2">
-          <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Heading level={2} size="sm" id="leaderboard-heading">
-              {t('leaderboard.table.title')}
-            </Heading>
-            <SegmentedControl options={periodOptions} value={period} onValueChange={handlePeriodChange} size="sm" />
-          </header>
+          <Grid.Col span={{ base: 12, lg: 8 }}>
+            <Box component="section" aria-labelledby="leaderboard-heading">
+              <Stack gap="md">
+                <Box component="header">
+                  <Group justify="space-between" align="center" gap="sm" wrap="wrap">
+                    <Title order={2} size="h3" id="leaderboard-heading">
+                      {t('leaderboard.table.title')}
+                    </Title>
+                    <SegmentedControl
+                      data={periodOptions}
+                      value={period}
+                      onChange={handlePeriodChange}
+                      size="sm"
+                      color="brand"
+                    />
+                  </Group>
+                </Box>
 
-          <LeaderboardTable
-            entries={leaderboardQuery.data?.entries ?? []}
-            loading={leaderboardQuery.isLoading}
-            error={leaderboardQuery.isError ? getApiError(leaderboardQuery.error, t('leaderboard.table.error')) : null}
-            onRetry={() => void leaderboardQuery.refetch()}
-          />
-        </section>
-      </section>
-    </Page>
+                <LeaderboardTable
+                  entries={leaderboardQuery.data?.entries ?? []}
+                  loading={leaderboardQuery.isLoading}
+                  error={
+                    leaderboardQuery.isError
+                      ? getApiError(leaderboardQuery.error, t('leaderboard.table.error'))
+                      : null
+                  }
+                  onRetry={() => void leaderboardQuery.refetch()}
+                />
+              </Stack>
+            </Box>
+          </Grid.Col>
+        </Grid>
+      </Stack>
+    </Container>
   )
 }

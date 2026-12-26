@@ -6,6 +6,10 @@
   white-space: pre-line;
 }
 
+.preWrap {
+  white-space: pre-wrap;
+}
+
 .srOnly {
   position: absolute;
   width: rem(1px);

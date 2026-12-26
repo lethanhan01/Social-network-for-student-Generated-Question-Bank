@@ -11,6 +11,46 @@
   "cancel": "キャンセル",
   "close": "閉じる",
   "questionCount": "{{count}}問",
+  "studentDashboard": {
+    "semesterBadge": "2024.1学期",
+    "roleBadge": "HUST学生",
+    "greeting": "こんにちは、{{name}}さん！",
+    "defaultName": "HUST学生",
+    "subtitle": "SQB HUST 問題バンク・学習コミュニティへようこそ。",
+    "contributeCta": "問題を提案する",
+    "statsAria": "学習統計",
+    "stats": {
+      "savedExams": {
+        "label": "保存した試験",
+        "hint": "今週 +3 件の新着"
+      },
+      "contributedQuestions": {
+        "label": "提案した問題",
+        "hint": "98% が承認済み"
+      },
+      "discussions": {
+        "label": "ディスカッション",
+        "hint": "+12 件の新着返信"
+      },
+      "reputation": {
+        "label": "学習ポイント",
+        "hint": "上位 5% のアクティブ学生"
+      }
+    },
+    "recentExams": {
+      "title": "最近人気の試験・資料",
+      "subtitle": "HUSTの学生に最も多く利用されている試験問題",
+      "viewAll": "すべて見る",
+      "viewAllAria": "すべての試験を見る",
+      "columns": {
+        "title": "試験・資料名",
+        "subject": "科目",
+        "questions": "問題数",
+        "term": "学期",
+        "downloads": "ダウンロード数"
+      }
+    }
+  },
   "guide": {
     "title": "コミュニティで学ぶ",
     "subject": "興味のある科目を探す。",
@@ -160,7 +200,18 @@
     "updated": "提案を更新しました。",
     "invalid": "タイトル・科目・問題文・4つの選択肢・1つの正解を入力してください。",
     "invalidSource": "http または https のリンクを入力してください。",
-    "noSubjects": "今学期に提案できる履修クラスがありません。"
+    "noSubjects": "今学期に提案できる履修クラスがありません。",
+    "prevStep": "戻る",
+    "nextStep": "次へ",
+    "reviewSummary": "送信前に内容を確認してください",
+    "steps": {
+      "info": "基本情報",
+      "infoDesc": "クラスとタイトル",
+      "questions": "問題作成",
+      "questionsDesc": "問題文と選択肢",
+      "review": "確認・送信",
+      "reviewDesc": "提案を確定"
+    }
   },
   "practice": {
     "restart": "もう一度練習する",

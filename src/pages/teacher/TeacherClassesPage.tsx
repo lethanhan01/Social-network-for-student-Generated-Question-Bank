@@ -1,11 +1,22 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Users, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Heading, Text } from '@/components/ui/typography'
-import { Card, Badge } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { SearchInput, Select } from '@/components/ui/forms'
+import {
+  Badge,
+  Button,
+  Card,
+  Container,
+  Divider,
+  Group,
+  Select,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import { IconPlus, IconSearch, IconUsers } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import {
   useCourseClassesQuery,
@@ -16,6 +27,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { positiveId } from '@/types/academic.types'
 import type { CourseClassResponse } from '@/types'
 import { formatDate } from '@/utils/date'
+import typography from '@/styles/typography.module.css'
 import { canManageCourseClass } from './classes/class-utils'
 
 const LazyCreateCourseClassModal = lazy(() =>
@@ -41,15 +53,12 @@ export default function TeacherClassesPage() {
   const activeQuery = tab === 'all' ? allClassesQuery : myClassesQuery
 
   const subjects = subjectsQuery.data ?? []
-  const subjectOptions = [
-    { value: '', label: t('teacher.classes.allSubjects') },
-    ...subjects
-      .filter((item) => item.subject_id != null)
-      .map((item) => ({
-        value: String(item.subject_id),
-        label: `${item.code ?? ''} · ${item.name ?? ''}`.trim(),
-      })),
-  ]
+  const subjectOptions = subjects
+    .filter((item) => item.subject_id != null)
+    .map((item) => ({
+      value: String(item.subject_id),
+      label: `${item.code ?? ''} · ${item.name ?? ''}`.trim(),
+    }))
 
   const keyword = search.trim().toLowerCase()
   const visibleClasses = (activeQuery.data ?? []).filter((cls) => {
@@ -76,165 +85,193 @@ export default function TeacherClassesPage() {
     classesContent = <AcademicFeedback error={activeQuery.error} onRetry={activeQuery.refetch} />
   } else if (visibleClasses.length === 0) {
     classesContent = (
-      <AcademicFeedback empty={tab === 'mine' ? t('teacher.classes.emptyMine') : t('teacher.classes.emptyAll')} />
+      <AcademicFeedback
+        empty={tab === 'mine' ? t('teacher.classes.emptyMine') : t('teacher.classes.emptyAll')}
+      />
     )
   } else {
     classesContent = (
-      <section aria-label={t('teacher.classes.listAria')} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SimpleGrid
+        component="section"
+        aria-label={t('teacher.classes.listAria')}
+        cols={{ base: 1, md: 2 }}
+        spacing="md"
+      >
         {visibleClasses.map((cls) => {
           const manageable = tab === 'mine' || canManageCourseClass(cls, currentUser)
           return (
             <Card
               key={cls.course_class_id ?? cls.class_code}
-              as="article"
-              className="p-5 rounded-2xl bg-surface-card border border-line-subtle shadow-card space-y-4"
+              component="article"
+              withBorder
+              radius="md"
+              padding="lg"
             >
-              <header className="flex items-start justify-between gap-2">
-                <section className="space-y-1 min-w-0">
-                  <Badge tone="accent" emphasis="subtle" size="sm">
-                    {[cls.class_code, cls.subject_code].filter(Boolean).join(' · ')}
-                  </Badge>
-                  <Heading level={2} className="text-lg font-bold text-fg-primary">
-                    {cls.subject_name}
-                  </Heading>
-                </section>
-                {cls.semester_name ? (
-                  <Badge tone="neutral" emphasis="outline" size="sm" className="shrink-0">
-                    {cls.semester_name}
-                  </Badge>
-                ) : null}
-              </header>
+              <Stack gap="md" h="100%">
+                <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+                  <Stack gap={4} flex={1} miw={0}>
+                    <Badge variant="light" color="brand" size="sm" w="fit-content">
+                      {[cls.class_code, cls.subject_code].filter(Boolean).join(' · ')}
+                    </Badge>
+                    <Title order={2} size="h4">
+                      {cls.subject_name}
+                    </Title>
+                  </Stack>
+                  {cls.semester_name ? (
+                    <Badge variant="outline" color="neutral" size="sm">
+                      {cls.semester_name}
+                    </Badge>
+                  ) : null}
+                </Group>
 
-              <section className="space-y-1 text-sm text-fg-muted">
-                <p>
-                  {t('teacher.classes.lecturerLabel')}{' '}
-                  <strong className="text-fg-primary font-medium">{cls.lecturer_name}</strong>
-                </p>
-                <p>
-                  {t('teacher.classes.studentsLabel')}{' '}
-                  <strong className="text-fg-primary font-medium">
-                    {t('teacher.classes.studentsCount', { count: cls.total_students ?? 0 })}
-                  </strong>
-                </p>
-                {cls.created_at ? (
-                  <p>
-                    {t('teacher.classes.createdAtLabel')}{' '}
-                    <strong className="text-fg-primary font-medium">{formatDate(cls.created_at)}</strong>
-                  </p>
-                ) : null}
-              </section>
+                <Stack gap={4}>
+                  <Group gap="xs" wrap="wrap">
+                    <Text size="sm" c="dimmed">
+                      {t('teacher.classes.lecturerLabel')}
+                    </Text>
+                    <Text size="sm" fw={500}>
+                      {cls.lecturer_name}
+                    </Text>
+                  </Group>
+                  <Group gap="xs" wrap="wrap">
+                    <Text size="sm" c="dimmed">
+                      {t('teacher.classes.studentsLabel')}
+                    </Text>
+                    <Text size="sm" fw={500} className={typography.tabularNums}>
+                      {t('teacher.classes.studentsCount', { count: cls.total_students ?? 0 })}
+                    </Text>
+                  </Group>
+                  {cls.created_at ? (
+                    <Group gap="xs" wrap="wrap">
+                      <Text size="sm" c="dimmed">
+                        {t('teacher.classes.createdAtLabel')}
+                      </Text>
+                      <Text size="sm" fw={500}>
+                        {formatDate(cls.created_at)}
+                      </Text>
+                    </Group>
+                  ) : null}
+                </Stack>
 
-              <footer className="pt-3 border-t border-line-subtle flex items-center justify-between gap-2">
-                {manageable ? (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="min-h-11 text-xs gap-1.5"
-                    leftIcon={<Users size={16} />}
-                    onClick={() => setSelectedClass(cls)}
-                  >
-                    {t('teacher.classes.viewStudents', { count: cls.total_students ?? 0 })}
-                  </Button>
-                ) : (
-                  <Badge tone="neutral" emphasis="outline" size="sm">
-                    {t('teacher.classes.readOnlyBadge')}
-                  </Badge>
-                )}
-              </footer>
+                <Stack gap="sm" mt="auto">
+                  <Divider />
+                  <Group justify="space-between" align="center" gap="xs">
+                    {manageable ? (
+                      <Button
+                        variant="light"
+                        color="brand"
+                        size="sm"
+                        leftSection={<IconUsers size={16} stroke={1.5} aria-hidden="true" />}
+                        onClick={() => setSelectedClass(cls)}
+                      >
+                        {t('teacher.classes.viewStudents', { count: cls.total_students ?? 0 })}
+                      </Button>
+                    ) : (
+                      <Badge variant="outline" color="neutral" size="sm">
+                        {t('teacher.classes.readOnlyBadge')}
+                      </Badge>
+                    )}
+                  </Group>
+                </Stack>
+              </Stack>
             </Card>
           )
         })}
-      </section>
+      </SimpleGrid>
     )
   }
 
   return (
-    <section className="max-w-7xl mx-auto space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-line-subtle">
-        <section className="space-y-1">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Title icon and heading row] */}
-          <div className="flex items-center gap-2">
-            <Users className="text-action-accent" size={26} />
-            <Heading level={1} className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg-primary">
-              {t('teacher.classes.title')}
-            </Heading>
-          </div>
-          <Text size="sm" tone="muted">
-            {t('teacher.classes.subtitle')}
-          </Text>
-        </section>
+    <Container size="lg" px={0}>
+      <Stack component="section" gap="lg">
+        <Group component="header" justify="space-between" align="flex-start" wrap="wrap" gap="md">
+          <Stack gap={4}>
+            <Group gap="sm" align="center" wrap="nowrap">
+              <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+                <IconUsers size={20} stroke={1.5} aria-hidden="true" />
+              </ThemeIcon>
+              <Title order={1} size="h2">
+                {t('teacher.classes.title')}
+              </Title>
+            </Group>
+            <Text size="sm" c="dimmed">
+              {t('teacher.classes.subtitle')}
+            </Text>
+          </Stack>
 
-        <Button
-          variant="primary"
-          size="md"
-          className="min-h-11 gap-2 rounded-xl text-xs sm:text-sm self-start sm:self-auto"
-          leftIcon={<Plus size={18} />}
-          onClick={() => setCreateOpen(true)}
-        >
-          {t('teacher.classes.createButton')}
-        </Button>
-      </header>
+          <Button
+            color="brand"
+            size="sm"
+            leftSection={<IconPlus size={16} stroke={1.5} aria-hidden="true" />}
+            onClick={() => setCreateOpen(true)}
+          >
+            {t('teacher.classes.createButton')}
+          </Button>
+        </Group>
 
-      <nav aria-label={t('teacher.classes.tabsAria')} className="flex flex-wrap items-center gap-2">
-        <Button
-          variant={tab === 'mine' ? 'secondary' : 'ghost'}
-          size="sm"
-          className="min-h-11"
-          aria-pressed={tab === 'mine'}
-          onClick={() => updateParam('tab')}
-        >
-          {t('teacher.classes.tabMine')}
-        </Button>
-        <Button
-          variant={tab === 'all' ? 'secondary' : 'ghost'}
-          size="sm"
-          className="min-h-11"
-          aria-pressed={tab === 'all'}
-          onClick={() => updateParam('tab', 'all')}
-        >
-          {t('teacher.classes.tabAll')}
-        </Button>
-      </nav>
+        <Divider />
 
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Two-column search and subject filter bar] */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          debounceMs={0}
-          aria-label={t('teacher.classes.searchAria')}
-          placeholder={t('teacher.classes.searchPlaceholder')}
-        />
-        <Select
-          ariaLabel={t('teacher.classes.subjectFilterAria')}
-          value={subjectId ? String(subjectId) : ''}
-          placeholder={t('teacher.classes.allSubjects')}
-          options={subjectOptions}
-          onValueChange={(value) => updateParam('subjectId', value)}
-        />
-      </div>
+        <Group component="nav" aria-label={t('teacher.classes.tabsAria')} gap="xs">
+          <Button
+            size="sm"
+            variant={tab === 'mine' ? 'light' : 'subtle'}
+            color={tab === 'mine' ? 'brand' : 'neutral'}
+            aria-pressed={tab === 'mine'}
+            onClick={() => updateParam('tab')}
+          >
+            {t('teacher.classes.tabMine')}
+          </Button>
+          <Button
+            size="sm"
+            variant={tab === 'all' ? 'light' : 'subtle'}
+            color={tab === 'all' ? 'brand' : 'neutral'}
+            aria-pressed={tab === 'all'}
+            onClick={() => updateParam('tab', 'all')}
+          >
+            {t('teacher.classes.tabAll')}
+          </Button>
+        </Group>
 
-      {classesContent}
-
-      {createOpen ? (
-        <Suspense fallback={null}>
-          <LazyCreateCourseClassModal
-            open
-            subjects={subjects}
-            onClose={() => setCreateOpen(false)}
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+          <TextInput
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+            aria-label={t('teacher.classes.searchAria')}
+            placeholder={t('teacher.classes.searchPlaceholder')}
+            leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
           />
-        </Suspense>
-      ) : null}
-
-      {selectedClass ? (
-        <Suspense fallback={null}>
-          <LazyClassStudentsModal
-            key={selectedClass.course_class_id}
-            courseClass={selectedClass}
-            onClose={() => setSelectedClass(null)}
+          <Select
+            aria-label={t('teacher.classes.subjectFilterAria')}
+            value={subjectId ? String(subjectId) : null}
+            placeholder={t('teacher.classes.allSubjects')}
+            clearable
+            data={subjectOptions}
+            onChange={(value) => updateParam('subjectId', value ?? undefined)}
           />
-        </Suspense>
-      ) : null}
-    </section>
+        </SimpleGrid>
+
+        {classesContent}
+
+        {createOpen ? (
+          <Suspense fallback={null}>
+            <LazyCreateCourseClassModal
+              open
+              subjects={subjects}
+              onClose={() => setCreateOpen(false)}
+            />
+          </Suspense>
+        ) : null}
+
+        {selectedClass ? (
+          <Suspense fallback={null}>
+            <LazyClassStudentsModal
+              key={selectedClass.course_class_id}
+              courseClass={selectedClass}
+              onClose={() => setSelectedClass(null)}
+            />
+          </Suspense>
+        ) : null}
+      </Stack>
+    </Container>
   )
 }

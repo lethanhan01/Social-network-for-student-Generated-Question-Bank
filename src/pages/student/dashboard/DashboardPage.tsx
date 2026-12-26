@@ -1,126 +1,222 @@
-import { BookOpen, FileQuestion, MessageSquare, TrendingUp, Plus, Search } from 'lucide-react'
-import { Card, StatCard, Badge, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Heading, Text, Icon } from '@/components/ui/typography'
-import { Page } from '@/components/ui/layout'
-import { formatNumber } from '@/utils/formatters'
+import {
+  Badge,
+  Button,
+  Container,
+  Group,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Table,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import {
+  IconBook,
+  IconFileUnknown,
+  IconMessageCircle,
+  IconPlus,
+  IconSearch,
+  IconTrendingUp,
+} from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '@/stores/authStore'
+import { formatNumber } from '@/utils/formatters'
+import type { SemanticColor } from '@/theme'
+import typography from '@/styles/typography.module.css'
 
 const RECENT_EXAMS = [
-  { id: 'ex_1', title: 'Đề thi cuối kỳ Giải tích 1 (K68)', subject: 'Giải tích 1 (MI1110)', questions: 25, term: '2023.2', downloads: 1420 },
-  { id: 'ex_2', title: 'Đề thi giữa kỳ Đại số tuyến tính', subject: 'Đại số (MI1120)', questions: 20, term: '2024.1', downloads: 980 },
-  { id: 'ex_3', title: 'Ngân hàng câu hỏi trắc nghiệm Tin học đại cương', subject: 'Tin học đại cương (IT1110)', questions: 120, term: '2024.1', downloads: 2150 },
-  { id: 'ex_4', title: 'Đề ôn tập Cấu trúc dữ liệu & Giải thuật', subject: 'CTDL&GT (IT3011)', questions: 45, term: '2023.1', downloads: 1670 },
+  {
+    id: 'ex_1',
+    title: 'Đề thi cuối kỳ Giải tích 1 (K68)',
+    subject: 'Giải tích 1 (MI1110)',
+    questions: 25,
+    term: '2023.2',
+    downloads: 1420,
+  },
+  {
+    id: 'ex_2',
+    title: 'Đề thi giữa kỳ Đại số tuyến tính',
+    subject: 'Đại số (MI1120)',
+    questions: 20,
+    term: '2024.1',
+    downloads: 980,
+  },
+  {
+    id: 'ex_3',
+    title: 'Ngân hàng câu hỏi trắc nghiệm Tin học đại cương',
+    subject: 'Tin học đại cương (IT1110)',
+    questions: 120,
+    term: '2024.1',
+    downloads: 2150,
+  },
+  {
+    id: 'ex_4',
+    title: 'Đề ôn tập Cấu trúc dữ liệu & Giải thuật',
+    subject: 'CTDL&GT (IT3011)',
+    questions: 45,
+    term: '2023.1',
+    downloads: 1670,
+  },
+] as const
+
+interface DashboardStatItem {
+  key: 'savedExams' | 'contributedQuestions' | 'discussions' | 'reputation'
+  value: string
+  color: SemanticColor
+  icon: typeof IconBook
+}
+
+const STAT_ITEMS: readonly DashboardStatItem[] = [
+  { key: 'savedExams', value: '18', color: 'brand', icon: IconBook },
+  { key: 'contributedQuestions', value: '42', color: 'warning', icon: IconFileUnknown },
+  { key: 'discussions', value: '156', color: 'neutral', icon: IconMessageCircle },
+  { key: 'reputation', value: '1,240', color: 'success', icon: IconTrendingUp },
 ]
 
 export default function DashboardPage() {
+  const { t } = useTranslation('academic')
   const user = useAuthStore((s) => s.user)
 
   return (
-    <Page className="space-y-8">
-      {/* Welcome Banner */}
-      <Card as="section" className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-surface border-line-subtle shadow-sm rounded-2xl">
-        <hgroup>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Badge row] */}
-          <div className="flex items-center gap-2 mb-1">
-            <Badge tone="accent" size="sm">
-              Kỳ học 2024.1
-            </Badge>
-            <Badge tone="accent" size="sm">HUST Student</Badge>
-          </div>
-          <Heading level={1} className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-            Xin chào, {user?.fullName || 'Sinh viên HUST'}!
-          </Heading>
-          <Text size="sm" tone="muted" className="mt-1">
-            Chào mừng bạn đến với Ngân Hàng Đề Thi & Mạng Xã Hội Học Tập SQB HUST.
-          </Text>
-        </hgroup>
+    <Container size="lg" px={0}>
+      <Stack gap="lg">
+        <Paper component="section" withBorder radius="md" p="lg">
+          <Group justify="space-between" align="center" wrap="wrap" gap="md">
+            <Stack gap="xs">
+              <Group gap="xs">
+                <Badge variant="light" color="brand" size="sm">
+                  {t('studentDashboard.semesterBadge')}
+                </Badge>
+                <Badge variant="light" color="neutral" size="sm">
+                  {t('studentDashboard.roleBadge')}
+                </Badge>
+              </Group>
+              <Title order={1} size="h2">
+                {t('studentDashboard.greeting', {
+                  name: user?.fullName || t('studentDashboard.defaultName'),
+                })}
+              </Title>
+              <Text size="sm" c="dimmed">
+                {t('studentDashboard.subtitle')}
+              </Text>
+            </Stack>
 
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Banner action buttons] */}
-        <div className="flex items-center gap-3">
-          <Button variant="primary" size="md" leftIcon={<Icon icon={Plus} size="sm" />} aria-label="Đóng góp đề thi">
-            Đóng góp đề thi
-          </Button>
-        </div>
-      </Card>
+            <Button
+              component={Link}
+              to="/student/proposals"
+              color="brand"
+              leftSection={<IconPlus size={16} stroke={1.5} aria-hidden="true" />}
+            >
+              {t('studentDashboard.contributeCta')}
+            </Button>
+          </Group>
+        </Paper>
 
-      {/* Stat Cards Grid */}
-      <section aria-label="Thống kê học tập" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Đề thi đã lưu"
-          value="18"
-          icon={<Icon icon={BookOpen} size="md" tone="accent" />}
-          hint="+3 đề thi mới trong tuần"
-        />
-        <StatCard
-          label="Câu hỏi đã đóng góp"
-          value="42"
-          icon={<Icon icon={FileQuestion} size="md" tone="warning" />}
-          hint="98% được cộng đồng duyệt"
-        />
-        <StatCard
-          label="Lượt thảo luận"
-          value="156"
-          icon={<Icon icon={MessageSquare} size="md" tone="info" />}
-          hint="+12 phản hồi mới"
-        />
-        <StatCard
-          label="Điểm uy tín học tập"
-          value="1,240"
-          icon={<Icon icon={TrendingUp} size="md" tone="success" />}
-          hint="Top 5% sinh viên tích cực"
-        />
-      </section>
+        <SimpleGrid
+          component="section"
+          aria-label={t('studentDashboard.statsAria')}
+          cols={{ base: 1, sm: 2, lg: 4 }}
+          spacing="md"
+        >
+          {STAT_ITEMS.map(({ key, value, color, icon: StatIcon }) => (
+            <Paper key={key} withBorder radius="md" p="md">
+              <Stack gap="xs">
+                <Group justify="space-between" wrap="nowrap">
+                  <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+                    {t(`studentDashboard.stats.${key}.label`)}
+                  </Text>
+                  <ThemeIcon variant="light" color={color} size="md" radius="md">
+                    <StatIcon size={16} stroke={1.5} aria-hidden="true" />
+                  </ThemeIcon>
+                </Group>
+                <Title order={2} size="h2" className={typography.tabularNums}>
+                  {value}
+                </Title>
+                <Text size="xs" c="dimmed">
+                  {t(`studentDashboard.stats.${key}.hint`)}
+                </Text>
+              </Stack>
+            </Paper>
+          ))}
+        </SimpleGrid>
 
-      {/* Recent Exams Table */}
-      <Card className="p-6 bg-surface border-line-subtle shadow-card rounded-2xl">
-        <header className="flex items-center justify-between mb-4">
-          <hgroup>
-            <Heading level={2} className="text-lg font-bold text-text-primary">
-              Đề thi & Tài liệu phổ biến gần đây
-            </Heading>
-            <Text size="xs" tone="muted">
-              Các đề thi được sinh viên HUST tải và ôn tập nhiều nhất
-            </Text>
-          </hgroup>
-          <Button variant="ghost" size="sm" leftIcon={<Icon icon={Search} size="xs" />} aria-label="Xem tất cả đề thi">
-            Xem tất cả
-          </Button>
-        </header>
+        <Paper component="section" withBorder radius="md" p="lg">
+          <Stack gap="md">
+            <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+              <Stack gap={4}>
+                <Title order={2} size="h4">
+                  {t('studentDashboard.recentExams.title')}
+                </Title>
+                <Text size="xs" c="dimmed">
+                  {t('studentDashboard.recentExams.subtitle')}
+                </Text>
+              </Stack>
+              <Button
+                component={Link}
+                to="/student/subjects"
+                variant="subtle"
+                color="brand"
+                size="sm"
+                leftSection={<IconSearch size={14} stroke={1.5} aria-hidden="true" />}
+                aria-label={t('studentDashboard.recentExams.viewAllAria')}
+              >
+                {t('studentDashboard.recentExams.viewAll')}
+              </Button>
+            </Group>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Tên đề thi / Tài liệu</TableHead>
-              <TableHead>Học phần</TableHead>
-              <TableHead className="text-center">Số câu hỏi</TableHead>
-              <TableHead className="text-center">Kỳ thi</TableHead>
-              <TableHead className="text-right">Lượt tải</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {RECENT_EXAMS.map((exam) => (
-              <TableRow key={exam.id}>
-                <TableCell className="font-medium text-text-primary">
-                  {exam.title}
-                </TableCell>
-                <TableCell>
-                  <Badge tone="neutral" size="sm">{exam.subject}</Badge>
-                </TableCell>
-                <TableCell className="text-center text-text-secondary">
-                  {exam.questions}
-                </TableCell>
-                <TableCell className="text-center text-text-secondary">
-                  {exam.term}
-                </TableCell>
-                <TableCell className="text-right font-semibold text-action-accent">
-                  {formatNumber(exam.downloads)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-    </Page>
+            <Table.ScrollContainer minWidth={640}>
+              <Table striped highlightOnHover verticalSpacing="sm">
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{t('studentDashboard.recentExams.columns.title')}</Table.Th>
+                    <Table.Th>{t('studentDashboard.recentExams.columns.subject')}</Table.Th>
+                    <Table.Th ta="center">
+                      {t('studentDashboard.recentExams.columns.questions')}
+                    </Table.Th>
+                    <Table.Th ta="center">{t('studentDashboard.recentExams.columns.term')}</Table.Th>
+                    <Table.Th ta="right">
+                      {t('studentDashboard.recentExams.columns.downloads')}
+                    </Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {RECENT_EXAMS.map((exam) => (
+                    <Table.Tr key={exam.id}>
+                      <Table.Td>
+                        <Text size="sm" fw={500}>
+                          {exam.title}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td>
+                        <Badge variant="light" color="neutral" size="sm">
+                          {exam.subject}
+                        </Badge>
+                      </Table.Td>
+                      <Table.Td ta="center">
+                        <Text size="sm" c="dimmed" className={typography.tabularNums}>
+                          {exam.questions}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td ta="center">
+                        <Text size="sm" c="dimmed">
+                          {exam.term}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td ta="right">
+                        <Text size="sm" fw={600} c="brand" className={typography.tabularNums}>
+                          {formatNumber(exam.downloads)}
+                        </Text>
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
+          </Stack>
+        </Paper>
+      </Stack>
+    </Container>
   )
 }

@@ -856,24 +856,7 @@ function isLintableFile(filePath) {
   )
 }
 
-export const DEFAULT_SCAN_TARGETS = [
-  'src/theme.ts',
-  'src/styles/layout.module.css',
-  'src/styles/surfaces.module.css',
-  'src/styles/interactions.module.css',
-  'src/styles/typography.module.css',
-  'src/test/test-utils',
-  'src/test/mantine-setup.test.tsx',
-  'src/lib/toast.tsx',
-  'src/layouts',
-  'src/config/navigation.config.tsx',
-  'src/components/shared',
-  'src/components/portal',
-  'src/components/social',
-  'src/components/chat',
-  'src/pages/auth',
-  'src/pages/common',
-]
+export const DEFAULT_SCAN_TARGETS = ['src']
 
 export const FULL_SCAN_DIRS = ['src']
 

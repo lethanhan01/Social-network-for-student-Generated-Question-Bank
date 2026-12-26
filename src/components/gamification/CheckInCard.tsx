@@ -1,13 +1,11 @@
-import { CalendarCheck, Flame } from 'lucide-react'
+import { Button, Group, Paper, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { IconCalendarCheck, IconFlame } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Card } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Skeleton } from '@/components/ui/feedback'
-import { Heading, Text } from '@/components/ui/typography'
 import { useCheckInMutation, useCheckInStatusQuery } from '@/hooks/queries/useGamificationQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import { formatDate } from '@/utils/date'
+import typography from '@/styles/typography.module.css'
 
 export function CheckInCard() {
   const { t } = useTranslation('gamification')
@@ -35,66 +33,64 @@ export function CheckInCard() {
 
   function renderStreak() {
     if (statusQuery.isLoading) {
-      return <Skeleton className="h-12 w-32" />
+      return <Skeleton h={48} w={128} radius="md" />
     }
     if (statusQuery.isError) {
       return (
-        <Text size="sm" tone="danger">
+        <Text size="sm" c="danger" role="alert">
           {t('leaderboard.checkIn.loadError')}
         </Text>
       )
     }
     return (
-      <p className="flex items-baseline gap-2">
-        <strong className="text-4xl font-extrabold tracking-tight text-fg-primary">
+      <Group align="baseline" gap="xs">
+        <Text component="span" fz={36} fw={800} lh={1.1} className={typography.tabularNums}>
           {status?.current_streak ?? 0}
-        </strong>
-        <Text as="span" size="sm" tone="muted">
+        </Text>
+        <Text component="span" size="sm" c="dimmed">
           {t('leaderboard.checkIn.streakUnit')}
         </Text>
-      </p>
+      </Group>
     )
   }
 
   return (
-    <Card as="section" aria-labelledby="check-in-heading" className="space-y-4">
-      <header className="flex items-start gap-3">
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Khung icon trang trí cố định kích thước] */}
-        <span
-          aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-status-warning-bg text-status-warning-fg"
-        >
-          <Flame size={22} />
-        </span>
-        <hgroup className="min-w-0">
-          <Heading level={2} size="xs" id="check-in-heading">
-            {t('leaderboard.checkIn.title')}
-          </Heading>
-          <Text size="sm" tone="muted">
-            {hasCheckedIn ? t('leaderboard.checkIn.doneToday') : t('leaderboard.checkIn.notYet')}
+    <Paper component="section" aria-labelledby="check-in-heading" withBorder radius="md" p="lg">
+      <Stack gap="md">
+        <Group align="flex-start" gap="sm" wrap="nowrap">
+          <ThemeIcon variant="light" color="warning" size="xl" radius="md" aria-hidden="true">
+            <IconFlame size={22} stroke={1.5} />
+          </ThemeIcon>
+          <Stack gap={2} flex={1} miw={0}>
+            <Title order={2} size="h4" id="check-in-heading">
+              {t('leaderboard.checkIn.title')}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {hasCheckedIn ? t('leaderboard.checkIn.doneToday') : t('leaderboard.checkIn.notYet')}
+            </Text>
+          </Stack>
+        </Group>
+
+        {renderStreak()}
+
+        {status?.last_check_in_date ? (
+          <Text size="xs" c="dimmed">
+            {t('leaderboard.checkIn.lastDate', { date: formatDate(status.last_check_in_date) })}
           </Text>
-        </hgroup>
-      </header>
+        ) : null}
 
-      {renderStreak()}
-
-      {status?.last_check_in_date ? (
-        <Text size="xs" tone="dim">
-          {t('leaderboard.checkIn.lastDate', { date: formatDate(status.last_check_in_date) })}
-        </Text>
-      ) : null}
-
-      <Button
-        variant="primary"
-        size="lg"
-        fullWidth
-        leftIcon={<CalendarCheck size={18} />}
-        disabled={hasCheckedIn || statusQuery.isLoading || statusQuery.isError}
-        loading={checkInMutation.isPending}
-        onClick={handleCheckIn}
-      >
-        {hasCheckedIn ? t('leaderboard.checkIn.done') : t('leaderboard.checkIn.action')}
-      </Button>
-    </Card>
+        <Button
+          color="brand"
+          size="md"
+          fullWidth
+          leftSection={<IconCalendarCheck size={18} stroke={1.5} />}
+          disabled={hasCheckedIn || statusQuery.isLoading || statusQuery.isError}
+          loading={checkInMutation.isPending}
+          onClick={handleCheckIn}
+        >
+          {hasCheckedIn ? t('leaderboard.checkIn.done') : t('leaderboard.checkIn.action')}
+        </Button>
+      </Stack>
+    </Paper>
   )
 }

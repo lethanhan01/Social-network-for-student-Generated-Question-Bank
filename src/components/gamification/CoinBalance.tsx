@@ -1,7 +1,7 @@
-import { Coins } from 'lucide-react'
+import { Group, Paper, Skeleton, Text, ThemeIcon } from '@mantine/core'
+import { IconCoins } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Skeleton } from '@/components/ui/feedback'
-import { Text } from '@/components/ui/typography'
+import typography from '@/styles/typography.module.css'
 import { formatNumber } from '@/utils/formatters'
 
 interface CoinBalanceProps {
@@ -13,21 +13,29 @@ export function CoinBalance({ amount, loading = false }: Readonly<CoinBalancePro
   const { t } = useTranslation('gamification')
 
   return (
-    <section
+    <Paper
+      component="section"
       aria-label={t('shop.balance')}
-      className="flex items-center gap-3 rounded-xl border border-line-subtle bg-surface-card px-4 py-2"
+      withBorder
+      radius="md"
+      px="md"
+      py="xs"
     >
-      <Coins size={20} aria-hidden="true" className="text-status-warning-fg" />
-      <Text as="span" size="xs" tone="muted">
-        {t('shop.balance')}
-      </Text>
-      {loading ? (
-        <Skeleton className="h-5 w-20" />
-      ) : (
-        <strong className="text-base font-bold text-fg-primary">
-          {t('coins', { amount: formatNumber(amount ?? 0) })}
-        </strong>
-      )}
-    </section>
+      <Group gap="xs" wrap="nowrap">
+        <ThemeIcon variant="light" color="warning" size="md" radius="md" aria-hidden="true">
+          <IconCoins size={18} stroke={1.5} />
+        </ThemeIcon>
+        <Text size="xs" c="dimmed">
+          {t('shop.balance')}
+        </Text>
+        {loading ? (
+          <Skeleton h={20} w={80} radius="sm" />
+        ) : (
+          <Text fw={700} size="md" className={typography.tabularNums}>
+            {t('coins', { amount: formatNumber(amount ?? 0) })}
+          </Text>
+        )}
+      </Group>
+    </Paper>
   )
 }

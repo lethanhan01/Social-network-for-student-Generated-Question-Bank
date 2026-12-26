@@ -1,10 +1,9 @@
 import type { AriaRole, ReactNode } from 'react'
 import { Alert, Box, Notification, Paper, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import type { Tone } from '@/lib/variants'
 import type { SemanticColor } from '@/theme'
 
-export type NotificationTone = Tone
+export type NotificationTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'accent'
 
 function defaultRole(tone: NotificationTone): AriaRole {
   return tone === 'danger' || tone === 'warning' ? 'alert' : 'status'

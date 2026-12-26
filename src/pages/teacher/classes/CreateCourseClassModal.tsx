@@ -1,8 +1,7 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay'
-import { Form, FormField, Input, Select } from '@/components/ui/forms'
-import { Button, SubmitButton } from '@/components/ui/actions'
+import { Alert, Box, Button, Divider, Group, Modal, Select, Stack, TextInput } from '@mantine/core'
+import { IconAlertCircle } from '@tabler/icons-react'
 import { useCreateCourseClassMutation } from '@/hooks/queries/useCourseQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
@@ -39,7 +38,7 @@ export function CreateCourseClassModal({
     onClose()
   }
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const nextErrors: { subjectId?: string; classCode?: string } = {}
     const parsedSubjectId = Number(subjectId)
@@ -71,50 +70,74 @@ export function CreateCourseClassModal({
     }
   }
 
+  const summaryError = errors.subjectId ?? errors.classCode
+
   return (
-    <Modal open={open} title={t('teacher.classes.createModal.title')} size="md" onClose={handleClose}>
-      <Form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <FormField
-          label={t('teacher.classes.createModal.subjectLabel')}
-          error={errors.subjectId}
-          required
-        >
+    <Modal
+      opened={open}
+      onClose={handleClose}
+      title={t('teacher.classes.createModal.title')}
+      size="md"
+      centered
+    >
+      <Box
+        component="form"
+        onSubmit={(event) => {
+          void handleSubmit(event)
+        }}
+        noValidate
+      >
+        <Stack gap="md">
+          {summaryError ? (
+            <Alert
+              variant="light"
+              color="danger"
+              role="alert"
+              icon={<IconAlertCircle size={16} stroke={1.5} aria-hidden="true" />}
+            >
+              {summaryError}
+            </Alert>
+          ) : null}
+
           <Select
-            ariaLabel={t('teacher.classes.createModal.subjectLabel')}
-            value={subjectId}
+            label={t('teacher.classes.createModal.subjectLabel')}
+            aria-label={t('teacher.classes.createModal.subjectLabel')}
             placeholder={t('teacher.classes.createModal.subjectPlaceholder')}
-            options={subjectOptions}
-            onValueChange={(value) => {
-              setSubjectId(value)
+            withAsterisk
+            searchable
+            value={subjectId || null}
+            data={subjectOptions}
+            error={errors.subjectId}
+            onChange={(value) => {
+              setSubjectId(value ?? '')
               setErrors((prev) => ({ ...prev, subjectId: undefined }))
             }}
           />
-        </FormField>
 
-        <FormField
-          label={t('teacher.classes.createModal.classCodeLabel')}
-          error={errors.classCode}
-          required
-        >
-          <Input
-            value={classCode}
+          <TextInput
+            label={t('teacher.classes.createModal.classCodeLabel')}
             placeholder={t('teacher.classes.createModal.classCodePlaceholder')}
+            withAsterisk
+            value={classCode}
+            error={errors.classCode}
             onChange={(event) => {
-              setClassCode(event.target.value)
+              setClassCode(event.currentTarget.value)
               setErrors((prev) => ({ ...prev, classCode: undefined }))
             }}
           />
-        </FormField>
 
-        <footer className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
-          <Button variant="outline" className="min-h-11" onClick={handleClose} disabled={createMutation.isPending}>
-            {t('cancel')}
-          </Button>
-          <SubmitButton className="min-h-11" loading={createMutation.isPending}>
-            {t('teacher.classes.createModal.submit')}
-          </SubmitButton>
-        </footer>
-      </Form>
+          <Divider />
+
+          <Group justify="flex-end" gap="sm">
+            <Button variant="default" onClick={handleClose} disabled={createMutation.isPending}>
+              {t('cancel')}
+            </Button>
+            <Button type="submit" color="brand" loading={createMutation.isPending}>
+              {t('teacher.classes.createModal.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

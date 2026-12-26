@@ -1,8 +1,21 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { IconAlertCircle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay'
-import { Checkbox, Form, FormField, Input, RadioGroup, Textarea } from '@/components/ui/forms'
-import { Button, SubmitButton } from '@/components/ui/actions'
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  Divider,
+  Group,
+  Modal,
+  Paper,
+  Radio,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+} from '@mantine/core'
 import { useEditQuestionMutation } from '@/hooks/queries/useReviewQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
@@ -39,7 +52,11 @@ export function EditReviewQuestionModal({
   const [errors, setErrors] = useState<{ content?: string; options?: string; correct?: string }>({})
   const editMutation = useEditQuestionMutation()
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const errorMessages = [errors.content, errors.options, errors.correct].filter(
+    (msg): msg is string => Boolean(msg)
+  )
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const nextErrors: { content?: string; options?: string; correct?: string } = {}
     if (!content.trim()) {
@@ -81,100 +98,131 @@ export function EditReviewQuestionModal({
 
   return (
     <Modal
-      open
-      size="xl"
+      opened
+      onClose={() => {
+        if (!editMutation.isPending) onClose()
+      }}
       title={t('teacher.reviews.editModal.title', { id: question.question_id ?? 0 })}
-      onClose={onClose}
+      size="xl"
+      centered
     >
-      <Form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <FormField
-          label={t('teacher.reviews.editModal.contentLabel')}
-          error={errors.content}
-          required
-        >
+      <Box
+        component="form"
+        onSubmit={(event) => {
+          void handleSubmit(event)
+        }}
+        noValidate
+      >
+        <Stack gap="md">
           <Textarea
+            label={t('teacher.reviews.editModal.contentLabel')}
+            withAsterisk
             rows={3}
             value={content}
+            error={Boolean(errors.content)}
+            disabled={editMutation.isPending}
             onChange={(event) => {
-              setContent(event.target.value)
+              setContent(event.currentTarget.value)
               setErrors((prev) => ({ ...prev, content: undefined }))
             }}
           />
-        </FormField>
 
-        <fieldset className="space-y-3 border border-line-subtle rounded-xl p-4">
-          <legend className="text-xs font-semibold uppercase tracking-wider text-fg-secondary px-1">
-            {t('teacher.reviews.editModal.optionsLegend')}
-          </legend>
+          <Paper component="section" withBorder radius="md" p="md">
+            <Radio.Group
+              value={correctKey}
+              label={t('teacher.reviews.editModal.optionsLegend')}
+              onChange={(value) => {
+                setCorrectKey(value)
+                setErrors((prev) => ({ ...prev, correct: undefined }))
+              }}
+            >
+              <Stack gap="xs" mt="xs">
+                {options.map((opt, index) => (
+                  <Group key={opt.key} gap="sm" wrap="nowrap" align="center">
+                    <Radio
+                      value={opt.key}
+                      label={opt.key}
+                      aria-label={t('teacher.reviews.editModal.correctAria', { key: opt.key })}
+                      disabled={editMutation.isPending}
+                    />
+                    <TextInput
+                      flex={1}
+                      value={opt.text}
+                      aria-label={t('teacher.reviews.editModal.optionPlaceholder', {
+                        key: opt.key,
+                      })}
+                      placeholder={t('teacher.reviews.editModal.optionPlaceholder', {
+                        key: opt.key,
+                      })}
+                      disabled={editMutation.isPending}
+                      onChange={(event) => {
+                        const nextText = event.currentTarget.value
+                        setOptions((prev) =>
+                          prev.map((item, idx) =>
+                            idx === index ? { ...item, text: nextText } : item
+                          )
+                        )
+                        setErrors((prev) => ({ ...prev, options: undefined }))
+                      }}
+                    />
+                  </Group>
+                ))}
+              </Stack>
+            </Radio.Group>
+          </Paper>
 
-          <RadioGroup
-            value={correctKey}
-            aria-label={t('teacher.reviews.editModal.optionsLegend')}
-            onValueChange={(value) => {
-              setCorrectKey(value)
-              setErrors((prev) => ({ ...prev, correct: undefined }))
-            }}
-            className="space-y-2"
-          >
-            {options.map((opt, index) => (
-              <section key={opt.key} className="flex items-center gap-3">
-                <RadioGroup.Item
-                  value={opt.key}
-                  aria-label={t('teacher.reviews.editModal.correctAria', { key: opt.key })}
-                  label={opt.key}
-                  className="shrink-0"
-                />
-                <Input
-                  value={opt.text}
-                  aria-label={t('teacher.reviews.editModal.optionPlaceholder', { key: opt.key })}
-                  placeholder={t('teacher.reviews.editModal.optionPlaceholder', { key: opt.key })}
-                  onChange={(event) => {
-                    const nextText = event.target.value
-                    setOptions((prev) =>
-                      prev.map((item, idx) => (idx === index ? { ...item, text: nextText } : item))
-                    )
-                    setErrors((prev) => ({ ...prev, options: undefined }))
-                  }}
-                />
-              </section>
-            ))}
-          </RadioGroup>
-
-          {errors.options ? (
-            <p role="alert" className="text-xs text-status-danger-fg font-medium">
-              {errors.options}
-            </p>
-          ) : null}
-          {errors.correct ? (
-            <p role="alert" className="text-xs text-status-danger-fg font-medium">
-              {errors.correct}
-            </p>
-          ) : null}
-        </fieldset>
-
-        <FormField label={t('teacher.reviews.editModal.explanationLabel')}>
           <Textarea
+            label={t('teacher.reviews.editModal.explanationLabel')}
             rows={3}
             value={explanation}
-            onChange={(event) => setExplanation(event.target.value)}
+            disabled={editMutation.isPending}
+            onChange={(event) => setExplanation(event.currentTarget.value)}
           />
-        </FormField>
 
-        <Checkbox
-          checked={autoApprove}
-          onCheckedChange={setAutoApprove}
-          label={t('teacher.reviews.editModal.autoApproveLabel')}
-        />
+          <Checkbox
+            checked={autoApprove}
+            disabled={editMutation.isPending}
+            onChange={(event) => setAutoApprove(event.currentTarget.checked)}
+            label={t('teacher.reviews.editModal.autoApproveLabel')}
+          />
 
-        <footer className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
-          <Button variant="outline" className="min-h-11" onClick={onClose} disabled={editMutation.isPending}>
-            {t('cancel')}
-          </Button>
-          <SubmitButton className="min-h-11" loading={editMutation.isPending}>
-            {t('teacher.reviews.editModal.submit')}
-          </SubmitButton>
-        </footer>
-      </Form>
+          {errorMessages.length > 0 ? (
+            <Alert
+              variant="light"
+              color="danger"
+              radius="md"
+              role="alert"
+              icon={<IconAlertCircle size={16} stroke={1.5} aria-hidden="true" />}
+            >
+              <Stack gap={4}>
+                {errorMessages.map((msg) => (
+                  <Text key={msg} size="xs">
+                    {msg}
+                  </Text>
+                ))}
+              </Stack>
+            </Alert>
+          ) : null}
+
+          <Divider />
+
+          <Group component="footer" justify="flex-end" gap="sm">
+            <Button
+              type="button"
+              variant="outline"
+              color="neutral"
+              mih={44}
+              onClick={onClose}
+              disabled={editMutation.isPending}
+            >
+              {t('cancel')}
+            </Button>
+            <Button type="submit" color="brand" mih={44} loading={editMutation.isPending}>
+              {t('teacher.reviews.editModal.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

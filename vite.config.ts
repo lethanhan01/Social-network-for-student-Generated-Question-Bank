@@ -1,5 +1,4 @@
 import { createLogger, defineConfig, loadEnv } from 'vite'
-import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
@@ -23,7 +22,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     customLogger,
-    plugins: [tailwindcss(), react()],
+    plugins: [react()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -81,12 +80,8 @@ export default defineConfig(({ mode }) => {
             if (id.includes('emoji-picker-react')) return 'vendor-emoji'
             if (id.includes('@stomp/stompjs')) return 'vendor-stomp'
             if (id.includes('zod')) return 'vendor-zod'
-            if (id.includes('radix-ui') || id.includes('@radix-ui')) return 'vendor-radix'
             if (/[\\/]node_modules[\\/](i18next|react-i18next|i18next-browser-languagedetector)[\\/]/.test(id)) {
               return 'vendor-i18n'
-            }
-            if (/[\\/]node_modules[\\/](lucide-react|clsx|tailwind-merge)[\\/]/.test(id)) {
-              return 'vendor-ui'
             }
           },
         },

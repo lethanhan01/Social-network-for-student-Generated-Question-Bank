@@ -28,7 +28,7 @@ flowchart LR
 
 ## Mã nguồn
 
-- [AcademicLayout.tsx](../src/components/academic/AcademicLayout.tsx)
+- [AcademicFeedback.tsx](../src/components/academic/AcademicFeedback.tsx)
 - [SubjectsPage.tsx](../src/pages/student/subjects/SubjectsPage.tsx)
 - [ProposalsPage.tsx](../src/pages/student/proposals/ProposalsPage.tsx)
 - [PracticePage.tsx](../src/pages/student/practice/PracticePage.tsx)

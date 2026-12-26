@@ -1,12 +1,12 @@
-import { Check, ShoppingCart } from 'lucide-react'
+import { AspectRatio, Badge, Button, Card, Group, Image, Stack, Text, Title } from '@mantine/core'
+import { IconCheck, IconShoppingCart } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card, Image } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Heading, Text } from '@/components/ui/typography'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import { formatDate } from '@/utils/date'
 import { formatNumber } from '@/utils/formatters'
 import type { ShopItemDto } from '@/types'
-import { RARITY_TONES } from './cosmetic-utils'
+import { RARITY_COLORS } from './cosmetic-utils'
 
 interface ShopItemCardProps {
   item: ShopItemDto
@@ -23,17 +23,23 @@ export function ShopItemCard({ item, balance, onBuy }: Readonly<ShopItemCardProp
   function renderAction() {
     if (item.owned) {
       return (
-        <Button variant="secondary" fullWidth disabled leftIcon={<Check size={16} />}>
+        <Button
+          variant="light"
+          color="neutral"
+          fullWidth
+          disabled
+          leftSection={<IconCheck size={16} stroke={1.5} aria-hidden="true" />}
+        >
           {t('shop.item.owned')}
         </Button>
       )
     }
     return (
       <Button
-        variant="primary"
+        color="brand"
         fullWidth
         disabled={!canAfford}
-        leftIcon={<ShoppingCart size={16} />}
+        leftSection={<IconShoppingCart size={16} stroke={1.5} aria-hidden="true" />}
         onClick={() => onBuy(item)}
         aria-label={`${t('shop.item.buy')} ${item.name ?? ''}`}
       >
@@ -43,39 +49,52 @@ export function ShopItemCard({ item, balance, onBuy }: Readonly<ShopItemCardProp
   }
 
   return (
-    <Card as="article" variant="compact" className="flex w-full flex-col gap-3">
-      <Image src={item.asset_url} alt={item.name ?? ''} aspectRatio="1/1" fit="contain" radius="lg" />
-      <header className="space-y-1">
-        <Heading level={3} size="xs" truncate>
-          {item.name}
-        </Heading>
-        {item.rarity ? (
-          <Badge tone={RARITY_TONES[item.rarity]} size="xs">
-            {t(`shop.rarity.${item.rarity}`)}
-          </Badge>
-        ) : null}
-      </header>
-      {item.description ? (
-        <Text size="xs" tone="muted" clamp={2}>
-          {item.description}
-        </Text>
-      ) : null}
-      <footer className="mt-auto space-y-2">
-        <p className="flex items-baseline gap-2">
-          <strong className="text-lg font-bold text-fg-primary">{t('coins', { amount: formatNumber(price) })}</strong>
-          {hasDiscount ? (
-            <s className="text-xs text-fg-dim">
-              {t('shop.item.originalPrice', { price: formatNumber(item.original_price ?? 0) })}
-            </s>
+    <Card component="article" withBorder radius="md" padding="md" h="100%">
+      <Card.Section className={surfaces.subtleSurface} p="md">
+        <AspectRatio ratio={1}>
+          <Image src={item.asset_url} alt={item.name ?? ''} fit="contain" radius="sm" />
+        </AspectRatio>
+      </Card.Section>
+
+      <Stack gap="sm" mt="md" flex={1}>
+        <Stack component="header" gap={4}>
+          <Title order={3} size="h5" lineClamp={1}>
+            {item.name}
+          </Title>
+          {item.rarity ? (
+            <Badge variant="light" color={RARITY_COLORS[item.rarity]} size="xs" w="fit-content">
+              {t(`shop.rarity.${item.rarity}`)}
+            </Badge>
           ) : null}
-        </p>
-        {item.available_until ? (
-          <Text size="xs" tone="dim">
-            {t('shop.item.availableUntil', { date: formatDate(item.available_until) })}
+        </Stack>
+
+        {item.description ? (
+          <Text size="xs" c="dimmed" lineClamp={2}>
+            {item.description}
           </Text>
         ) : null}
-        {renderAction()}
-      </footer>
+
+        <Stack component="footer" gap="xs" mt="auto">
+          <Group gap="xs" align="baseline" wrap="wrap">
+            <Text fw={700} size="lg" className={typography.tabularNums}>
+              {t('coins', { amount: formatNumber(price) })}
+            </Text>
+            {hasDiscount ? (
+              <Text size="xs" c="dimmed" td="line-through" className={typography.tabularNums}>
+                {t('shop.item.originalPrice', { price: formatNumber(item.original_price ?? 0) })}
+              </Text>
+            ) : null}
+          </Group>
+
+          {item.available_until ? (
+            <Text size="xs" c="dimmed">
+              {t('shop.item.availableUntil', { date: formatDate(item.available_until) })}
+            </Text>
+          ) : null}
+
+          {renderAction()}
+        </Stack>
+      </Stack>
     </Card>
   )
 }

@@ -14,20 +14,18 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('rogym-theme');
-          var theme = stored ? JSON.parse(stored).state.theme : 'light';
-          var resolved = theme || 'light';
-          if (theme === 'system') {
-            var isDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            resolved = isDark ? 'dark' : 'light';
-          }
-          document.documentElement.dataset.theme = resolved;
-          document.documentElement.style.colorScheme = resolved;
+          var stored = localStorage.getItem('mantine-color-scheme-value') || 'auto'
+          var computed =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.setAttribute('data-mantine-color-scheme', computed)
         } catch {
-          document.documentElement.dataset.theme = 'light';
-          document.documentElement.style.colorScheme = 'light';
+          document.documentElement.setAttribute('data-mantine-color-scheme', 'light')
         }
-      })();
+      })()
     </script>
   </head>
   <body>

@@ -11,6 +11,46 @@
   "cancel": "Hủy",
   "close": "Đóng",
   "questionCount": "{{count}} câu hỏi",
+  "studentDashboard": {
+    "semesterBadge": "Kỳ học 2024.1",
+    "roleBadge": "HUST Student",
+    "greeting": "Xin chào, {{name}}!",
+    "defaultName": "Sinh viên HUST",
+    "subtitle": "Chào mừng bạn đến với Ngân Hàng Đề Thi & Mạng Xã Hội Học Tập SQB HUST.",
+    "contributeCta": "Đóng góp đề thi",
+    "statsAria": "Thống kê học tập",
+    "stats": {
+      "savedExams": {
+        "label": "Đề thi đã lưu",
+        "hint": "+3 đề thi mới trong tuần"
+      },
+      "contributedQuestions": {
+        "label": "Câu hỏi đã đóng góp",
+        "hint": "98% được cộng đồng duyệt"
+      },
+      "discussions": {
+        "label": "Lượt thảo luận",
+        "hint": "+12 phản hồi mới"
+      },
+      "reputation": {
+        "label": "Điểm uy tín học tập",
+        "hint": "Top 5% sinh viên tích cực"
+      }
+    },
+    "recentExams": {
+      "title": "Đề thi & Tài liệu phổ biến gần đây",
+      "subtitle": "Các đề thi được sinh viên HUST tải và ôn tập nhiều nhất",
+      "viewAll": "Xem tất cả",
+      "viewAllAria": "Xem tất cả đề thi",
+      "columns": {
+        "title": "Tên đề thi / Tài liệu",
+        "subject": "Học phần",
+        "questions": "Số câu hỏi",
+        "term": "Kỳ thi",
+        "downloads": "Lượt tải"
+      }
+    }
+  },
   "guide": {
     "title": "Học cùng cộng đồng",
     "subject": "Khám phá môn học bạn quan tâm.",
@@ -160,7 +200,18 @@
     "updated": "Đã cập nhật đề xuất.",
     "invalid": "Nhập tiêu đề, chọn môn và hoàn thành mỗi câu với bốn phương án, một đáp án đúng.",
     "invalidSource": "Liên kết tài liệu phải bắt đầu bằng http hoặc https.",
-    "noSubjects": "Bạn chưa có lớp học phần được phép gửi đề xuất trong học kỳ hiện tại."
+    "noSubjects": "Bạn chưa có lớp học phần được phép gửi đề xuất trong học kỳ hiện tại.",
+    "prevStep": "Quay lại",
+    "nextStep": "Tiếp theo",
+    "reviewSummary": "Kiểm tra thông tin trước khi gửi thẩm định",
+    "steps": {
+      "info": "Thông tin phiên",
+      "infoDesc": "Lớp học phần & tiêu đề",
+      "questions": "Soạn câu hỏi",
+      "questionsDesc": "Nội dung & đáp án",
+      "review": "Xem lại & Gửi",
+      "reviewDesc": "Xác nhận đề xuất"
+    }
   },
   "practice": {
     "restart": "Luyện tập lại",

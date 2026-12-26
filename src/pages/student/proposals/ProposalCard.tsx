@@ -1,35 +1,91 @@
-import { FileQuestion, Eye, Play } from 'lucide-react'
+import { Badge, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { IconEye, IconFileUnknown, IconPlayerPlay } from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Card } from '@/components/ui/data-display/Card'
-import { Badge } from '@/components/ui/data-display/Badge'
-import { Button } from '@/components/ui/actions/Button'
-import { ButtonLink } from '@/components/ui/actions/Button'
-import { Heading } from '@/components/ui/typography/Heading'
-import { Text } from '@/components/ui/typography/Text'
 import { formatDateTime } from '@/utils/date'
 import { canPracticeSession, readSessionStatus, type AcademicSession } from '@/types/academic.types'
+import type { SemanticColor } from '@/theme'
+import typography from '@/styles/typography.module.css'
 
-export function ProposalCard({ session, onOpen }: Readonly<{
-  session: AcademicSession; onOpen: (id: number) => void
+function statusColor(status: string): SemanticColor {
+  if (status === 'APPROVED' || status === 'RESOLVED') return 'success'
+  if (status === 'REJECTED') return 'danger'
+  if (status === 'PENDING') return 'warning'
+  if (status === 'REVIEWING') return 'brand'
+  return 'neutral'
+}
+
+export function ProposalCard({
+  session,
+  onOpen,
+}: Readonly<{
+  session: AcademicSession
+  onOpen: (id: number) => void
 }>) {
   const { t } = useTranslation('academic')
   const status = readSessionStatus(session)
+
   return (
-    <Card as="article" className="space-y-4 rounded-2xl">
-      <header className="flex items-start justify-between gap-3">
-        <hgroup className="space-y-1">
-          <Text size="sm" className="font-semibold text-action-accent">{session.subject_name ?? session.subject_code}</Text>
-          <Text size="xs" tone="muted">{formatDateTime(session.created_at)}</Text>
-        </hgroup>
-        <Badge tone={status === 'APPROVED' ? 'success' : status === 'REJECTED' ? 'danger' : 'neutral'}>{t(`status.${status}`)}</Badge>
-      </header>
-      <Heading level={2} className="text-lg font-bold">{session.title ?? t('proposals.untitled')}</Heading>
-      {session.content ? <Text size="sm" className="whitespace-pre-wrap">{session.content}</Text> : null}
-      <Text size="sm" tone="muted" className="flex items-center gap-2"><FileQuestion size={16} />{t('questionCount', { count: session.question_counts ?? 0 })}</Text>
-      <footer className="flex flex-wrap gap-2 border-t border-line-subtle pt-3">
-        {session.session_id ? <Button variant="ghost" onClick={() => onOpen(session.session_id!)} leftIcon={<Eye size={18} />}>{t('proposals.detail')}</Button> : null}
-        {session.session_id && canPracticeSession(session) ? <ButtonLink to={`/practice/${session.session_id}`} variant="secondary" leftIcon={<Play size={18} />}>{t('practice.open')}</ButtonLink> : null}
-      </footer>
+    <Card component="article" withBorder radius="md" padding="lg">
+      <Stack gap="sm">
+        <Group justify="space-between" align="flex-start" wrap="wrap" gap="xs">
+          <Stack gap={2}>
+            <Text size="sm" fw={600} c="brand">
+              {session.subject_name ?? session.subject_code}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {formatDateTime(session.created_at)}
+            </Text>
+          </Stack>
+          <Badge variant="light" color={statusColor(status)} size="sm">
+            {t(`status.${status}`)}
+          </Badge>
+        </Group>
+
+        <Title order={2} size="h5">
+          {session.title ?? t('proposals.untitled')}
+        </Title>
+
+        {session.content ? (
+          <Text size="sm" c="dimmed" className={typography.preWrap}>
+            {session.content}
+          </Text>
+        ) : null}
+
+        <Group gap="xs">
+          <IconFileUnknown size={16} stroke={1.5} aria-hidden="true" />
+          <Text size="sm" c="dimmed">
+            {t('questionCount', { count: session.question_counts ?? 0 })}
+          </Text>
+        </Group>
+
+        <Divider />
+
+        <Group gap="xs" wrap="wrap">
+          {session.session_id ? (
+            <Button
+              variant="default"
+              size="sm"
+              leftSection={<IconEye size={16} stroke={1.5} aria-hidden="true" />}
+              onClick={() => onOpen(session.session_id!)}
+            >
+              {t('proposals.detail')}
+            </Button>
+          ) : null}
+          {session.session_id && canPracticeSession(session) ? (
+            <Button
+              component={Link}
+              to={`/student/practice/${session.session_id}`}
+              variant="light"
+              color="brand"
+              size="sm"
+              leftSection={<IconPlayerPlay size={16} stroke={1.5} aria-hidden="true" />}
+            >
+              {t('practice.open')}
+            </Button>
+          ) : null}
+        </Group>
+      </Stack>
     </Card>
   )
 }

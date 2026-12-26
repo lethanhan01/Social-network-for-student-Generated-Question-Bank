@@ -1,9 +1,22 @@
-import { AlertTriangle, Check, Pencil, X } from 'lucide-react'
+import { IconAlertTriangle, IconCheck, IconPencil, IconX } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card, Image } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Checkbox } from '@/components/ui/forms'
-import { cn } from '@/utils/cn'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Divider,
+  Group,
+  Image,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@mantine/core'
+import interactions from '@/styles/interactions.module.css'
+import surfaces from '@/styles/surfaces.module.css'
+import typography from '@/styles/typography.module.css'
 import type { DuplicateWarning } from '@/types'
 import type { LiveSessionQuestionReviewDto } from '@/types/review.types'
 
@@ -54,142 +67,176 @@ export function ReviewQuestionCard({
   const statusKey = resolveStatusKey(question.status)
 
   return (
-    <Card as="article" className="p-5 rounded-2xl bg-surface-card border border-line-subtle shadow-card space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <section className="flex items-center gap-2">
-          {isPending ? (
-            <Checkbox
-              checked={selected}
-              aria-label={t('teacher.reviews.selectQuestionAria', { index: index + 1 })}
-              onCheckedChange={(checked) => onToggleSelect(qId, checked)}
-            />
-          ) : null}
-          <Badge tone="accent" emphasis="subtle" size="sm">
-            {t('teacher.reviews.questionIndex', { index: index + 1 })}
-          </Badge>
-          {question.difficulty ? (
-            <Badge tone="neutral" emphasis="outline" size="sm">
-              {t(`teacher.exams.difficulty.${question.difficulty}`, { defaultValue: question.difficulty })}
-            </Badge>
-          ) : null}
-        </section>
-
-        <Badge tone={statusTone(question.status)} emphasis="subtle" size="sm">
-          {t(`status.${statusKey}`)}
-        </Badge>
-      </header>
-
-      {warnings.length > 0 ? (
-        <aside
-          role="note"
-          className="p-3 rounded-xl bg-status-warning-bg border border-line-subtle text-status-warning-fg space-y-1.5"
-        >
-          {warnings.map((warning, wIdx) => (
-            <section key={`${warning.similar_question_id ?? wIdx}-${warning.tier ?? ''}`} className="space-y-0.5 text-xs">
-              <p className="font-semibold flex items-center gap-1.5">
-                <AlertTriangle size={14} className="shrink-0" />
-                <strong>
-                  {t('teacher.reviews.duplicateTitle', {
-                    score: Math.round((warning.similarity_score ?? 0) * 100),
-                    tier: warning.tier ?? 'MATCH',
-                  })}
-                </strong>
-                {warning.similar_question_id != null
-                  ? ` · ${t('teacher.reviews.duplicateSimilarId', { id: warning.similar_question_id })}`
-                  : ''}
-              </p>
-              {warning.matched_snipet ? <p className="opacity-90">{warning.matched_snipet}</p> : null}
-            </section>
-          ))}
-        </aside>
-      ) : null}
-
-      <p className="text-base font-semibold text-fg-primary whitespace-pre-wrap">{question.content}</p>
-
-      {images.length > 0 ? (
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {images.map((url, imgIdx) => (
-            <li key={url}>
-              <Image
-                src={url}
-                alt={t('practice.imageAlt', { index: index + 1 + imgIdx })}
-                fit="contain"
-                radius="lg"
-                containerClassName="max-h-60 w-full border border-line-subtle bg-surface-base"
+    <Card component="article" withBorder radius="md" padding="lg">
+      <Stack gap="md">
+        <Group component="header" justify="space-between" gap="xs" wrap="wrap">
+          <Group gap="xs" wrap="wrap">
+            {isPending ? (
+              <Checkbox
+                checked={selected}
+                aria-label={t('teacher.reviews.selectQuestionAria', { index: index + 1 })}
+                onChange={(event) => onToggleSelect(qId, event.currentTarget.checked)}
               />
-            </li>
-          ))}
-        </ul>
-      ) : null}
+            ) : null}
+            <Badge variant="light" color="brand" size="sm" className={typography.tabularNums}>
+              {t('teacher.reviews.questionIndex', { index: index + 1 })}
+            </Badge>
+            {question.difficulty ? (
+              <Badge variant="outline" color="neutral" size="sm">
+                {t(`teacher.exams.difficulty.${question.difficulty}`, {
+                  defaultValue: question.difficulty,
+                })}
+              </Badge>
+            ) : null}
+          </Group>
 
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-        {options.map((opt) => {
-          const isCorrect = Boolean(opt.is_correct) || opt.key === question.correct_answer
-          return (
-            <li
-              key={opt.key}
-              className={cn(
-                'p-2.5 rounded-xl border',
-                isCorrect
-                  ? 'bg-action-accent-soft border-action-accent text-fg-primary font-medium'
-                  : 'bg-surface-base border-line-subtle text-fg-muted'
-              )}
-            >
-              <strong>{opt.key}.</strong> {opt.text}
-            </li>
-          )
-        })}
-      </ul>
+          <Badge variant="light" color={statusTone(question.status)} size="sm">
+            {t(`status.${statusKey}`)}
+          </Badge>
+        </Group>
 
-      <section className="p-3 rounded-xl bg-surface-base border border-line-subtle text-xs text-fg-muted space-y-1">
-        {question.correct_answer ? (
-          <p>
-            {t('teacher.reviews.correctAnswerLabel')}{' '}
-            <strong className="text-action-accent font-bold">{question.correct_answer}</strong>
-          </p>
-        ) : null}
-        {question.explanation ? (
-          <p>
-            {t('teacher.reviews.explanationLabel')} {question.explanation}
-          </p>
-        ) : null}
-      </section>
-
-      {isPending ? (
-        <footer className="pt-3 border-t border-line-subtle flex flex-wrap items-center justify-between gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11 text-xs gap-1.5"
-            leftIcon={<Pencil size={15} />}
-            onClick={() => onEdit(question)}
+        {warnings.length > 0 ? (
+          <Alert
+            variant="light"
+            color="warning"
+            radius="md"
+            role="note"
+            icon={<IconAlertTriangle size={16} stroke={1.5} aria-hidden="true" />}
           >
-            {t('teacher.reviews.editButton')}
-          </Button>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Approve and reject action button group] */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="danger"
-              size="sm"
-              className="min-h-11 text-xs gap-1.5"
-              leftIcon={<X size={16} />}
-              onClick={() => onReject(qId)}
-            >
-              {t('teacher.reviews.rejectButton')}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              className="min-h-11 text-xs gap-1.5"
-              leftIcon={<Check size={16} />}
-              loading={approving}
-              onClick={() => onApprove(qId)}
-            >
-              {t('teacher.reviews.approveButton')}
-            </Button>
-          </div>
-        </footer>
-      ) : null}
+            <Stack gap="xs">
+              {warnings.map((warning, wIdx) => (
+                <Stack key={`${warning.similar_question_id ?? wIdx}-${warning.tier ?? ''}`} gap={2}>
+                  <Text size="xs" fw={600}>
+                    {t('teacher.reviews.duplicateTitle', {
+                      score: Math.round((warning.similarity_score ?? 0) * 100),
+                      tier: warning.tier ?? 'MATCH',
+                    })}
+                    {warning.similar_question_id != null
+                      ? ` · ${t('teacher.reviews.duplicateSimilarId', { id: warning.similar_question_id })}`
+                      : ''}
+                  </Text>
+                  {warning.matched_snipet ? <Text size="xs">{warning.matched_snipet}</Text> : null}
+                </Stack>
+              ))}
+            </Stack>
+          </Alert>
+        ) : null}
+
+        <Text size="md" fw={600} className={typography.preWrap}>
+          {question.content}
+        </Text>
+
+        {images.length > 0 ? (
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+            {images.map((url, imgIdx) => (
+              <Paper key={url} withBorder radius="md" p="xs" className={surfaces.subtleSurface}>
+                <Image
+                  src={url}
+                  alt={t('practice.imageAlt', { index: index + 1 + imgIdx })}
+                  radius="md"
+                  fit="contain"
+                  mah={240}
+                />
+              </Paper>
+            ))}
+          </SimpleGrid>
+        ) : null}
+
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+          {options.map((opt) => {
+            const isCorrect = Boolean(opt.is_correct) || opt.key === question.correct_answer
+            return (
+              <Paper
+                key={opt.key}
+                withBorder
+                p="sm"
+                radius="md"
+                className={interactions.optionCard}
+                mod={{ selected: isCorrect }}
+                data-correct={isCorrect ? 'true' : undefined}
+              >
+                <Text size="sm" fw={isCorrect ? 500 : 400} c={isCorrect ? undefined : 'dimmed'}>
+                  <Text component="span" fw={700} c={isCorrect ? 'brand' : undefined}>
+                    {opt.key}.
+                  </Text>{' '}
+                  {opt.text}
+                </Text>
+              </Paper>
+            )
+          })}
+        </SimpleGrid>
+
+        {question.correct_answer || question.explanation ? (
+          <Paper
+            component="section"
+            withBorder
+            p="sm"
+            radius="md"
+            className={surfaces.subtleSurface}
+          >
+            <Stack gap={4}>
+              {question.correct_answer ? (
+                <Group gap={4} wrap="wrap">
+                  <Text size="xs" c="dimmed">
+                    {t('teacher.reviews.correctAnswerLabel')}
+                  </Text>
+                  <Text size="xs" fw={700} c="brand">
+                    {question.correct_answer}
+                  </Text>
+                </Group>
+              ) : null}
+              {question.explanation ? (
+                <Text size="xs" c="dimmed">
+                  {t('teacher.reviews.explanationLabel')} {question.explanation}
+                </Text>
+              ) : null}
+            </Stack>
+          </Paper>
+        ) : null}
+
+        {isPending ? (
+          <>
+            <Divider />
+            <Group component="footer" justify="space-between" gap="xs" wrap="wrap">
+              <Button
+                type="button"
+                variant="outline"
+                color="neutral"
+                size="sm"
+                mih={44}
+                leftSection={<IconPencil size={15} stroke={1.5} aria-hidden="true" />}
+                onClick={() => onEdit(question)}
+              >
+                {t('teacher.reviews.editButton')}
+              </Button>
+              <Group gap="xs" wrap="wrap">
+                <Button
+                  type="button"
+                  variant="light"
+                  color="danger"
+                  size="sm"
+                  mih={44}
+                  leftSection={<IconX size={16} stroke={1.5} aria-hidden="true" />}
+                  onClick={() => onReject(qId)}
+                >
+                  {t('teacher.reviews.rejectButton')}
+                </Button>
+                <Button
+                  type="button"
+                  color="brand"
+                  size="sm"
+                  mih={44}
+                  leftSection={<IconCheck size={16} stroke={1.5} aria-hidden="true" />}
+                  loading={approving}
+                  onClick={() => onApprove(qId)}
+                >
+                  {t('teacher.reviews.approveButton')}
+                </Button>
+              </Group>
+            </Group>
+          </>
+        ) : null}
+      </Stack>
     </Card>
   )
 }

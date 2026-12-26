@@ -1,17 +1,25 @@
-import { useSearchParams } from 'react-router-dom'
-import { BookOpen, PenLine, Play } from 'lucide-react'
+import {
+  Badge,
+  Button,
+  Card,
+  Container,
+  Divider,
+  Group,
+  Paper,
+  SegmentedControl,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import { IconBook, IconPencil, IconPlayerPlay, IconSearch } from '@tabler/icons-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AcademicLayout } from '@/components/academic/AcademicLayout'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useSubjectsQuery } from '@/hooks/queries/useAcademicQuery'
 import { useEnrolledSubjectsQuery } from '@/hooks/queries/useSessionsQuery'
-import { Card } from '@/components/ui/data-display/Card'
-import { Badge } from '@/components/ui/data-display/Badge'
-import { Button } from '@/components/ui/actions/Button'
-import { ButtonLink } from '@/components/ui/actions/Button'
-import { SearchInput } from '@/components/ui/forms/SearchInput'
-import { Heading } from '@/components/ui/typography/Heading'
-import { Text } from '@/components/ui/typography/Text'
 
 export default function SubjectsPage() {
   const { t } = useTranslation('academic')
@@ -23,49 +31,146 @@ export default function SubjectsPage() {
   const active = mine ? enrolled : subjects
   const enrolledIds = new Set((enrolled.data ?? []).map((subject) => subject.subject_id))
   const filtered = (active.data ?? []).filter((subject) =>
-    `${subject.code ?? ''} ${subject.name ?? ''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+    `${subject.code ?? ''} ${subject.name ?? ''}`
+      .toLocaleLowerCase()
+      .includes(search.trim().toLocaleLowerCase())
+  )
 
   function update(key: string, value: string) {
-    setParams((previous) => { const next = new URLSearchParams(previous); next.set(key, value); return next }, { replace: true })
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        next.set(key, value)
+        return next
+      },
+      { replace: true }
+    )
   }
 
   return (
-    <AcademicLayout title={t('subjects.title')} subtitle={t('subjects.subtitle')}>
-      <Card as="section" className="space-y-4 rounded-2xl">
-        <SearchInput aria-label={t('subjects.search')} placeholder={t('subjects.search')}
-          value={search} onChange={(value) => update('q', value)} fullWidth />
-        <nav aria-label={t('subjects.filter')} className="flex gap-2">
-          <Button variant={!mine ? 'secondary' : 'ghost'} aria-pressed={!mine} onClick={() => update('tab', 'all')}>{t('subjects.all')}</Button>
-          <Button variant={mine ? 'secondary' : 'ghost'} aria-pressed={mine} onClick={() => update('tab', 'mine')}>{t('subjects.mine')}</Button>
-        </nav>
-      </Card>
-      {!mine && enrolled.isError ? <AcademicFeedback error={enrolled.error} onRetry={enrolled.refetch} /> : null}
-      {active.isPending ? <AcademicFeedback pending /> : active.isError ? (
-        <AcademicFeedback error={active.error} onRetry={active.refetch} />
-      ) : filtered.length === 0 ? <AcademicFeedback empty={t('subjects.empty')} /> : (
-        <section aria-label={t('subjects.title')} className="grid gap-4 sm:grid-cols-2">
-          {filtered.map((subject) => (
-            <Card as="article" key={subject.subject_id ?? subject.code} className="flex flex-col gap-4 rounded-2xl">
-              <header className="flex items-center gap-3">
-                <BookOpen size={32} className="shrink-0 text-action-accent" />
-                <hgroup className="min-w-0 space-y-1">
-                  <Text size="xs" tone="muted">{subject.code}</Text>
-                  <Heading level={2} className="text-base font-bold">{subject.name}</Heading>
-                </hgroup>
-              </header>
-              {enrolledIds.has(subject.subject_id) ? <Badge tone="success">{t('subjects.enrolled')}</Badge> : null}
-              <footer className="mt-auto flex flex-wrap gap-2 border-t border-line-subtle pt-4">
-                {subject.subject_id ? <ButtonLink to={`/practice?subjectId=${subject.subject_id}`} variant="secondary"
-                  leftIcon={<Play size={16} />}>{t('subjects.practice')}</ButtonLink> : null}
-                {subject.subject_id && enrolledIds.has(subject.subject_id) ? (
-                  <ButtonLink to={`/proposals?subjectId=${subject.subject_id}`} variant="ghost"
-                    leftIcon={<PenLine size={16} />}>{t('subjects.propose')}</ButtonLink>
-                ) : null}
-              </footer>
-            </Card>
-          ))}
-        </section>
-      )}
-    </AcademicLayout>
+    <Container size="lg" px={0}>
+      <Stack gap="lg">
+        <Stack component="header" gap={4}>
+          <Text size="xs" fw={600} c="brand" tt="uppercase">
+            {t('hub')}
+          </Text>
+          <Title order={1} size="h2">
+            {t('subjects.title')}
+          </Title>
+          <Text size="sm" c="dimmed">
+            {t('subjects.subtitle')}
+          </Text>
+        </Stack>
+
+        <Paper component="section" withBorder radius="md" p="md">
+          <Group justify="space-between" wrap="wrap" gap="sm">
+            <TextInput
+              flex={1}
+              miw={220}
+              aria-label={t('subjects.search')}
+              placeholder={t('subjects.search')}
+              leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
+              value={search}
+              onChange={(event) => update('q', event.currentTarget.value)}
+            />
+            <SegmentedControl
+              size="sm"
+              aria-label={t('subjects.filter')}
+              value={mine ? 'mine' : 'all'}
+              onChange={(value) => update('tab', value)}
+              data={[
+                { value: 'all', label: t('subjects.all') },
+                { value: 'mine', label: t('subjects.mine') },
+              ]}
+            />
+          </Group>
+        </Paper>
+
+        {!mine && enrolled.isError ? (
+          <AcademicFeedback error={enrolled.error} onRetry={enrolled.refetch} />
+        ) : null}
+
+        {active.isPending ? (
+          <AcademicFeedback pending />
+        ) : active.isError ? (
+          <AcademicFeedback error={active.error} onRetry={active.refetch} />
+        ) : filtered.length === 0 ? (
+          <AcademicFeedback empty={t('subjects.empty')} />
+        ) : (
+          <SimpleGrid
+            component="section"
+            aria-label={t('subjects.title')}
+            cols={{ base: 1, sm: 2 }}
+            spacing="md"
+          >
+            {filtered.map((subject) => {
+              const isEnrolled = enrolledIds.has(subject.subject_id)
+              return (
+                <Card
+                  component="article"
+                  key={subject.subject_id ?? subject.code}
+                  withBorder
+                  radius="md"
+                  padding="lg"
+                >
+                  <Stack gap="md" h="100%">
+                    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+                      <Group align="flex-start" wrap="nowrap" gap="sm">
+                        <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+                          <IconBook size={20} stroke={1.5} aria-hidden="true" />
+                        </ThemeIcon>
+                        <Stack gap={2}>
+                          <Text size="xs" c="dimmed" fw={500}>
+                            {subject.code}
+                          </Text>
+                          <Title order={2} size="h5">
+                            {subject.name}
+                          </Title>
+                        </Stack>
+                      </Group>
+                      {isEnrolled ? (
+                        <Badge variant="light" color="success" size="sm">
+                          {t('subjects.enrolled')}
+                        </Badge>
+                      ) : null}
+                    </Group>
+
+                    <Stack gap="sm" mt="auto">
+                      <Divider />
+                      <Group gap="xs" wrap="wrap">
+                        {subject.subject_id ? (
+                          <Button
+                            component={Link}
+                            to={`/student/practice?subjectId=${subject.subject_id}`}
+                            variant="light"
+                            color="brand"
+                            size="sm"
+                            leftSection={<IconPlayerPlay size={16} stroke={1.5} aria-hidden="true" />}
+                          >
+                            {t('subjects.practice')}
+                          </Button>
+                        ) : null}
+                        {subject.subject_id && isEnrolled ? (
+                          <Button
+                            component={Link}
+                            to={`/student/proposals?subjectId=${subject.subject_id}`}
+                            variant="subtle"
+                            color="neutral"
+                            size="sm"
+                            leftSection={<IconPencil size={16} stroke={1.5} aria-hidden="true" />}
+                          >
+                            {t('subjects.propose')}
+                          </Button>
+                        ) : null}
+                      </Group>
+                    </Stack>
+                  </Stack>
+                </Card>
+              )
+            })}
+          </SimpleGrid>
+        )}
+      </Stack>
+    </Container>
   )
 }

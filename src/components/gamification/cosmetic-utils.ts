@@ -1,19 +1,26 @@
-import type { Tone } from '@/lib/variants'
+import type { SemanticColor } from '@/theme'
 
 export type CosmeticRarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY'
 export type CosmeticType = 'AVATAR_FRAME' | 'CHAT_BUBBLE'
 export type CosmeticTypeFilter = 'ALL' | CosmeticType
 
-export const COSMETIC_TYPE_FILTERS: readonly CosmeticTypeFilter[] = ['ALL', 'AVATAR_FRAME', 'CHAT_BUBBLE']
+export const COSMETIC_TYPE_FILTERS: readonly CosmeticTypeFilter[] = [
+  'ALL',
+  'AVATAR_FRAME',
+  'CHAT_BUBBLE',
+]
 
-export const RARITY_TONES: Record<CosmeticRarity, Tone> = {
+export const RARITY_COLORS: Record<CosmeticRarity, SemanticColor> = {
   COMMON: 'neutral',
-  RARE: 'info',
-  EPIC: 'accent',
+  RARE: 'brand',
+  EPIC: 'success',
   LEGENDARY: 'warning',
 }
 
-export function matchesTypeFilter(type: CosmeticType | undefined, filter: CosmeticTypeFilter): boolean {
+export function matchesTypeFilter(
+  type: CosmeticType | undefined,
+  filter: CosmeticTypeFilter
+): boolean {
   return filter === 'ALL' || type === filter
 }
 

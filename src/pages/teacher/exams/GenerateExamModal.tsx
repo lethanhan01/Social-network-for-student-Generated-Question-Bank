@@ -1,14 +1,30 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  Alert,
+  Box,
+  Button,
+  Checkbox,
+  Divider,
+  Group,
+  Modal,
+  NumberInput,
+  Paper,
+  Select,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import { IconAlertCircle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay'
-import { Checkbox, Form, FormField, Input, NumberInput, Select, Switch } from '@/components/ui/forms'
-import { Button, ButtonLink, SubmitButton } from '@/components/ui/actions'
-import { Text } from '@/components/ui/typography'
 import { useMyClassesQuery } from '@/hooks/queries/useCourseQuery'
 import { useGenerateExamMutation } from '@/hooks/queries/useExamQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { GenerateExamRequest, SubjectResponse } from '@/types'
+import surfaces from '@/styles/surfaces.module.css'
 
 interface GenerateExamModalProps {
   open: boolean
@@ -48,7 +64,12 @@ export function GenerateExamModal({
   const [shuffleOptions, setShuffleOptions] = useState(true)
   const [includeAnswerKey, setIncludeAnswerKey] = useState(true)
   const [useCustomDifficulty, setUseCustomDifficulty] = useState(false)
-  const [difficultyPct, setDifficultyPct] = useState({ easy: 30, medium: 40, hard: 20, unclassified: 10 })
+  const [difficultyPct, setDifficultyPct] = useState({
+    easy: 30,
+    medium: 40,
+    hard: 20,
+    unclassified: 10,
+  })
   const [errors, setErrors] = useState<FormErrors>({})
 
   const parsedSubjectId = Number(subjectId)
@@ -85,13 +106,12 @@ export function GenerateExamModal({
     setErrors((prev) => ({ ...prev, classIds: undefined }))
   }
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const nextErrors: FormErrors = {}
     if (!Number.isInteger(parsedSubjectId) || parsedSubjectId <= 0) {
       nextErrors.subjectId = t('teacher.exams.generateModal.subjectRequired')
-    }
-    if (validSelectedClassIds.length === 0) {
+    } else if (validSelectedClassIds.length === 0) {
       nextErrors.classIds = t('teacher.exams.generateModal.classesRequired')
     }
     if (!Number.isFinite(questionCount) || questionCount < 1) {
@@ -133,95 +153,186 @@ export function GenerateExamModal({
     }
   }
 
-  const missingClassesForChosenSubject = parsedSubjectId > 0 && !myClassesQuery.isPending && eligibleClasses.length === 0
+  const missingClassesForChosenSubject =
+    parsedSubjectId > 0 && !myClassesQuery.isPending && eligibleClasses.length === 0
+
+  const activeErrors = [
+    errors.subjectId,
+    errors.classIds,
+    errors.questionCount,
+    errors.difficulty,
+  ].filter((msg): msg is string => Boolean(msg))
 
   return (
-    <Modal open={open} size="xl" title={t('teacher.exams.generateModal.title')} onClose={onClose}>
-      <Form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <FormField label={t('teacher.exams.generateModal.subjectLabel')} error={errors.subjectId} required>
+    <Modal
+      opened={open}
+      onClose={onClose}
+      title={t('teacher.exams.generateModal.title')}
+      size="xl"
+      centered
+    >
+      <Box component="form" onSubmit={handleSubmit} noValidate>
+        <Stack gap="md">
           <Select
-            ariaLabel={t('teacher.exams.generateModal.subjectLabel')}
-            value={subjectId}
+            label={t('teacher.exams.generateModal.subjectLabel')}
+            withAsterisk
+            value={subjectId || null}
             placeholder={t('teacher.exams.generateModal.subjectPlaceholder')}
-            options={subjectOptions}
-            onValueChange={handleSubjectChange}
+            data={subjectOptions}
+            error={Boolean(errors.subjectId)}
+            onChange={(value) => handleSubjectChange(value ?? '')}
           />
-        </FormField>
 
-        {parsedSubjectId > 0 ? (
-          <fieldset className="space-y-2 border border-line-subtle rounded-xl p-4">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-fg-secondary px-1">
-              {t('teacher.exams.generateModal.classesLegend')}
-            </legend>
-            {missingClassesForChosenSubject ? (
-              <section className="space-y-2">
-                <Text size="xs" tone="muted">{t('teacher.exams.generateModal.noClassesForSubject')}</Text>
-                <ButtonLink to="/teacher/classes" variant="outline" size="sm" className="min-h-11">
-                  {t('teacher.exams.generateModal.goCreateClass')}
-                </ButtonLink>
-              </section>
-            ) : (
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                {eligibleClasses.map((cls) => (
-                  <li key={cls.course_class_id}>
-                    <Checkbox
-                      checked={validSelectedClassIds.includes(cls.course_class_id!)}
-                      label={`${cls.class_code ?? ''} (${cls.total_students ?? 0} SV)`}
-                      onCheckedChange={(checked) => handleToggleClass(cls.course_class_id!, checked)}
+          {parsedSubjectId > 0 ? (
+            <Paper className={surfaces.subtleSurface} withBorder radius="md" p="md">
+              <Stack gap="sm">
+                <Text size="xs" fw={600} tt="uppercase" c="dimmed">
+                  {t('teacher.exams.generateModal.classesLegend')}
+                </Text>
+                {missingClassesForChosenSubject ? (
+                  <Stack gap="xs" align="flex-start">
+                    <Text size="xs" c="dimmed">
+                      {t('teacher.exams.generateModal.noClassesForSubject')}
+                    </Text>
+                    <Button component={Link} to="/teacher/classes" variant="default" size="xs">
+                      {t('teacher.exams.generateModal.goCreateClass')}
+                    </Button>
+                  </Stack>
+                ) : (
+                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+                    {eligibleClasses.map((cls) => (
+                      <Checkbox
+                        key={cls.course_class_id}
+                        checked={validSelectedClassIds.includes(cls.course_class_id!)}
+                        label={`${cls.class_code ?? ''} (${cls.total_students ?? 0} SV)`}
+                        onChange={(event) =>
+                          handleToggleClass(cls.course_class_id!, event.currentTarget.checked)
+                        }
+                      />
+                    ))}
+                  </SimpleGrid>
+                )}
+              </Stack>
+            </Paper>
+          ) : null}
+
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+            <TextInput
+              label={t('teacher.exams.generateModal.titleLabel')}
+              value={title}
+              placeholder={t('teacher.exams.generateModal.titlePlaceholder')}
+              onChange={(event) => setTitle(event.currentTarget.value)}
+            />
+            <NumberInput
+              label={t('teacher.exams.generateModal.questionCountLabel')}
+              withAsterisk
+              min={1}
+              max={200}
+              allowDecimal={false}
+              value={questionCount}
+              error={Boolean(errors.questionCount)}
+              onChange={(value) => {
+                setQuestionCount(
+                  typeof value === 'number' ? value : value === '' ? 0 : Number(value)
+                )
+                setErrors((prev) => ({ ...prev, questionCount: undefined }))
+              }}
+            />
+          </SimpleGrid>
+
+          <Stack gap="xs">
+            <Switch
+              checked={shuffleOptions}
+              onChange={(event) => setShuffleOptions(event.currentTarget.checked)}
+              label={t('teacher.exams.generateModal.shuffleOptions')}
+            />
+            <Switch
+              checked={includeAnswerKey}
+              onChange={(event) => setIncludeAnswerKey(event.currentTarget.checked)}
+              label={t('teacher.exams.generateModal.includeAnswerKey')}
+            />
+            <Switch
+              checked={useCustomDifficulty}
+              onChange={(event) => {
+                setUseCustomDifficulty(event.currentTarget.checked)
+                setErrors((prev) => ({ ...prev, difficulty: undefined }))
+              }}
+              label={t('teacher.exams.generateModal.customDifficulty')}
+              description={t('teacher.exams.generateModal.customDifficultyHint')}
+            />
+          </Stack>
+
+          {useCustomDifficulty ? (
+            <Paper className={surfaces.subtleSurface} withBorder radius="md" p="md">
+              <Stack gap="sm">
+                <Text size="xs" fw={600} tt="uppercase" c="dimmed">
+                  {t('teacher.exams.generateModal.difficultySum', { sum: difficultySum })}
+                </Text>
+                <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+                  {DIFFICULTY_FIELDS.map(({ field, key }) => (
+                    <NumberInput
+                      key={field}
+                      label={t(`teacher.exams.difficulty.${key}`)}
+                      min={0}
+                      max={100}
+                      allowDecimal={false}
+                      value={difficultyPct[field]}
+                      onChange={(value) => {
+                        const next =
+                          typeof value === 'number' ? value : value === '' ? 0 : Number(value)
+                        setDifficultyPct((prev) => ({
+                          ...prev,
+                          [field]: Number.isFinite(next) ? next : 0,
+                        }))
+                        setErrors((prev) => ({ ...prev, difficulty: undefined }))
+                      }}
                     />
-                  </li>
+                  ))}
+                </SimpleGrid>
+              </Stack>
+            </Paper>
+          ) : null}
+
+          {activeErrors.length > 0 ? (
+            <Alert
+              variant="light"
+              color="danger"
+              radius="md"
+              role="alert"
+              icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
+            >
+              <Stack gap={4}>
+                {activeErrors.map((msg) => (
+                  <Text key={msg} size="sm">
+                    {msg}
+                  </Text>
                 ))}
-              </ul>
-            )}
-            {errors.classIds ? (
-              <p role="alert" className="text-xs text-status-danger-fg font-medium">{errors.classIds}</p>
-            ) : null}
-          </fieldset>
-        ) : null}
+              </Stack>
+            </Alert>
+          ) : null}
 
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Two-column title and question count row] */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <FormField label={t('teacher.exams.generateModal.titleLabel')} className="sm:col-span-2">
-            <Input value={title} placeholder={t('teacher.exams.generateModal.titlePlaceholder')} onChange={(event) => setTitle(event.target.value)} />
-          </FormField>
-          <FormField label={t('teacher.exams.generateModal.questionCountLabel')} error={errors.questionCount} required>
-            <NumberInput min={1} max={200} value={questionCount} onChange={(value) => { setQuestionCount(value); setErrors((prev) => ({ ...prev, questionCount: undefined })) }} />
-          </FormField>
-        </div>
+          <Divider />
 
-        <section className="flex flex-col gap-1">
-          <Switch checked={shuffleOptions} onCheckedChange={setShuffleOptions} label={t('teacher.exams.generateModal.shuffleOptions')} />
-          <Switch checked={includeAnswerKey} onCheckedChange={setIncludeAnswerKey} label={t('teacher.exams.generateModal.includeAnswerKey')} />
-          <Switch
-            checked={useCustomDifficulty}
-            onCheckedChange={(checked) => { setUseCustomDifficulty(checked); setErrors((prev) => ({ ...prev, difficulty: undefined })) }}
-            label={t('teacher.exams.generateModal.customDifficulty')}
-            description={t('teacher.exams.generateModal.customDifficultyHint')}
-          />
-        </section>
-
-        {useCustomDifficulty ? (
-          <fieldset className="space-y-3 border border-line-subtle rounded-xl p-4">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-fg-secondary px-1">
-              {t('teacher.exams.generateModal.difficultySum', { sum: difficultySum })}
-            </legend>
-            {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Four-column difficulty percentage grid] */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {DIFFICULTY_FIELDS.map(({ field, key }) => (
-                <FormField key={field} label={t(`teacher.exams.difficulty.${key}`)}>
-                  <NumberInput min={0} max={100} value={difficultyPct[field]} onChange={(value) => { setDifficultyPct((prev) => ({ ...prev, [field]: value })); setErrors((prev) => ({ ...prev, difficulty: undefined })) }} />
-                </FormField>
-              ))}
-            </div>
-            {errors.difficulty ? <p role="alert" className="text-xs text-status-danger-fg font-medium">{errors.difficulty}</p> : null}
-          </fieldset>
-        ) : null}
-
-        <footer className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle">
-          <Button variant="outline" className="min-h-11" onClick={onClose} disabled={generateMutation.isPending}>{t('cancel')}</Button>
-          <SubmitButton className="min-h-11" loading={generateMutation.isPending} disabled={missingClassesForChosenSubject}>{t('teacher.exams.generateModal.submit')}</SubmitButton>
-        </footer>
-      </Form>
+          <Group justify="flex-end" gap="sm">
+            <Button
+              type="button"
+              variant="default"
+              onClick={onClose}
+              disabled={generateMutation.isPending}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              color="brand"
+              loading={generateMutation.isPending}
+              disabled={missingClassesForChosenSubject}
+            >
+              {t('teacher.exams.generateModal.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }
