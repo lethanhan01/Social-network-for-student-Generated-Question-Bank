@@ -1,10 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore, type Role } from '@/stores/authStore'
 import { toast } from '@/lib/toast'
 import type { ProtectedRouteProps } from './protected-route.types'
 
-export function ProtectedRoute({ allowedRoles, children }: Readonly<ProtectedRouteProps> = {}) {
+export function ProtectedRoute({
+  allowedRoles,
+  children,
+}: Readonly<ProtectedRouteProps> = {}) {
+  const { t } = useTranslation('common')
   const user = useAuthStore((state) => state.user)
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const token = useAuthStore((state) => state.token)
@@ -21,9 +26,11 @@ export function ProtectedRoute({ allowedRoles, children }: Readonly<ProtectedRou
   useEffect(() => {
     if (isRoleDenied && !hasWarnedRef.current) {
       hasWarnedRef.current = true
-      toast.error('Bạn không có quyền truy cập chức năng này.')
+      toast.error(
+        t('errors.forbidden', 'Bạn không có quyền truy cập chức năng này.')
+      )
     }
-  }, [isRoleDenied])
+  }, [isRoleDenied, t])
 
   if (!hasHydrated) {
     return null

@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ImagePlus, X } from 'lucide-react'
-import { Button } from '@/components/ui/actions/Button'
+import { IconPhotoPlus, IconX } from '@tabler/icons-react'
+import { ActionIcon, Button, FileButton, Group, Paper, Stack, Text } from '@mantine/core'
+import surfaces from '@/styles/surfaces.module.css'
 import { toast } from '@/lib/toast'
 
 export function PostAttachments({
@@ -10,52 +11,67 @@ export function PostAttachments({
   onChange,
 }: Readonly<{ files: File[]; disabled: boolean; onChange: (files: File[]) => void }>) {
   const { t } = useTranslation()
-  const input = useRef<HTMLInputElement>(null)
+  const resetRef = useRef<() => void>(null)
+
+  function handleSelect(selected: File[]) {
+    const next = [...files, ...selected]
+    if (next.length > 10 || next.some((file) => !file.size || file.size > 15 * 1024 * 1024)) {
+      toast.error(t('social.fileError'))
+    } else {
+      onChange(next)
+    }
+    resetRef.current?.()
+  }
+
   return (
-    <section className="space-y-3">
-      {/* rogym-convention-exempt: NO_RAW_FORM_ELEMENTS [Native file picker required for post media uploads] */}
-      <input
-        ref={input}
-        type="file"
-        multiple
-        className="hidden"
+    <Stack component="section" gap="sm">
+      <FileButton
+        resetRef={resetRef}
+        onChange={handleSelect}
         accept="image/*,video/*,application/pdf"
+        multiple
         disabled={disabled}
-        aria-label={t('feed.createPost.addMedia')}
-        onChange={(event) => {
-          const next = [...files, ...Array.from(event.target.files ?? [])]
-          if (next.length > 10 || next.some((file) => !file.size || file.size > 15 * 1024 * 1024))
-            toast.error(t('social.fileError'))
-          else onChange(next)
-          event.target.value = ''
-        }}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        disabled={disabled}
-        onClick={() => input.current?.click()}
-        leftIcon={<ImagePlus size={18} />}
       >
-        {t('feed.createPost.addMedia')}
-      </Button>
-      {files.map((file, index) => (
-        <p
-          key={`${file.name}-${file.lastModified}-${index}`}
-          className="flex items-center justify-between gap-2 rounded-xl bg-surface-hover px-3 text-sm"
-        >
-          <strong className="truncate font-normal">{file.name}</strong>
+        {(props) => (
           <Button
+            {...props}
             type="button"
-            variant="ghost"
+            variant="outline"
+            color="neutral"
             disabled={disabled}
-            aria-label={t('social.removeFile', { name: file.name })}
-            onClick={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}
+            w="fit-content"
+            leftSection={<IconPhotoPlus size={18} aria-hidden="true" />}
           >
-            <X size={18} />
+            {t('feed.createPost.addMedia')}
           </Button>
-        </p>
+        )}
+      </FileButton>
+
+      {files.map((file, index) => (
+        <Paper
+          key={`${file.name}-${file.lastModified}-${index}`}
+          radius="md"
+          px="sm"
+          py={4}
+          className={surfaces.subtleSurface}
+        >
+          <Group justify="space-between" gap="xs" wrap="nowrap">
+            <Text size="sm" truncate="end" flex={1} miw={0}>
+              {file.name}
+            </Text>
+            <ActionIcon
+              type="button"
+              variant="subtle"
+              color="neutral"
+              disabled={disabled}
+              aria-label={t('social.removeFile', { name: file.name })}
+              onClick={() => onChange(files.filter((_, fileIndex) => fileIndex !== index))}
+            >
+              <IconX size={18} aria-hidden="true" />
+            </ActionIcon>
+          </Group>
+        </Paper>
       ))}
-    </section>
+    </Stack>
   )
 }

@@ -1,23 +1,22 @@
-import { useLocation } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
-import { Settings } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Divider, Drawer, NavLink, ScrollArea, Stack, Text } from '@mantine/core'
+import { IconSettings } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { ButtonLink } from '@/components/ui/actions'
 import { BrandLogo } from '@/components/shared/BrandLogo'
-import { Text } from '@/components/ui/typography'
-import { Separator } from '@/components/ui/layout'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/overlay/Sheet'
 import { getPrimaryNavItems, resolveUserRoles } from '@/config/navigation.config'
 import { FeatureShortcutsNav } from './FeatureShortcutsNav'
 import { useAuthStore } from '@/stores/authStore'
-import { cn } from '@/utils/cn'
 
 interface MobileNavDrawerProps {
   isOpen: boolean
   onClose: () => void
 }
 
-export function MobileNavDrawer({ isOpen, onClose }: Readonly<MobileNavDrawerProps>) {
+export function MobileNavDrawer({
+  isOpen,
+  onClose,
+}: Readonly<MobileNavDrawerProps>) {
   const { t } = useTranslation('common')
   const { pathname } = useLocation()
   const prevPathRef = useRef(pathname)
@@ -25,7 +24,6 @@ export function MobileNavDrawer({ isOpen, onClose }: Readonly<MobileNavDrawerPro
   const effectiveRoles = resolveUserRoles(user?.roles, user?.role)
   const primaryNavItems = getPrimaryNavItems(effectiveRoles)
 
-  // Close drawer strictly when route changes
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname
@@ -34,66 +32,53 @@ export function MobileNavDrawer({ isOpen, onClose }: Readonly<MobileNavDrawerPro
   }, [pathname, onClose])
 
   return (
-    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent
-        side="left"
-        className="w-72 p-4 bg-surface-card border-r border-line-subtle shadow-card flex flex-col z-50 md:hidden"
-      >
-        {/* Drawer Header */}
-        <SheetHeader className="pb-3 border-b border-line-subtle">
-          <SheetTitle className="flex items-center">
-            <BrandLogo className="h-7" />
-          </SheetTitle>
-        </SheetHeader>
-
-        {/* Navigation Content List */}
-        <div className="flex-1 overflow-y-auto no-scrollbar py-3 space-y-4">
-          {/* Primary Navigation Modules */}
-          <nav aria-label={t('nav.primaryModules')} className="space-y-1">
-            <Text size="xs" tone="muted" className="font-semibold uppercase tracking-wider px-2 mb-2 block">
+    <Drawer
+      opened={isOpen}
+      onClose={onClose}
+      title={<BrandLogo h={28} />}
+      size="xs"
+      hiddenFrom="md"
+      closeButtonProps={{ 'aria-label': t('actions.close', 'Đóng') }}
+    >
+      <ScrollArea h="calc(100dvh - 5rem)">
+        <Stack gap="md">
+          <Stack component="nav" aria-label={t('nav.primaryModules')} gap={4}>
+            <Text size="xs" fw={600} c="dimmed" tt="uppercase" px="xs">
               {t('nav.primaryModules')}
             </Text>
             {primaryNavItems.map((item) => {
-              const isActive = pathname === item.to || pathname.startsWith(`${item.to}/`)
+              const isActive =
+                pathname === item.to || pathname.startsWith(`${item.to}/`)
               return (
-                <ButtonLink
+                <NavLink
                   key={item.id}
+                  component={Link}
                   to={item.to}
-                  variant={isActive ? 'secondary' : 'ghost'}
-                  size="sm"
+                  label={t(item.labelKey)}
+                  leftSection={item.icon}
+                  active={isActive}
                   onClick={onClose}
-                  className={cn(
-                    'w-full justify-start gap-3 min-h-11 text-xs',
-                    isActive ? 'font-semibold text-action-accent' : 'text-fg-primary'
-                  )}
-                >
-                  <span className="shrink-0 text-action-accent">{item.icon}</span>
-                  <strong className="font-normal truncate">{t(item.labelKey)}</strong>
-                </ButtonLink>
+                />
               )
             })}
-          </nav>
+          </Stack>
 
-          <Separator />
+          <Divider />
 
-          {/* Secondary Shortcuts */}
           <FeatureShortcutsNav roles={effectiveRoles} onNavigate={onClose} />
 
-          <ButtonLink
+          <Divider />
+
+          <NavLink
+            component={Link}
             to="/settings"
-            variant={pathname === '/settings' ? 'secondary' : 'ghost'}
-            size="sm"
+            label={t('nav.settings')}
+            leftSection={<IconSettings size={18} />}
+            active={pathname === '/settings'}
             onClick={onClose}
-            className={cn(
-              'w-full justify-start gap-3 min-h-11 text-xs',
-              pathname === '/settings' ? 'font-semibold text-action-accent' : 'text-fg-primary'
-            )}
-          >
-            <span className="shrink-0 text-action-accent"><Settings size={18} /></span>
-            <strong className="font-normal truncate">{t('nav.settings')}</strong>
-          </ButtonLink>
-        </div>
-      </SheetContent>
-    </Sheet>
+          />
+        </Stack>
+      </ScrollArea>
+    </Drawer>
   )
 }

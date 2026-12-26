@@ -1,0 +1,386 @@
+.chatShell {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--mantine-color-body);
+}
+
+.chatSidebarPane {
+  height: 100%;
+  flex-shrink: 0;
+  min-height: 0;
+  display: flex;
+  width: 100%;
+
+  &[data-hidden-mobile] {
+    display: none;
+  }
+
+  @media (min-width: $mantine-breakpoint-md) {
+    width: auto;
+
+    &[data-hidden-mobile] {
+      display: flex;
+    }
+  }
+}
+
+.chatContentPane {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+
+  &[data-hidden-mobile] {
+    display: none;
+  }
+
+  @media (min-width: $mantine-breakpoint-md) {
+    &[data-hidden-mobile] {
+      display: flex;
+    }
+  }
+}
+
+.chatSidebar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background-color: var(--mantine-color-body);
+  border-right: 1px solid var(--mantine-color-default-border);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    width: rem(288px);
+  }
+
+  @media (min-width: $mantine-breakpoint-xl) {
+    width: rem(320px);
+  }
+}
+
+.chatSidebarNav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: var(--mantine-spacing-xs);
+}
+
+.chatSidebarItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--mantine-spacing-sm);
+  padding: rem(10px);
+  border-radius: var(--mantine-radius-lg);
+  text-align: left;
+  min-height: rem(64px);
+  margin-block: rem(2px);
+  transition: background-color 150ms ease;
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  &[data-active] {
+    background-color: var(--mantine-color-brand-light);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chatUnreadDot {
+  width: rem(10px);
+  height: rem(10px);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--mantine-color-brand-filled);
+  flex-shrink: 0;
+}
+
+.chatHeader {
+  display: flex;
+  height: rem(64px);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+  padding-inline: var(--mantine-spacing-xs);
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    padding-inline: var(--mantine-spacing-sm);
+  }
+}
+
+.chatHeaderBack {
+  min-height: rem(44px);
+  min-width: rem(44px);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: none;
+  }
+}
+
+.chatHeaderTrigger {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-height: rem(44px);
+  min-width: 0;
+  padding-inline: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+  transition: background-color 150ms ease;
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chatHeaderBadge {
+  display: none;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    display: inline-flex;
+  }
+}
+
+.chatConversationPane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--mantine-color-body);
+
+  &[data-details-open] {
+    display: none;
+  }
+
+  @media (min-width: $mantine-breakpoint-xl) {
+    &[data-details-open] {
+      display: flex;
+    }
+  }
+}
+
+.chatDetailsAside {
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  overflow-y: auto;
+  background-color: var(--mantine-color-body);
+
+  @media (min-width: $mantine-breakpoint-xl) {
+    width: rem(288px);
+    flex: none;
+    border-left: 1px solid var(--mantine-color-default-border);
+  }
+}
+
+.chatListWrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chatScrollContainer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--mantine-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+
+.chatMessageRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-xs);
+  justify-content: flex-start;
+
+  &[data-mine] {
+    justify-content: flex-end;
+  }
+}
+
+.chatBubbleGroup {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+  max-width: 75%;
+}
+
+.chatMessageActions {
+  display: none;
+  align-items: center;
+  gap: rem(4px);
+
+  .chatMessageRow:hover &,
+  .chatMessageRow:focus-within & {
+    display: flex;
+  }
+}
+
+.chatBubble {
+  padding: var(--mantine-spacing-xs) rem(14px);
+  border-radius: var(--mantine-radius-lg);
+  overflow-wrap: break-word;
+  background-color: var(--mantine-color-default);
+  color: var(--mantine-color-text);
+  border: 1px solid var(--mantine-color-default-border);
+  border-bottom-left-radius: var(--mantine-radius-xs);
+
+  &[data-mine] {
+    background-color: var(--mantine-color-brand-filled);
+    color: var(--mantine-color-brand-contrast);
+    border-color: transparent;
+    border-bottom-left-radius: var(--mantine-radius-lg);
+    border-bottom-right-radius: var(--mantine-radius-xs);
+  }
+}
+
+.chatReplyQuote {
+  margin-bottom: rem(6px);
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-xs);
+  border-left: rem(2px) solid var(--mantine-color-brand-filled);
+  background-color: var(--mantine-color-brand-light);
+  color: var(--mantine-color-text);
+
+  .chatBubble[data-mine] & {
+    border-left-color: var(--mantine-color-brand-contrast);
+    background-color: var(--mantine-color-brand-filled-hover);
+    color: var(--mantine-color-brand-contrast);
+  }
+}
+
+.chatMediaImage {
+  max-height: rem(192px);
+  border-radius: var(--mantine-radius-md);
+  margin-bottom: rem(6px);
+  object-fit: cover;
+}
+
+.chatScrollBottomBtn {
+  position: absolute;
+  bottom: var(--mantine-spacing-md);
+  right: var(--mantine-spacing-md);
+  z-index: 10;
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.chatUnreadCountBadge {
+  position: absolute;
+  top: rem(-4px);
+  right: rem(-4px);
+  pointer-events: none;
+}
+
+.chatComposer {
+  padding: var(--mantine-spacing-sm);
+  background-color: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+  flex-shrink: 0;
+}
+
+.chatMediaPreviewWrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: var(--mantine-spacing-xs);
+}
+
+.chatMediaPreviewImage {
+  width: rem(64px);
+  height: rem(64px);
+  border-radius: var(--mantine-radius-md);
+  object-fit: cover;
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.chatMediaRemoveBtn {
+  position: absolute;
+  top: rem(-6px);
+  right: rem(-6px);
+}
+
+.chatComposerInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.chatFriendList {
+  max-height: rem(256px);
+  overflow-y: auto;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.chatFriendItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--mantine-spacing-sm);
+  text-align: left;
+  min-height: rem(48px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  transition: background-color 150ms ease;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chatFriendCheck {
+  width: rem(20px);
+  height: rem(20px);
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--mantine-color-body);
+
+  &[data-selected] {
+    background-color: var(--mantine-color-brand-filled);
+    border-color: var(--mantine-color-brand-filled);
+    color: var(--mantine-color-brand-contrast);
+  }
+}
+
+.chatStartBackBtn {
+  align-self: flex-start;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: none;
+  }
+}

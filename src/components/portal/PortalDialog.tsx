@@ -1,33 +1,49 @@
 import type { ReactNode } from 'react'
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/overlay/Sheet'
+import { Drawer, Modal, Stack, Text } from '@mantine/core'
 
-interface Props {
+interface PortalDialogProps {
   title: string
   description: string
   onClose: () => void
   children: ReactNode
   drawer?: boolean
 }
-export function PortalDialog({ title, description, onClose, children, drawer = false }: Props) {
-  return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-    >
-      <SheetContent
-        side={drawer ? 'right' : 'top'}
-        className={
-          drawer
-            ? ''
-            : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-2xl border border-line-subtle'
-        }
+
+export function PortalDialog({
+  title,
+  description,
+  onClose,
+  children,
+  drawer = false,
+}: Readonly<PortalDialogProps>) {
+  const body = (
+    <Stack gap="md">
+      {description ? (
+        <Text size="sm" c="dimmed">
+          {description}
+        </Text>
+      ) : null}
+      {children}
+    </Stack>
+  )
+
+  if (drawer) {
+    return (
+      <Drawer
+        opened
+        onClose={onClose}
+        position="right"
+        title={title}
+        size="md"
       >
-        <SheetTitle className="pr-8 text-xl font-bold">{title}</SheetTitle>
-        <SheetDescription className="text-sm text-fg-secondary">{description}</SheetDescription>
-        {children}
-      </SheetContent>
-    </Sheet>
+        {body}
+      </Drawer>
+    )
+  }
+
+  return (
+    <Modal opened onClose={onClose} centered title={title} size="md">
+      {body}
+    </Modal>
   )
 }

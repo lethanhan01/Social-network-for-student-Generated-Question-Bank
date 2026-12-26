@@ -1,15 +1,28 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Settings, Users, X } from 'lucide-react'
-import { Button } from '@/components/ui/actions/Button'
-import { Avatar } from '@/components/ui/data-display/Avatar'
+import {
+  Avatar,
+  Button,
+  CloseButton,
+  Divider,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
+import { IconSettings, IconUsers } from '@tabler/icons-react'
 import { useGroupMembersQuery } from '@/hooks/queries/usePortalQuery'
 import type { ConversationDto } from '@/types'
 import { GroupSettingsModal } from './GroupSettingsModal'
 import { QueryFeedback } from './QueryFeedback'
+import surfaces from '@/styles/surfaces.module.css'
 
-export function ChatPortalActions({ conversationId, conversation, onClose }: Readonly<{
+export function ChatPortalActions({
+  conversationId,
+  conversation,
+  onClose,
+}: Readonly<{
   conversationId: number
   conversation?: ConversationDto
   onClose: () => void
@@ -24,46 +37,96 @@ export function ChatPortalActions({ conversationId, conversation, onClose }: Rea
   const name = conversation?.display_name || t('messages.untitled')
 
   return (
-    <>
-      <header className="flex items-center justify-between gap-2 border-b border-line-subtle px-3 py-2">
-        <h2 className="text-sm font-bold">{t('messages.details')}</h2>
-        <Button variant="ghost" size="sm" className="min-h-11 min-w-11 px-2" onClick={onClose} aria-label={t('messages.closeDetails')}>
-          <X size={18} />
-        </Button>
-      </header>
-      <section className="grid justify-items-center gap-2 px-3 py-4 text-center">
-        <Avatar src={conversation?.display_avatar_url} name={name} size="lg" tone="accent" />
-        <h3 className="break-words text-base font-bold">{name}</h3>
-        {conversation?.type ? <p className="text-sm text-fg-muted">{t(`messages.types.${conversation.type}`)}</p> : null}
-      </section>
+    <Stack gap={0} h="100%">
+      <Group
+        component="header"
+        justify="space-between"
+        px="md"
+        py="sm"
+        className={surfaces.borderedBottom}
+      >
+        <Title order={2} size="h5">
+          {t('messages.details')}
+        </Title>
+        <CloseButton
+          onClick={onClose}
+          aria-label={t('messages.closeDetails')}
+        />
+      </Group>
+
+      <Stack component="section" align="center" gap="xs" p="md">
+        <Avatar
+          src={conversation?.display_avatar_url ?? undefined}
+          alt={name}
+          size="lg"
+          radius="xl"
+          color="brand"
+        />
+        <Title order={3} size="h5" ta="center">
+          {name}
+        </Title>
+        {conversation?.type ? (
+          <Text size="sm" c="dimmed">
+            {t(`messages.types.${conversation.type}`)}
+          </Text>
+        ) : null}
+      </Stack>
+
       {isGroup ? (
-        <section className="space-y-1 border-t border-line-subtle p-2">
+        <Stack component="section" gap="xs" p="sm">
+          <Divider />
           <Button
-            variant="ghost" size="sm" className="min-h-11 w-full justify-start gap-2"
-            aria-expanded={showMembers} aria-controls={showMembers ? 'conversation-members' : undefined}
+            variant="subtle"
+            color="neutral"
+            fullWidth
+            justify="flex-start"
+            leftSection={<IconUsers size={18} />}
+            aria-expanded={showMembers}
+            aria-controls={showMembers ? 'conversation-members' : undefined}
             onClick={() => setShowMembers((value) => !value)}
           >
-            <Users size={18} />
-            {count == null ? t('messages.memberList') : t('group.members', { count })}
+            {count == null
+              ? t('messages.memberList')
+              : t('group.members', { count })}
           </Button>
+
           {showMembers ? (
-            <section id="conversation-members" className="px-2">
-              <QueryFeedback loading={members.isLoading} error={members.error} retry={() => void members.refetch()} />
-              <ul className="divide-y divide-line-subtle">
-                {members.data?.map((member) => (
-                  <li key={member.user_id} className="flex items-center gap-2 py-2">
-                    <Avatar src={member.avatar_url} name={member.full_name} size="sm" />
-                    <p className="min-w-0 truncate text-sm">{member.full_name}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <Stack component="section" id="conversation-members" gap="xs" px="xs">
+              <QueryFeedback
+                loading={members.isLoading}
+                error={members.error}
+                retry={() => void members.refetch()}
+              />
+              {members.data?.map((member) => (
+                <Group key={member.user_id} gap="sm" wrap="nowrap" py={4}>
+                  <Avatar
+                    src={member.avatar_url ?? undefined}
+                    alt={member.full_name ?? ''}
+                    size="sm"
+                    radius="xl"
+                    color="brand"
+                  />
+                  <Text size="sm" truncate>
+                    {member.full_name}
+                  </Text>
+                </Group>
+              ))}
+            </Stack>
           ) : null}
-          <Button variant="ghost" size="sm" className="min-h-11 w-full justify-start gap-2" onClick={() => setIsGroupOpen(true)}>
-            <Settings size={18} /> {t('group.title')}
+
+          <Button
+            variant="subtle"
+            color="neutral"
+            fullWidth
+            justify="flex-start"
+            leftSection={<IconSettings size={18} />}
+            onClick={() => setIsGroupOpen(true)}
+          >
+            {t('group.title')}
           </Button>
-        </section>
+        </Stack>
       ) : null}
+
       {isGroupOpen && conversation ? (
         <GroupSettingsModal
           conversation={conversation}
@@ -71,6 +134,6 @@ export function ChatPortalActions({ conversationId, conversation, onClose }: Rea
           onLeft={() => navigate('/messages')}
         />
       ) : null}
-    </>
+    </Stack>
   )
 }

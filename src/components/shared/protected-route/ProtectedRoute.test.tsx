@@ -1,6 +1,7 @@
+import { Text } from '@mantine/core'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { render, screen } from '@test-utils'
 import { ProtectedRoute } from './ProtectedRoute'
 import { useAuthStore, type AuthUser, type Role } from '@/stores/authStore'
 
@@ -13,34 +14,37 @@ function setUserAgent(userAgent: string) {
 
 function LocationView() {
   const location = useLocation()
-  return <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>
+  return (
+    <Text data-testid="location">
+      {`${location.pathname}${location.search}${location.hash}`}
+    </Text>
+  )
 }
 
 function renderProtectedRoute(initialEntry: string, allowedRoles: Role[]) {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Routes>
-        <Route
-          path="/member/*"
-          element={
-            <ProtectedRoute allowedRoles={allowedRoles}>
-              <div>Member content</div>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/trainer/*"
-          element={
-            <ProtectedRoute allowedRoles={allowedRoles}>
-              <div>Trainer content</div>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/login" element={<LocationView />} />
-        <Route path="/liff" element={<LocationView />} />
-        <Route path="/" element={<LocationView />} />
-      </Routes>
-    </MemoryRouter>
+    <Routes>
+      <Route
+        path="/member/*"
+        element={
+          <ProtectedRoute allowedRoles={allowedRoles}>
+            <Text>Member content</Text>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trainer/*"
+        element={
+          <ProtectedRoute allowedRoles={allowedRoles}>
+            <Text>Trainer content</Text>
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/login" element={<LocationView />} />
+      <Route path="/liff" element={<LocationView />} />
+      <Route path="/" element={<LocationView />} />
+    </Routes>,
+    { initialEntries: [initialEntry] }
   )
 }
 
@@ -55,14 +59,12 @@ describe('ProtectedRoute', () => {
     setUserAgent('Mozilla/5.0 Chrome/126.0.0.0 Safari/537.36')
   })
 
-  it('redirects anonymous member-only routes in LINE browser to LIFF with the current path', async () => {
+  it('redirects anonymous member-only routes in LINE browser to login', async () => {
     setUserAgent('Mozilla/5.0 Line/13.0.0')
 
     renderProtectedRoute('/member/workout/sessions?sessionId=1#active', ['student'])
 
-    expect(await screen.findByTestId('location')).toHaveTextContent(
-      '/login'
-    )
+    expect(await screen.findByTestId('location')).toHaveTextContent('/login')
   })
 
   it('redirects anonymous member-only routes in regular browsers to login', async () => {
@@ -94,5 +96,3 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Member content')).toBeInTheDocument()
   })
 })
-
-

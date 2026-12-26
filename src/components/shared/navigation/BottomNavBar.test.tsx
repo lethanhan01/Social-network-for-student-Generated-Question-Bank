@@ -1,6 +1,5 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { render, screen } from '@test-utils'
 import { useAuthStore } from '@/stores/authStore'
 import { BottomNavBar } from './BottomNavBar'
 
@@ -13,27 +12,22 @@ describe('BottomNavBar', () => {
       hasHydrated: true,
     })
   })
-  it('renders fixed bottom navigation bar on mobile with 5 pure icon links without visible text', () => {
-    render(
-      <MemoryRouter initialEntries={['/feed']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <BottomNavBar />
-      </MemoryRouter>
-    )
+
+  it('renders mobile navigation bar with 5 accessible icon links', () => {
+    render(<BottomNavBar />, { initialEntries: ['/feed'] })
 
     const nav = screen.getByRole('navigation', { name: /điều hướng di động/i })
-    expect(nav).toHaveClass('fixed', 'bottom-0', 'md:hidden')
+    expect(nav).toBeInTheDocument()
 
-    // Accessible names exist via aria-label
     const feedLink = screen.getByRole('link', { name: /mạng xã hội học tập/i })
-    expect(feedLink).toBeInTheDocument()
-    expect(feedLink).toHaveClass('text-action-accent')
+    expect(feedLink).toHaveAttribute('href', '/feed')
+    expect(feedLink).toHaveAttribute('aria-current', 'page')
+    expect(feedLink).toHaveAttribute('data-active', 'true')
+    expect(feedLink.textContent).toBe('')
 
     expect(screen.getByRole('link', { name: /bạn bè & kết nối/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /ngân hàng câu hỏi/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /đấu trường minigame/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /cửa hàng & túi đồ/i })).toBeInTheDocument()
-
-    // No visible text inside the links
-    expect(feedLink.textContent).toBe('')
   })
 })

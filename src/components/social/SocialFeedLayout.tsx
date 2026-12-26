@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { Box } from '@mantine/core'
+import classes from './social.module.css'
 
 interface SocialFeedLayoutProps {
   leftSidebar: ReactNode
@@ -12,22 +14,18 @@ export function SocialFeedLayout({
   rightSidebar,
 }: Readonly<SocialFeedLayoutProps>) {
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Responsive 3-column flex container for social feed] */
-    <div className="social-feed-layout">
-      {/* Left Column: Shortcuts & Sub-Navigation */}
-      <aside className="social-feed-sidebar hidden lg:block min-w-0 sticky top-20 z-10 overflow-y-auto no-scrollbar">
+    <Box className={classes.feedLayout}>
+      <Box component="aside" className={classes.feedSidebarLeft}>
         {leftSidebar}
-      </aside>
+      </Box>
 
-      {/* Center Column: Create Box, Filter Tabs, Feed Streams */}
-      <section className="min-w-0 w-full">
+      <Box component="section" className={classes.feedCenter}>
         {centerFeed}
-      </section>
+      </Box>
 
-      {/* Right Column: Online Study Buddies & Widgets */}
-      <aside className="social-feed-sidebar hidden xl:block min-w-0 sticky top-20 z-10 overflow-y-auto no-scrollbar">
+      <Box component="aside" className={classes.feedSidebarRight}>
         {rightSidebar}
-      </aside>
-    </div>
+      </Box>
+    </Box>
   )
 }

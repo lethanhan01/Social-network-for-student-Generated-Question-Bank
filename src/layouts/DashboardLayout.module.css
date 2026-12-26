@@ -1,0 +1,7 @@
+.mainWithBottomNav {
+  min-height: 100dvh;
+
+  @media (max-width: $mantine-breakpoint-md) {
+    padding-bottom: rem(76);
+  }
+}

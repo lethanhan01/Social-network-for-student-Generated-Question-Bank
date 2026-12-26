@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { Route, Routes } from 'react-router-dom'
+import { render, screen, userEvent, waitFor } from '@test-utils'
 import { userService } from '@/services/user.service'
 import { gamificationService } from '@/services/gamification.service'
 import { postService } from '@/services/post.service'
@@ -36,17 +34,6 @@ vi.mock('@/services/post.service', () => ({
 }))
 
 describe('ProfilePage Component', () => {
-  it('updates the current account name after saving the profile', async () => {
-    const user = userEvent.setup()
-    vi.mocked(userService.updateMyProfile).mockResolvedValue({ user_id: 100, role: 'STUDENT', full_name: 'Updated account name' })
-    renderWithQueryClient(<MemoryRouter initialEntries={['/profile/me']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><Routes><Route path="/profile/:userId" element={<ProfilePage />} /></Routes></MemoryRouter>)
-    await user.click(await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
-    const name = screen.getByRole('textbox', { name: 'Họ và tên' })
-    await user.clear(name)
-    await user.type(name, 'Updated account name')
-    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-    await waitFor(() => expect(useAuthStore.getState().user?.fullName).toBe('Updated account name'))
-  })
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(relationshipService.getRelationshipStats).mockResolvedValue({
@@ -80,12 +67,45 @@ describe('ProfilePage Component', () => {
     })
 
     vi.mocked(gamificationService.getMyBadges).mockResolvedValue([
-      { badge_id: 1, name: 'Chiến binh Giải tích', description: 'Đạt 10 bài điểm tối đa' },
+      {
+        badge_id: 1,
+        name: 'Chiến binh Giải tích',
+        description: 'Đạt 10 bài điểm tối đa',
+      },
     ])
 
     vi.mocked(gamificationService.getUserBadges).mockResolvedValue([
-      { badge_id: 2, name: 'Bậc thầy Lập trình', description: 'Hoàn thành 50 câu hỏi' },
+      {
+        badge_id: 2,
+        name: 'Bậc thầy Lập trình',
+        description: 'Hoàn thành 50 câu hỏi',
+      },
     ])
+  })
+
+  it('updates the current account name after saving the profile', async () => {
+    const user = userEvent.setup()
+    vi.mocked(userService.updateMyProfile).mockResolvedValue({
+      user_id: 100,
+      role: 'STUDENT',
+      full_name: 'Updated account name',
+    })
+    render(
+      <Routes>
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Routes>,
+      { initialEntries: ['/profile/me'] }
+    )
+    await user.click(
+      await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' })
+    )
+    const name = await screen.findByRole('textbox', { name: 'Họ và tên' })
+    await user.clear(name)
+    await user.type(name, 'Updated account name')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() =>
+      expect(useAuthStore.getState().user?.fullName).toBe('Updated account name')
+    )
   })
 
   it('renders my profile with edit button', async () => {
@@ -97,17 +117,20 @@ describe('ProfilePage Component', () => {
       bio: 'Sinh viên năm 4 ĐHBK Hà Nội',
     })
 
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/profile/me']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/profile/:userId" element={<ProfilePage />} />
-        </Routes>
-      </MemoryRouter>
+    render(
+      <Routes>
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Routes>,
+      { initialEntries: ['/profile/me'] }
     )
 
     expect(await screen.findByText(/Nguyễn Văn Minh/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Chỉnh sửa hồ sơ/i })).toBeInTheDocument()
-    expect(await screen.findByText(/Chiến binh Giải tích/i)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Chỉnh sửa hồ sơ/i })
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Chiến binh Giải tích/i)
+    ).toBeInTheDocument()
   })
 
   it('renders other user profile with message and peer friend button', async () => {
@@ -122,49 +145,57 @@ describe('ProfilePage Component', () => {
       },
     })
 
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/profile/200']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/profile/:userId" element={<ProfilePage />} />
-        </Routes>
-      </MemoryRouter>
+    render(
+      <Routes>
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Routes>,
+      { initialEntries: ['/profile/200'] }
     )
 
     expect(await screen.findByText(/Hoàng Thị Lan/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Nhắn tin/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Kết bạn/i })).toBeInTheDocument()
-    expect(await screen.findByText(/Bậc thầy Lập trình/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Bậc thầy Lập trình/i)
+    ).toBeInTheDocument()
   })
 
   it('opens the user report dialog from another profile', async () => {
+    const user = userEvent.setup()
     vi.mocked(userService.getUserProfile).mockResolvedValue({
       user_id: 200,
       role: 'STUDENT',
       full_name: 'Hoàng Thị Lan',
     })
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/profile/200']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/profile/:userId" element={<ProfilePage />} />
-        </Routes>
-      </MemoryRouter>
+    render(
+      <Routes>
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Routes>,
+      { initialEntries: ['/profile/200'] }
     )
-    await userEvent.click(await screen.findByRole('button', { name: 'Tùy chọn hồ sơ' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Gửi báo cáo' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Tùy chọn hồ sơ' })
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Gửi báo cáo' })
+    )
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('recognizes my numeric route when the auth user uses the userId alias', async () => {
     useAuthStore.setState({ user: { userId: '100', roles: ['STUDENT'] } })
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/profile/100']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/profile/:userId" element={<ProfilePage />} />
-        </Routes>
-      </MemoryRouter>
+    render(
+      <Routes>
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Routes>,
+      { initialEntries: ['/profile/100'] }
     )
-    expect(await screen.findByRole('button', { name: /Chỉnh sửa hồ sơ/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Tùy chọn hồ sơ' })).not.toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: /Chỉnh sửa hồ sơ/ })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Tùy chọn hồ sơ' })
+    ).not.toBeInTheDocument()
   })
 
   it('renders cover banner preview, hero avatar, and accessible form controls in EditProfileModal', async () => {
@@ -175,17 +206,23 @@ describe('ProfilePage Component', () => {
       full_name: 'Nguyễn Văn Minh',
       cover_url: 'https://example.com/cover.jpg',
     })
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/profile/me']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/profile/:userId" element={<ProfilePage />} />
-        </Routes>
-      </MemoryRouter>
+    render(
+      <Routes>
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+      </Routes>,
+      { initialEntries: ['/profile/me'] }
     )
-    await user.click(await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Chỉnh sửa hồ sơ' })
+    )
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đổi ảnh bìa' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Đổi ảnh bìa' })).toHaveAttribute('src', 'https://example.com/cover.jpg')
+    expect(
+      screen.getByRole('button', { name: 'Đổi ảnh bìa' })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Đổi ảnh bìa' })).toHaveAttribute(
+      'src',
+      'https://example.com/cover.jpg'
+    )
     expect(screen.getByLabelText('Ngày sinh')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Múi giờ' })).toBeInTheDocument()
   })

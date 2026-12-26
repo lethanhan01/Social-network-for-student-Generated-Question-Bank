@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { Route, Routes } from 'react-router-dom'
+import { render, screen } from '@test-utils'
 import { postService } from '@/services/post.service'
 import { commentService } from '@/services/comment.service'
 import PostDetailPage from './PostDetailPage'
@@ -49,30 +48,36 @@ describe('PostDetailPage Component', () => {
       created_at: new Date().toISOString(),
     })
 
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/posts/42']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/posts/:id" element={<PostDetailPage />} />
-        </Routes>
-      </MemoryRouter>
+    render(
+      <Routes>
+        <Route path="/posts/:id" element={<PostDetailPage />} />
+      </Routes>,
+      { initialEntries: ['/posts/42'] }
     )
 
-    expect(await screen.findByText(/Nội dung chi tiết bài viết số 42/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Nội dung chi tiết bài viết số 42/i)
+    ).toBeInTheDocument()
     expect(screen.getByText(/Nguyễn Văn A/i)).toBeInTheDocument()
   })
 
   it('shows not found error when post does not exist', async () => {
-    vi.mocked(postService.getPostById).mockRejectedValue(new Error('Post not found'))
-
-    renderWithQueryClient(
-      <MemoryRouter initialEntries={['/posts/999']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Routes>
-          <Route path="/posts/:id" element={<PostDetailPage />} />
-        </Routes>
-      </MemoryRouter>
+    vi.mocked(postService.getPostById).mockRejectedValue(
+      new Error('Post not found')
     )
 
-    expect(await screen.findByText(/Bài viết không tồn tại hoặc đã bị gỡ/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Về bảng tin/i })).toBeInTheDocument()
+    render(
+      <Routes>
+        <Route path="/posts/:id" element={<PostDetailPage />} />
+      </Routes>,
+      { initialEntries: ['/posts/999'] }
+    )
+
+    expect(
+      await screen.findByText(/Bài viết không tồn tại hoặc đã bị gỡ/i)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Về bảng tin/i })
+    ).toBeInTheDocument()
   })
 })

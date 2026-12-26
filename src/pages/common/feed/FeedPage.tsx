@@ -2,20 +2,17 @@ import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Heading } from '@/components/ui/typography/Heading'
-import { Button } from '@/components/ui/actions/Button'
-import { Page } from '@/components/ui/layout/PageUI'
+import { Button, Container, Paper, Stack, Text, Title } from '@mantine/core'
 import { SocialFeedLayout } from '@/components/social/SocialFeedLayout'
 import { SocialLeftSidebar } from '@/components/social/SocialLeftSidebar'
 import { SocialRightSidebar } from '@/components/social/SocialRightSidebar'
 import { CreatePostBox } from '@/components/social/CreatePostBox'
 import { PostCard } from '@/components/social/PostCard'
-
-const LazyCreatePostModal = lazy(() =>
-  import('@/components/social/CreatePostModal').then((m) => ({ default: m.CreatePostModal }))
-)
 import { QueryFeedback } from '@/components/social/QueryFeedback'
-import { ActivityFeedEntry, ActivityPost } from '@/components/social/ActivityFeedEntry'
+import {
+  ActivityFeedEntry,
+  ActivityPost,
+} from '@/components/social/ActivityFeedEntry'
 import { LoadMore } from '@/components/social/LoadMore'
 import { useSocialFeed } from '@/hooks/useSocialFeed'
 import {
@@ -26,7 +23,16 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import type { ActivityFeedItemDto, PostResponseDto } from '@/types'
 
-function dedupePosts(posts: PostResponseDto[], excludedPostIds: Set<number | undefined>) {
+const LazyCreatePostModal = lazy(() =>
+  import('@/components/social/CreatePostModal').then((m) => ({
+    default: m.CreatePostModal,
+  }))
+)
+
+function dedupePosts(
+  posts: PostResponseDto[],
+  excludedPostIds: Set<number | undefined>
+) {
   const seenPostIds = new Set(excludedPostIds)
   return posts.filter((post) => {
     if (post.post_id === undefined) return true
@@ -73,31 +79,40 @@ export default function FeedPage() {
     staleTime: Infinity,
     enabled: false,
   })
+
   const posts = mine.data?.pages.flatMap((page) => page.items ?? []) ?? []
   const events = activity.data?.pages.flatMap((page) => page.items ?? []) ?? []
   const recentPosts = recent.data
   const recentIds = new Set(recentPosts.map((post) => post.post_id))
   const visiblePosts = dedupePosts(posts, recentIds)
   const visibleEvents = dedupeActivityEvents(events, recentIds)
-  const visibleFeedCount = tab === 'MINE' ? visiblePosts.length : visibleEvents.length
-  const showEmptyFeed = query.isSuccess && visibleFeedCount === 0 && recentPosts.length === 0
+  const visibleFeedCount =
+    tab === 'MINE' ? visiblePosts.length : visibleEvents.length
+  const showEmptyFeed =
+    query.isSuccess && visibleFeedCount === 0 && recentPosts.length === 0
+
   async function refresh() {
     const nextSince = String(Date.now())
     const result = await query.refetch()
     if (!result.isError) setSince(nextSince)
   }
+
   const centerFeed = (
-    <section className="space-y-3">
-      <header>
-        <Heading level={1} className="text-xl font-bold tracking-tight">
-          {t('feed.title')}
-        </Heading>
-      </header>
-      <CreatePostBox user={currentUser} onOpenCreateModal={() => setCreating(true)} />
+    <Stack component="section" gap="md">
+      <Title order={1} size="h3">
+        {t('feed.title')}
+      </Title>
+
+      <CreatePostBox
+        user={currentUser}
+        onOpenCreateModal={() => setCreating(true)}
+      />
+
       {(counter.data?.new_count ?? 0) > 0 ? (
         <Button
-          variant="secondary"
-          className="w-full"
+          variant="light"
+          color="brand"
+          fullWidth
           loading={query.isRefetching}
           onClick={() => {
             void refresh()
@@ -106,14 +121,26 @@ export default function FeedPage() {
           {t('feed.newPostsAvailable', { count: counter.data?.new_count })}
         </Button>
       ) : null}
+
       {query.isPending || (query.isError && !query.data) ? (
-        <QueryFeedback pending={query.isPending} error={query.error} onRetry={query.refetch} />
+        <QueryFeedback
+          pending={query.isPending}
+          error={query.error}
+          onRetry={query.refetch}
+        />
       ) : null}
+
       {recentPosts.map((post) =>
         post.post_id ? (
-          <ActivityPost key={post.post_id} postId={post.post_id} currentUser={currentUser} eager />
+          <ActivityPost
+            key={post.post_id}
+            postId={post.post_id}
+            currentUser={currentUser}
+            eager
+          />
         ) : null
       )}
+
       {tab === 'MINE'
         ? visiblePosts.map((post) => <PostCard key={post.post_id} post={post} />)
         : visibleEvents.map((item, idx) => (
@@ -124,10 +151,17 @@ export default function FeedPage() {
               eager={idx < 3}
             />
           ))}
+
       {showEmptyFeed ? (
-        <p className="py-8 text-center text-text-muted">{t('social.emptyFeed')}</p>
+        <Paper withBorder radius="md" p="xl">
+          <Text size="sm" c="dimmed" ta="center">
+            {t('social.emptyFeed')}
+          </Text>
+        </Paper>
       ) : null}
+
       <LoadMore query={query} autoLoad />
+
       {creating ? (
         <Suspense fallback={null}>
           <LazyCreatePostModal
@@ -139,16 +173,16 @@ export default function FeedPage() {
           />
         </Suspense>
       ) : null}
-    </section>
+    </Stack>
   )
 
   return (
-    <Page maxWidth="2xl">
+    <Container size="xl" px={0}>
       <SocialFeedLayout
         leftSidebar={<SocialLeftSidebar user={currentUser} />}
         centerFeed={centerFeed}
         rightSidebar={<SocialRightSidebar friends={friends} />}
       />
-    </Page>
+    </Container>
   )
 }

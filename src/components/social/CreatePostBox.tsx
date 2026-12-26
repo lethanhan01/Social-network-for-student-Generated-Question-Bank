@@ -1,8 +1,8 @@
-import { HelpCircle, Sparkles, Image as ImageIcon } from 'lucide-react'
-import { Card, Avatar } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import type { ProfileResponse } from '@/types'
 import { useTranslation } from 'react-i18next'
+import { IconHelpCircle, IconPhoto, IconSparkles } from '@tabler/icons-react'
+import { ActionIcon, Avatar, Button, Group, Paper, Text } from '@mantine/core'
+import classes from './social.module.css'
+import type { ProfileResponse } from '@/types'
 
 interface CreatePostBoxProps {
   user?: ProfileResponse
@@ -10,9 +10,9 @@ interface CreatePostBoxProps {
 }
 
 const composerActions = [
-  { label: 'social.discussion', Icon: HelpCircle, color: 'text-tone-warning' },
-  { label: 'social.attachment', Icon: ImageIcon, color: 'text-action-accent' },
-  { label: 'social.share', Icon: Sparkles, color: 'text-tone-info' },
+  { label: 'social.discussion', Icon: IconHelpCircle, color: 'warning' },
+  { label: 'social.attachment', Icon: IconPhoto, color: 'brand' },
+  { label: 'social.share', Icon: IconSparkles, color: 'brand' },
 ] as const
 
 export function CreatePostBox({ user, onOpenCreateModal }: Readonly<CreatePostBoxProps>) {
@@ -21,36 +21,51 @@ export function CreatePostBox({ user, onOpenCreateModal }: Readonly<CreatePostBo
   const initials = displayName.trim().charAt(0).toUpperCase()
 
   return (
-    <Card as="section" padding="none" className="social-card flex items-center gap-1 p-2 sm:gap-2">
-      <Avatar
-        src={user?.avatar_url || undefined}
-        name={displayName}
-        fallback={initials}
-        size="md"
-        tone="accent"
-        className="shrink-0"
-      />
-      <Button
-        variant="secondary"
-        onClick={onOpenCreateModal}
-        className="min-h-11 min-w-0 flex-1 justify-start rounded-full bg-surface-base px-3 text-left text-base font-normal text-fg-muted"
-      >
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Keep the composer prompt on one line without shortening its accessible name] */}
-        <span className="min-w-0 truncate">{t('social.composerPrompt')}</span>
-      </Button>
-      {composerActions.map(({ label, Icon, color }) => (
-        <Button
-          key={label}
-          variant="ghost"
-          size="icon"
-          aria-label={t(label)}
-          title={t(label)}
-          onClick={onOpenCreateModal}
-          className="min-h-11 min-w-11 rounded-full"
+    <Paper
+      component="section"
+      withBorder
+      radius="md"
+      p="xs"
+      shadow="xs"
+      className={classes.postCard}
+    >
+      <Group gap="xs" wrap="nowrap">
+        <Avatar
+          src={user?.avatar_url || undefined}
+          alt={displayName}
+          size="md"
+          color="brand"
+          radius="xl"
         >
-          <Icon size={20} className={color} aria-hidden="true" />
+          {initials}
+        </Avatar>
+        <Button
+          variant="default"
+          radius="xl"
+          justify="flex-start"
+          fw={400}
+          onClick={onOpenCreateModal}
+          className={classes.composerButton}
+        >
+          <Text component="span" size="sm" c="dimmed" truncate="end">
+            {t('social.composerPrompt')}
+          </Text>
         </Button>
-      ))}
-    </Card>
+        {composerActions.map(({ label, Icon, color }) => (
+          <ActionIcon
+            key={label}
+            variant="subtle"
+            color={color}
+            size="xl"
+            radius="xl"
+            aria-label={t(label)}
+            title={t(label)}
+            onClick={onOpenCreateModal}
+          >
+            <Icon size={20} aria-hidden="true" />
+          </ActionIcon>
+        ))}
+      </Group>
+    </Paper>
   )
 }

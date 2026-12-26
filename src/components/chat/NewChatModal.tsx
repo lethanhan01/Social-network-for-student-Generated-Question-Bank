@@ -1,14 +1,21 @@
-import { useState, useMemo, type SyntheticEvent } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Users, User, Check } from 'lucide-react'
-import { Modal } from '@/components/ui/overlay/Modal'
-import { Button } from '@/components/ui/actions/Button'
-import { SearchInput } from '@/components/ui/forms/SearchInput'
-import { Input } from '@/components/ui/forms/Input'
-import { Form } from '@/components/ui/forms/Form'
-import { FormField } from '@/components/ui/forms/FormField'
-import { Avatar } from '@/components/ui/data-display/Avatar'
-import { SegmentedControl } from '@/components/ui/navigation/SegmentedControl'
+import { z } from 'zod'
+import { useForm, schemaResolver } from '@mantine/form'
+import {
+  Avatar,
+  Box,
+  Button,
+  CloseButton,
+  Group,
+  Modal,
+  SegmentedControl,
+  Stack,
+  Text,
+  TextInput,
+  UnstyledButton,
+} from '@mantine/core'
+import { IconCheck, IconSearch, IconUser, IconUsers } from '@tabler/icons-react'
 import { useFriendsQuery } from '@/hooks/queries/useRelationshipsQuery'
 import {
   useCreateDirectConversationMutation,
@@ -16,7 +23,8 @@ import {
 } from '@/hooks/queries/useChatQuery'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
-import { cn } from '@/utils/cn'
+import layout from '@/styles/layout.module.css'
+import classes from './chat.module.css'
 
 interface NewChatModalProps {
   open: boolean
@@ -28,8 +36,23 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
   const { t } = useTranslation('chat')
   const [mode, setMode] = useState<'DIRECT' | 'GROUP'>('DIRECT')
   const [searchQuery, setSearchQuery] = useState('')
-  const [groupName, setGroupName] = useState('')
   const [selectedFriendIds, setSelectedFriendIds] = useState<number[]>([])
+
+  const groupSchema = useMemo(
+    () =>
+      z.object({
+        groupName: z.string().trim().min(1, t('groupNamePlaceholder')),
+      }),
+    [t]
+  )
+
+  const form = useForm({
+    mode: 'uncontrolled',
+    initialValues: {
+      groupName: '',
+    },
+    validate: schemaResolver(groupSchema, { sync: true }),
+  })
 
   const friendsQuery = useFriendsQuery()
   const createDirectMutation = useCreateDirectConversationMutation()
@@ -61,12 +84,7 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
     }
   }
 
-  async function handleCreateGroup(e: SyntheticEvent) {
-    e.preventDefault()
-    if (!groupName.trim()) {
-      toast.error(t('groupNamePlaceholder'))
-      return
-    }
+  async function handleCreateGroup(values: { groupName: string }) {
     if (selectedFriendIds.length < 2) {
       toast.error('Nhóm cần tối thiểu 2 thành viên khác bạn')
       return
@@ -74,11 +92,13 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
 
     try {
       const res = await createGroupMutation.mutateAsync({
-        name: groupName.trim(),
+        name: values.groupName.trim(),
         member_ids: selectedFriendIds,
       })
       if (res.conversation_id) {
         toast.success(t('createGroupSuccess'))
+        form.reset()
+        setSelectedFriendIds([])
         onCreated(res.conversation_id)
         onClose()
       }
@@ -88,119 +108,149 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
   }
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={t('newMessage')}
-      size="md"
-    >
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [New chat modal container] */}
-      <div className="space-y-4">
+    <Modal opened={open} onClose={onClose} title={t('newMessage')} size="md" centered>
+      <Stack gap="md">
         <SegmentedControl
+          fullWidth
           value={mode}
-          onValueChange={(val) => setMode(val as 'DIRECT' | 'GROUP')}
-          options={[
-            { value: 'DIRECT', label: t('newDirect'), icon: <User size={16} /> },
-            { value: 'GROUP', label: t('newGroup'), icon: <Users size={16} /> },
+          onChange={(val) => setMode(val as 'DIRECT' | 'GROUP')}
+          data={[
+            {
+              value: 'DIRECT',
+              label: (
+                <Group gap={6} justify="center" wrap="nowrap">
+                  <IconUser size={16} />
+                  <Text span size="sm">
+                    {t('newDirect')}
+                  </Text>
+                </Group>
+              ),
+            },
+            {
+              value: 'GROUP',
+              label: (
+                <Group gap={6} justify="center" wrap="nowrap">
+                  <IconUsers size={16} />
+                  <Text span size="sm">
+                    {t('newGroup')}
+                  </Text>
+                </Group>
+              ),
+            },
           ]}
         />
 
         {mode === 'GROUP' ? (
-          <Form onSubmit={handleCreateGroup} noValidate>
-            <FormField label={t('groupName')}>
-              <Input
-                id="group-name-input"
-                aria-label={t('groupName')}
-                value={groupName}
-                onChange={(e) => setGroupName(e.target.value)}
-                placeholder={t('groupNamePlaceholder')}
-                className="mb-3"
-              />
-            </FormField>
-          </Form>
+          <Box
+            component="form"
+            id="new-group-chat-form"
+            onSubmit={form.onSubmit((values) => {
+              void handleCreateGroup(values)
+            })}
+            noValidate
+          >
+            <TextInput
+              id="group-name-input"
+              label={t('groupName')}
+              aria-label={t('groupName')}
+              placeholder={t('groupNamePlaceholder')}
+              key={form.key('groupName')}
+              {...form.getInputProps('groupName')}
+            />
+          </Box>
         ) : null}
 
-        <SearchInput
+        <TextInput
+          type="search"
           value={searchQuery}
-          onChange={setSearchQuery}
+          onChange={(e) => setSearchQuery(e.currentTarget.value)}
           placeholder={t('searchFriends')}
           aria-label={t('searchFriends')}
+          leftSection={<IconSearch size={16} />}
+          rightSection={
+            searchQuery ? (
+              <CloseButton
+                size="sm"
+                onClick={() => setSearchQuery('')}
+                aria-label={t('close')}
+              />
+            ) : null
+          }
         />
 
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Friends scrollable list container] */}
-        <div className="max-h-64 overflow-y-auto divide-y divide-line-subtle/40 rounded-xl border border-line-subtle">
+        <Box className={classes.chatFriendList}>
           {filteredFriends.length > 0 ? (
             filteredFriends.map((friend) => {
               const friendId = friend.user_id ?? 0
               const isSelected = selectedFriendIds.includes(friendId)
               const name = friend.full_name || 'Bạn học SQB'
-              const initials = name.trim().charAt(0).toUpperCase()
 
               return (
-                <Button
+                <UnstyledButton
                   key={friendId}
-                  variant="ghost"
-                  onClick={() =>
-                    mode === 'DIRECT' ? handleDirectChat(friendId) : toggleFriend(friendId)
-                  }
-                  className="w-full flex items-center justify-between p-3 rounded-none hover:bg-surface-card-hover min-h-12 h-auto text-left"
+                  onClick={() => {
+                    if (mode === 'DIRECT') {
+                      void handleDirectChat(friendId)
+                    } else {
+                      toggleFriend(friendId)
+                    }
+                  }}
+                  className={classes.chatFriendItem}
                 >
-                  {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Friend row avatar and info] */}
-                  <div className="flex items-center gap-3 min-w-0">
+                  <Group gap="sm" wrap="nowrap" miw={0} flex={1}>
                     <Avatar
                       src={friend.avatar_url ?? undefined}
                       name={name}
-                      fallback={initials}
                       size="sm"
-                      tone="accent"
+                      color="brand"
+                      className={layout.shrink0}
                     />
-                    {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Friend name text stack] */}
-                    <div className="truncate">
-                      <p className="text-sm font-semibold text-fg-primary truncate">{name}</p>
-                      <p className="text-xs text-fg-muted truncate">
+                    <Stack gap={0} miw={0} flex={1}>
+                      <Text size="sm" fw={600} truncate="end">
+                        {name}
+                      </Text>
+                      <Text size="xs" c="dimmed" truncate="end">
                         {friend.mutual_friends_count
                           ? `${friend.mutual_friends_count} bạn chung`
                           : 'Bạn bè HUST'}
-                      </p>
-                    </div>
-                  </div>
+                      </Text>
+                    </Stack>
+                  </Group>
 
                   {mode === 'GROUP' ? (
-                    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Checkbox state indicator] */
-                    <div
-                      className={cn(
-                        'w-5 h-5 rounded-md border flex items-center justify-center shrink-0',
-                        isSelected
-                          ? 'bg-action-accent border-action-accent text-fg-on-solid'
-                          : 'border-line-strong bg-surface-card'
-                      )}
+                    <Box
+                      className={classes.chatFriendCheck}
+                      mod={{ selected: isSelected }}
+                      aria-hidden="true"
                     >
-                      {isSelected ? <Check size={14} /> : null}
-                    </div>
+                      {isSelected ? <IconCheck size={14} /> : null}
+                    </Box>
                   ) : null}
-                </Button>
+                </UnstyledButton>
               )
             })
           ) : (
-            <p className="p-4 text-center text-sm text-fg-muted">
+            <Text ta="center" p="md" size="sm" c="dimmed">
               {t('noFriendsFound')}
-            </p>
+            </Text>
           )}
-        </div>
+        </Box>
 
         {mode === 'GROUP' ? (
           <Button
-            variant="primary"
-            onClick={handleCreateGroup}
-            disabled={createGroupMutation.isPending || selectedFriendIds.length < 2 || !groupName.trim()}
-            className="w-full min-h-11"
+            type="submit"
+            form="new-group-chat-form"
+            color="brand"
+            fullWidth
+            loading={createGroupMutation.isPending}
+            disabled={createGroupMutation.isPending || selectedFriendIds.length < 2}
           >
             {createGroupMutation.isPending
               ? t('creating')
               : `${t('createGroup')} (${selectedFriendIds.length})`}
           </Button>
         ) : null}
-      </div>
+      </Stack>
     </Modal>
   )
 }

@@ -1,22 +1,18 @@
+import { Center, Loader } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/utils/cn'
 import type { SpinnerProps, PageLoaderProps } from './spinner.types'
 
-// Vòng tròn xoay dùng chung cho mọi trạng thái lazy-load / loading.
 export function Spinner({ size = 24, className }: Readonly<SpinnerProps>) {
   return (
-    <span
+    <Loader
+      size={size}
+      color="brand"
       aria-hidden="true"
-      className={cn(
-        'inline-block shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent',
-        className
-      )}
-      style={{ width: size, height: size }}
+      className={className}
     />
   )
 }
 
-// Loader căn giữa cho Suspense fallback ở mức nội dung (trong layout đã render).
 export function PageLoader({
   className,
   minHeight = '60vh',
@@ -24,29 +20,29 @@ export function PageLoader({
 }: Readonly<PageLoaderProps>) {
   const { t } = useTranslation('common')
   return (
-    <output
+    <Center
+      component="output"
       aria-label={t('loading')}
-      className={cn(
-        'flex w-full items-center justify-center text-action-primary',
-        className
-      )}
-      style={{ minHeight }}
+      mih={minHeight}
+      w="100%"
+      className={className}
     >
-      <Spinner size={size} />
-    </output>
+      <Loader size={size} color="brand" aria-hidden="true" />
+    </Center>
   )
 }
 
-// Loader phủ toàn màn hình cho fallback route-level (App, AuthLayout).
 export function FullScreenLoader() {
   const { t } = useTranslation('common')
   return (
-    <output
+    <Center
+      component="output"
       aria-label={t('loading')}
-      className="flex min-h-screen w-full items-center justify-center bg-surface-base text-action-primary"
+      mih="100dvh"
+      w="100%"
     >
-      <Spinner size={44} />
-    </output>
+      <Loader size="lg" color="brand" aria-hidden="true" />
+    </Center>
   )
 }
 

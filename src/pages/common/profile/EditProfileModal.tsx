@@ -1,17 +1,30 @@
-import { useState, useRef, useEffect, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera } from 'lucide-react'
-import { Modal } from '@/components/ui/overlay'
 import {
-  Form, FormField, Input, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
-} from '@/components/ui/forms'
-import { Button, SubmitButton } from '@/components/ui/actions'
-import { Avatar, Card, Image } from '@/components/ui/data-display'
+  ActionIcon,
+  Alert,
+  Avatar,
+  Box,
+  Button,
+  Card,
+  FileButton,
+  Group,
+  Image,
+  Modal,
+  NativeSelect,
+  Stack,
+  Textarea,
+  TextInput,
+} from '@mantine/core'
+import { useForm, schemaResolver } from '@mantine/form'
+import { IconCamera } from '@tabler/icons-react'
+import { z } from 'zod'
 import { useUpdateProfileMutation } from '@/hooks/queries/useProfileQuery'
 import { uploadSingleMedia } from '@/services/media-upload.service'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { ProfileResponse } from '@/types'
+import classes from './ProfilePage.module.css'
 
 interface EditProfileModalProps {
   isOpen: boolean
@@ -19,7 +32,18 @@ interface EditProfileModalProps {
   onClose: () => void
 }
 
-async function uploadProfileMedia(avatarFile: File | null, coverFile: File | null) {
+interface EditProfileValues {
+  fullName: string
+  bio: string
+  gender: 'MALE' | 'FEMALE' | ''
+  dateOfBirth: string
+  timezone: string
+}
+
+async function uploadProfileMedia(
+  avatarFile: File | null,
+  coverFile: File | null
+) {
   const [avatar, cover] = await Promise.all([
     avatarFile ? uploadSingleMedia(avatarFile, 'AVATAR') : undefined,
     coverFile ? uploadSingleMedia(coverFile, 'COVER') : undefined,
@@ -27,66 +51,81 @@ async function uploadProfileMedia(avatarFile: File | null, coverFile: File | nul
   return { avatarUrl: avatar?.url, coverUrl: cover?.url }
 }
 
-export function EditProfileModal({ isOpen, profile, onClose }: Readonly<EditProfileModalProps>) {
+export function EditProfileModal({
+  isOpen,
+  profile,
+  onClose,
+}: Readonly<EditProfileModalProps>) {
   const { t } = useTranslation()
-  const [fullName, setFullName] = useState(profile.full_name || '')
-  const [bio, setBio] = useState(profile.bio || '')
-  const [gender, setGender] = useState<'MALE' | 'FEMALE' | ''>(profile.gender ?? '')
-  const [dateOfBirth, setDateOfBirth] = useState(profile.date_of_birth ?? '')
-  const [timezone, setTimezone] = useState(profile.timezone ?? 'Asia/Ho_Chi_Minh')
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState<string | null>(null)
-  const [error, setError] = useState('')
-  const coverInput = useRef<HTMLInputElement>(null)
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [removeAvatar, setRemoveAvatar] = useState(false)
-  const avatarSrc = removeAvatar ? undefined : avatarPreview || profile.avatar_url || undefined
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const avatarSrc = removeAvatar
+    ? undefined
+    : avatarPreview || profile.avatar_url || undefined
   const coverSrc = coverPreview || profile.cover_url || ''
   const updateMutation = useUpdateProfileMutation()
 
-  useEffect(() => () => {
-    if (avatarPreview) URL.revokeObjectURL(avatarPreview)
-  }, [avatarPreview])
+  const schema = useMemo(
+    () =>
+      z.object({
+        fullName: z.string().trim().min(1, t('social.profileNameRequired')),
+        bio: z.string().max(300),
+        gender: z.enum(['MALE', 'FEMALE', '']),
+        dateOfBirth: z.string(),
+        timezone: z.string(),
+      }),
+    [t]
+  )
 
-  useEffect(() => () => {
-    if (coverPreview) URL.revokeObjectURL(coverPreview)
-  }, [coverPreview])
+  const form = useForm<EditProfileValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      fullName: profile.full_name || '',
+      bio: profile.bio || '',
+      gender: profile.gender ?? '',
+      dateOfBirth: profile.date_of_birth ?? '',
+      timezone: profile.timezone ?? 'Asia/Ho_Chi_Minh',
+    },
+    validate: schemaResolver(schema, { sync: true }),
+  })
 
-  function handleAvatarChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setRemoveAvatar(false)
-    setAvatarFile(file)
-    setAvatarPreview(URL.createObjectURL(file))
-  }
+  useEffect(
+    () => () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+    },
+    [avatarPreview]
+  )
 
-  function handleCoverChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0] ?? null
-    setCoverFile(file)
-    setCoverPreview(file ? URL.createObjectURL(file) : null)
-    setError('')
-  }
+  useEffect(
+    () => () => {
+      if (coverPreview) URL.revokeObjectURL(coverPreview)
+    },
+    [coverPreview]
+  )
 
-  async function handleSubmit() {
+  async function handleSubmit(values: EditProfileValues) {
     if (loading) return
-    if (!fullName.trim()) {
-      setError(t('social.profileNameRequired'))
-      return
-    }
     setLoading(true)
+    setError('')
     try {
-      const { avatarUrl, coverUrl } = await uploadProfileMedia(avatarFile, coverFile)
+      const { avatarUrl, coverUrl } = await uploadProfileMedia(
+        avatarFile,
+        coverFile
+      )
       const saved = await updateMutation.mutateAsync({
-        full_name: fullName.trim(),
-        bio: bio.trim(),
-        gender: gender || undefined,
+        full_name: values.fullName.trim(),
+        bio: values.bio.trim(),
+        gender: values.gender || undefined,
         avatar_url: removeAvatar ? '' : avatarUrl ?? profile.avatar_url,
         cover_url: coverUrl ?? profile.cover_url,
-        date_of_birth: dateOfBirth || undefined,
-        timezone,
+        date_of_birth: values.dateOfBirth || undefined,
+        timezone: values.timezone,
       })
       if (removeAvatar && saved.avatar_url) {
         setError(t('profile.resetAvatarFailed'))
@@ -102,149 +141,178 @@ export function EditProfileModal({ isOpen, profile, onClose }: Readonly<EditProf
   }
 
   return (
-    <Modal open={isOpen} onClose={() => { if (!loading) onClose() }} title={t('profile.editTitle')} size="lg">
-      <Form onSubmit={handleSubmit} noValidate onInput={() => setError('')} className="space-y-4">
-        <Card as="section" padding="none" className="social-card overflow-hidden">
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Cover banner preview container with action overlay] */}
-          <div className="relative h-28 sm:h-36 bg-gradient-to-r from-action-accent/30 via-action-accent/10 to-surface-elevated">
-            {coverSrc ? (
-              <Image src={coverSrc} alt={t('social.coverUpload')} className="h-full w-full object-cover" />
-            ) : null}
-            {/* rogym-convention-exempt: NO_RAW_FORM_ELEMENTS [Native file selection for profile cover upload] */}
-            <input ref={coverInput} type="file" accept="image/*" className="hidden" aria-label={t('social.coverUpload')} onChange={handleCoverChange} disabled={loading} />
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => coverInput.current?.click()}
-              disabled={loading}
-              leftIcon={<Camera size={14} />}
-              className="absolute bottom-2 right-2 min-h-11 rounded-xl border border-line-subtle bg-surface-card px-3 shadow-sm"
-            >
-              {t('social.coverUpload')}
-            </Button>
-          </div>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Avatar overlap container with relative positioning for camera trigger] */}
-          <div className="relative -mt-12 mb-3 ml-4 inline-flex">
-            <Avatar
-              src={avatarSrc}
-              name={fullName}
-              fallback={fullName.charAt(0).toUpperCase()}
-              size="hero"
-              tone="accent"
-              className="ring-4 ring-surface-card bg-action-accent-soft text-action-accent border-line-accent-subtle"
-            />
-            {/* rogym-convention-exempt: NO_RAW_FORM_ELEMENTS [Hidden native file input for avatar selection] */}
-            <input type="file" ref={fileInputRef} onChange={handleAvatarChange} accept="image/*" className="hidden" aria-label={t('profile.edit_profile')} disabled={loading} />
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-1 -right-1 h-11 w-11 rounded-full border border-line-subtle bg-surface-card p-0 shadow-sm"
-              aria-label={t('profile.edit_profile')}
-              disabled={loading}
-            >
-              <Camera size={16} />
-            </Button>
-          </div>
-          {avatarSrc && (
-            <Button
-              variant="ghost"
-              type="button"
-              disabled={loading}
-              className="ml-4 min-h-11 text-action-accent"
-              onClick={() => {
-                setAvatarFile(null)
-                setAvatarPreview(null)
-                setRemoveAvatar(true)
-                if (fileInputRef.current) fileInputRef.current.value = ''
-              }}
-            >
-              {t('profile.resetAvatar')}
-            </Button>
-          )}
-        </Card>
+    <Modal
+      opened={isOpen}
+      onClose={() => {
+        if (!loading) onClose()
+      }}
+      title={t('profile.editTitle')}
+      size="lg"
+      centered
+    >
+      <Box
+        component="form"
+        noValidate
+        onSubmit={form.onSubmit((values) => void handleSubmit(values))}
+      >
+        <Stack gap="md">
+          <Card withBorder radius="md" padding="md">
+            <Card.Section>
+              <Box className={classes.modalCoverBanner}>
+                {coverSrc ? (
+                  <Image
+                    src={coverSrc}
+                    alt={t('social.coverUpload')}
+                    h="100%"
+                    w="100%"
+                    fit="cover"
+                  />
+                ) : null}
+                <FileButton
+                  accept="image/*"
+                  disabled={loading}
+                  onChange={(file) => {
+                    setCoverFile(file)
+                    setCoverPreview(file ? URL.createObjectURL(file) : null)
+                    setError('')
+                  }}
+                >
+                  {(props) => (
+                    <Button
+                      variant="default"
+                      size="xs"
+                      leftSection={<IconCamera size={14} />}
+                      className={classes.coverUploadBtn}
+                      {...props}
+                    >
+                      {t('social.coverUpload')}
+                    </Button>
+                  )}
+                </FileButton>
+              </Box>
+            </Card.Section>
 
-        <FormField label={t('profile.fullNameLabel')} required>
-          <Input
+            <Group align="flex-end" gap="md" mt="xs">
+              <Box pos="relative">
+                <Avatar
+                  src={avatarSrc}
+                  alt={profile.full_name || 'HUST'}
+                  size={84}
+                  radius={84}
+                  color="brand"
+                  className={classes.profileAvatar}
+                >
+                  {(profile.full_name || 'H').charAt(0).toUpperCase()}
+                </Avatar>
+                <FileButton
+                  accept="image/*"
+                  disabled={loading}
+                  onChange={(file) => {
+                    if (!file) return
+                    setRemoveAvatar(false)
+                    setAvatarFile(file)
+                    setAvatarPreview(URL.createObjectURL(file))
+                  }}
+                >
+                  {(props) => (
+                    <ActionIcon
+                      variant="default"
+                      radius="xl"
+                      size="md"
+                      aria-label={t('profile.edit_profile')}
+                      className={classes.avatarEditTrigger}
+                      {...props}
+                    >
+                      <IconCamera size={16} />
+                    </ActionIcon>
+                  )}
+                </FileButton>
+              </Box>
+
+              {avatarSrc ? (
+                <Button
+                  variant="subtle"
+                  color="brand"
+                  size="xs"
+                  disabled={loading}
+                  onClick={() => {
+                    setAvatarFile(null)
+                    setAvatarPreview(null)
+                    setRemoveAvatar(true)
+                  }}
+                >
+                  {t('profile.resetAvatar')}
+                </Button>
+              ) : null}
+            </Group>
+          </Card>
+
+          <TextInput
+            label={t('profile.fullNameLabel')}
             aria-label={t('profile.fullNameLabel')}
-            value={fullName}
+            withAsterisk
             disabled={loading}
-            onChange={(e) => setFullName(e.target.value)}
-            className="text-sm min-h-11"
+            key={form.key('fullName')}
+            {...form.getInputProps('fullName')}
           />
-        </FormField>
 
-        <FormField label={t('profile.genderLabel')}>
-          <Select
+          <NativeSelect
+            label={t('profile.genderLabel')}
             aria-label={t('profile.genderLabel')}
-            value={gender}
             disabled={loading}
-            onValueChange={(val) => setGender(val as 'MALE' | 'FEMALE')}
-          >
-            <SelectTrigger aria-label={t('profile.genderLabel')} className="min-h-11">
-              <SelectValue placeholder={t('profile.genderLabel')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="MALE">{t('profile.genderMale')}</SelectItem>
-              <SelectItem value="FEMALE">{t('profile.genderFemale')}</SelectItem>
-            </SelectContent>
-          </Select>
-        </FormField>
+            data={[
+              { value: '', label: t('profile.genderLabel') },
+              { value: 'MALE', label: t('profile.genderMale') },
+              { value: 'FEMALE', label: t('profile.genderFemale') },
+            ]}
+            key={form.key('gender')}
+            {...form.getInputProps('gender')}
+          />
 
-        <FormField label={t('profile.bioLabel')}>
           <Textarea
+            label={t('profile.bioLabel')}
             aria-label={t('profile.bioLabel')}
-            value={bio}
-            disabled={loading}
-            onChange={(e) => setBio(e.target.value)}
-            rows={3}
+            autosize
+            minRows={3}
             maxLength={300}
-            className="text-sm"
+            disabled={loading}
+            key={form.key('bio')}
+            {...form.getInputProps('bio')}
           />
-        </FormField>
 
-        <FormField label={t('social.birthDate')}>
-          <Input
-            aria-label={t('social.birthDate')}
+          <TextInput
             type="date"
-            value={dateOfBirth}
+            label={t('social.birthDate')}
+            aria-label={t('social.birthDate')}
             disabled={loading}
-            onChange={(event) => setDateOfBirth(event.target.value)}
-            className="text-sm min-h-11"
+            key={form.key('dateOfBirth')}
+            {...form.getInputProps('dateOfBirth')}
           />
-        </FormField>
-        <FormField label={t('social.timezone')}>
-          <Input
-            aria-label={t('social.timezone')}
-            value={timezone}
-            disabled={loading}
-            onChange={(event) => setTimezone(event.target.value)}
-            className="text-sm min-h-11"
-          />
-        </FormField>
-        {error ? (
-          <p role="alert" className="text-status-danger-fg">
-            {error}
-          </p>
-        ) : null}
 
-        <footer className="flex items-center justify-end gap-3 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
+          <TextInput
+            label={t('social.timezone')}
+            aria-label={t('social.timezone')}
             disabled={loading}
-            className="min-h-11"
-          >
-            {t('common.cancel')}
-          </Button>
-          <SubmitButton loading={loading} variant="primary" className="min-h-11 px-6">
-            {t('common.saveChanges')}
-          </SubmitButton>
-        </footer>
-      </Form>
+            key={form.key('timezone')}
+            {...form.getInputProps('timezone')}
+          />
+
+          {error ? (
+            <Alert color="danger" variant="light" role="alert">
+              {error}
+            </Alert>
+          ) : null}
+
+          <Group justify="flex-end" gap="sm" pt="xs">
+            <Button variant="default" onClick={onClose} disabled={loading}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" color="brand" loading={loading}>
+              {t('common.saveChanges')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

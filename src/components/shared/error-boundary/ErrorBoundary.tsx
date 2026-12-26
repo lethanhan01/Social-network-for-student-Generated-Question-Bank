@@ -1,5 +1,24 @@
 import { Component, type ErrorInfo } from 'react'
-import { AlertTriangle, RefreshCw, Home, ChevronDown } from 'lucide-react'
+import {
+  Box,
+  Button,
+  Center,
+  Code,
+  Container,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
+import {
+  IconAlertTriangle,
+  IconChevronDown,
+  IconHome,
+  IconRefresh,
+} from '@tabler/icons-react'
+import { logger } from '@/lib/logger'
 import type { ErrorBoundaryProps, ErrorBoundaryState } from './error-boundary.types'
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -21,7 +40,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     this.setState({ errorInfo })
-    console.error('[ErrorBoundary caught error]:', error, errorInfo)
+    logger.error('[ErrorBoundary caught error]', error, errorInfo)
     if (this.props.onError) {
       this.props.onError(error, errorInfo)
     }
@@ -71,61 +90,75 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       const isDev = import.meta.env.DEV
 
       return (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="flex min-h-[400px] w-full flex-col items-center justify-center rounded-2xl border border-status-danger-border bg-surface-card p-8 text-center shadow-glass"
-        >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-status-danger-bg text-status-danger-fg">
-            <AlertTriangle className="h-8 w-8" />
-          </div>
-
-          <h2 className="mt-4 text-xl font-bold text-fg-primary">
-            {this.props.fallbackTitle || 'Đã có sự cố xảy ra / An unexpected error occurred'}
-          </h2>
-
-          <p className="mt-2 max-w-md text-sm text-fg-secondary">
-            {this.props.fallbackMessage ||
-              'Đã xảy ra lỗi không mong muốn khi hiển thị nội dung này. Vui lòng thử tải lại trang.'}
-          </p>
-
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={this.handleReset}
-              className="inline-flex items-center gap-2 rounded-xl border border-line-subtle bg-surface-sunken px-4 py-2 text-sm font-medium text-fg-primary hover:bg-surface-card-hover transition-colors cursor-pointer"
+        <Center mih="50vh" p="md" w="100%">
+          <Container size="sm" w="100%">
+            <Paper
+              role="alert"
+              aria-live="assertive"
+              withBorder
+              shadow="sm"
+              p="xl"
+              radius="lg"
             >
-              <RefreshCw className="h-4 w-4" /> Thử tải lại / Reload
-            </button>
+              <Stack align="center" gap="md">
+                <ThemeIcon size={64} radius="xl" variant="light" color="danger">
+                  <IconAlertTriangle size={32} />
+                </ThemeIcon>
 
-            <button
-              type="button"
-              onClick={this.handleNavigateHome}
-              className="inline-flex items-center gap-2 rounded-xl bg-action-primary px-4 py-2 text-sm font-semibold text-action-primary-fg hover:bg-action-primary-hover transition-colors cursor-pointer"
-            >
-              <Home className="h-4 w-4" /> Về trang chủ / Home
-            </button>
-          </div>
+                <Title order={2} size="h3" ta="center">
+                  {this.props.fallbackTitle ||
+                    'Đã có sự cố xảy ra / An unexpected error occurred'}
+                </Title>
 
-          {isDev && this.state.error && (
-            <div className="mt-6 w-full max-w-2xl text-left">
-              <button
-                type="button"
-                onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-                className="flex items-center gap-1 text-xs text-status-danger-fg hover:underline cursor-pointer"
-              >
-                <ChevronDown className="h-3 w-3" /> Chi tiết lỗi (Chỉ hiển thị ở chế độ DEV)
-              </button>
-              {this.state.showDetails && (
-                <pre className="mt-2 max-h-60 overflow-auto rounded-xl border border-status-danger-border bg-surface-sunken p-4 font-mono text-xs text-status-danger-fg whitespace-pre-wrap">
-                  {this.state.error.toString()}
-                  {'\n\n'}
-                  {this.state.errorInfo?.componentStack}
-                </pre>
-              )}
-            </div>
-          )}
-        </div>
+                <Text size="sm" c="dimmed" ta="center" maw={440}>
+                  {this.props.fallbackMessage ||
+                    'Đã xảy ra lỗi không mong muốn khi hiển thị nội dung này. Vui lòng thử tải lại trang.'}
+                </Text>
+
+                <Group justify="center" gap="sm" mt="xs">
+                  <Button
+                    variant="default"
+                    leftSection={<IconRefresh size={16} />}
+                    onClick={this.handleReset}
+                  >
+                    Thử tải lại / Reload
+                  </Button>
+
+                  <Button
+                    color="brand"
+                    leftSection={<IconHome size={16} />}
+                    onClick={this.handleNavigateHome}
+                  >
+                    Về trang chủ / Home
+                  </Button>
+                </Group>
+
+                {isDev && this.state.error && (
+                  <Box w="100%" mt="sm">
+                    <Button
+                      variant="subtle"
+                      color="danger"
+                      size="xs"
+                      leftSection={<IconChevronDown size={14} />}
+                      onClick={() =>
+                        this.setState((s) => ({ showDetails: !s.showDetails }))
+                      }
+                    >
+                      Chi tiết lỗi (Chỉ hiển thị ở chế độ DEV)
+                    </Button>
+                    {this.state.showDetails && (
+                      <Code block mt="xs" mah={240}>
+                        {this.state.error.toString()}
+                        {'\n\n'}
+                        {this.state.errorInfo?.componentStack}
+                      </Code>
+                    )}
+                  </Box>
+                )}
+              </Stack>
+            </Paper>
+          </Container>
+        </Center>
       )
     }
 

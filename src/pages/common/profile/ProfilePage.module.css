@@ -1,0 +1,35 @@
+.coverBanner {
+  position: relative;
+  height: rem(160);
+  background-color: var(--mantine-color-brand-light);
+  overflow: hidden;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    height: rem(200);
+  }
+}
+
+.modalCoverBanner {
+  position: relative;
+  height: rem(140);
+  background-color: var(--mantine-color-brand-light);
+  overflow: hidden;
+}
+
+.coverUploadBtn {
+  position: absolute;
+  right: var(--mantine-spacing-sm);
+  bottom: var(--mantine-spacing-sm);
+}
+
+.profileAvatar {
+  margin-top: rem(-44);
+  border: rem(4) solid var(--mantine-color-body);
+  background-color: var(--mantine-color-body);
+}
+
+.avatarEditTrigger {
+  position: absolute;
+  right: rem(-4);
+  bottom: rem(-4);
+}

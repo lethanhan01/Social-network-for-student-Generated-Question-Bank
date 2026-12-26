@@ -1,16 +1,20 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react'
-import { Avatar } from '@/components/ui/data-display/Avatar'
-import { Image } from '@/components/ui/data-display/Image'
-import { Button, ButtonLink } from '@/components/ui/actions/Button'
+import { IconChevronDown, IconChevronUp, IconDots } from '@tabler/icons-react'
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/overlay'
-import { ConfirmDialog } from '@/components/ui/overlay/ConfirmDialog'
+  ActionIcon,
+  Anchor,
+  Avatar,
+  Button,
+  Group,
+  Image,
+  Menu,
+  Modal,
+  Stack,
+  Text,
+  UnstyledButton,
+} from '@mantine/core'
 import { useInfinitePostCommentsQuery } from '@/hooks/queries/useCommentsQuery'
 import { formatDateTime } from '@/utils/date'
 import { getApiError } from '@/lib/api-error'
@@ -19,6 +23,7 @@ import { ReportModal } from './ReportPostModal'
 import { CommentForm } from './CommentForm'
 import { LoadMore } from './LoadMore'
 import { QueryFeedback } from './QueryFeedback'
+import classes from './social.module.css'
 import type { CommentResponseDto } from '@/types'
 
 interface CommentItemProps {
@@ -33,6 +38,7 @@ interface CommentItemProps {
   onUpdate: (commentId: number, text: string, media?: string) => Promise<unknown>
   onDelete: (commentId: number) => Promise<unknown>
 }
+
 export function CommentItem({
   comment,
   postId,
@@ -58,6 +64,7 @@ export function CommentItem({
   const owner = Boolean(currentUserId && currentUserId === comment.author?.user_id)
   const author = comment.author?.full_name ?? t('social.member')
   const replyCount = comment.reply_count ?? comment.replies?.length ?? 0
+
   async function remove() {
     if (!comment.comment_id || deleting) return
     setDeleting(true)
@@ -70,64 +77,71 @@ export function CommentItem({
       setDeleting(false)
     }
   }
+
   return (
-    <article className="flex items-start gap-2.5 py-1">
-      <ButtonLink
+    <Group component="article" align="flex-start" gap="sm" py={4} wrap="nowrap">
+      <UnstyledButton
+        component={Link}
         to={`/profile/${comment.author?.user_id ?? 'me'}`}
-        variant="plain"
-        className="group mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-0 focus-visible:ring-0"
+        className={classes.avatarLink}
       >
         <Avatar
-          name={author}
           src={comment.author?.avatar_url || undefined}
+          alt={author}
           size="md"
-        />
-      </ButtonLink>
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Right-hand comment content column] */}
-      <div className="min-w-0 flex-1 space-y-1">
-        <header className="flex items-center gap-1.5">
-          <ButtonLink
+          color="brand"
+          radius="xl"
+        >
+          {author.charAt(0).toUpperCase()}
+        </Avatar>
+      </UnstyledButton>
+
+      <Stack gap={4} flex={1} miw={0}>
+        <Group component="header" gap={6} wrap="nowrap">
+          <Anchor
+            component={Link}
             to={`/profile/${comment.author?.user_id ?? 'me'}`}
-            variant="link"
-            tone="neutral"
-            className="h-auto min-h-0 min-w-0 truncate p-0 text-sm font-semibold text-text-primary"
+            size="sm"
+            fw={600}
+            c="inherit"
+            truncate="end"
           >
             {author}
-          </ButtonLink>
-          <time className="mr-auto shrink-0 text-xs text-text-muted">
+          </Anchor>
+          <Text component="time" size="xs" c="dimmed" mr="auto">
             · {formatDateTime(comment.created_at)}
-          </time>
+          </Text>
           {!comment.deleted ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="xs"
+            <Menu position="bottom-end" shadow="md">
+              <Menu.Target>
+                <ActionIcon
+                  variant="subtle"
+                  color="neutral"
+                  size="sm"
                   aria-label={t('social.commentOptions')}
-                  leftIcon={<MoreHorizontal size={16} />}
-                  className="px-1.5 text-text-muted"
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+                >
+                  <IconDots size={16} aria-hidden="true" />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
                 {owner ? (
-                  <DropdownMenuItem onClick={() => setMode('edit')}>
-                    {t('social.commentEdit')}
-                  </DropdownMenuItem>
+                  <Menu.Item onClick={() => setMode('edit')}>{t('social.commentEdit')}</Menu.Item>
                 ) : null}
                 {owner || isStaff ? (
-                  <DropdownMenuItem onClick={() => setMode('delete')}>
+                  <Menu.Item color="danger" onClick={() => setMode('delete')}>
                     {t('social.deleteComment')}
-                  </DropdownMenuItem>
+                  </Menu.Item>
                 ) : null}
-                <DropdownMenuItem onClick={() => setMode('report')}>
-                  {t('report.submit')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <Menu.Item onClick={() => setMode('report')}>{t('report.submit')}</Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
           ) : null}
-        </header>
+        </Group>
+
         {comment.deleted ? (
-          <p className="text-sm italic text-text-muted">{t('social.commentDeleted')}</p>
+          <Text size="sm" fs="italic" c="dimmed">
+            {t('social.commentDeleted')}
+          </Text>
         ) : mode === 'edit' ? (
           <CommentForm
             initial={comment.content ?? ''}
@@ -139,23 +153,25 @@ export function CommentItem({
             }}
           />
         ) : (
-          <p className="whitespace-pre-wrap break-words text-sm text-text-primary">
+          <Text size="sm" className={classes.postCopy}>
             {comment.content}
-          </p>
+          </Text>
         )}
+
         {!comment.deleted && comment.media_url ? (
           <Image
             src={comment.media_url}
             alt={t('social.attachment')}
-            className="max-h-64 rounded-xl object-contain"
+            className={classes.commentMediaImage}
           />
         ) : null}
-        <footer className="flex flex-col items-start gap-0.5">
+
+        <Stack component="footer" align="flex-start" gap={2}>
           {!comment.deleted ? (
             <Button
-              variant="ghost"
-              size="xs"
-              className="h-auto min-h-6 px-1 py-0.5 text-xs font-medium text-text-muted"
+              variant="subtle"
+              color="neutral"
+              size="compact-xs"
               onClick={() => setMode(mode === 'reply' ? 'view' : 'reply')}
             >
               {t('comment.reply')}
@@ -163,17 +179,24 @@ export function CommentItem({
           ) : null}
           {replyCount > 0 ? (
             <Button
-              variant="ghost"
-              size="xs"
+              variant="subtle"
+              color="neutral"
+              size="compact-xs"
               aria-expanded={expanded}
-              leftIcon={expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              className="h-auto min-h-6 px-1 py-0.5 text-xs font-medium text-text-muted"
+              leftSection={
+                expanded ? (
+                  <IconChevronUp size={14} aria-hidden="true" />
+                ) : (
+                  <IconChevronDown size={14} aria-hidden="true" />
+                )
+              }
               onClick={() => setExpanded((previous) => !previous)}
             >
               {t('social.replies', { count: replyCount })}
             </Button>
           ) : null}
-        </footer>
+        </Stack>
+
         {mode === 'reply' ? (
           <CommentForm
             label={t('social.replyInput')}
@@ -187,8 +210,14 @@ export function CommentItem({
             }}
           />
         ) : null}
+
         {expanded ? (
-          <section className={depth < 2 ? 'space-y-2 border-l border-line-subtle pl-3 pt-1' : 'space-y-2 pt-1'}>
+          <Stack
+            component="section"
+            gap="xs"
+            pt={4}
+            className={depth < 2 ? classes.commentThread : undefined}
+          >
             {replies.isPending || (replies.isError && !replies.data) ? (
               <QueryFeedback
                 pending={replies.isPending}
@@ -212,26 +241,47 @@ export function CommentItem({
               />
             ))}
             <LoadMore query={replies} />
-          </section>
+          </Stack>
         ) : null}
-        <ConfirmDialog
-          open={mode === 'delete'}
-          title={t('social.deleteComment')}
-          description={t('comment.delete_confirm')}
-          variant="danger"
-          loading={deleting}
-          onClose={() => {
-            if (!deleting) setMode('view')
-          }}
-          onConfirm={remove}
-        />
+
+        {mode === 'delete' ? (
+          <Modal
+            opened
+            onClose={() => {
+              if (!deleting) setMode('view')
+            }}
+            title={t('social.deleteComment')}
+            centered
+            size="sm"
+          >
+            <Stack gap="md">
+              <Text size="sm" c="dimmed">
+                {t('comment.delete_confirm')}
+              </Text>
+              <Group justify="flex-end" gap="sm">
+                <Button
+                  variant="outline"
+                  color="neutral"
+                  disabled={deleting}
+                  onClick={() => setMode('view')}
+                >
+                  {t('button.cancel')}
+                </Button>
+                <Button color="danger" loading={deleting} onClick={() => void remove()}>
+                  {t('social.deleteComment')}
+                </Button>
+              </Group>
+            </Stack>
+          </Modal>
+        ) : null}
+
         <ReportModal
           isOpen={mode === 'report'}
           targetType="COMMENT"
           targetId={comment.comment_id}
           onClose={() => setMode('view')}
         />
-      </div>
-    </article>
+      </Stack>
+    </Group>
   )
 }

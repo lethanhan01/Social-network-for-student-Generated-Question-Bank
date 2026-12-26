@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { render, screen, userEvent } from '@test-utils'
 import { commentService } from '@/services/comment.service'
 import { CommentForm } from './CommentForm'
 import { PostCommentSection } from './PostCommentSection'
@@ -11,7 +8,7 @@ describe('Comment draft recovery', () => {
   it('preserves a failed reply and lets the user retry successfully', async () => {
     const send = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce({})
     const user = userEvent.setup()
-    renderWithQueryClient(<CommentForm label="Reply" onSend={send} />)
+    render(<CommentForm label="Reply" onSend={send} />)
     await user.type(screen.getByRole('textbox', { name: 'Reply' }), 'Keep this draft')
     await user.click(screen.getByRole('button', { name: 'Gửi' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Offline')
@@ -35,11 +32,9 @@ describe('Comment draft recovery', () => {
       pagination: { has_next: false },
     })
 
-    renderWithQueryClient(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <PostCommentSection postId={42} currentUserName="Lê Thành An" />
-      </MemoryRouter>
-    )
+    render(<PostCommentSection postId={42} currentUserName="Lê Thành An" />, {
+      initialEntries: ['/feed'],
+    })
 
     const commentText = await screen.findByText('Bình luận đầu tiên')
     const composerInput = screen.getByRole('textbox', { name: 'Viết bình luận' })

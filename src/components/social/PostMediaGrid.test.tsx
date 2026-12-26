@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@test-utils'
 import { PostMediaGrid } from './PostMediaGrid'
 
 describe('Post media returned by the server', () => {
   it('handles null media_urls without crashing the profile or feed', () => {
-    const { container } = render(<PostMediaGrid media={null} />)
-    expect(container).toBeEmptyDOMElement()
+    render(<PostMediaGrid media={null} />)
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
+
   it('allows opening attachments beyond the fourth image', () => {
     render(
       <PostMediaGrid

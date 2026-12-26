@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { History, TrendingUp } from 'lucide-react'
-import { Card, Chip } from '@/components/ui/data-display'
-import { Button } from '@/components/ui/actions'
-import { Heading, Icon } from '@/components/ui/typography'
+import { ActionIcon, Button, Card, Group, Stack, ThemeIcon, Title } from '@mantine/core'
+import { IconHistory, IconTrendingUp, IconX } from '@tabler/icons-react'
 import {
   useSavedAndTrendingSearchesQuery,
   useDeleteSavedSearchMutation,
@@ -25,60 +23,78 @@ export function SearchHistorySection({ onSelectKeyword }: Readonly<SearchHistory
   }
 
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [History & trending container stack] */
-    <div className="space-y-3">
-      {/* Saved Searches (UC30) */}
+    <Stack gap="sm">
       {savedSearches.length > 0 ? (
-        <Card as="section" padding="none" className="social-card space-y-2 border-line-subtle p-3">
-          <header className="flex items-center gap-2">
-            <Icon icon={History} size="sm" tone="accent" />
-            <Heading level={3} className="text-sm font-bold text-fg-primary">
-              {t('search.recentHistory')}
-            </Heading>
-          </header>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [History chips container] */}
-          <div className="flex flex-wrap gap-2">
-            {savedSearches.map((item) => (
-              <Chip
-                key={item.saved_search_id || item.query_text}
-                label={item.query_text}
-                tone="neutral"
-                size="md"
-                removable={Boolean(item.saved_search_id)}
-                onClick={() => item.query_text && onSelectKeyword(item.query_text)}
-                onRemove={() => item.saved_search_id && deleteMutation.mutate(item.saved_search_id)}
-                className="min-h-11 cursor-pointer"
-              />
-            ))}
-          </div>
+        <Card component="section" withBorder radius="md" padding="md">
+          <Stack gap="sm">
+            <Group component="header" gap="xs" align="center">
+              <ThemeIcon variant="subtle" color="brand" size="sm">
+                <IconHistory size={16} />
+              </ThemeIcon>
+              <Title order={2} size="sm">
+                {t('search.recentHistory')}
+              </Title>
+            </Group>
+            <Group gap="xs" wrap="wrap">
+              {savedSearches.map((item) => (
+                <Button.Group key={item.saved_search_id || item.query_text}>
+                  <Button
+                    variant="light"
+                    color="neutral"
+                    size="sm"
+                    radius="xl"
+                    onClick={() => item.query_text && onSelectKeyword(item.query_text)}
+                  >
+                    {item.query_text}
+                  </Button>
+                  {item.saved_search_id ? (
+                    <ActionIcon
+                      variant="light"
+                      color="neutral"
+                      size="input-sm"
+                      radius="xl"
+                      aria-label={t('button.delete')}
+                      onClick={() =>
+                        item.saved_search_id && deleteMutation.mutate(item.saved_search_id)
+                      }
+                    >
+                      <IconX size={14} />
+                    </ActionIcon>
+                  ) : null}
+                </Button.Group>
+              ))}
+            </Group>
+          </Stack>
         </Card>
       ) : null}
 
-      {/* Trending Searches */}
       {trendingSearches.length > 0 ? (
-        <Card as="section" padding="none" className="social-card space-y-2 border-line-subtle p-3">
-          <header className="flex items-center gap-2">
-            <Icon icon={TrendingUp} size="sm" tone="warning" />
-            <Heading level={3} className="text-sm font-bold text-fg-primary">
-              {t('search.trendingTitle')}
-            </Heading>
-          </header>
-          {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Trending chips container] */}
-          <div className="flex flex-wrap gap-2">
-            {trendingSearches.map((term, idx) => (
-              <Button
-                key={`${term}-${idx}`}
-                variant="outline"
-                size="sm"
-                onClick={() => onSelectKeyword(term)}
-                className="text-xs min-h-11 rounded-full px-3.5"
-              >
-                #{term}
-              </Button>
-            ))}
-          </div>
+        <Card component="section" withBorder radius="md" padding="md">
+          <Stack gap="sm">
+            <Group component="header" gap="xs" align="center">
+              <ThemeIcon variant="subtle" color="warning" size="sm">
+                <IconTrendingUp size={16} />
+              </ThemeIcon>
+              <Title order={2} size="sm">
+                {t('search.trendingTitle')}
+              </Title>
+            </Group>
+            <Group gap="xs" wrap="wrap">
+              {trendingSearches.map((term, idx) => (
+                <Button
+                  key={`${term}-${idx}`}
+                  variant="default"
+                  size="sm"
+                  radius="xl"
+                  onClick={() => onSelectKeyword(term)}
+                >
+                  #{term}
+                </Button>
+              ))}
+            </Group>
+          </Stack>
         </Card>
       ) : null}
-    </div>
+    </Stack>
   )
 }

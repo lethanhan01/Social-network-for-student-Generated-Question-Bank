@@ -1,6 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { fireEvent } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@test-utils'
 import { TopbarSearch } from './TopbarSearch'
 
 const mockNavigate = vi.fn()
@@ -16,11 +16,7 @@ describe('TopbarSearch', () => {
   it('renders search input with placeholder and navigates on submit', () => {
     mockNavigate.mockClear()
 
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <TopbarSearch />
-      </MemoryRouter>
-    )
+    render(<TopbarSearch />, { initialEntries: ['/feed'] })
 
     const searchInput = screen.getByRole('searchbox', { name: /^tìm kiếm$/i })
     expect(searchInput).toBeInTheDocument()
@@ -34,11 +30,7 @@ describe('TopbarSearch', () => {
   it('navigates to /search when submitted with empty string', () => {
     mockNavigate.mockClear()
 
-    render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <TopbarSearch />
-      </MemoryRouter>
-    )
+    render(<TopbarSearch />, { initialEntries: ['/feed'] })
 
     const form = screen.getByRole('form', { name: /tìm kiếm/i })
     fireEvent.submit(form)

@@ -1,17 +1,14 @@
-import { useState, type SubmitEvent } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from '@/components/ui/overlay/Modal'
-import { Form } from '@/components/ui/forms/Form'
-import { FormField } from '@/components/ui/forms/FormField'
-import { Textarea } from '@/components/ui/forms/Textarea'
-import { Select } from '@/components/ui/forms/Select'
-import { Button } from '@/components/ui/actions/Button'
-import { SubmitButton } from '@/components/ui/actions/SubmitButton'
+import { Box, Button, Group, Modal, NativeSelect, Stack, Text, Textarea } from '@mantine/core'
+import { schemaResolver, useForm } from '@mantine/form'
+import { z } from 'zod'
 import { uploadMultipleMedia } from '@/services/media-upload.service'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import { PostAttachments } from './PostAttachments'
-import type { SubjectResponse, CreatePostRequest, PostVisibility } from '@/types'
+import surfaces from '@/styles/surfaces.module.css'
+import type { CreatePostRequest, PostVisibility, SubjectResponse } from '@/types'
 
 interface CreatePostModalProps {
   isOpen: boolean
@@ -20,6 +17,14 @@ interface CreatePostModalProps {
   subjects?: SubjectResponse[]
   authorRole?: string
 }
+
+interface CreatePostFormValues {
+  content: string
+  subjectId: string
+  visibility: PostVisibility
+  postType: 'SOCIAL_POST' | 'LEARNING_VIDEO'
+}
+
 export function CreatePostModal({
   isOpen,
   onClose,
@@ -28,131 +33,163 @@ export function CreatePostModal({
   authorRole,
 }: Readonly<CreatePostModalProps>) {
   const { t } = useTranslation()
-  const [content, setContent] = useState('')
-  const [subjectId, setSubjectId] = useState('')
-  const [visibility, setVisibility] = useState<PostVisibility>('PUBLIC')
-  const [postType, setPostType] = useState<'SOCIAL_POST' | 'LEARNING_VIDEO'>('SOCIAL_POST')
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        content: z.string().max(2000),
+        subjectId: z.string(),
+        visibility: z.enum(['PUBLIC', 'FRIENDS', 'ONLY_ME']),
+        postType: z.enum(['SOCIAL_POST', 'LEARNING_VIDEO']),
+      }),
+    []
+  )
+
+  const form = useForm<CreatePostFormValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      content: '',
+      subjectId: '',
+      visibility: 'PUBLIC',
+      postType: 'SOCIAL_POST',
+    },
+    validate: schemaResolver(schema, { sync: true }),
+  })
+
+  async function handleSubmit(values: CreatePostFormValues) {
     if (busy) return
-    if (!content.trim() && files.length === 0) {
-      setError(t('feed.createPost.contentRequired'))
+    if (!values.content.trim() && files.length === 0) {
+      form.setFieldError('content', t('feed.createPost.contentRequired'))
       return
     }
     if (
-      postType === 'LEARNING_VIDEO' &&
-      (!subjectId || !files.some((file) => file.type.startsWith('video/')))
+      values.postType === 'LEARNING_VIDEO' &&
+      (!values.subjectId || !files.some((file) => file.type.startsWith('video/')))
     ) {
-      setError(t('social.videoRequired'))
+      form.setFieldError('content', t('social.videoRequired'))
       return
     }
     setBusy(true)
     try {
       const media_urls = files.length > 0 ? await uploadMultipleMedia(files, 'POST') : undefined
       await onSubmit({
-        content: content.trim(),
-        visibility,
-        post_type: postType,
-        subject_id: subjectId ? Number(subjectId) : undefined,
+        content: values.content.trim(),
+        visibility: values.visibility,
+        post_type: values.postType,
+        subject_id: values.subjectId ? Number(values.subjectId) : undefined,
         media_urls,
       })
       toast.success(t('social.postCreated'))
       onClose()
     } catch (cause) {
-      setError(getApiError(cause, t('feed.createPost.uploadFailed')))
+      form.setFieldError('content', getApiError(cause, t('feed.createPost.uploadFailed')))
     } finally {
       setBusy(false)
     }
   }
+
+  const subjectOptions = [
+    { value: '', label: t('feed.createPost.selectSubject') },
+    ...subjects
+      .filter((subject) => subject.subject_id)
+      .map((subject) => ({
+        value: String(subject.subject_id),
+        label: `${subject.code} · ${subject.name}`,
+      })),
+  ]
+
+  const contentError = form.errors.content
+
   return (
     <Modal
-      open={isOpen}
+      opened={isOpen}
       onClose={() => {
         if (!busy) onClose()
       }}
       title={t('feed.createPost.title')}
       size="xl"
+      centered
     >
-      <Form onSubmit={submit} noValidate onInput={() => setError('')} className="space-y-4">
-        <fieldset disabled={busy} className="space-y-4">
+      <Box
+        component="form"
+        noValidate
+        onSubmit={form.onSubmit((values) => void handleSubmit(values))}
+      >
+        <Stack gap="md">
           {authorRole === 'LECTURER' || authorRole === 'ADMIN' ? (
-            <FormField label={t('social.postType')}>
-              <Select
-                ariaLabel={t('social.postType')}
-                value={postType}
-                disabled={busy}
-                clearable={false}
-                onValueChange={(value) => {
-                  setPostType(value as typeof postType)
-                  setError('')
-                }}
-                options={[
-                  { value: 'SOCIAL_POST', label: t('social.discussion') },
-                  { value: 'LEARNING_VIDEO', label: t('social.lectureVideo') },
-                ]}
-              />
-            </FormField>
+            <NativeSelect
+              label={t('social.postType')}
+              aria-label={t('social.postType')}
+              disabled={busy}
+              data={[
+                { value: 'SOCIAL_POST', label: t('social.discussion') },
+                { value: 'LEARNING_VIDEO', label: t('social.lectureVideo') },
+              ]}
+              key={form.key('postType')}
+              {...form.getInputProps('postType')}
+            />
           ) : null}
-          <FormField label={t('feed.createPost.subject')}>
-            <Select
-              ariaLabel={t('feed.createPost.selectSubject')}
-              value={subjectId}
-              disabled={busy}
-              placeholder={t('feed.createPost.selectSubject')}
-              onValueChange={(value) => {
-                setSubjectId(value)
-                setError('')
-              }}
-              options={subjects
-                .filter((subject) => subject.subject_id)
-                .map((subject) => ({
-                  value: String(subject.subject_id),
-                  label: `${subject.code} · ${subject.name}`,
-                }))}
-            />
-          </FormField>
-          <FormField label={t('feed.createPost.visibility')}>
-            <Select
-              ariaLabel={t('feed.createPost.selectVisibility')}
-              value={visibility}
-              disabled={busy}
-              clearable={false}
-              onValueChange={(value) => setVisibility(value as PostVisibility)}
-              options={(['PUBLIC', 'FRIENDS', 'ONLY_ME'] as const).map((value) => ({
-                value,
-                label: t(`social.visibility.${value}`),
-              }))}
-            />
-          </FormField>
-          <FormField label={t('feed.createPost.contentLabel')} error={error}>
-            <Textarea
-              aria-label={t('social.postContentInput')}
-              placeholder={t('feed.createPost.placeholder')}
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              rows={5}
-              maxLength={2000}
-            />
-          </FormField>
+
+          <NativeSelect
+            label={t('feed.createPost.subject')}
+            aria-label={t('feed.createPost.selectSubject')}
+            disabled={busy}
+            data={subjectOptions}
+            key={form.key('subjectId')}
+            {...form.getInputProps('subjectId')}
+          />
+
+          <NativeSelect
+            label={t('feed.createPost.visibility')}
+            aria-label={t('feed.createPost.selectVisibility')}
+            disabled={busy}
+            data={(['PUBLIC', 'FRIENDS', 'ONLY_ME'] as const).map((value) => ({
+              value,
+              label: t(`social.visibility.${value}`),
+            }))}
+            key={form.key('visibility')}
+            {...form.getInputProps('visibility')}
+          />
+
+          <Textarea
+            label={t('feed.createPost.contentLabel')}
+            aria-label={t('social.postContentInput')}
+            placeholder={t('feed.createPost.placeholder')}
+            disabled={busy}
+            rows={5}
+            maxLength={2000}
+            key={form.key('content')}
+            {...form.getInputProps('content')}
+            error={
+              contentError ? (
+                <Text component="span" role="alert" size="xs" c="danger">
+                  {contentError}
+                </Text>
+              ) : undefined
+            }
+          />
+
           <PostAttachments
             files={files}
             disabled={busy}
             onChange={(next) => {
               setFiles(next)
-              setError('')
+              form.clearFieldError('content')
             }}
           />
-        </fieldset>
-        <footer className="flex justify-end gap-3 border-t border-line-subtle pt-4">
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-            {t('button.cancel')}
-          </Button>
-          <SubmitButton loading={busy}>{t('feed.createPost.submit')}</SubmitButton>
-        </footer>
-      </Form>
+
+          <Group component="footer" justify="flex-end" gap="sm" pt="md" className={surfaces.borderedTop}>
+            <Button type="button" variant="outline" color="neutral" disabled={busy} onClick={onClose}>
+              {t('button.cancel')}
+            </Button>
+            <Button type="submit" color="brand" loading={busy}>
+              {t('feed.createPost.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Modal>
   )
 }

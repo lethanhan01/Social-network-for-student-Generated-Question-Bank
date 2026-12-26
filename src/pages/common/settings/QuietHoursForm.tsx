@@ -1,66 +1,105 @@
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Form, FormField, Input, Switch } from '@/components/ui/forms'
-import { SubmitButton } from '@/components/ui/actions/SubmitButton'
+import { Box, Button, Divider, SimpleGrid, Stack, Switch } from '@mantine/core'
+import { TimeInput } from '@mantine/dates'
+import { useForm, schemaResolver } from '@mantine/form'
+import { z } from 'zod'
 import { useUpdatePushMutation } from '@/hooks/queries/usePortalQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import type { QuietHoursDto } from '@/types/api.generated'
 
-export function QuietHoursForm({ initial }: { initial?: QuietHoursDto }) {
+interface QuietHoursValues {
+  enabled: boolean
+  start: string
+  end: string
+}
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+
+export function QuietHoursForm({ initial }: Readonly<{ initial?: QuietHoursDto }>) {
   const { t } = useTranslation('portal')
-  const [enabled, setEnabled] = useState(initial?.enabled ?? false)
-  const [start, setStart] = useState(initial?.start_time ?? '22:00')
-  const [end, setEnd] = useState(initial?.end_time ?? '07:00')
-  const [error, setError] = useState('')
   const mutation = useUpdatePushMutation()
-  async function handleSubmit() {
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end) || start === end) {
-      setError(t('push.invalidTime'))
-      return
-    }
+
+  const schema = useMemo(
+    () =>
+      z
+        .object({
+          enabled: z.boolean(),
+          start: z.string().regex(TIME_RE, t('push.invalidTime')),
+          end: z.string().regex(TIME_RE, t('push.invalidTime')),
+        })
+        .refine((val) => val.start !== val.end, {
+          path: ['end'],
+          message: t('push.invalidTime'),
+        }),
+    [t]
+  )
+
+  const form = useForm<QuietHoursValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      enabled: initial?.enabled ?? false,
+      start: initial?.start_time ?? '22:00',
+      end: initial?.end_time ?? '07:00',
+    },
+    validate: schemaResolver(schema, { sync: true }),
+  })
+
+  async function handleSubmit(values: QuietHoursValues) {
     try {
-      await mutation.mutateAsync({ quiet_hours: { enabled, start_time: start, end_time: end } })
+      await mutation.mutateAsync({
+        quiet_hours: {
+          enabled: values.enabled,
+          start_time: values.start,
+          end_time: values.end,
+        },
+      })
       toast.success(t('saved'))
     } catch (cause) {
-      setError(getApiError(cause, t('error')))
+      form.setFieldError('end', getApiError(cause, t('error')))
     }
   }
+
   return (
-    <Form
+    <Box
+      component="form"
       noValidate
       aria-label={t('push.quietHours')}
-      className="space-y-4 border-t border-line-subtle pt-5"
-      onSubmit={() => void handleSubmit()}
+      onSubmit={form.onSubmit((values) => void handleSubmit(values))}
     >
-      <Switch label={t('push.quietHours')} checked={enabled} onCheckedChange={setEnabled} />
-      <section className="grid grid-cols-2 gap-4">
-        <FormField label={t('push.start')}>
-          <Input
-            type="time"
+      <Stack gap="md">
+        <Divider />
+        <Switch
+          label={t('push.quietHours')}
+          key={form.key('enabled')}
+          {...form.getInputProps('enabled', { type: 'checkbox' })}
+        />
+
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" maw={480}>
+          <TimeInput
+            label={t('push.start')}
             aria-label={t('push.start')}
-            value={start}
-            onChange={(e) => {
-              setStart(e.target.value)
-              setError('')
-            }}
+            key={form.key('start')}
+            {...form.getInputProps('start')}
           />
-        </FormField>
-        <FormField label={t('push.end')} error={error}>
-          <Input
-            type="time"
+          <TimeInput
+            label={t('push.end')}
             aria-label={t('push.end')}
-            value={end}
-            onChange={(e) => {
-              setEnd(e.target.value)
-              setError('')
-            }}
+            key={form.key('end')}
+            {...form.getInputProps('end')}
           />
-        </FormField>
-      </section>
-      <SubmitButton variant="outline" loading={mutation.isPending}>
-        {t('save')}
-      </SubmitButton>
-    </Form>
+        </SimpleGrid>
+
+        <Button
+          type="submit"
+          variant="default"
+          w="fit-content"
+          loading={mutation.isPending}
+        >
+          {t('save')}
+        </Button>
+      </Stack>
+    </Box>
   )
 }

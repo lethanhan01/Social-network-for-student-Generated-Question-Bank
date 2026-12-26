@@ -1,24 +1,28 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SquarePen, MoreHorizontal, BellOff, CheckCheck } from 'lucide-react'
-import { Heading } from '@/components/ui/typography/Heading'
-import { SearchInput } from '@/components/ui/forms/SearchInput'
-import { Avatar } from '@/components/ui/data-display/Avatar'
-import { Badge } from '@/components/ui/data-display/Badge'
-import { Button } from '@/components/ui/actions/Button'
-import { SegmentedControl } from '@/components/ui/navigation/SegmentedControl'
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/overlay'
+  ActionIcon,
+  Avatar,
+  Box,
+  CloseButton,
+  Group,
+  Menu,
+  SegmentedControl,
+  Stack,
+  Text,
+  TextInput,
+  ThemeIcon,
+  Title,
+  UnstyledButton,
+} from '@mantine/core'
+import { IconBellOff, IconChecks, IconDots, IconEdit, IconSearch } from '@tabler/icons-react'
 import { useInfiniteConversationsQuery } from '@/hooks/queries/useMessengerQuery'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { LoadMore } from '@/components/social/LoadMore'
 import { formatDateTime } from '@/utils/date'
 import type { ConversationDto } from '@/types'
-import { cn } from '@/utils/cn'
+import layout from '@/styles/layout.module.css'
+import classes from './chat.module.css'
 
 interface ChatSidebarProps {
   activeId?: number
@@ -28,15 +32,23 @@ interface ChatSidebarProps {
 
 function renderStatusIndicator(hasUnread: boolean, isMuted?: boolean) {
   if (hasUnread) {
-    return <Badge tone="accent" className="w-2.5 h-2.5 p-0 rounded-full shrink-0" />
+    return <Box className={classes.chatUnreadDot} aria-hidden="true" />
   }
   if (isMuted) {
-    return <BellOff size={13} className="text-fg-muted shrink-0" />
+    return (
+      <ThemeIcon variant="transparent" color="neutral" size="xs" className={layout.shrink0}>
+        <IconBellOff size={13} />
+      </ThemeIcon>
+    )
   }
   return null
 }
 
-export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: Readonly<ChatSidebarProps>) {
+export function ChatSidebar({
+  activeId,
+  onSelectConversation,
+  onOpenNewChat,
+}: Readonly<ChatSidebarProps>) {
   const { t } = useTranslation('chat')
   const [search, setSearch] = useState('')
   const [tab, setTab] = useState<'ALL' | 'UNREAD' | 'GROUP'>('ALL')
@@ -50,7 +62,10 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
       if (tab === 'GROUP' && c.type !== 'GROUP') return false
       if (search.trim()) {
         const q = search.trim().toLowerCase()
-        return (c.display_name || '').toLowerCase().includes(q) || (c.last_message?.content || '').toLowerCase().includes(q)
+        return (
+          (c.display_name || '').toLowerCase().includes(q) ||
+          (c.last_message?.content || '').toLowerCase().includes(q)
+        )
       }
       return true
     })
@@ -65,51 +80,74 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
   }
 
   return (
-    <aside aria-label={t('messengerTitle')} className="w-full md:w-72 xl:w-80 flex flex-col h-full bg-surface-card border-r border-line-subtle shrink-0">
-      <header className="p-3 pb-2 flex items-center justify-between gap-2 shrink-0">
-        <Heading level={1} className="text-2xl font-bold text-fg-primary tracking-tight">
-          {t('messengerTitle')}
-        </Heading>
-        {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Header actions flex buttons row] */}
-        <div className="flex items-center gap-1">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label={t('options')} className="w-11 h-11 p-0 rounded-full text-fg-muted hover:text-fg-primary">
-                <MoreHorizontal size={18} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 p-1 bg-surface-elevated border border-line-subtle rounded-xl z-50">
-              <DropdownMenuItem className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-surface-card-hover cursor-pointer">
-                <CheckCheck size={16} />
-                <span>{t('markAllAsRead')}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button variant="ghost" size="sm" onClick={onOpenNewChat} aria-label={t('newMessage')} className="w-11 h-11 p-0 rounded-full text-fg-muted hover:text-fg-primary">
-            <SquarePen size={18} />
-          </Button>
-        </div>
-      </header>
+    <Box component="aside" aria-label={t('messengerTitle')} className={classes.chatSidebar}>
+      <Box component="header" px="sm" pt="sm" pb="xs" className={layout.shrink0}>
+        <Group justify="space-between" gap="xs" wrap="nowrap">
+          <Title order={1} size="h3">
+            {t('messengerTitle')}
+          </Title>
+          <Group gap={4} wrap="nowrap">
+            <Menu position="bottom-end" shadow="md" width={220}>
+              <Menu.Target>
+                <ActionIcon
+                  variant="subtle"
+                  color="neutral"
+                  size="lg"
+                  radius="xl"
+                  aria-label={t('options')}
+                >
+                  <IconDots size={18} />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item leftSection={<IconChecks size={16} />}>{t('markAllAsRead')}</Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+            <ActionIcon
+              variant="subtle"
+              color="neutral"
+              size="lg"
+              radius="xl"
+              onClick={onOpenNewChat}
+              aria-label={t('newMessage')}
+            >
+              <IconEdit size={18} />
+            </ActionIcon>
+          </Group>
+        </Group>
+      </Box>
 
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Search bar wrapper padding] */}
-      <div className="px-3 py-1.5 shrink-0">
-        <SearchInput value={search} onChange={setSearch} placeholder={t('searchMessenger')} aria-label={t('searchMessenger')} className="rounded-full bg-surface-sunken" />
-      </div>
+      <Box px="sm" py="xs" className={layout.shrink0}>
+        <TextInput
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.currentTarget.value)}
+          placeholder={t('searchMessenger')}
+          aria-label={t('searchMessenger')}
+          radius="xl"
+          leftSection={<IconSearch size={16} />}
+          rightSection={
+            search ? (
+              <CloseButton size="sm" onClick={() => setSearch('')} aria-label={t('close')} />
+            ) : null
+          }
+        />
+      </Box>
 
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Tabs pill wrapper] */}
-      <div className="px-3 py-1.5 shrink-0">
+      <Box px="sm" py="xs" className={layout.shrink0}>
         <SegmentedControl
+          fullWidth
           value={tab}
-          onValueChange={(val) => setTab(val as 'ALL' | 'UNREAD' | 'GROUP')}
-          options={[
+          onChange={(val) => setTab(val as 'ALL' | 'UNREAD' | 'GROUP')}
+          data={[
             { value: 'ALL', label: t('filterAll') },
             { value: 'UNREAD', label: t('filterUnread') },
             { value: 'GROUP', label: t('filterGroups') },
           ]}
         />
-      </div>
+      </Box>
 
-      <nav aria-label={t('conversationList')} className="flex-1 overflow-y-auto px-2 divide-y divide-line-subtle/20">
+      <Box component="nav" aria-label={t('conversationList')} className={classes.chatSidebarNav}>
         {query.isPending || (query.isError && !query.data) ? (
           <QueryFeedback pending={query.isPending} error={query.error} onRetry={query.refetch} />
         ) : null}
@@ -119,47 +157,55 @@ export function ChatSidebar({ activeId, onSelectConversation, onOpenNewChat }: R
             const isActive = activeId === cid
             const hasUnread = (c.unread_count ?? 0) > 0
             const name = c.display_name || 'Đoạn chat'
-            const initials = name.trim().charAt(0).toUpperCase()
             const timestamp = c.last_message?.created_at || c.updated_at
 
             return (
-              <Button
+              <UnstyledButton
                 key={cid}
-                variant="ghost"
                 onClick={() => onSelectConversation(cid)}
-                className={cn(
-                  'w-full flex items-center justify-between gap-3 p-2.5 rounded-xl text-left min-h-16 h-auto transition-colors my-0.5',
-                  isActive ? 'bg-action-accent-soft border-line-accent-subtle' : 'hover:bg-surface-card-hover'
-                )}
+                className={classes.chatSidebarItem}
+                mod={{ active: isActive }}
               >
-                {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Avatar and chat preview container] */}
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Avatar relative wrap for online dot] */}
-                  <div className="relative shrink-0">
-                    <Avatar src={c.display_avatar_url ?? undefined} name={name} fallback={initials} size="md" tone="accent" />
-                  </div>
-                  {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Text snippet stack] */}
-                  <div className="min-w-0 flex-1">
-                    {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Chat title row] */}
-                    <div className="flex items-center justify-between gap-2">
-                      <p className={cn('text-sm truncate', hasUnread ? 'font-bold text-fg-primary' : 'font-medium text-fg-primary')}>{name}</p>
-                    </div>
-                    {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Snippet and unread status row] */}
-                    <div className="flex items-center justify-between gap-2 mt-0.5">
-                      <p className={cn('text-sm truncate', hasUnread ? 'font-semibold text-fg-primary' : 'text-fg-muted')}>{renderSnippet(c)}</p>
+                <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
+                  <Avatar
+                    src={c.display_avatar_url ?? undefined}
+                    name={name}
+                    size="md"
+                    color="brand"
+                    className={layout.shrink0}
+                  />
+                  <Stack gap={2} flex={1} miw={0}>
+                    <Text size="sm" fw={hasUnread ? 700 : 500} truncate="end">
+                      {name}
+                    </Text>
+                    <Group justify="space-between" gap="xs" wrap="nowrap">
+                      <Text
+                        size="sm"
+                        fw={hasUnread ? 600 : 400}
+                        c={hasUnread ? undefined : 'dimmed'}
+                        truncate="end"
+                      >
+                        {renderSnippet(c)}
+                      </Text>
                       {renderStatusIndicator(hasUnread, c.muted)}
-                    </div>
-                    {timestamp ? <time dateTime={timestamp} className="text-xs text-fg-muted">{formatDateTime(timestamp)}</time> : null}
-                  </div>
-                </div>
-              </Button>
+                    </Group>
+                    {timestamp ? (
+                      <Text component="time" dateTime={timestamp} size="xs" c="dimmed">
+                        {formatDateTime(timestamp)}
+                      </Text>
+                    ) : null}
+                  </Stack>
+                </Group>
+              </UnstyledButton>
             )
           })
-        ) : (
-          query.isSuccess ? <p className="p-8 text-center text-sm text-fg-muted">{t('noConversations')}</p> : null
-        )}
+        ) : query.isSuccess ? (
+          <Text ta="center" py="xl" size="sm" c="dimmed">
+            {t('noConversations')}
+          </Text>
+        ) : null}
         <LoadMore query={query} />
-      </nav>
-    </aside>
+      </Box>
+    </Box>
   )
 }

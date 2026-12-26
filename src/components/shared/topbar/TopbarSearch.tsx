@@ -1,18 +1,17 @@
-import { useState, type SubmitEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ActionIcon, Box, Group } from '@mantine/core'
+import { IconSearch } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { SuggestedSearch } from './SuggestedSearch'
-import { Form } from '@/components/ui/forms'
-import { ButtonLink } from '@/components/ui/actions'
 
 export function TopbarSearch() {
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const { t } = useTranslation('common')
 
-  function handleSubmit(e?: SubmitEvent<HTMLFormElement>) {
-    e?.preventDefault()
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
     const trimmed = query.trim()
     if (trimmed) {
       navigate(`/search?q=${encodeURIComponent(trimmed)}`)
@@ -22,37 +21,33 @@ export function TopbarSearch() {
   }
 
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Facebook style Topbar search container] */
-    <div className="flex items-center">
-      {/* Desktop Search: Pill Form with SearchInput */}
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Desktop pill search wrapper] */}
-      <div className="hidden xl:flex items-center">
-        <Form
-          onSubmit={handleSubmit}
-          noValidate
-          aria-label={t('common.search')}
-          className="flex w-60 items-center 2xl:w-72"
-        >
-          <SuggestedSearch
-            value={query}
-            onChange={setQuery}
-            label={t('common.searchPlaceholder')}
-          />
-        </Form>
-      </div>
-
-      {/* Tablet Search: Circular Icon Button Link */}
-      <ButtonLink
-        to="/search"
-        variant="ghost"
-        size="sm"
+    <Group gap={0} wrap="nowrap">
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
         aria-label={t('common.search')}
-        title={t('common.search')}
-        className="flex xl:hidden min-h-11 min-w-11 p-0 rounded-full items-center justify-center bg-surface-base border border-line-subtle text-fg-muted hover:text-fg-primary hover:bg-surface-card-hover"
+        visibleFrom="xl"
+        w={260}
       >
-        <Search size={18} />
-      </ButtonLink>
-    </div>
+        <SuggestedSearch
+          value={query}
+          onChange={setQuery}
+          label={t('common.searchPlaceholder')}
+        />
+      </Box>
+
+      <ActionIcon
+        component={Link}
+        to="/search"
+        variant="default"
+        size="lg"
+        radius="xl"
+        hiddenFrom="xl"
+        aria-label={t('common.search')}
+      >
+        <IconSearch size={18} />
+      </ActionIcon>
+    </Group>
   )
 }
-

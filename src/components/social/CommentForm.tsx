@@ -1,14 +1,27 @@
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, SendHorizontal } from 'lucide-react'
-import { Avatar } from '@/components/ui/data-display/Avatar'
-import { Form } from '@/components/ui/forms/Form'
-import { FormField } from '@/components/ui/forms/FormField'
-import { Input } from '@/components/ui/forms/Input'
-import { Button } from '@/components/ui/actions/Button'
-import { SubmitButton } from '@/components/ui/actions/SubmitButton'
+import { IconCamera, IconSend2 } from '@tabler/icons-react'
+import {
+  ActionIcon,
+  Avatar,
+  Box,
+  Button,
+  FileButton,
+  Group,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import { schemaResolver, useForm } from '@mantine/form'
+import { z } from 'zod'
 import { uploadSingleMedia } from '@/services/media-upload.service'
 import { getApiError } from '@/lib/api-error'
+import surfaces from '@/styles/surfaces.module.css'
+import classes from './social.module.css'
+
+interface CommentFormValues {
+  text: string
+}
 
 export function CommentForm({
   initial = '',
@@ -26,115 +39,158 @@ export function CommentForm({
   onCancel?: () => void
 }>) {
   const { t } = useTranslation()
-  const [text, setText] = useState(initial)
-  const [file, setFile] = useState<File>()
+  const [file, setFile] = useState<File | null>(null)
+  const [hasText, setHasText] = useState(Boolean(initial.trim()))
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const input = useRef<HTMLInputElement>(null)
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (busy || (!text.trim() && !file)) return
+  const [submitError, setSubmitError] = useState('')
+  const resetFileRef = useRef<() => void>(null)
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        text: z.string().max(2000),
+      }),
+    []
+  )
+
+  const form = useForm<CommentFormValues>({
+    mode: 'uncontrolled',
+    initialValues: { text: initial },
+    validate: schemaResolver(schema, { sync: true }),
+    onValuesChange: (values) => {
+      setHasText(Boolean(values.text.trim()))
+      if (submitError) setSubmitError('')
+    },
+  })
+
+  async function handleSubmit(values: CommentFormValues) {
+    if (busy || (!values.text.trim() && !file)) return
     setBusy(true)
+    setSubmitError('')
     try {
       const media = file ? await uploadSingleMedia(file, 'COMMENT') : undefined
-      await onSend(text.trim(), media?.url)
-      setText('')
-      setFile(undefined)
+      await onSend(values.text.trim(), media?.url)
+      form.setFieldValue('text', '')
+      setHasText(false)
+      setFile(null)
+      resetFileRef.current?.()
     } catch (cause) {
-      setError(getApiError(cause, t('zone2.actionError')))
+      setSubmitError(getApiError(cause, t('zone2.actionError')))
     } finally {
       setBusy(false)
     }
   }
+
+  const displayName = avatarName || t('social.member')
+
   return (
-    <Form
-      onSubmit={submit}
+    <Box
+      component="form"
       noValidate
-      className="flex items-start gap-2.5"
-      onInput={() => setError('')}
+      onSubmit={form.onSubmit((values) => void handleSubmit(values))}
     >
-      {avatarName || avatarUrl ? (
-        <Avatar
-          name={avatarName || t('social.member')}
-          src={avatarUrl || undefined}
-          size="md"
-          className="mt-0.5 shrink-0"
-        />
-      ) : null}
-      <FormField error={error} className="min-w-0 flex-1">
-        <fieldset className="space-y-1 rounded-2xl border border-line-subtle bg-surface-hover px-3 py-1.5 transition-all duration-150 focus-within:border-action-primary focus-within:ring-2 focus-within:ring-focus-ring focus-within:ring-offset-1">
-          <Input
-            value={text}
-            disabled={busy}
-            aria-label={label}
-            placeholder={`${label}...`}
-            onChange={(event) => setText(event.target.value)}
-            maxLength={2000}
-            size="sm"
-            className="h-8 min-h-0 rounded-none border-0 bg-transparent px-0 shadow-none focus-within:border-transparent focus-within:ring-0 focus-within:ring-offset-0"
-            inputClassName="focus-visible:outline-hidden"
-          />
-          <footer className="flex flex-wrap items-center gap-1.5">
-            {/* rogym-convention-exempt: NO_RAW_FORM_ELEMENTS [Native file selection for comment attachments] */}
-            <input
-              ref={input}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              aria-label={t('social.attachment')}
-              onChange={(event) => {
-                setFile(event.target.files?.[0])
-                setError('')
-                event.target.value = ''
-              }}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
+      <Group align="flex-start" gap="sm" wrap="nowrap">
+        {avatarName || avatarUrl ? (
+          <Avatar
+            src={avatarUrl || undefined}
+            alt={displayName}
+            size="md"
+            color="brand"
+            radius="xl"
+          >
+            {displayName.charAt(0).toUpperCase()}
+          </Avatar>
+        ) : null}
+
+        <Stack gap={4} flex={1} miw={0}>
+          <Stack gap={4} className={`${classes.commentComposer} ${surfaces.subtleSurface}`}>
+            <TextInput
+              variant="unstyled"
+              size="sm"
               disabled={busy}
-              aria-label={t('social.attachment')}
-              leftIcon={<Camera size={16} />}
-              onClick={() => input.current?.click()}
-              className="px-1.5 text-text-muted"
+              aria-label={label}
+              placeholder={`${label}...`}
+              maxLength={2000}
+              key={form.key('text')}
+              {...form.getInputProps('text')}
             />
-            {file ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
+            <Group component="footer" gap={6} wrap="wrap">
+              <FileButton
+                resetRef={resetFileRef}
+                accept="image/*"
                 disabled={busy}
-                onClick={() => setFile(undefined)}
+                onChange={(selected) => {
+                  setFile(selected)
+                  setSubmitError('')
+                }}
               >
-                {file.name} · {t('social.remove')}
-              </Button>
-            ) : null}
-            {onCancel ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                disabled={busy}
-                onClick={onCancel}
-                className="ml-auto"
+                {(props) => (
+                  <ActionIcon
+                    {...props}
+                    type="button"
+                    variant="subtle"
+                    color="neutral"
+                    size="sm"
+                    disabled={busy}
+                    aria-label={t('social.attachment')}
+                  >
+                    <IconCamera size={16} aria-hidden="true" />
+                  </ActionIcon>
+                )}
+              </FileButton>
+
+              {file ? (
+                <Button
+                  type="button"
+                  variant="subtle"
+                  color="neutral"
+                  size="compact-xs"
+                  disabled={busy}
+                  onClick={() => {
+                    setFile(null)
+                    resetFileRef.current?.()
+                  }}
+                >
+                  {file.name} · {t('social.remove')}
+                </Button>
+              ) : null}
+
+              {onCancel ? (
+                <Button
+                  type="button"
+                  variant="subtle"
+                  color="neutral"
+                  size="compact-xs"
+                  disabled={busy}
+                  onClick={onCancel}
+                  ml="auto"
+                >
+                  {t('button.cancel')}
+                </Button>
+              ) : null}
+
+              <ActionIcon
+                type="submit"
+                variant="subtle"
+                color="brand"
+                size="sm"
+                aria-label={t('button.submit')}
+                loading={busy}
+                disabled={!hasText && !file}
+                ml={onCancel ? undefined : 'auto'}
               >
-                {t('button.cancel')}
-              </Button>
-            ) : null}
-            <SubmitButton
-              variant="ghost"
-              size="xs"
-              aria-label={t('button.submit')}
-              leftIcon={<SendHorizontal size={16} />}
-              loading={busy}
-              disabled={!text.trim() && !file}
-              className={onCancel ? 'px-1.5 text-action-primary' : 'ml-auto px-1.5 text-action-primary'}
-            >
-              {null}
-            </SubmitButton>
-          </footer>
-        </fieldset>
-      </FormField>
-    </Form>
+                <IconSend2 size={16} aria-hidden="true" />
+              </ActionIcon>
+            </Group>
+          </Stack>
+
+          {submitError ? (
+            <Text role="alert" size="xs" c="danger">
+              {submitError}
+            </Text>
+          ) : null}
+        </Stack>
+      </Group>
+    </Box>
   )
 }

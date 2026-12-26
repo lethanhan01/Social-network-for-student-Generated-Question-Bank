@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Flag } from 'lucide-react'
-import { Form, FormField, Textarea, Select } from '@/components/ui/forms'
-import { Button, SubmitButton } from '@/components/ui/actions'
+import { IconFlag } from '@tabler/icons-react'
+import { Box, Button, Group, NativeSelect, Paper, Stack, Text, Textarea, ThemeIcon } from '@mantine/core'
+import { schemaResolver, useForm } from '@mantine/form'
+import { z } from 'zod'
 import { PortalDialog } from '@/components/portal/PortalDialog'
 import { reportDescriptionSchema } from '@/components/portal/portal.schemas'
 import { useReportMutation } from '@/hooks/queries/useReportMutation'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
+import classes from './social.module.css'
 import type { CreateReportRequestDto } from '@/types'
 
 export interface ReportModalProps {
@@ -17,82 +19,148 @@ export interface ReportModalProps {
   postId?: number
   onClose: () => void
 }
+
 type Reason = CreateReportRequestDto['violation_type']
 const reasons: Reason[] = ['SPAM', 'HARASSMENT', 'HATE_STATEMENT', 'OTHER']
-function ReportForm({ targetType = 'POST', targetId, postId, onClose }: Omit<ReportModalProps, 'isOpen'>) {
+
+interface ReportFormValues {
+  reason: Reason
+  description: string
+}
+
+function ReportForm({
+  targetType = 'POST',
+  targetId,
+  postId,
+  onClose,
+}: Omit<ReportModalProps, 'isOpen'>) {
   const { t } = useTranslation('portal')
-  const [reason, setReason] = useState<Reason>('SPAM')
-  const [description, setDescription] = useState('')
-  const [error, setError] = useState('')
   const mutation = useReportMutation()
-  async function handleSubmit() {
+
+  const schema = useMemo(
+    () =>
+      z.object({
+        reason: z.enum(['SPAM', 'HARASSMENT', 'HATE_STATEMENT', 'OTHER']),
+        description: reportDescriptionSchema.refine(() => true, {
+          message: t('report.invalid'),
+        }),
+      }),
+    [t]
+  )
+
+  const form = useForm<ReportFormValues>({
+    mode: 'uncontrolled',
+    initialValues: {
+      reason: 'SPAM',
+      description: '',
+    },
+    validate: schemaResolver(schema, { sync: true }),
+  })
+
+  async function handleSubmit(values: ReportFormValues) {
     if (mutation.isPending) return
     const id = targetId ?? postId ?? 0
-    if (!Number.isSafeInteger(id) || id <= 0 || !reportDescriptionSchema.safeParse(description).success) {
-      setError(t('report.invalid'))
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      form.setFieldError('description', t('report.invalid'))
       return
     }
     try {
       await mutation.mutateAsync({
         target_type: targetType,
         target_id: id,
-        violation_type: reason,
-        description: description.trim() || undefined,
+        violation_type: values.reason,
+        description: values.description.trim() || undefined,
       })
       toast.success(t('report.success'))
       onClose()
     } catch (cause) {
-      setError(getApiError(cause, t('error')))
+      form.setFieldError('description', getApiError(cause, t('error')))
     }
   }
+
   const handleClose = () => {
     if (!mutation.isPending) onClose()
   }
+
+  const descriptionError = form.errors.description
+
   return (
-    <PortalDialog title={t('report.title')} description={t('report.description')} onClose={handleClose}>
-      <p className="flex gap-3 rounded-xl bg-action-accent-soft p-4 text-sm text-fg-secondary">
-        <Flag size={22} className="shrink-0 text-action-accent" />
-        {t('report.guideline')}
-      </p>
-      <Form noValidate aria-label={t('report.title')} onSubmit={() => void handleSubmit()} className="space-y-4">
-        <FormField htmlFor="portal-reportpostmodal-0" label={t('report.reason')} required>
-          <Select
-            id="portal-reportpostmodal-0"
-            ariaLabel={t('report.reason')}
-            value={reason}
-            clearable={false}
-            onValueChange={(value) => {
-              const match = reasons.find((item) => item === value)
-              if (match) setReason(match)
-              setError('')
-            }}
-            options={reasons.map((value) => ({ value, label: t(`report.reasons.${value}`) }))}
+    <PortalDialog
+      title={t('report.title')}
+      description={t('report.description')}
+      onClose={handleClose}
+    >
+      <Paper radius="md" className={classes.lecturerNote}>
+        <Group align="flex-start" gap="sm" wrap="nowrap">
+          <ThemeIcon variant="transparent" color="brand" size="sm">
+            <IconFlag size={18} aria-hidden="true" />
+          </ThemeIcon>
+          <Text size="sm" flex={1}>
+            {t('report.guideline')}
+          </Text>
+        </Group>
+      </Paper>
+
+      <Box
+        component="form"
+        noValidate
+        aria-label={t('report.title')}
+        onSubmit={form.onSubmit((values) => void handleSubmit(values))}
+      >
+        <Stack gap="md">
+          <NativeSelect
+            label={t('report.reason')}
+            aria-label={t('report.reason')}
+            withAsterisk
+            disabled={mutation.isPending}
+            data={reasons.map((value) => ({
+              value,
+              label: t(`report.reasons.${value}`),
+            }))}
+            key={form.key('reason')}
+            {...form.getInputProps('reason')}
           />
-        </FormField>
-        <FormField label={t('report.details')} error={error}>
+
           <Textarea
+            label={t('report.details')}
             aria-label={t('report.details')}
             rows={4}
             maxLength={2000}
-            value={description}
             placeholder={t('report.placeholder')}
-            onChange={(e) => {
-              setDescription(e.target.value)
-              setError('')
-            }}
+            disabled={mutation.isPending}
+            key={form.key('description')}
+            {...form.getInputProps('description')}
+            error={
+              descriptionError ? (
+                <Text component="span" role="alert" size="xs" c="danger">
+                  {descriptionError}
+                </Text>
+              ) : undefined
+            }
           />
-        </FormField>
-        <footer className="flex justify-end gap-3">
-          <Button variant="outline" disabled={mutation.isPending} onClick={handleClose}>
-            {t('cancel')}
-          </Button>
-          <SubmitButton variant="danger" loading={mutation.isPending}>{t('report.submit')}</SubmitButton>
-        </footer>
-      </Form>
+
+          <Group component="footer" justify="flex-end" gap="sm">
+            <Button
+              type="button"
+              variant="outline"
+              color="neutral"
+              disabled={mutation.isPending}
+              onClick={handleClose}
+            >
+              {t('cancel')}
+            </Button>
+            <Button type="submit" color="danger" loading={mutation.isPending}>
+              {t('report.submit')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </PortalDialog>
   )
 }
+
 export function ReportModal({ isOpen, ...props }: Readonly<ReportModalProps>) {
   return isOpen ? <ReportForm {...props} /> : null
 }
+
 export const ReportPostModal = ReportModal

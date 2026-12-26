@@ -1,21 +1,26 @@
+import { Image } from '@mantine/core'
 import logoPng from '@/assets/logo.png'
-import { cn } from '@/utils/cn'
 
-interface BrandLogoProps {
-  className?: string
+export interface BrandLogoProps {
+  h?: number | string
   alt?: string
+  className?: string
 }
 
-export function BrandLogo({ className, alt = 'SQB HUST' }: Readonly<BrandLogoProps>) {
+export function BrandLogo({
+  h = 32,
+  alt = 'SQB HUST',
+  className,
+}: Readonly<BrandLogoProps>) {
   return (
-    <img
+    <Image
       src={logoPng}
       alt={alt}
-      width={90}
-      height={32}
+      h={h}
+      w="auto"
+      fit="contain"
       decoding="async"
-      className={cn('sqb-logo h-8 w-auto object-contain select-none shrink-0', className)}
+      className={className}
     />
   )
 }
-

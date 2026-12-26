@@ -1,9 +1,8 @@
-import { MemoryRouter } from 'react-router-dom'
-import { screen, fireEvent, render, waitFor, act } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRef } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderWithQueryClient } from '@/test/query-test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient } from '@tanstack/react-query'
+import { Box } from '@mantine/core'
+import { act, fireEvent, render, screen, waitFor } from '@test-utils'
 import { useAuthStore } from '@/stores/authStore'
 import { websocketService, type WsConnectionStatus } from '@/services/websocket.service'
 import type { WsMessageBroadcastDto } from '@/types/websocket.types'
@@ -19,7 +18,7 @@ describe('Messenger Chat Components', () => {
   describe('ChatConversationView (EmptyState)', () => {
     it('renders empty state when no conversation is selected', () => {
       const handleOpenNewChat = vi.fn()
-      renderWithQueryClient(
+      render(
         <ChatConversationView
           conversationId={undefined}
           onOpenNewChat={handleOpenNewChat}
@@ -40,7 +39,7 @@ describe('Messenger Chat Components', () => {
 
   describe('ChatConversationView (Sending & Binding)', () => {
     it('renders message input and allows typing', () => {
-      renderWithQueryClient(
+      render(
         <ChatConversationView
           conversationId={1}
           onOpenNewChat={vi.fn()}
@@ -168,25 +167,21 @@ describe('Messenger Chat Components', () => {
 
   describe('ChatSidebar', () => {
     it('renders sidebar title, action buttons, and search input without hidden vault link', () => {
-      renderWithQueryClient(
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><ChatSidebar onSelectConversation={vi.fn()} onOpenNewChat={vi.fn()} /></MemoryRouter>
-      )
+      render(<ChatSidebar onSelectConversation={vi.fn()} onOpenNewChat={vi.fn()} />, {
+        initialEntries: ['/messages'],
+      })
 
       expect(screen.getByRole('heading', { level: 1, name: /đoạn chat/i })).toBeInTheDocument()
-      expect(screen.getByRole('searchbox', { name: /tìm kiếm trên messenger/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('searchbox', { name: /tìm kiếm trên messenger/i })
+      ).toBeInTheDocument()
       expect(screen.queryByRole('link', { name: /kho hội thoại ẩn/i })).not.toBeInTheDocument()
     })
   })
 
   describe('NewChatModal', () => {
     it('renders new chat modal with direct and group chat tabs', () => {
-      renderWithQueryClient(
-        <NewChatModal
-          open={true}
-          onClose={vi.fn()}
-          onCreated={vi.fn()}
-        />
-      )
+      render(<NewChatModal open={true} onClose={vi.fn()} onCreated={vi.fn()} />)
 
       expect(screen.getByText('Tạo đoạn chat mới')).toBeInTheDocument()
       expect(screen.getByRole('radio', { name: /nhắn tin trực tiếp/i })).toBeInTheDocument()
@@ -223,26 +218,49 @@ describe('Messenger Chat Components', () => {
       const sendSpy = vi.spyOn(websocketService, 'sendMessage').mockReturnValue(true)
 
       const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+        defaultOptions: {
+          queries: { retry: false, gcTime: Infinity },
+          mutations: { retry: false },
+        },
       })
-      useAuthStore.getState().setAuth({ user_id: 7, username: 'an.nguyen', fullName: 'An', roles: ['STUDENT'] }, 'tok')
+      useAuthStore
+        .getState()
+        .setAuth({ user_id: 7, username: 'an.nguyen', fullName: 'An', roles: ['STUDENT'] }, 'tok')
 
       queryClient.setQueryData(queryKeys.conversations.infiniteMessages(1), {
         pageParams: [undefined],
-        pages: [{ conversation_id: 1, messages: [{ message_id: 10, sender_id: 99, content: 'hello' }], pagination: { has_next: false } }],
+        pages: [
+          {
+            conversation_id: 1,
+            messages: [{ message_id: 10, sender_id: 99, content: 'hello' }],
+            pagination: { has_next: false },
+          },
+        ],
       })
       queryClient.setQueryData(queryKeys.conversations.infiniteList(), {
         pageParams: [undefined],
-        pages: [{ items: [{ conversation_id: 1, display_name: 'Lan', unread_count: 0 }], pagination: { has_next: false } }],
+        pages: [
+          {
+            items: [{ conversation_id: 1, display_name: 'Lan', unread_count: 0 }],
+            pagination: { has_next: false },
+          },
+        ],
       })
 
       let triggerSend!: (content: string) => Promise<unknown>
       function Harness() {
         useChatRealtimeSync(1)
         const sendMutation = useSendMessageMutation()
-        const data = queryClient.getQueryData<{ pages: Array<{ messages?: Array<{ message_id?: number; sender_id?: number; sender_name?: string; content?: string }> }> }>(
-          queryKeys.conversations.infiniteMessages(1)
-        )
+        const data = queryClient.getQueryData<{
+          pages: Array<{
+            messages?: Array<{
+              message_id?: number
+              sender_id?: number
+              sender_name?: string
+              content?: string
+            }>
+          }>
+        }>(queryKeys.conversations.infiniteMessages(1))
         const allMessages = (data?.pages.flatMap((p) => p.messages ?? []) ?? []).slice().reverse()
         triggerSend = (content: string) => sendMutation.mutateAsync({ conversationId: 1, content })
         return (
@@ -259,11 +277,7 @@ describe('Messenger Chat Components', () => {
         )
       }
 
-      const utils = render(
-        <QueryClientProvider client={queryClient}>
-          <Harness />
-        </QueryClientProvider>
-      )
+      const utils = render(<Harness />, { queryClient })
 
       return {
         ...utils,
@@ -298,7 +312,9 @@ describe('Messenger Chat Components', () => {
       })
 
       const cache = queryClient.getQueryData<{
-        pages: Array<{ messages?: Array<{ message_id?: number; sender_id?: number; content?: string }> }>
+        pages: Array<{
+          messages?: Array<{ message_id?: number; sender_id?: number; content?: string }>
+        }>
       }>(queryKeys.conversations.infiniteMessages(1))
       const messages = cache?.pages[0]?.messages ?? []
       expect(messages.filter((m) => m.content === 'hiiiiii')).toHaveLength(1)
@@ -306,12 +322,14 @@ describe('Messenger Chat Components', () => {
       expect(messages[0]?.sender_id).toBe(7)
 
       const listCache = queryClient.getQueryData<{
-        pages: Array<{ items?: Array<{ last_message?: { message_id?: number; content?: string } }> }>
+        pages: Array<{
+          items?: Array<{ last_message?: { message_id?: number; content?: string } }>
+        }>
       }>(queryKeys.conversations.infiniteList())
       expect(listCache?.pages[0]?.items?.[0]?.last_message?.message_id).toBe(505)
       expect(listCache?.pages[0]?.items?.[0]?.last_message?.content).toBe('hiiiiii')
 
-      rerender(<QueryClientProvider client={queryClient}><div /></QueryClientProvider>)
+      rerender(<Box />)
     })
 
     it('binds immediately when CONNECTING, waits for CONNECTED, and rolls back exact message on timeout', async () => {
@@ -328,9 +346,9 @@ describe('Messenger Chat Components', () => {
         await Promise.resolve()
       })
 
-      const midCache = queryClient.getQueryData<{ pages: Array<{ messages?: Array<{ content?: string }> }> }>(
-        queryKeys.conversations.infiniteMessages(1)
-      )
+      const midCache = queryClient.getQueryData<{
+        pages: Array<{ messages?: Array<{ content?: string }> }>
+      }>(queryKeys.conversations.infiniteMessages(1))
       expect(midCache?.pages[0]?.messages?.some((m) => m.content === 'tin đang kết nối')).toBe(true)
       expect(sendSpy).not.toHaveBeenCalled()
 
@@ -340,19 +358,21 @@ describe('Messenger Chat Components', () => {
       })
 
       expect(rejected).toBe(true)
-      const afterCache = queryClient.getQueryData<{ pages: Array<{ messages?: Array<{ content?: string }> }> }>(
-        queryKeys.conversations.infiniteMessages(1)
+      const afterCache = queryClient.getQueryData<{
+        pages: Array<{ messages?: Array<{ content?: string }> }>
+      }>(queryKeys.conversations.infiniteMessages(1))
+      expect(afterCache?.pages[0]?.messages?.some((m) => m.content === 'tin đang kết nối')).toBe(
+        false
       )
-      expect(afterCache?.pages[0]?.messages?.some((m) => m.content === 'tin đang kết nối')).toBe(false)
     })
 
     it('fails fast when DISCONNECTED without inserting optimistic message', async () => {
       const { queryClient, triggerSend, sendSpy } = setupRealtimeHarness('DISCONNECTED')
       await expect(triggerSend('offline msg')).rejects.toThrow('WS_DISCONNECTED')
       expect(sendSpy).not.toHaveBeenCalled()
-      const cache = queryClient.getQueryData<{ pages: Array<{ messages?: Array<{ content?: string }> }> }>(
-        queryKeys.conversations.infiniteMessages(1)
-      )
+      const cache = queryClient.getQueryData<{
+        pages: Array<{ messages?: Array<{ content?: string }> }>
+      }>(queryKeys.conversations.infiniteMessages(1))
       expect(cache?.pages[0]?.messages?.some((m) => m.content === 'offline msg')).toBe(false)
     })
 
@@ -364,7 +384,14 @@ describe('Messenger Chat Components', () => {
         const endRef = createRef<HTMLDivElement>()
         const { rerender } = render(
           <ChatMessageList
-            allMessages={[{ message_id: 1, sender_id: '7' as unknown as number, sender_name: 'An', content: 'Tin của mình' }]}
+            allMessages={[
+              {
+                message_id: 1,
+                sender_id: '7' as unknown as number,
+                sender_name: 'An',
+                content: 'Tin của mình',
+              },
+            ]}
             currentUserId={7}
             isLoading={false}
             isError={false}
@@ -376,7 +403,7 @@ describe('Messenger Chat Components', () => {
         )
 
         const bubbleText = screen.getByText('Tin của mình')
-        const row = bubbleText.closest('.justify-end')
+        const row = bubbleText.closest('[data-mine]')
         expect(row).not.toBeNull()
 
         scrollIntoView.mockClear()
@@ -439,7 +466,14 @@ describe('Messenger Chat Components', () => {
 
     it('cleans up pending subscribeTyping timers on unmount without firing stale callbacks', () => {
       vi.useFakeTimers()
-      let emitTyping: ((payload: { conversation_id: number; user_id: number; username: string; is_typing: boolean }) => void) | undefined
+      let emitTyping:
+        | ((payload: {
+            conversation_id: number
+            user_id: number
+            username: string
+            is_typing: boolean
+          }) => void)
+        | undefined
       vi.spyOn(websocketService, 'connect').mockImplementation(() => {})
       vi.spyOn(websocketService, 'onStatusChange').mockImplementation((cb) => {
         cb('CONNECTED')
@@ -451,24 +485,23 @@ describe('Messenger Chat Components', () => {
         return () => {}
       })
 
-      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+      })
       function TypingHarness() {
         useChatRealtimeSync(42)
         return null
       }
 
-      const { unmount } = render(
-        <QueryClientProvider client={queryClient}>
-          <TypingHarness />
-        </QueryClientProvider>
-      )
+      const { unmount } = render(<TypingHarness />, { queryClient })
+      const baselineTimers = vi.getTimerCount()
       act(() => {
         emitTyping?.({ conversation_id: 42, user_id: 9, username: 'Lan', is_typing: true })
       })
-      expect(vi.getTimerCount()).toBe(1)
+      expect(vi.getTimerCount()).toBe(baselineTimers + 1)
 
       unmount()
-      expect(vi.getTimerCount()).toBe(0)
+      expect(vi.getTimerCount()).toBeLessThanOrEqual(baselineTimers)
     })
   })
 })

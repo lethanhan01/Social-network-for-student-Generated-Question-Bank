@@ -1,14 +1,20 @@
-import { useLocation } from 'react-router-dom'
-import { Menu, X, MessageCircle } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  ActionIcon,
+  Anchor,
+  Burger,
+  Group,
+  useComputedColorScheme,
+  useMantineColorScheme,
+} from '@mantine/core'
+import { IconMessageCircle, IconMoon, IconSun } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Button, ButtonLink } from '@/components/ui/actions'
 import { BrandLogo } from '@/components/shared/BrandLogo'
-import { ThemeToggle } from '@/components/ui/navigation'
 import { TopbarNav } from './TopbarNav'
 import { TopbarSearch } from './TopbarSearch'
 import { TopbarAvatarDropdown } from './TopbarAvatarDropdown'
 import type { TopbarProps } from './topbar.types'
-import { cn } from '@/utils/cn'
+import interactions from '@/styles/interactions.module.css'
 
 export function Topbar({
   className,
@@ -17,64 +23,78 @@ export function Topbar({
 }: Readonly<TopbarProps> = {}) {
   const { t } = useTranslation('common')
   const { pathname } = useLocation()
-  const toggleLabel = isMobileMenuOpen
-    ? t('nav.closeMenu')
-    : t('nav.openMenu')
+  const { setColorScheme } = useMantineColorScheme()
+  const computedColorScheme = useComputedColorScheme('light', {
+    getInitialValueInEffect: true,
+  })
+  const toggleLabel = isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')
+  const isMessagesActive = pathname.startsWith('/messages')
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 right-0 z-20 h-16 px-2 sm:px-6 bg-surface-card border-b border-line-subtle flex items-center justify-between gap-1 sm:gap-4 transition-colors duration-200',
-        className
-      )}
+    <Group
+      component="header"
+      h="100%"
+      px="md"
+      justify="space-between"
+      gap="sm"
+      wrap="nowrap"
+      className={className}
     >
-      {/* Left: Mobile Menu Trigger + Brand Identity + Facebook-style Pill Search */}
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Brand identity and search container] */}
-      <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+      <Group gap="xs" wrap="nowrap">
         {onToggleMobileMenu ? (
-          <Button
-            variant="ghost"
-            size="sm"
+          <Burger
+            opened={isMobileMenuOpen}
             onClick={onToggleMobileMenu}
-            className="md:hidden min-h-11 min-w-11 p-0 shrink-0"
+            hiddenFrom="md"
+            size="sm"
             aria-label={toggleLabel}
             aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </Button>
+          />
         ) : null}
 
-        <ButtonLink
-          to="/feed"
-          variant="ghost"
-          className="flex items-center min-h-11 rounded-xl px-1 py-0 h-auto shrink-0"
-        >
-          <BrandLogo className="h-8" />
-        </ButtonLink>
+        <Anchor component={Link} to="/feed" className={interactions.brandLink}>
+          <BrandLogo h={32} />
+        </Anchor>
 
         <TopbarSearch />
-      </div>
+      </Group>
 
-      {/* Center: Desktop Navigation Bar with Wide Facebook Tab Slots */}
-      <TopbarNav className="hidden md:flex flex-1 max-w-xl mx-2 h-full" />
+      <TopbarNav />
 
-      {/* Right: Global Actions */}
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Global action buttons row] */}
-      <div className="flex items-center gap-1 sm:gap-3 shrink-0">
-        <ButtonLink
+      <Group gap="xs" wrap="nowrap">
+        <ActionIcon
+          component={Link}
           to="/messages"
-          variant="ghost"
-          size="sm"
+          variant={isMessagesActive ? 'light' : 'subtle'}
+          color={isMessagesActive ? 'brand' : 'neutral'}
+          size="lg"
+          radius="xl"
           aria-label={t('nav.messages')}
-          aria-current={pathname.startsWith('/messages') ? 'page' : undefined}
-          className={cn('min-h-11 min-w-11 p-0 rounded-full hover:bg-surface-card-hover flex items-center justify-center shrink-0', pathname.startsWith('/messages') ? 'text-action-accent border-b-2 border-action-accent' : 'text-fg-muted hover:text-fg-primary')}
+          aria-current={isMessagesActive ? 'page' : undefined}
         >
-          <MessageCircle size={20} />
-        </ButtonLink>
-        <ThemeToggle className="min-h-11 min-w-11" />
+          <IconMessageCircle size={20} />
+        </ActionIcon>
+
+        <ActionIcon
+          variant="subtle"
+          color="neutral"
+          size="lg"
+          radius="xl"
+          aria-label={t('theme.toggle', 'Toggle color scheme')}
+          onClick={() =>
+            setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')
+          }
+        >
+          {computedColorScheme === 'dark' ? (
+            <IconSun size={20} />
+          ) : (
+            <IconMoon size={20} />
+          )}
+        </ActionIcon>
+
         <TopbarAvatarDropdown />
-      </div>
-    </header>
+      </Group>
+    </Group>
   )
 }
 

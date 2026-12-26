@@ -1,62 +1,48 @@
-import { Suspense, useState, useCallback } from 'react'
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { AppShell } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { Topbar } from '@/components/shared/topbar/Topbar'
 import { BottomNavBar } from '@/components/shared/navigation/BottomNavBar'
 import { MobileNavDrawer } from '@/components/shared/navigation/MobileNavDrawer'
 import { PageLoader } from '@/components/shared/spinner/Spinner'
 import { ErrorBoundary } from '@/components/shared/error-boundary/ErrorBoundary'
-import { cn } from '@/utils/cn'
+import layout from '@/styles/layout.module.css'
+import classes from './DashboardLayout.module.css'
 
 export default function DashboardLayout() {
-  const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [mobileOpened, { toggle: toggleMobile, close: closeMobile }] =
+    useDisclosure(false)
   const location = useLocation()
   const isMessagesRoute = /^\/messages(?:\/\d+)?$/.test(location.pathname)
 
-  const handleToggleMobile = useCallback(() => {
-    setIsMobileOpen((prev) => !prev)
-  }, [])
-
-  const handleCloseMobile = useCallback(() => {
-    setIsMobileOpen(false)
-  }, [])
-
   return (
-    /* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Root dashboard layout flex wrapper] */
-    <div className={cn('bg-surface-base text-fg-primary flex flex-col', isMessagesRoute ? 'h-dvh overflow-hidden' : 'min-h-screen')}>
-      {/* Topbar: Fixed full-width header (h-16, z-20) */}
-      <Topbar
-        isMobileMenuOpen={isMobileOpen}
-        onToggleMobileMenu={handleToggleMobile}
-      />
+    <AppShell
+      header={{ height: 60 }}
+      padding={isMessagesRoute ? 0 : 'md'}
+    >
+      <AppShell.Header component="div">
+        <Topbar
+          isMobileMenuOpen={mobileOpened}
+          onToggleMobileMenu={toggleMobile}
+        />
+      </AppShell.Header>
 
-      {/* Mobile Slide-in Drawer for Secondary Shortcuts */}
-      <MobileNavDrawer
-        isOpen={isMobileOpen}
-        onClose={handleCloseMobile}
-      />
+      <MobileNavDrawer isOpen={mobileOpened} onClose={closeMobile} />
 
-      {/* Main Content Area: Offset by Topbar (pt-16), full-width without sidebar offset */}
-      {/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Main content container without sidebar offset] */}
-      <div className={cn('flex-1 flex flex-col pt-16 min-w-0 transition-colors duration-200', isMessagesRoute && 'min-h-0 overflow-hidden')}>
-        {/* Page Content: Full bleed for messages, pb-20 on mobile for other pages */}
-        <main
-          className={cn(
-            'flex-1 w-full min-w-0',
-            isMessagesRoute
-              ? 'p-0 h-full min-h-0 overflow-hidden flex flex-col'
-              : 'px-2 sm:px-5 py-3 sm:py-4 pb-20 md:pb-6'
-          )}
-        >
-          <ErrorBoundary>
-            <Suspense fallback={<PageLoader />}>
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
-        </main>
-      </div>
+      <AppShell.Main
+        className={
+          isMessagesRoute ? layout.fullHeightShell : classes.mainWithBottomNav
+        }
+      >
+        <ErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
+      </AppShell.Main>
 
-      {/* Bottom Navigation Bar for Mobile Screens (< md), omitted on /messages for full-screen chat */}
       {isMessagesRoute ? null : <BottomNavBar />}
-    </div>
+    </AppShell>
   )
 }

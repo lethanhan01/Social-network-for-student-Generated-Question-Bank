@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { BrowserRouter } from 'react-router-dom'
+import { axe } from 'jest-axe'
+import { render, screen, userEvent, waitFor } from '@test-utils'
 import LoginPage from './LoginPage'
 import { authService } from '@/services/auth.service'
 import { useAuthStore } from '@/stores/authStore'
@@ -26,21 +26,21 @@ describe('LoginPage Component', () => {
     useAuthStore.getState().clearAuth()
   })
 
-  it('renders login form with default credentials', () => {
-    render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <LoginPage />
-      </BrowserRouter>
-    )
+  it('renders login form with default credentials and passes a11y', async () => {
+    const { container } = render(<LoginPage />, { initialEntries: ['/login'] })
 
     expect(screen.getByRole('heading', { name: /SQB HUST/i })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /SQB HUST/i })).toBeInTheDocument()
     expect(screen.getByLabelText(/Email SIS HUST/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/Mật khẩu/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Đăng nhập hệ thống/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Đăng nhập hệ thống/i })
+    ).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   it('submits form and navigates to /feed on student login success', async () => {
+    const user = userEvent.setup()
     vi.mocked(authService.login).mockResolvedValueOnce({
       user_id: 235,
       username: 'an.lt235631@sis.hust.edu.vn',
@@ -50,14 +50,9 @@ describe('LoginPage Component', () => {
       profile_completed: true,
     })
 
-    render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <LoginPage />
-      </BrowserRouter>
-    )
+    render(<LoginPage />, { initialEntries: ['/login'] })
 
-    const submitBtn = screen.getByRole('button', { name: /Đăng nhập hệ thống/i })
-    fireEvent.click(submitBtn)
+    await user.click(screen.getByRole('button', { name: /Đăng nhập hệ thống/i }))
 
     await waitFor(() => {
       expect(authService.login).toHaveBeenCalledWith(
@@ -71,6 +66,7 @@ describe('LoginPage Component', () => {
   })
 
   it('navigates to /admin/users on admin login success', async () => {
+    const user = userEvent.setup()
     vi.mocked(authService.login).mockResolvedValueOnce({
       user_id: 1,
       username: 'admin@sis.hust.edu.vn',
@@ -80,14 +76,9 @@ describe('LoginPage Component', () => {
       profile_completed: true,
     })
 
-    render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <LoginPage />
-      </BrowserRouter>
-    )
+    render(<LoginPage />, { initialEntries: ['/login'] })
 
-    const submitBtn = screen.getByRole('button', { name: /Đăng nhập hệ thống/i })
-    fireEvent.click(submitBtn)
+    await user.click(screen.getByRole('button', { name: /Đăng nhập hệ thống/i }))
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/admin/users', { replace: true })
