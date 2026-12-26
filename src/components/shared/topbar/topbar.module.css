@@ -25,6 +25,7 @@
 
 .topbarCenter {
   justify-self: center;
+  height: 100%;
 }
 
 .topbarRight {
@@ -35,8 +36,21 @@
 }
 
 .navIconBtn {
-  width: rem(44px);
-  height: rem(36px);
+  position: relative;
+  width: clamp(rem(72px), 8vw, rem(112px));
+  height: calc(100% - rem(8px));
+  overflow: visible;
+
+  &[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: rem(-4px);
+    left: 0;
+    height: rem(3px);
+    background-color: var(--mantine-primary-color-filled);
+    border-radius: var(--mantine-radius-xs) var(--mantine-radius-xs) 0 0;
+  }
 }
 
 .notificationDropdown {

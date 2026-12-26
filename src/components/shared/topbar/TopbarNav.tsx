@@ -25,8 +25,9 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
     <Group
       component="nav"
       aria-label={t('nav.mainNav')}
-      gap={6}
+      gap="xs"
       justify="center"
+      wrap="nowrap"
       visibleFrom="md"
       className={className}
     >
@@ -41,9 +42,8 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
             <ActionIcon
               component={Link}
               to={item.to}
-              variant={isActive ? 'light' : 'subtle'}
+              variant={isActive ? 'transparent' : 'subtle'}
               color={isActive ? 'brand' : 'neutral'}
-              size={36}
               className={topbarClasses.navIconBtn}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
