@@ -53,6 +53,60 @@ function scrollContainerTo(container: HTMLElement | null, top: number, smooth: b
   }
 }
 
+function isCurrentUserSender(senderId: unknown, currentUserId?: number): boolean {
+  if (currentUserId == null || !Number.isFinite(currentUserId) || senderId == null) {
+    return false
+  }
+  return Number(senderId) === currentUserId
+}
+
+function isDefaultImageCaptionText(
+  trimmedContent: string,
+  hasMedia: boolean,
+  sentImageLabel: string,
+  imageAttachmentLabel: string
+): boolean {
+  if (!hasMedia) return false
+  return trimmedContent === sentImageLabel || trimmedContent === imageAttachmentLabel
+}
+
+function applyInitialScroll(
+  container: HTMLElement | null,
+  unreadDivider: HTMLElement | null,
+  initialUnread: number
+): boolean {
+  if (initialUnread > 0 && unreadDivider && container) {
+    const targetTop = Math.max(0, unreadDivider.offsetTop - container.clientHeight / 2)
+    scrollContainerTo(container, targetTop, false)
+    return true
+  }
+  scrollContainerTo(container, container?.scrollHeight ?? 0, false)
+  return false
+}
+
+function applyNewMessagesScroll(
+  container: HTMLElement | null,
+  prevScrollHeight: number,
+  wasPrepended: boolean,
+  isNewestMine: boolean
+): { resetPrevHeight: boolean; showScrollBottom: boolean } {
+  if (wasPrepended && container) {
+    const delta = container.scrollHeight - prevScrollHeight
+    if (delta > 0) {
+      container.scrollTop += delta
+    }
+    return { resetPrevHeight: true, showScrollBottom: false }
+  }
+  const isNearBottom = container
+    ? container.scrollHeight - container.scrollTop - container.clientHeight < 200
+    : true
+  if (isNearBottom || isNewestMine) {
+    scrollContainerTo(container, container?.scrollHeight ?? 0, true)
+    return { resetPrevHeight: false, showScrollBottom: false }
+  }
+  return { resetPrevHeight: false, showScrollBottom: true }
+}
+
 interface ChatMessageListProps {
   allMessages: MessageDto[]
   currentUserId?: number
@@ -88,45 +142,25 @@ interface MessageItemRowProps {
   onPreviewImage: (url: string) => void
 }
 
-const MessageItemRow = memo(function MessageItemRow({
+interface MessageHoverActionsProps {
+  msg: MessageDto
+  canCopy: boolean
+  canRecall: boolean
+  onReply: (msg: MessageDto) => void
+  onRecall: (msg: MessageDto) => void
+  onCopy: (content: string) => void
+}
+
+function MessageHoverActions({
   msg,
-  isMe,
-  isGroupChat,
-  groupedWithPrev,
-  groupedWithNext,
-  groupPos,
-  dateLabel,
-  showUnreadDivider,
-  isHighlighted,
-  unreadDividerRef,
+  canCopy,
+  canRecall,
   onReply,
   onRecall,
   onCopy,
-  onJumpToMessage,
-  onPreviewImage,
-}: Readonly<MessageItemRowProps>) {
+}: Readonly<MessageHoverActionsProps>) {
   const { t } = useTranslation('chat')
-  const hasMedia = Boolean(msg.media_urls?.[0])
-  const hasReply = Boolean(msg.reply_to_message)
-  const isRevoked = Boolean(msg.revoked)
-  const isOptimistic = msg.message_id != null && msg.message_id < 0
-  const trimmedContent = msg.content?.trim() ?? ''
-  const isDefaultImageCaption =
-    hasMedia &&
-    (trimmedContent === t('sentImage') ||
-      trimmedContent === t('imageAttachment') ||
-      trimmedContent === 'đã gửi một ảnh' ||
-      trimmedContent === '画像を送信しました')
-  const showTextContent = Boolean(msg.content) && !isDefaultImageCaption
-  const isEmojiOnly = !isRevoked && isEmojiOnlyMessage(msg.content, hasMedia, hasReply)
-  const showSenderName = isGroupChat && !isMe && !groupedWithPrev && Boolean(msg.sender_name)
-  const showAvatar = !isMe && !groupedWithNext
-  const avatarSrc = normalizeAvatarUrl(msg.avatar_url)
-  const canCopy = !isRevoked && showTextContent && Boolean(trimmedContent)
-  const canRecall = isMe && !isRevoked && Boolean(msg.message_id && msg.message_id > 0)
-  const timestampTooltip = msg.created_at ? formatDateTime(msg.created_at) : ''
-
-  const actionsNode = !isRevoked ? (
+  return (
     <Box className={classes.chatMessageActions}>
       <Tooltip label={t('reply')} openDelay={300}>
         <ActionIcon
@@ -166,9 +200,37 @@ const MessageItemRow = memo(function MessageItemRow({
         </Tooltip>
       ) : null}
     </Box>
-  ) : null
+  )
+}
 
-  const bubbleContent = (
+interface MessageBubbleContentProps {
+  msg: MessageDto
+  isMe: boolean
+  groupPos: BubbleGroupPosition
+  isRevoked: boolean
+  isEmojiOnly: boolean
+  isOptimistic: boolean
+  showTextContent: boolean
+  onJumpToMessage: (messageId: number) => void
+  onPreviewImage: (url: string) => void
+}
+
+function MessageBubbleContent({
+  msg,
+  isMe,
+  groupPos,
+  isRevoked,
+  isEmojiOnly,
+  isOptimistic,
+  showTextContent,
+  onJumpToMessage,
+  onPreviewImage,
+}: Readonly<MessageBubbleContentProps>) {
+  const { t } = useTranslation('chat')
+  const reply = msg.reply_to_message
+  const mediaUrl = msg.media_urls?.[0]
+
+  return (
     <Box
       className={classes.chatBubble}
       mod={{
@@ -179,22 +241,20 @@ const MessageItemRow = memo(function MessageItemRow({
         optimistic: isOptimistic,
       }}
     >
-      {!isRevoked && msg.reply_to_message ? (
+      {!isRevoked && reply ? (
         <UnstyledButton
           className={classes.chatReplyQuoteBtn}
           onClick={() => {
-            if (msg.reply_to_message?.message_id) {
-              onJumpToMessage(msg.reply_to_message.message_id)
-            }
+            if (reply.message_id) onJumpToMessage(reply.message_id)
           }}
         >
-          {msg.reply_to_message.sender_name ? (
+          {reply.sender_name ? (
             <Text size="xs" fw={600} c="inherit" truncate="end">
-              {msg.reply_to_message.sender_name}
+              {reply.sender_name}
             </Text>
           ) : null}
           <Text size="xs" c="inherit" truncate="end">
-            {msg.reply_to_message.content_preview || t('recalledNote')}
+            {reply.content_preview || t('recalledNote')}
           </Text>
         </UnstyledButton>
       ) : null}
@@ -205,17 +265,13 @@ const MessageItemRow = memo(function MessageItemRow({
         </Text>
       ) : (
         <>
-          {msg.media_urls?.[0] ? (
+          {mediaUrl ? (
             <UnstyledButton
               className={classes.chatMediaTrigger}
-              onClick={() => onPreviewImage(msg.media_urls?.[0] ?? '')}
+              onClick={() => onPreviewImage(mediaUrl)}
               aria-label={t('viewImage')}
             >
-              <Image
-                src={msg.media_urls[0]}
-                alt={t('imageAttachment')}
-                className={classes.chatMediaImage}
-              />
+              <Image src={mediaUrl} alt={t('imageAttachment')} className={classes.chatMediaImage} />
             </UnstyledButton>
           ) : null}
           {showTextContent ? (
@@ -232,9 +288,76 @@ const MessageItemRow = memo(function MessageItemRow({
       )}
     </Box>
   )
+}
+
+const MessageItemRow = memo(function MessageItemRow({
+  msg,
+  isMe,
+  isGroupChat,
+  groupedWithPrev,
+  groupedWithNext,
+  groupPos,
+  dateLabel,
+  showUnreadDivider,
+  isHighlighted,
+  unreadDividerRef,
+  onReply,
+  onRecall,
+  onCopy,
+  onJumpToMessage,
+  onPreviewImage,
+}: Readonly<MessageItemRowProps>) {
+  const { t } = useTranslation('chat')
+  const hasMedia = Boolean(msg.media_urls?.[0])
+  const hasReply = Boolean(msg.reply_to_message)
+  const isRevoked = Boolean(msg.revoked)
+  const isOptimistic = msg.message_id != null && msg.message_id < 0
+  const trimmedContent = msg.content?.trim() ?? ''
+  const isDefaultImageCaption = isDefaultImageCaptionText(
+    trimmedContent,
+    hasMedia,
+    t('sentImage'),
+    t('imageAttachment')
+  )
+  const showTextContent = Boolean(msg.content) && !isDefaultImageCaption
+  const isEmojiOnly = !isRevoked && isEmojiOnlyMessage(msg.content, hasMedia, hasReply)
+  const showSenderName = isGroupChat && !isMe && !groupedWithPrev && Boolean(msg.sender_name)
+  const showAvatar = !isMe && !groupedWithNext
+  const avatarSrc = normalizeAvatarUrl(msg.avatar_url)
+  const canCopy = !isRevoked && showTextContent && Boolean(trimmedContent)
+  const canRecall = isMe && !isRevoked && Boolean(msg.message_id && msg.message_id > 0)
+  const timestampTooltip = msg.created_at ? formatDateTime(msg.created_at) : ''
+
+  const actionsNode = isRevoked ? null : (
+    <MessageHoverActions
+      msg={msg}
+      canCopy={canCopy}
+      canRecall={canRecall}
+      onReply={onReply}
+      onRecall={onRecall}
+      onCopy={onCopy}
+    />
+  )
+
+  const bubbleContent = (
+    <MessageBubbleContent
+      msg={msg}
+      isMe={isMe}
+      groupPos={groupPos}
+      isRevoked={isRevoked}
+      isEmojiOnly={isEmojiOnly}
+      isOptimistic={isOptimistic}
+      showTextContent={showTextContent}
+      onJumpToMessage={onJumpToMessage}
+      onPreviewImage={onPreviewImage}
+    />
+  )
 
   return (
-    <Box className={classes.chatMessageItem} mod={{ grouped: groupedWithPrev && !dateLabel && !showUnreadDivider }}>
+    <Box
+      className={classes.chatMessageItem}
+      mod={{ grouped: groupedWithPrev && !dateLabel && !showUnreadDivider }}
+    >
       {dateLabel ? (
         <Divider
           my="sm"
@@ -392,39 +515,23 @@ export const ChatMessageList = memo(function ChatMessageList({
     const newestId = newestMsg?.message_id
 
     if (!hasScrolledRef.current) {
-      if (initialUnreadRef.current > 0 && unreadDividerRef.current && container) {
-        const targetTop = Math.max(
-          0,
-          unreadDividerRef.current.offsetTop - container.clientHeight / 2
-        )
-        scrollContainerTo(container, targetTop, false)
+      if (applyInitialScroll(container, unreadDividerRef.current, initialUnreadRef.current)) {
         setShowScrollBottom(true)
-      } else {
-        scrollContainerTo(container, container?.scrollHeight ?? 0, false)
       }
       hasScrolledRef.current = true
     } else if (allMessages.length > prevLengthRef.current) {
       const wasPrepended =
-        prevLastIdRef.current != null && newestId === prevLastIdRef.current && prevScrollHeightRef.current > 0
-      if (wasPrepended && container) {
-        const delta = container.scrollHeight - prevScrollHeightRef.current
-        if (delta > 0) {
-          container.scrollTop += delta
-        }
-        prevScrollHeightRef.current = 0
-      } else {
-        const isNearBottom = container
-          ? container.scrollHeight - container.scrollTop - container.clientHeight < 200
-          : true
-        const newestSenderId = newestMsg?.sender_id != null ? Number(newestMsg.sender_id) : undefined
-        const isNewestMine =
-          currentUserId != null && Number.isFinite(currentUserId) && newestSenderId === currentUserId
-        if (isNearBottom || isNewestMine) {
-          scrollContainerTo(container, container?.scrollHeight ?? 0, true)
-        } else {
-          setShowScrollBottom(true)
-        }
-      }
+        prevLastIdRef.current != null &&
+        newestId === prevLastIdRef.current &&
+        prevScrollHeightRef.current > 0
+      const { resetPrevHeight, showScrollBottom: nextShowBottom } = applyNewMessagesScroll(
+        container,
+        prevScrollHeightRef.current,
+        wasPrepended,
+        isCurrentUserSender(newestMsg?.sender_id, currentUserId)
+      )
+      if (resetPrevHeight) prevScrollHeightRef.current = 0
+      if (nextShowBottom) setShowScrollBottom(true)
     }
 
     prevLengthRef.current = allMessages.length
@@ -554,7 +661,13 @@ export const ChatMessageList = memo(function ChatMessageList({
             </Center>
           ) : null}
           {isError ? (
-            <Alert color="warning" variant="light" icon={<IconAlertCircle size={16} />} py="xs" mb="xs">
+            <Alert
+              color="warning"
+              variant="light"
+              icon={<IconAlertCircle size={16} />}
+              py="xs"
+              mb="xs"
+            >
               {t('offlineCachedNote')}
             </Alert>
           ) : null}
@@ -564,12 +677,18 @@ export const ChatMessageList = memo(function ChatMessageList({
             const next = idx < allMessages.length - 1 ? allMessages[idx + 1] : undefined
             const msgSenderId = msg.sender_id != null ? Number(msg.sender_id) : undefined
             const isMe =
-              currentUserId != null && Number.isFinite(currentUserId) && msgSenderId === currentUserId
+              currentUserId != null &&
+              Number.isFinite(currentUserId) &&
+              msgSenderId === currentUserId
             const showDateDivider = idx === 0 || !isSameLocalDay(prev?.created_at, msg.created_at)
-            const dateLabel = showDateDivider ? formatDateDividerLabel(msg.created_at, dateLabels) : null
-            const groupedWithPrev = !showDateDivider && idx !== unreadIndex && shouldGroupMessages(prev, msg)
+            const dateLabel = showDateDivider
+              ? formatDateDividerLabel(msg.created_at, dateLabels)
+              : null
+            const groupedWithPrev =
+              !showDateDivider && idx !== unreadIndex && shouldGroupMessages(prev, msg)
             const nextShowsUnread = idx + 1 === unreadIndex
-            const groupedWithNext = !nextShowsUnread && Boolean(next && shouldGroupMessages(msg, next))
+            const groupedWithNext =
+              !nextShowsUnread && Boolean(next && shouldGroupMessages(msg, next))
             const groupPos = getBubbleGroupPosition(groupedWithPrev, groupedWithNext)
 
             return (

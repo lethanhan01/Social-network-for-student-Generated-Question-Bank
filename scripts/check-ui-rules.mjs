@@ -1085,7 +1085,7 @@ export function resolveTargetFiles(cliArgs = []) {
         files.add(resolved)
       }
     }
-    return Array.from(files).sort()
+    return Array.from(files).sort((a, b) => a.localeCompare(b))
   }
 
   if (scanAll) {
@@ -1094,7 +1094,7 @@ export function resolveTargetFiles(cliArgs = []) {
         (f) => files.add(f)
       )
     }
-    return Array.from(files).sort()
+    return Array.from(files).sort((a, b) => a.localeCompare(b))
   }
 
   // Default Boy Scout scope: Mantine-managed files + all *.module.css under src/
@@ -1116,7 +1116,7 @@ export function resolveTargetFiles(cliArgs = []) {
     (f) => f.endsWith('.module.css')
   ).forEach((f) => files.add(f))
 
-  return Array.from(files).sort()
+  return Array.from(files).sort((a, b) => a.localeCompare(b))
 }
 
 function runCli(argv = process.argv.slice(2)) {

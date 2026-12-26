@@ -457,7 +457,7 @@ function expandTargetPaths(rawPaths) {
       files.push(resolved)
     }
   }
-  return { files: [...new Set(files)].sort(), missing }
+  return { files: [...new Set(files)].sort((a, b) => a.localeCompare(b)), missing }
 }
 
 export function strictGfmSlug(text) {
