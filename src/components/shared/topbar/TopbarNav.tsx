@@ -3,6 +3,7 @@ import { ActionIcon, Group, Tooltip } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { getPrimaryNavItems, resolveUserRoles } from '@/config/navigation.config'
 import { useAuthStore } from '@/stores/authStore'
+import topbarClasses from './topbar.module.css'
 
 interface TopbarNavProps {
   className?: string
@@ -24,11 +25,9 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
     <Group
       component="nav"
       aria-label={t('nav.mainNav')}
-      gap="xs"
+      gap={6}
       justify="center"
       visibleFrom="md"
-      flex={1}
-      maw={560}
       className={className}
     >
       {navItems.map((item) => {
@@ -44,8 +43,9 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
               to={item.to}
               variant={isActive ? 'light' : 'subtle'}
               color={isActive ? 'brand' : 'neutral'}
-              size="xl"
+              size={36}
               radius="md"
+              className={topbarClasses.navIconBtn}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
             >

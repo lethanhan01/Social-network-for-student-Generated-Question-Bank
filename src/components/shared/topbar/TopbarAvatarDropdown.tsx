@@ -66,6 +66,7 @@ export function TopbarAvatarDropdown() {
           <Avatar
             src={user?.avatarUrl ?? undefined}
             alt={user?.fullName ?? 'User'}
+            size={32}
             color="brand"
             radius="xl"
           >

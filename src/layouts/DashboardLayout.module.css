@@ -5,3 +5,27 @@
     padding-bottom: rem(76);
   }
 }
+
+.skipLink {
+  position: fixed;
+  top: rem(8px);
+  left: rem(8px);
+  z-index: 400;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-primary-color-filled);
+  color: var(--mantine-color-brand-contrast);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 150ms ease;
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

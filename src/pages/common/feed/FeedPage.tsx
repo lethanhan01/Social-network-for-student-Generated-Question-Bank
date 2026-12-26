@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Button, Container, Paper, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core'
 import { SocialFeedLayout } from '@/components/social/SocialFeedLayout'
 import { SocialLeftSidebar } from '@/components/social/SocialLeftSidebar'
 import { SocialRightSidebar } from '@/components/social/SocialRightSidebar'
@@ -63,7 +63,7 @@ function dedupeActivityEvents(
 
 export default function FeedPage() {
   const { t } = useTranslation()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const tab = params.get('tab') ?? 'ALL'
   const [creating, setCreating] = useState(false)
   const [since, setSince] = useState(() => String(Date.now()))
@@ -98,10 +98,29 @@ export default function FeedPage() {
   }
 
   const centerFeed = (
-    <Stack component="section" gap="md">
-      <Title order={1} size="h3">
-        {t('feed.title')}
-      </Title>
+    <Stack component="section" gap="sm">
+      <Group justify="space-between" align="center" gap="xs" wrap="wrap">
+        <Title order={1} size="h4" fw={700}>
+          {t('feed.title')}
+        </Title>
+        <SegmentedControl
+          size="xs"
+          radius="md"
+          aria-label={t('social.feedFilters')}
+          value={tab === 'MINE' ? 'MINE' : 'ALL'}
+          onChange={(nextTab) => {
+            if (nextTab === 'MINE') {
+              setParams({ tab: 'MINE' })
+            } else {
+              setParams({})
+            }
+          }}
+          data={[
+            { value: 'ALL', label: t('social.feedTabs.ALL') },
+            { value: 'MINE', label: t('social.feedTabs.MINE') },
+          ]}
+        />
+      </Group>
 
       <CreatePostBox
         user={currentUser}
@@ -153,7 +172,7 @@ export default function FeedPage() {
           ))}
 
       {showEmptyFeed ? (
-        <Paper withBorder radius="md" p="xl">
+        <Paper withBorder radius="md" p="lg">
           <Text size="sm" c="dimmed" ta="center">
             {t('social.emptyFeed')}
           </Text>
@@ -177,12 +196,10 @@ export default function FeedPage() {
   )
 
   return (
-    <Container size="xl" px={0}>
-      <SocialFeedLayout
-        leftSidebar={<SocialLeftSidebar user={currentUser} />}
-        centerFeed={centerFeed}
-        rightSidebar={<SocialRightSidebar friends={friends} />}
-      />
-    </Container>
+    <SocialFeedLayout
+      leftSidebar={<SocialLeftSidebar user={currentUser} />}
+      centerFeed={centerFeed}
+      rightSidebar={<SocialRightSidebar friends={friends} subjects={subjects} />}
+    />
   )
 }

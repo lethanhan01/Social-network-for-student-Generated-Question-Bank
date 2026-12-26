@@ -2,8 +2,8 @@ import { Link, useLocation } from 'react-router-dom'
 import {
   ActionIcon,
   Anchor,
+  Box,
   Burger,
-  Group,
   useComputedColorScheme,
   useMantineColorScheme,
 } from '@mantine/core'
@@ -15,6 +15,7 @@ import { TopbarSearch } from './TopbarSearch'
 import { TopbarAvatarDropdown } from './TopbarAvatarDropdown'
 import type { TopbarProps } from './topbar.types'
 import interactions from '@/styles/interactions.module.css'
+import topbarClasses from './topbar.module.css'
 
 export function Topbar({
   className,
@@ -31,16 +32,15 @@ export function Topbar({
   const isMessagesActive = pathname.startsWith('/messages')
 
   return (
-    <Group
+    <Box
       component="header"
-      h="100%"
-      px="md"
-      justify="space-between"
-      gap="sm"
-      wrap="nowrap"
-      className={className}
+      className={
+        className
+          ? `${topbarClasses.topbarGrid} ${className}`
+          : topbarClasses.topbarGrid
+      }
     >
-      <Group gap="xs" wrap="nowrap">
+      <Box className={topbarClasses.topbarLeft}>
         {onToggleMobileMenu ? (
           <Burger
             opened={isMobileMenuOpen}
@@ -53,32 +53,32 @@ export function Topbar({
         ) : null}
 
         <Anchor component={Link} to="/feed" className={interactions.brandLink}>
-          <BrandLogo h={32} />
+          <BrandLogo h={28} />
         </Anchor>
 
         <TopbarSearch />
-      </Group>
+      </Box>
 
-      <TopbarNav />
+      <TopbarNav className={topbarClasses.topbarCenter} />
 
-      <Group gap="xs" wrap="nowrap">
+      <Box className={topbarClasses.topbarRight}>
         <ActionIcon
           component={Link}
           to="/messages"
           variant={isMessagesActive ? 'light' : 'subtle'}
           color={isMessagesActive ? 'brand' : 'neutral'}
-          size="lg"
+          size={36}
           radius="xl"
           aria-label={t('nav.messages')}
           aria-current={isMessagesActive ? 'page' : undefined}
         >
-          <IconMessageCircle size={20} />
+          <IconMessageCircle size={18} stroke={1.75} aria-hidden="true" />
         </ActionIcon>
 
         <ActionIcon
           variant="subtle"
           color="neutral"
-          size="lg"
+          size={36}
           radius="xl"
           aria-label={t('theme.toggle', 'Toggle color scheme')}
           onClick={() =>
@@ -86,15 +86,15 @@ export function Topbar({
           }
         >
           {computedColorScheme === 'dark' ? (
-            <IconSun size={20} />
+            <IconSun size={18} stroke={1.75} aria-hidden="true" />
           ) : (
-            <IconMoon size={20} />
+            <IconMoon size={18} stroke={1.75} aria-hidden="true" />
           )}
         </ActionIcon>
 
         <TopbarAvatarDropdown />
-      </Group>
-    </Group>
+      </Box>
+    </Box>
   )
 }
 

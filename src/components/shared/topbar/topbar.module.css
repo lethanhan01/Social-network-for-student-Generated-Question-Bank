@@ -1,0 +1,40 @@
+.topbarGrid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding-inline: var(--mantine-spacing-sm);
+  gap: var(--mantine-spacing-xs);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+    padding-inline: var(--mantine-spacing-md);
+  }
+}
+
+.topbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  justify-self: start;
+}
+
+.topbarCenter {
+  justify-self: center;
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  justify-self: end;
+}
+
+.navIconBtn {
+  width: rem(44px);
+  height: rem(36px);
+}

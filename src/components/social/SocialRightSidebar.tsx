@@ -1,52 +1,74 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { IconUserPlus, IconUsers } from '@tabler/icons-react'
+import { IconBook, IconUserPlus, IconUsers } from '@tabler/icons-react'
 import {
   Avatar,
   Badge,
   Button,
-  Divider,
   Group,
+  Paper,
   Stack,
   Text,
   ThemeIcon,
   Title,
   UnstyledButton,
 } from '@mantine/core'
+import { isTeacherRole, resolveUserRoles } from '@/config/navigation.config'
+import { useAuthStore } from '@/stores/authStore'
 import interactions from '@/styles/interactions.module.css'
+import layout from '@/styles/layout.module.css'
 import classes from './social.module.css'
+import type { SubjectResponse } from '@/types'
 import type { FriendDto } from '@/types/relationship.types'
 
 interface SocialRightSidebarProps {
   friends?: FriendDto[]
+  subjects?: SubjectResponse[]
 }
 
-export function SocialRightSidebar({ friends = [] }: Readonly<SocialRightSidebarProps>) {
-  const { t } = useTranslation()
+export function SocialRightSidebar({
+  friends = [],
+  subjects = [],
+}: Readonly<SocialRightSidebarProps>) {
+  const { t } = useTranslation('common')
+  const authUser = useAuthStore((state) => state.user)
+  const isTeacher = isTeacherRole(
+    resolveUserRoles(authUser?.roles, authUser?.role)
+  )
+  const visibleSubjects = subjects.slice(0, 5)
+  const subjectsHref = isTeacher ? '/teacher/classes' : '/student/subjects'
 
   return (
-    <Stack gap="md">
-      <Stack component="section" gap="xs" p="xs">
+    <Stack gap="sm">
+      <Paper component="section" withBorder radius="md" p="sm">
         <Group component="header" justify="space-between" gap="xs" wrap="nowrap">
-          <Group gap="xs" wrap="nowrap">
-            <ThemeIcon variant="transparent" color="brand" size="sm">
-              <IconUsers size={18} aria-hidden="true" />
+          <Group gap={6} wrap="nowrap" miw={0}>
+            <ThemeIcon variant="transparent" color="brand" size="xs">
+              <IconUsers size={16} stroke={1.75} aria-hidden="true" />
             </ThemeIcon>
-            <Title order={4} size="sm" fw={700}>
+            <Title order={2} size="sm" fw={700} lineClamp={1}>
               {t('social.connectionsTitle')}
             </Title>
           </Group>
-          <Badge variant="outline" color="neutral" size="sm">
+          <Badge
+            variant="light"
+            color="neutral"
+            size="xs"
+            className={layout.shrink0}
+          >
             {friends.length} {t('friends.friendCountUnit')}
           </Badge>
         </Group>
 
-        <Divider />
-
         {friends.length > 0 ? (
-          <Stack component="section" aria-label="Danh sách bạn bè" gap={4}>
-            {friends.slice(0, 8).map((friend) => {
-              const name = friend.full_name || 'Bạn học SQB'
+          <Stack
+            component="section"
+            aria-label={t('social.connectionsTitle')}
+            gap={2}
+            mt="xs"
+          >
+            {friends.slice(0, 6).map((friend) => {
+              const name = friend.full_name || t('social.member')
               const initials = name.trim().charAt(0).toUpperCase()
               return (
                 <UnstyledButton
@@ -58,7 +80,7 @@ export function SocialRightSidebar({ friends = [] }: Readonly<SocialRightSidebar
                   <Avatar
                     src={friend.avatar_url || undefined}
                     alt={name}
-                    size="sm"
+                    size={32}
                     color="brand"
                     radius="xl"
                   >
@@ -81,20 +103,20 @@ export function SocialRightSidebar({ friends = [] }: Readonly<SocialRightSidebar
             <Button
               component={Link}
               to="/friends"
-              variant="outline"
+              variant="light"
               color="neutral"
-              size="sm"
+              size="xs"
               fullWidth
-              mih={44}
               mt="xs"
+              className={classes.sidebarCta}
             >
               {t('friends.viewAll')}
             </Button>
           </Stack>
         ) : (
-          <Stack align="center" gap="xs" py="md">
-            <ThemeIcon variant="light" color="neutral" size="lg" radius="xl">
-              <IconUserPlus size={18} aria-hidden="true" />
+          <Stack align="center" gap="xs" py="xs">
+            <ThemeIcon variant="light" color="neutral" size="md" radius="xl">
+              <IconUserPlus size={16} stroke={1.75} aria-hidden="true" />
             </ThemeIcon>
             <Text size="xs" c="dimmed" ta="center">
               {t('friends.empty')}
@@ -102,17 +124,92 @@ export function SocialRightSidebar({ friends = [] }: Readonly<SocialRightSidebar
             <Button
               component={Link}
               to="/friends"
-              variant="outline"
-              color="neutral"
-              size="sm"
+              variant="light"
+              color="brand"
+              size="xs"
               fullWidth
-              mih={44}
+              className={classes.sidebarCta}
             >
               {t('friends.findFriends')}
             </Button>
           </Stack>
         )}
-      </Stack>
+      </Paper>
+
+      {visibleSubjects.length > 0 ? (
+        <Paper component="section" withBorder radius="md" p="sm">
+          <Group
+            component="header"
+            justify="space-between"
+            gap="xs"
+            wrap="nowrap"
+          >
+            <Group gap={6} wrap="nowrap" miw={0}>
+              <ThemeIcon variant="transparent" color="brand" size="xs">
+                <IconBook size={16} stroke={1.75} aria-hidden="true" />
+              </ThemeIcon>
+              <Title order={2} size="sm" fw={700} lineClamp={1}>
+                {t('social.study')}
+              </Title>
+            </Group>
+            <Badge
+              variant="light"
+              color="brand"
+              size="xs"
+              className={layout.shrink0}
+            >
+              {subjects.length}
+            </Badge>
+          </Group>
+
+          <Stack
+            component="nav"
+            aria-label={t('social.study')}
+            gap={2}
+            mt="xs"
+          >
+            {visibleSubjects.map((subject, idx) => {
+              const queryTerm = subject.code || subject.name || ''
+              const key = subject.subject_id ?? subject.code ?? idx
+              return (
+                <UnstyledButton
+                  key={key}
+                  component={Link}
+                  to={`/search?q=${encodeURIComponent(queryTerm)}`}
+                  className={`${classes.subjectItem} ${interactions.hoverRow}`}
+                >
+                  {subject.code ? (
+                    <Badge
+                      variant="light"
+                      color="brand"
+                      size="xs"
+                      className={layout.shrink0}
+                    >
+                      {subject.code}
+                    </Badge>
+                  ) : null}
+                  <Text size="xs" fw={500} truncate="end" flex={1} miw={0}>
+                    {subject.name || subject.code}
+                  </Text>
+                </UnstyledButton>
+              )
+            })}
+
+            <Button
+              component={Link}
+              to={subjectsHref}
+              variant="subtle"
+              color="brand"
+              size="xs"
+              fullWidth
+              mt="xs"
+              className={classes.sidebarCta}
+            >
+              {t('button.viewAll')}
+            </Button>
+          </Stack>
+        </Paper>
+      ) : null}
     </Stack>
   )
 }

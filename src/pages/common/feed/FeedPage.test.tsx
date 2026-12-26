@@ -131,7 +131,8 @@ describe('FeedPage Component', () => {
     })
   })
 
-  it('renders header, create box, and posts without filter tabs', async () => {
+  it('renders header with SegmentedControl tabs, create box, subjects card, and posts', async () => {
+    const user = userEvent.setup()
     render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FeedPage />
@@ -141,13 +142,21 @@ describe('FeedPage Component', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Bảng tin & Hoạt động/i })
     ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Tất cả bảng tin/i })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Bài viết của tôi/i })).not.toBeChecked()
     expect(screen.queryByRole('navigation', { name: 'Bộ lọc bảng tin' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Tất cả bảng tin/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Môn học của tôi/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ghi chú Giảng viên/i })).not.toBeInTheDocument()
     expect(await screen.findByText(/Bài viết kiểm thử trên FeedPage/i)).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Lối tắt' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tìm kiếm & Kết nối' })).toHaveAttribute('href', '/friends')
+    expect(await screen.findByText('IT4409')).toBeInTheDocument()
+
+    await user.click(screen.getByText(/Bài viết của tôi/i))
+    expect(window.location.search).toBe('?tab=MINE')
+    await waitFor(() => {
+      expect(postService.getMyPosts).toHaveBeenCalled()
+    })
   })
 
   it('automatically loads more pages on scroll without a load more button', async () => {

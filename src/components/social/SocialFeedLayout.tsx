@@ -14,17 +14,19 @@ export function SocialFeedLayout({
   rightSidebar,
 }: Readonly<SocialFeedLayoutProps>) {
   return (
-    <Box className={classes.feedLayout}>
-      <Box component="aside" className={classes.feedSidebarLeft}>
-        {leftSidebar}
-      </Box>
+    <Box className={classes.feedContainer}>
+      <Box className={classes.feedLayout}>
+        <Box component="aside" className={classes.feedSidebarLeft}>
+          {leftSidebar}
+        </Box>
 
-      <Box component="section" className={classes.feedCenter}>
-        {centerFeed}
-      </Box>
+        <Box component="section" className={classes.feedCenter}>
+          {centerFeed}
+        </Box>
 
-      <Box component="aside" className={classes.feedSidebarRight}>
-        {rightSidebar}
+        <Box component="aside" className={classes.feedSidebarRight}>
+          {rightSidebar}
+        </Box>
       </Box>
     </Box>
   )

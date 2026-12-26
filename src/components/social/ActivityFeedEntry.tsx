@@ -60,15 +60,19 @@ export const ActivityPost = memo(function ActivityPost({
           aria-label={t('zone2.loading')}
           withBorder
           radius="md"
-          p="md"
-          shadow="xs"
+          p="sm"
           className={classes.postCard}
         >
-          <Stack gap="sm">
-            <Skeleton height={40} width={160} />
-            <Skeleton height={16} />
-            <Skeleton height={16} width="75%" />
-            <Skeleton height={16} width="50%" />
+          <Stack gap="xs">
+            <Group gap="xs" wrap="nowrap">
+              <Skeleton circle height={36} />
+              <Stack gap={4} flex={1}>
+                <Skeleton height={12} width="35%" />
+                <Skeleton height={10} width="22%" />
+              </Stack>
+            </Group>
+            <Skeleton height={12} />
+            <Skeleton height={12} width="75%" />
           </Stack>
         </Paper>
       </Box>
@@ -129,17 +133,16 @@ export const ActivityFeedEntry = memo(function ActivityFeedEntry({
       component="article"
       withBorder
       radius="md"
-      p="md"
-      shadow="xs"
+      p="sm"
       className={classes.postCard}
     >
-      <Stack gap="sm">
-        <Group component="header" justify="space-between" gap="sm">
+      <Stack gap="xs">
+        <Group component="header" justify="space-between" gap="xs">
           <Button
             component={Link}
             variant="subtle"
             color="neutral"
-            size="compact-sm"
+            size="compact-xs"
             to={`/profile/${item.actor?.user_id ?? 'me'}`}
           >
             {item.actor?.full_name ?? t('social.member')}
@@ -148,8 +151,17 @@ export const ActivityFeedEntry = memo(function ActivityFeedEntry({
             {formatDateTime(item.created_at)}
           </Text>
         </Group>
-        <Text size="sm">{t(`social.activity.${item.action_type ?? 'REACHED_MILESTONE'}`)}</Text>
-        <Button component={Link} to={destination} variant="light" color="brand" size="sm" w="fit-content">
+        <Text size="sm" lh={1.45}>
+          {t(`social.activity.${item.action_type ?? 'REACHED_MILESTONE'}`)}
+        </Text>
+        <Button
+          component={Link}
+          to={destination}
+          variant="light"
+          color="brand"
+          size="xs"
+          w="fit-content"
+        >
           {t('social.view')}
         </Button>
       </Stack>

@@ -14,6 +14,8 @@ export interface FeatureShortcutsNavProps {
   isAllPostsActive?: boolean
   onSelectAllPosts?: () => void
   onNavigate?: () => void
+  compact?: boolean
+  itemClassName?: string
   className?: string
 }
 
@@ -23,6 +25,8 @@ export function FeatureShortcutsNav({
   isAllPostsActive = false,
   onSelectAllPosts,
   onNavigate,
+  compact = false,
+  itemClassName,
   className,
 }: Readonly<FeatureShortcutsNavProps>) {
   const { t } = useTranslation('common')
@@ -43,10 +47,17 @@ export function FeatureShortcutsNav({
     <Stack
       component="nav"
       aria-label={t('nav.shortcuts')}
-      gap={4}
+      gap={compact ? 2 : 4}
       className={className}
     >
-      <Text size="xs" fw={600} c="dimmed" tt="uppercase" px="xs">
+      <Text
+        size="xs"
+        fw={700}
+        c="dimmed"
+        tt="uppercase"
+        px="xs"
+        py={compact ? 2 : 0}
+      >
         {t('nav.shortcuts')}
       </Text>
       {showAllPosts ? (
@@ -54,11 +65,12 @@ export function FeatureShortcutsNav({
           component={Link}
           to="/feed"
           label={t('feed.allPosts')}
-          leftSection={<IconSparkles size={18} />}
+          leftSection={<IconSparkles size={18} aria-hidden="true" />}
           active={isAllPostsActive && pathname === '/feed'}
           aria-current={
             isAllPostsActive && pathname === '/feed' ? 'page' : undefined
           }
+          className={itemClassName}
           onClick={() => {
             onSelectAllPosts?.()
             onNavigate?.()
@@ -77,6 +89,7 @@ export function FeatureShortcutsNav({
             leftSection={item.icon}
             active={isActive}
             aria-current={isActive ? 'page' : undefined}
+            className={itemClassName}
             onClick={onNavigate}
           />
         )

@@ -1,8 +1,21 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Avatar, Badge, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import {
+  Avatar,
+  Badge,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  Title,
+  UnstyledButton,
+} from '@mantine/core'
 import { FeatureShortcutsNav } from '@/components/shared/navigation/FeatureShortcutsNav'
 import { resolveUserRoles } from '@/config/navigation.config'
 import { useAuthStore } from '@/stores/authStore'
+import interactions from '@/styles/interactions.module.css'
+import surfaces from '@/styles/surfaces.module.css'
+import classes from './social.module.css'
 import type { ProfileResponse } from '@/types'
 
 interface SocialLeftSidebarProps {
@@ -21,41 +34,63 @@ export function SocialLeftSidebar({ user }: Readonly<SocialLeftSidebarProps>) {
   const studentCode = user?.student_lecturer_code || '—'
 
   return (
-    <Stack component="section" gap="sm" p="xs">
-      <Group component="header" gap="sm" wrap="nowrap">
-        <Avatar
-          src={user?.avatar_url || undefined}
-          alt={displayName}
-          size="lg"
-          color="brand"
-          radius="xl"
+    <Stack gap="sm">
+      <Paper component="section" withBorder radius="md" p="sm">
+        <UnstyledButton
+          component={Link}
+          to="/profile"
+          className={`${classes.profileLink} ${interactions.hoverRow}`}
         >
-          {initials}
-        </Avatar>
-        <Stack gap={4} flex={1} miw={0}>
-          <Title order={3} size="sm" fw={700} lineClamp={1}>
-            {displayName}
-          </Title>
-          <Group gap="xs" wrap="wrap">
-            <Text size="xs" c="dimmed" truncate="end">
-              {t('social.studentCode', { code: studentCode })}
-            </Text>
-            <Badge color="brand" variant="light" size="xs">
-              {t(user?.role === 'LECTURER' ? 'social.roleLecturer' : 'social.roleStudent')}
-            </Badge>
-          </Group>
-        </Stack>
-      </Group>
+          <Avatar
+            src={user?.avatar_url || undefined}
+            alt={displayName}
+            size={40}
+            color="brand"
+            radius="xl"
+          >
+            {initials}
+          </Avatar>
+          <Stack gap={2} flex={1} miw={0}>
+            <Title order={2} size="sm" fw={700} lineClamp={1}>
+              {displayName}
+            </Title>
+            <Group gap={6} wrap="wrap">
+              <Text size="xs" c="dimmed" truncate="end">
+                {t('social.studentCode', { code: studentCode })}
+              </Text>
+              <Badge color="brand" variant="light" size="xs">
+                {t(
+                  user?.role === 'LECTURER'
+                    ? 'social.roleLecturer'
+                    : 'social.roleStudent'
+                )}
+              </Badge>
+            </Group>
+          </Stack>
+        </UnstyledButton>
 
-      {user?.bio ? (
-        <Text size="xs" c="dimmed" fs="italic" px={4}>
-          &ldquo;{user.bio}&rdquo;
-        </Text>
-      ) : null}
+        {user?.bio ? (
+          <Text
+            size="xs"
+            c="dimmed"
+            fs="italic"
+            lineClamp={2}
+            mt="xs"
+            pt="xs"
+            className={surfaces.borderedTop}
+          >
+            &ldquo;{user.bio}&rdquo;
+          </Text>
+        ) : null}
+      </Paper>
 
-      <Divider />
-
-      <FeatureShortcutsNav roles={effectiveRoles} />
+      <Paper component="section" withBorder radius="md" p="xs">
+        <FeatureShortcutsNav
+          roles={effectiveRoles}
+          compact
+          itemClassName={classes.compactNavLink}
+        />
+      </Paper>
     </Stack>
   )
 }

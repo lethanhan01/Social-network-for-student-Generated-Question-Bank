@@ -192,7 +192,8 @@
     "messages": "Đoạn chat",
     "mainNav": "Thanh điều hướng chính",
     "mobileNav": "Điều hướng di động",
-    "primaryModules": "Phân hệ chính"
+    "primaryModules": "Phân hệ chính",
+    "skipToContent": "Chuyển đến nội dung chính"
   },
   "status": {
     "active": "Đang hoạt động",
@@ -546,7 +547,8 @@
     "love": "Yêu thích",
     "wow": "Bất ngờ",
     "likes_count": "{{count}} lượt thích",
-    "reacted": "Đã thích"
+    "reacted": "Đã thích",
+    "choose": "Chọn cảm xúc khác"
   },
   "profile": {
     "title": "Hồ sơ cá nhân",

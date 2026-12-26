@@ -28,7 +28,7 @@ export function TopbarSearch() {
         noValidate
         aria-label={t('common.search')}
         visibleFrom="xl"
-        w={260}
+        w={240}
       >
         <SuggestedSearch
           value={query}
@@ -41,12 +41,12 @@ export function TopbarSearch() {
         component={Link}
         to="/search"
         variant="default"
-        size="lg"
+        size={36}
         radius="xl"
         hiddenFrom="xl"
         aria-label={t('common.search')}
       >
-        <IconSearch size={18} />
+        <IconSearch size={18} stroke={1.75} aria-hidden="true" />
       </ActionIcon>
     </Group>
   )

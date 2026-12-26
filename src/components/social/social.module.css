@@ -1,17 +1,32 @@
+.feedContainer {
+  width: 100%;
+  max-width: rem(1320px);
+  margin-inline: auto;
+}
+
 .feedLayout {
   display: grid;
-  grid-template-columns: minmax(0, rem(640px));
-  justify-content: center;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: var(--mantine-spacing-md);
+  gap: var(--mantine-spacing-xs);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    grid-template-columns: rem(224px) minmax(0, 1fr);
+    gap: var(--mantine-spacing-sm);
+    max-width: rem(960px);
+    margin-inline: auto;
+  }
 
   @media (min-width: $mantine-breakpoint-lg) {
-    grid-template-columns: minmax(0, rem(256px)) minmax(0, rem(640px));
-    gap: var(--mantine-spacing-lg);
+    grid-template-columns: rem(240px) minmax(rem(540px), rem(680px)) rem(240px);
+    justify-content: center;
+    max-width: none;
+    gap: var(--mantine-spacing-sm);
   }
 
   @media (min-width: $mantine-breakpoint-xl) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, rem(640px)) minmax(0, 1fr);
+    grid-template-columns: rem(264px) minmax(rem(600px), rem(720px)) rem(264px);
+    gap: var(--mantine-spacing-md);
   }
 }
 
@@ -19,19 +34,13 @@
   display: none;
   min-width: 0;
   position: sticky;
-  top: rem(80px);
-  max-height: calc(100dvh - rem(96px));
+  top: rem(68px);
+  max-height: calc(100dvh - rem(80px));
   overflow-y: auto;
   scrollbar-width: none;
 
-  @media (min-width: $mantine-breakpoint-lg) {
+  @media (min-width: $mantine-breakpoint-md) {
     display: block;
-  }
-
-  @media (min-width: $mantine-breakpoint-xl) {
-    width: 100%;
-    max-width: rem(304px);
-    justify-self: center;
   }
 }
 
@@ -39,16 +48,13 @@
   display: none;
   min-width: 0;
   position: sticky;
-  top: rem(80px);
-  max-height: calc(100dvh - rem(96px));
+  top: rem(68px);
+  max-height: calc(100dvh - rem(80px));
   overflow-y: auto;
   scrollbar-width: none;
 
-  @media (min-width: $mantine-breakpoint-xl) {
+  @media (min-width: $mantine-breakpoint-lg) {
     display: block;
-    width: 100%;
-    max-width: rem(304px);
-    justify-self: center;
   }
 }
 
@@ -57,9 +63,32 @@
   width: 100%;
 }
 
+.profileLink {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  min-width: 0;
+  padding: rem(4px);
+  border-radius: var(--mantine-radius-sm);
+  text-align: left;
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+.compactNavLink {
+  min-height: rem(36px);
+  padding: rem(5px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(42px);
+  }
+}
+
 .postCard {
   content-visibility: auto;
-  contain-intrinsic-size: auto rem(240px);
+  contain-intrinsic-size: auto rem(180px);
 }
 
 .postCopy {
@@ -141,28 +170,69 @@
   border-radius: var(--mantine-radius-xl);
 }
 
-.friendItem {
+.friendItem,
+.subjectItem {
   display: flex;
   align-items: center;
-  gap: var(--mantine-spacing-sm);
+  gap: var(--mantine-spacing-xs);
   width: 100%;
-  min-height: rem(44px);
-  padding: var(--mantine-spacing-xs);
-  border-radius: var(--mantine-radius-md);
+  min-width: 0;
+  min-height: rem(36px);
+  padding: rem(5px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
   text-align: left;
   color: var(--mantine-color-text);
   text-decoration: none;
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(42px);
+  }
 }
 
-.composerButton {
+.composerTrigger {
   flex: 1;
   min-width: 0;
-  min-height: rem(44px);
+  height: rem(36px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    height: rem(40px);
+  }
+}
+
+.composerActionBtn {
+  width: 100%;
+  height: rem(30px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    height: rem(36px);
+  }
 }
 
 .actionButton {
   width: 100%;
-  min-height: rem(44px);
+  min-height: rem(32px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(40px);
+  }
+}
+
+.likePrimaryBtn {
+  flex: 1;
+  min-width: 0;
+  min-height: rem(32px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(40px);
+  }
+}
+
+.sidebarCta {
+  min-height: rem(30px);
+
+  @media (max-width: $mantine-breakpoint-md) {
+    min-height: rem(40px);
+  }
 }
 
 .inlineExpandButton {

@@ -27,11 +27,14 @@ describe('DashboardLayout — Mantine AppShell & Responsive Navigation', () => {
     )
   }
 
-  it('renders Mantine AppShell header, main content, and mobile BottomNavBar', () => {
+  it('renders Mantine AppShell header, skip link, main content, and mobile BottomNavBar', () => {
     renderLayout()
 
+    expect(
+      screen.getByRole('link', { name: /chuyển đến nội dung chính/i })
+    ).toHaveAttribute('href', '#main-content')
     expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
     expect(screen.getByRole('heading', { name: 'Trang tổng quan' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: /điều hướng di động/i })).toBeInTheDocument()
   })

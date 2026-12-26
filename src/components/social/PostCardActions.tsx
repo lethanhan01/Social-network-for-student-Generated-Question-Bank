@@ -1,12 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import {
+  IconChevronDown,
   IconHeart,
   IconMessage,
   IconMoodSmile,
   IconShare,
   IconThumbUp,
 } from '@tabler/icons-react'
-import { Button, Menu, SimpleGrid, Text, ThemeIcon } from '@mantine/core'
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Menu,
+  SimpleGrid,
+  Text,
+  ThemeIcon,
+} from '@mantine/core'
 import surfaces from '@/styles/surfaces.module.css'
 import classes from './social.module.css'
 
@@ -28,53 +37,79 @@ export function PostCardActions({
   const { t } = useTranslation()
 
   return (
-    <SimpleGrid cols={3} spacing="xs" pt={4} className={surfaces.borderedTop}>
-      <Menu position="top-start" shadow="md">
-        <Menu.Target>
-          <Button
-            disabled={disabled}
-            variant={localReacted ? 'light' : 'subtle'}
-            color={localReacted ? 'brand' : 'neutral'}
-            size="sm"
-            fw={localReacted ? 700 : 600}
-            className={classes.actionButton}
-            aria-pressed={localReacted}
-            leftSection={<IconThumbUp size={20} stroke={2.25} aria-hidden="true" />}
-          >
-            <Text component="span" size="sm" truncate="end">
-              {localReacted ? t('reaction.reacted') : t('reaction.like')}
-            </Text>
-          </Button>
-        </Menu.Target>
-        <Menu.Dropdown className={classes.reactionMenu}>
-          <Menu.Item onClick={() => onReact('LIKE')} aria-label="Thích" w="auto">
-            <ThemeIcon variant="transparent" color="brand" size="md">
-              <IconThumbUp size={18} aria-hidden="true" />
-            </ThemeIcon>
-          </Menu.Item>
-          <Menu.Item onClick={() => onReact('LOVE')} aria-label="Yêu thích" w="auto">
-            <ThemeIcon variant="transparent" color="danger" size="md">
-              <IconHeart size={18} aria-hidden="true" />
-            </ThemeIcon>
-          </Menu.Item>
-          <Menu.Item onClick={() => onReact('WOW')} aria-label="Bất ngờ" w="auto">
-            <ThemeIcon variant="transparent" color="warning" size="md">
-              <IconMoodSmile size={18} aria-hidden="true" />
-            </ThemeIcon>
-          </Menu.Item>
-        </Menu.Dropdown>
-      </Menu>
+    <SimpleGrid cols={3} spacing={4} pt={6} className={surfaces.borderedTop}>
+      <Group gap={2} wrap="nowrap">
+        <Button
+          disabled={disabled}
+          variant={localReacted ? 'light' : 'subtle'}
+          color={localReacted ? 'brand' : 'neutral'}
+          size="xs"
+          fw={localReacted ? 700 : 600}
+          onClick={() => onReact('LIKE')}
+          className={classes.likePrimaryBtn}
+          aria-pressed={localReacted}
+          leftSection={<IconThumbUp size={16} stroke={2} aria-hidden="true" />}
+        >
+          <Text component="span" size="xs" truncate="end">
+            {localReacted ? t('reaction.reacted') : t('reaction.like')}
+          </Text>
+        </Button>
+
+        <Menu position="top-start" shadow="md">
+          <Menu.Target>
+            <ActionIcon
+              disabled={disabled}
+              variant="subtle"
+              color={localReacted ? 'brand' : 'neutral'}
+              size="sm"
+              radius="sm"
+              aria-label={t('reaction.choose')}
+            >
+              <IconChevronDown size={14} aria-hidden="true" />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown className={classes.reactionMenu}>
+            <Menu.Item
+              onClick={() => onReact('LIKE')}
+              aria-label={t('reaction.like')}
+              w="auto"
+            >
+              <ThemeIcon variant="transparent" color="brand" size="md">
+                <IconThumbUp size={18} aria-hidden="true" />
+              </ThemeIcon>
+            </Menu.Item>
+            <Menu.Item
+              onClick={() => onReact('LOVE')}
+              aria-label={t('reaction.love')}
+              w="auto"
+            >
+              <ThemeIcon variant="transparent" color="danger" size="md">
+                <IconHeart size={18} aria-hidden="true" />
+              </ThemeIcon>
+            </Menu.Item>
+            <Menu.Item
+              onClick={() => onReact('WOW')}
+              aria-label={t('reaction.wow')}
+              w="auto"
+            >
+              <ThemeIcon variant="transparent" color="warning" size="md">
+                <IconMoodSmile size={18} aria-hidden="true" />
+              </ThemeIcon>
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      </Group>
 
       <Button
         variant="subtle"
         color="neutral"
-        size="sm"
+        size="xs"
         fw={600}
         onClick={onToggleComments}
         className={classes.actionButton}
-        leftSection={<IconMessage size={19} aria-hidden="true" />}
+        leftSection={<IconMessage size={16} stroke={1.75} aria-hidden="true" />}
       >
-        <Text component="span" size="sm" truncate="end">
+        <Text component="span" size="xs" truncate="end">
           {t('post.comment')}
         </Text>
       </Button>
@@ -82,13 +117,13 @@ export function PostCardActions({
       <Button
         variant="subtle"
         color="neutral"
-        size="sm"
+        size="xs"
         fw={600}
         onClick={onShare}
         className={classes.actionButton}
-        leftSection={<IconShare size={19} aria-hidden="true" />}
+        leftSection={<IconShare size={16} stroke={1.75} aria-hidden="true" />}
       >
-        <Text component="span" size="sm" truncate="end">
+        <Text component="span" size="xs" truncate="end">
           {t('post.share')}
         </Text>
       </Button>

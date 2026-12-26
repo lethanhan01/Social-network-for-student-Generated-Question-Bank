@@ -18,7 +18,6 @@ import {
   Menu,
   Stack,
   Text,
-  Title,
   UnstyledButton,
 } from '@mantine/core'
 import { formatDateTime } from '@/utils/date'
@@ -47,7 +46,7 @@ export function PostCardHeader({
   onDelete,
 }: Readonly<PostCardHeaderProps>) {
   const { t } = useTranslation()
-  const authorName = post.author?.full_name || 'Thành viên HUST'
+  const authorName = post.author?.full_name || t('social.member')
   const authorId = post.author?.user_id
   const initials = authorName.charAt(0).toUpperCase()
 
@@ -55,7 +54,7 @@ export function PostCardHeader({
     <Avatar
       src={post.author?.avatar_url || undefined}
       alt={authorName}
-      size={44}
+      size={36}
       color="brand"
       radius="xl"
     >
@@ -64,29 +63,47 @@ export function PostCardHeader({
   )
 
   return (
-    <Group component="header" align="flex-start" justify="space-between" gap="sm" wrap="nowrap">
-      <Group gap="sm" miw={0} flex={1} wrap="nowrap">
+    <Group
+      component="header"
+      align="flex-start"
+      justify="space-between"
+      gap="xs"
+      wrap="nowrap"
+    >
+      <Group gap="xs" miw={0} flex={1} wrap="nowrap">
         {authorId ? (
-          <UnstyledButton component={Link} to={`/profile/${authorId}`} className={classes.avatarLink}>
+          <UnstyledButton
+            component={Link}
+            to={`/profile/${authorId}`}
+            aria-label={authorName}
+            className={classes.avatarLink}
+          >
             {avatar}
           </UnstyledButton>
         ) : (
           avatar
         )}
 
-        <Stack gap={2} miw={0} flex={1}>
-          <Group gap="xs" wrap="wrap">
+        <Stack gap={0} miw={0} flex={1}>
+          <Group gap={6} wrap="wrap">
             {authorId ? (
-              <Anchor component={Link} to={`/profile/${authorId}`} size="sm" fw={700} c="inherit" truncate="end">
+              <Anchor
+                component={Link}
+                to={`/profile/${authorId}`}
+                size="sm"
+                fw={700}
+                c="inherit"
+                truncate="end"
+              >
                 {authorName}
               </Anchor>
             ) : (
-              <Title order={3} size="sm" fw={700} lineClamp={1}>
+              <Text size="sm" fw={700} lineClamp={1}>
                 {authorName}
-              </Title>
+              </Text>
             )}
             {post.subject_code ? (
-              <Badge color="brand" size="sm" variant="outline">
+              <Badge color="brand" size="xs" variant="light">
                 {post.subject_code}
               </Badge>
             ) : null}
@@ -102,20 +119,26 @@ export function PostCardHeader({
           <ActionIcon
             variant="subtle"
             color="neutral"
-            size="xl"
+            size="sm"
             radius="xl"
             aria-label={t('post.options')}
           >
-            <IconDots size={18} aria-hidden="true" />
+            <IconDots size={16} aria-hidden="true" />
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
           {canManage ? (
             <>
-              <Menu.Item leftSection={<IconEdit size={16} aria-hidden="true" />} onClick={onEdit}>
+              <Menu.Item
+                leftSection={<IconEdit size={16} aria-hidden="true" />}
+                onClick={onEdit}
+              >
                 {t('social.editPost')}
               </Menu.Item>
-              <Menu.Item leftSection={<IconTrash size={16} aria-hidden="true" />} onClick={onDelete}>
+              <Menu.Item
+                leftSection={<IconTrash size={16} aria-hidden="true" />}
+                onClick={onDelete}
+              >
                 {t('social.deletePost')}
               </Menu.Item>
             </>
@@ -138,7 +161,10 @@ export function PostCardHeader({
               {t('post.lecturerNote.menu')}
             </Menu.Item>
           ) : null}
-          <Menu.Item leftSection={<IconCopy size={15} aria-hidden="true" />} onClick={onCopyLink}>
+          <Menu.Item
+            leftSection={<IconCopy size={15} aria-hidden="true" />}
+            onClick={onCopyLink}
+          >
             {t('post.copyLink')}
           </Menu.Item>
           <Menu.Item

@@ -59,6 +59,8 @@ export const PostCard = memo(function PostCard({
 
   const content = post.content || ''
   const isLongText = content.length > 200
+  const commentCount = post.comment_count || 0
+  const hasEngagement = reaction.count > 0 || commentCount > 0
 
   async function deletePost() {
     if (!post.post_id || remove.isPending) return
@@ -85,11 +87,10 @@ export const PostCard = memo(function PostCard({
 
   return (
     <Paper
-      component="section"
+      component="article"
       withBorder
       radius="md"
-      p="md"
-      shadow="xs"
+      p="sm"
       className={classes.postCard}
     >
       <Stack gap="xs">
@@ -104,7 +105,7 @@ export const PostCard = memo(function PostCard({
           onDelete={() => setDeleting(true)}
         />
 
-        <Text component="article" size="sm" className={classes.postCopy}>
+        <Text size="sm" lh={1.45} className={classes.postCopy}>
           {isLongText && !isExpanded ? `${content.slice(0, 200)}...` : content}
           {isLongText ? (
             <Button
@@ -126,7 +127,7 @@ export const PostCard = memo(function PostCard({
         {post.lecturer_note ? (
           <Stack
             component="aside"
-            aria-label="Ghi chú chuyên môn từ Giảng viên"
+            aria-label={t('post.lecturerNote.title')}
             gap={4}
             className={classes.lecturerNote}
           >
@@ -138,24 +139,26 @@ export const PostCard = memo(function PostCard({
         ) : null}
 
         <Stack component="footer" gap={4}>
-          <Group justify="space-between" gap="xs">
-            <Group gap={4} wrap="nowrap">
-              <ThemeIcon variant="transparent" color="brand" size="xs">
-                <IconThumbUp size={16} aria-hidden="true" />
-              </ThemeIcon>
-              <Text size="sm" c="dimmed">
-                {reaction.count} {t('post.likeCountUnit')}
-              </Text>
+          {hasEngagement ? (
+            <Group justify="space-between" gap="xs">
+              <Group gap={4} wrap="nowrap">
+                <ThemeIcon variant="transparent" color="brand" size="xs">
+                  <IconThumbUp size={14} aria-hidden="true" />
+                </ThemeIcon>
+                <Text size="xs" c="dimmed">
+                  {reaction.count} {t('post.likeCountUnit')}
+                </Text>
+              </Group>
+              <Button
+                variant="subtle"
+                color="neutral"
+                size="compact-xs"
+                onClick={() => setShowComments((prev) => !prev)}
+              >
+                {commentCount} {t('post.commentCountUnit')}
+              </Button>
             </Group>
-            <Button
-              variant="subtle"
-              color="neutral"
-              size="compact-sm"
-              onClick={() => setShowComments((prev) => !prev)}
-            >
-              {post.comment_count || 0} {t('post.commentCountUnit')}
-            </Button>
-          </Group>
+          ) : null}
           <PostCardActions
             disabled={reaction.pending || !post.post_id}
             localReacted={reaction.reacted}

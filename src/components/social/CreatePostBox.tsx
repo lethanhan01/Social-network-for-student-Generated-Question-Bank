@@ -1,6 +1,18 @@
 import { useTranslation } from 'react-i18next'
-import { IconHelpCircle, IconPhoto, IconSparkles } from '@tabler/icons-react'
-import { ActionIcon, Avatar, Button, Group, Paper, Text } from '@mantine/core'
+import {
+  IconMessageQuestion,
+  IconPhoto,
+  IconSparkles,
+} from '@tabler/icons-react'
+import {
+  Avatar,
+  Button,
+  Group,
+  Paper,
+  SimpleGrid,
+  Text,
+} from '@mantine/core'
+import surfaces from '@/styles/surfaces.module.css'
 import classes from './social.module.css'
 import type { ProfileResponse } from '@/types'
 
@@ -10,12 +22,15 @@ interface CreatePostBoxProps {
 }
 
 const composerActions = [
-  { label: 'social.discussion', Icon: IconHelpCircle, color: 'warning' },
+  { label: 'social.discussion', Icon: IconMessageQuestion, color: 'warning' },
   { label: 'social.attachment', Icon: IconPhoto, color: 'brand' },
   { label: 'social.share', Icon: IconSparkles, color: 'brand' },
 ] as const
 
-export function CreatePostBox({ user, onOpenCreateModal }: Readonly<CreatePostBoxProps>) {
+export function CreatePostBox({
+  user,
+  onOpenCreateModal,
+}: Readonly<CreatePostBoxProps>) {
   const { t } = useTranslation()
   const displayName = user?.full_name || t('social.member')
   const initials = displayName.trim().charAt(0).toUpperCase()
@@ -25,15 +40,14 @@ export function CreatePostBox({ user, onOpenCreateModal }: Readonly<CreatePostBo
       component="section"
       withBorder
       radius="md"
-      p="xs"
-      shadow="xs"
+      p="sm"
       className={classes.postCard}
     >
       <Group gap="xs" wrap="nowrap">
         <Avatar
           src={user?.avatar_url || undefined}
           alt={displayName}
-          size="md"
+          size={36}
           color="brand"
           radius="xl"
         >
@@ -42,30 +56,41 @@ export function CreatePostBox({ user, onOpenCreateModal }: Readonly<CreatePostBo
         <Button
           variant="default"
           radius="xl"
+          size="sm"
           justify="flex-start"
           fw={400}
           onClick={onOpenCreateModal}
-          className={classes.composerButton}
+          className={classes.composerTrigger}
         >
           <Text component="span" size="sm" c="dimmed" truncate="end">
             {t('social.composerPrompt')}
           </Text>
         </Button>
+      </Group>
+
+      <SimpleGrid
+        cols={3}
+        spacing={4}
+        pt="xs"
+        mt="xs"
+        className={surfaces.borderedTop}
+      >
         {composerActions.map(({ label, Icon, color }) => (
-          <ActionIcon
+          <Button
             key={label}
             variant="subtle"
             color={color}
-            size="xl"
-            radius="xl"
-            aria-label={t(label)}
-            title={t(label)}
+            size="compact-sm"
             onClick={onOpenCreateModal}
+            className={classes.composerActionBtn}
+            leftSection={<Icon size={16} stroke={1.75} aria-hidden="true" />}
           >
-            <Icon size={20} aria-hidden="true" />
-          </ActionIcon>
+            <Text component="span" size="xs" fw={600} truncate="end">
+              {t(label)}
+            </Text>
+          </Button>
         ))}
-      </Group>
+      </SimpleGrid>
     </Paper>
   )
 }

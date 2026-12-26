@@ -192,7 +192,8 @@
     "messages": "メッセージ",
     "mainNav": "メインナビゲーション",
     "mobileNav": "モバイルナビゲーション",
-    "primaryModules": "メイン機能"
+    "primaryModules": "メイン機能",
+    "skipToContent": "メインコンテンツへ移動"
   },
   "status": {
     "active": "アクティブ",
@@ -546,7 +547,8 @@
     "love": "お気に入り",
     "wow": "すごい",
     "likes_count": "いいね {{count}}件",
-    "reacted": "いいね済み"
+    "reacted": "いいね済み",
+    "choose": "他のリアクションを選択"
   },
   "profile": {
     "title": "プロフィール",
