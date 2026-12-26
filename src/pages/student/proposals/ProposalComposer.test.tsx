@@ -53,7 +53,7 @@ describe('Proposal submission', () => {
     const select = await screen.findByRole('combobox', { name: /Lớp học phần/ })
     await user.click(select)
     await user.click(await screen.findByRole('option', { name: 'IT · Course · 123 · 20261' }))
-    await user.type(screen.getByLabelText(/Tiêu đề phiên/), 'My proposal')
+    await user.type(screen.getByLabelText(/^Tiêu đề/), 'My proposal')
     await user.click(screen.getByRole('button', { name: 'Tiếp theo' }))
 
     // Step 2: Draft question
@@ -101,7 +101,7 @@ describe('Proposal submission', () => {
     ])
     render(<ProposalComposer subjectId={1} onClose={close} />)
 
-    await user.type(await screen.findByLabelText(/Tiêu đề phiên/), 'My proposal')
+    await user.type(await screen.findByLabelText(/^Tiêu đề/), 'My proposal')
     await user.click(screen.getByRole('button', { name: 'Tiếp theo' }))
 
     await user.type(await screen.findByLabelText(/Nội dung câu hỏi/), 'A question')
@@ -118,6 +118,6 @@ describe('Proposal submission', () => {
     await user.click(screen.getByRole('button', { name: 'Quay lại' }))
     expect(screen.getByLabelText(/Nội dung câu hỏi/)).toHaveValue('A question')
     await user.click(screen.getByRole('button', { name: 'Quay lại' }))
-    expect(screen.getByLabelText(/Tiêu đề phiên/)).toHaveValue('My proposal')
+    expect(screen.getByLabelText(/^Tiêu đề/)).toHaveValue('My proposal')
   }, 15000)
 })

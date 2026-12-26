@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Text } from '@mantine/core'
 import { Route, Routes } from 'react-router-dom'
 import { axe } from 'jest-axe'
 import { render, screen, userEvent, waitFor } from '@test-utils'
@@ -13,9 +14,9 @@ function renderWithRoutes(initialPath = '/feed') {
     <>
       <TopbarNotificationPopover />
       <Routes>
-        <Route path="/feed" element={<p>Feed Route</p>} />
-        <Route path="/posts/:id" element={<p>Post Detail Route</p>} />
-        <Route path="/notifications" element={<p>Notifications Route</p>} />
+        <Route path="/feed" element={<Text>Feed Route</Text>} />
+        <Route path="/posts/:id" element={<Text>Post Detail Route</Text>} />
+        <Route path="/notifications" element={<Text>Notifications Route</Text>} />
       </Routes>
     </>,
     { initialEntries: [initialPath] }
