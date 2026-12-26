@@ -4,7 +4,7 @@ Zone 2 gồm bảng tin, chi tiết bài viết, hồ sơ, bạn bè và tìm ki
 
 ## Hợp đồng backend
 
-Nguồn đối chiếu là [requirements.md](../requirements.md), [tài liệu màn hình](../t_i_li_u_to_n_di_n_s_lu_ng_m_n_h_nh_mermaid_code.md) và [OpenAPI của staging](https://snsqb.duckdns.org/api/v1/docs/openapi.json).
+Nguồn đối chiếu là [requirements.md](../requirements.md), [tài liệu màn hình](../t_i_li_u_to_n_di_n_s_lu_ng_m_n_h_nh_mermaid_code.md) và [OpenAPI của staging](https://hieudv.id.vn/api/v1/docs/openapi.json).
 
 | Chức năng | API | Giao diện |
 | --- | --- | --- |

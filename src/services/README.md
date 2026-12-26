@@ -118,7 +118,7 @@ export const postService = {
 
 Tính năng Nhắn tin và Sự kiện đang soạn thảo (Typing Indicator) sử dụng kết nối bền vững qua WebSocket STOMP tại [`websocket.service.ts`](websocket.service.ts):
 
-- **Endpoint kết nối Handshake:** `wss://snsqb.duckdns.org/api/v1/ws`
+- **Endpoint kết nối Handshake:** `wss://hieudv.id.vn/api/v1/ws`
 - **Header xác thực khi CONNECT:** `Authorization: Bearer <jwt_access_token>`
 - **Tiền tố Application (Client -> Server):** `/app`
 - **Tiền tố Broker (Server -> Client):** `/user` (kênh riêng tư) và `/topic` (kênh nhóm/cộng đồng)

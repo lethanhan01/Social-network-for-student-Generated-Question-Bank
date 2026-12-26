@@ -5,7 +5,7 @@
  * ==============================================================================
  * Cung cấp giải pháp tự động hóa tạo dữ liệu thử nghiệm toàn diện và dọn dẹp
  * cho 5 tài khoản Sinh viên và 5 tài khoản Giảng viên từ README.md
- * trên backend https://snsqb.duckdns.org/api/v1
+ * trên backend https://hieudv.id.vn/api/v1
  * ==============================================================================
  */
 

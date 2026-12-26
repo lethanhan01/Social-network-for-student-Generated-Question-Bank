@@ -3,13 +3,14 @@
  * tự động chấp nhận lời mời nhóm cho thành viên khác vai trò và gửi tin nhắn qua STOMP WebSocket.
  */
 
+import { CONFIG } from '../config.mjs';
 import { CHAT_DATA } from '../data/chat.data.mjs';
 import { httpClient } from './client.mjs';
 
 function sendWsMessage(token, conversationId, content) {
   return new Promise((resolve) => {
     const sessionId = Math.random().toString(36).substring(2, 10);
-    const wsUrl = `wss://snsqb.duckdns.org/api/v1/ws/999/${sessionId}/websocket`;
+    const wsUrl = `${CONFIG.WS_BASE_URL.replace(/\/+$/, '')}/999/${sessionId}/websocket`;
     const ws = new WebSocket(wsUrl);
 
     const timeout = setTimeout(() => {

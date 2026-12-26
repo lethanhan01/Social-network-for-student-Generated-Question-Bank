@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-const DEFAULT_API_PROXY_TARGET = 'https://snsqb.duckdns.org'
+const DEFAULT_API_PROXY_TARGET = 'https://hieudv.id.vn'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')

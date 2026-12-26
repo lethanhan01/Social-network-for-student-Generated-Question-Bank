@@ -13,8 +13,8 @@ describe('api core service & requestData helper', () => {
     expect(resolveApiBaseUrl(undefined)).toBe('/api/v1')
     expect(resolveApiBaseUrl('')).toBe('/api/v1')
     expect(resolveApiBaseUrl('/api/v1/')).toBe('/api/v1')
-    expect(resolveApiBaseUrl('https://snsqb.duckdns.org/api/v1')).toBe('/api/v1')
-    expect(resolveApiBaseUrl('https://snsqb.duckdns.org/api/v1/')).toBe('/api/v1')
+    expect(resolveApiBaseUrl('https://hieudv.id.vn/api/v1')).toBe('/api/v1')
+    expect(resolveApiBaseUrl('https://hieudv.id.vn/api/v1/')).toBe('/api/v1')
   })
 
   it('unwraps data correctly from GlobalResponse envelope via requestData', async () => {

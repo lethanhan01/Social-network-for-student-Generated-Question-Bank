@@ -9,8 +9,8 @@
 
 | Mục | Thông tin / Đường dẫn |
 | :--- | :--- |
-| **Link Swagger UI** | [https://snsqb.duckdns.org/api/v1/swagger-ui/index.html](https://snsqb.duckdns.org/api/v1/swagger-ui/index.html) |
-| **Backend API Base URL** | `https://snsqb.duckdns.org/api/v1/` |
+| **Link Swagger UI** | [https://hieudv.id.vn/api/v1/swagger-ui/index.html](https://hieudv.id.vn/api/v1/swagger-ui/index.html) |
+| **Backend API Base URL** | `https://hieudv.id.vn/api/v1/` |
 | **Môi trường triển khai** | Development & Staging Server |
 
 ### Tài khoản thử nghiệm được cấp:

@@ -4,9 +4,9 @@
 
 Backend đã được nghiên cứu và phát triển xong. Repo này chỉ chứa Frontend của dự án.
 
-Link Swagger: https://snsqb.duckdns.org/api/v1/swagger-ui/index.html
+Link Swagger: https://hieudv.id.vn/api/v1/swagger-ui/index.html
 
-Backend URL: https://snsqb.duckdns.org/api/v1/
+Backend URL: https://hieudv.id.vn/api/v1/
 
 Tài khoản được cung cấp:
 
