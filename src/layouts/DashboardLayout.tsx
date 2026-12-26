@@ -21,7 +21,7 @@ export default function DashboardLayout() {
   const isFeedRoute = location.pathname === '/feed'
 
   const mainClassName = isMessagesRoute
-    ? layout.fullHeightShell
+    ? layout.viewportLockedShell
     : isFeedRoute
       ? `${classes.mainWithBottomNav} ${surfaces.subtleSurface}`
       : classes.mainWithBottomNav

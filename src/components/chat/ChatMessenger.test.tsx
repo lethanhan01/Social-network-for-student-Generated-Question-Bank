@@ -1,5 +1,6 @@
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'jest-axe'
 import { QueryClient } from '@tanstack/react-query'
 import { Box } from '@mantine/core'
 import { act, fireEvent, render, screen, waitFor } from '@test-utils'
@@ -9,6 +10,7 @@ import type { WsMessageBroadcastDto } from '@/types/websocket.types'
 import { queryKeys } from '@/lib/query-keys'
 import { useChatRealtimeSync, useSendMessageMutation } from '@/hooks/queries/useChatQuery'
 import { ChatConversationView } from './ChatConversationView'
+import { ChatConversationHeader } from './ChatConversationHeader'
 import { ChatSidebar } from './ChatSidebar'
 import { NewChatModal } from './NewChatModal'
 import { ChatMessageList } from './ChatMessageList'
@@ -49,7 +51,7 @@ describe('Messenger Chat Components', () => {
         />
       )
 
-      const input = screen.getByPlaceholderText('Nhập tin nhắn...')
+      const input = screen.getByPlaceholderText('Nhập tin nhắn…')
       expect(input).toBeInTheDocument()
       fireEvent.change(input, { target: { value: 'Tin nhắn thử nghiệm' } })
       expect(input).toHaveValue('Tin nhắn thử nghiệm')
@@ -173,7 +175,7 @@ describe('Messenger Chat Components', () => {
 
       expect(screen.getByRole('heading', { level: 1, name: /đoạn chat/i })).toBeInTheDocument()
       expect(
-        screen.getByRole('searchbox', { name: /tìm kiếm trên messenger/i })
+        screen.getByRole('searchbox', { name: /tìm kiếm cuộc trò chuyện/i })
       ).toBeInTheDocument()
       expect(screen.queryByRole('link', { name: /kho hội thoại ẩn/i })).not.toBeInTheDocument()
     })
@@ -376,10 +378,10 @@ describe('Messenger Chat Components', () => {
       expect(cache?.pages[0]?.messages?.some((m) => m.content === 'offline msg')).toBe(false)
     })
 
-    it('aligns own messages on the right even when sender_id arrives as numeric string and auto-scrolls', async () => {
-      const scrollIntoView = vi.fn()
-      const origScrollIntoView = HTMLElement.prototype.scrollIntoView
-      HTMLElement.prototype.scrollIntoView = scrollIntoView
+    it('aligns own messages on the right even when sender_id arrives as numeric string and auto-scrolls internally', async () => {
+      const scrollToSpy = vi.fn()
+      const origScrollTo = HTMLElement.prototype.scrollTo
+      HTMLElement.prototype.scrollTo = scrollToSpy
       try {
         const endRef = createRef<HTMLDivElement>()
         const { rerender } = render(
@@ -406,7 +408,7 @@ describe('Messenger Chat Components', () => {
         const row = bubbleText.closest('[data-mine]')
         expect(row).not.toBeNull()
 
-        scrollIntoView.mockClear()
+        scrollToSpy.mockClear()
         rerender(
           <ChatMessageList
             allMessages={[
@@ -422,9 +424,9 @@ describe('Messenger Chat Components', () => {
             onRetry={vi.fn()}
           />
         )
-        await waitFor(() => expect(scrollIntoView).toHaveBeenCalled())
+        await waitFor(() => expect(scrollToSpy).toHaveBeenCalled())
       } finally {
-        HTMLElement.prototype.scrollIntoView = origScrollIntoView
+        HTMLElement.prototype.scrollTo = origScrollTo
       }
     })
   })
@@ -446,7 +448,7 @@ describe('Messenger Chat Components', () => {
           onSendTyping={onSendTyping}
         />
       )
-      const input = screen.getByPlaceholderText('Nhập tin nhắn...')
+      const input = screen.getByPlaceholderText('Nhập tin nhắn…')
       fireEvent.change(input, { target: { value: 'h' } })
       fireEvent.change(input, { target: { value: 'he' } })
       fireEvent.change(input, { target: { value: 'hel' } })
@@ -502,6 +504,153 @@ describe('Messenger Chat Components', () => {
 
       unmount()
       expect(vi.getTimerCount()).toBeLessThanOrEqual(baselineTimers)
+    })
+  })
+
+  describe('UI/UX Enhancements & Accessibility', () => {
+    it('ChatConversationHeader hides CONNECTED badge, shows DISCONNECTED badge and group member count', () => {
+      const groupConv = {
+        conversation_id: 5,
+        type: 'GROUP' as const,
+        display_name: 'Nhóm IT4409',
+        member_count: 6,
+      }
+      const { rerender } = render(
+        <ChatConversationHeader
+          conversation={groupConv}
+          status="CONNECTED"
+          detailsOpen={false}
+          onToggleDetails={vi.fn()}
+        />
+      )
+
+      expect(screen.getByText('Nhóm IT4409')).toBeInTheDocument()
+      expect(screen.getByText('6 thành viên')).toBeInTheDocument()
+      expect(screen.queryByText('Đã kết nối')).not.toBeInTheDocument()
+
+      rerender(
+        <ChatConversationHeader
+          conversation={groupConv}
+          status="DISCONNECTED"
+          detailsOpen={true}
+          onToggleDetails={vi.fn()}
+        />
+      )
+      expect(screen.getByText('Mất kết nối realtime')).toBeInTheDocument()
+    })
+
+    it('ChatMessageList marks jumbo emoji, optimistic messages, group sender names, and opens image lightbox', () => {
+      const messages = [
+        {
+          message_id: 1,
+          sender_id: 2,
+          sender_name: 'Minh',
+          content: 'Chào nhóm',
+          created_at: '2026-12-19T10:00:00Z',
+        },
+        {
+          message_id: 2,
+          sender_id: 1,
+          sender_name: 'An',
+          content: '😀',
+          created_at: '2026-12-19T10:01:00Z',
+        },
+        {
+          message_id: -50,
+          sender_id: 1,
+          sender_name: 'An',
+          content: 'Đang gửi…',
+          created_at: '2026-12-19T10:02:00Z',
+        },
+        {
+          message_id: 3,
+          sender_id: 2,
+          sender_name: 'Minh',
+          content: 'đã gửi một ảnh',
+          media_urls: ['https://example.com/photo.png'],
+          created_at: '2026-12-19T10:03:00Z',
+        },
+      ]
+      render(
+        <ChatMessageList
+          allMessages={messages}
+          currentUserId={1}
+          activeConv={{ conversation_id: 5, type: 'GROUP', display_name: 'Nhóm IT4409' }}
+          isLoading={false}
+          isError={false}
+          messagesEndRef={createRef()}
+          onReply={vi.fn()}
+          onRecall={vi.fn()}
+          onRetry={vi.fn()}
+        />
+      )
+
+      expect(screen.getAllByText('Minh').length).toBeGreaterThanOrEqual(1)
+      expect(screen.getByText('😀').closest('[data-emoji-only]')).not.toBeNull()
+      expect(screen.getByText('Đang gửi…').closest('[data-optimistic]')).not.toBeNull()
+      expect(screen.queryByText('đã gửi một ảnh')).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Xem ảnh' }))
+      expect(screen.getByRole('link', { name: 'Tải ảnh về' })).toBeInTheDocument()
+    })
+
+    it('ChatComposer sends on Enter and inserts newline on Shift+Enter', async () => {
+      const onSend = vi.fn().mockResolvedValue(true)
+      render(
+        <ChatComposer
+          replyTo={null}
+          onClearReply={vi.fn()}
+          onSend={onSend}
+          onSendTyping={vi.fn()}
+        />
+      )
+      const textarea = screen.getByPlaceholderText('Nhập tin nhắn…')
+      fireEvent.change(textarea, { target: { value: 'Dòng 1' } })
+      fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true })
+      expect(onSend).not.toHaveBeenCalled()
+
+      fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false })
+      await waitFor(() => expect(onSend).toHaveBeenCalledWith('Dòng 1', 'TEXT', undefined))
+    })
+
+    it('has zero axe accessibility violations on core chat components', async () => {
+      const { container } = render(
+        <Box>
+          <ChatConversationHeader
+            conversation={{ conversation_id: 1, type: 'DIRECT', display_name: 'Lan' }}
+            status="CONNECTED"
+            detailsOpen={false}
+            onToggleDetails={vi.fn()}
+          />
+          <ChatMessageList
+            allMessages={[
+              {
+                message_id: 1,
+                sender_id: 2,
+                sender_name: 'Lan',
+                content: 'Xin chào',
+                created_at: '2026-12-19T10:00:00Z',
+              },
+            ]}
+            currentUserId={1}
+            isLoading={false}
+            isError={false}
+            messagesEndRef={createRef()}
+            onReply={vi.fn()}
+            onRecall={vi.fn()}
+            onRetry={vi.fn()}
+          />
+          <ChatComposer
+            replyTo={null}
+            onClearReply={vi.fn()}
+            onSend={vi.fn().mockResolvedValue(true)}
+            onSendTyping={vi.fn()}
+          />
+        </Box>
+      )
+
+      const results = await axe(container)
+      expect(results.violations).toHaveLength(0)
     })
   })
 })

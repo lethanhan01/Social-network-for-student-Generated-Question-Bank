@@ -6,6 +6,16 @@
   background-color: var(--mantine-color-body);
 }
 
+/* Fixed viewport shell for split-pane apps (e.g. /messages) with independent inner scrolling */
+.viewportLockedShell {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--mantine-color-body);
+}
+
 /* SQB Master-Detail & Academic Workspace */
 .workspace {
   display: flex;

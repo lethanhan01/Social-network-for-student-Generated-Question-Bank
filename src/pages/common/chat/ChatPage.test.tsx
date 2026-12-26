@@ -57,9 +57,9 @@ describe('Chat routes share the Messenger interface', () => {
     'opens %s in the conversation view',
     async (route) => {
       renderRoute(route)
-      expect(screen.getByRole('searchbox', { name: 'Tìm kiếm trên Messenger' })).toBeInTheDocument()
+      expect(screen.getByRole('searchbox', { name: 'Tìm kiếm cuộc trò chuyện…' })).toBeInTheDocument()
       expect(await screen.findByText('Existing thread')).toBeInTheDocument()
-      expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn...' })).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn…' })).toBeInTheDocument()
     }
   )
 
@@ -70,6 +70,6 @@ describe('Chat routes share the Messenger interface', () => {
     await user.click(screen.getByRole('button', { name: 'Bắt đầu trò chuyện' }))
     expect(chatService.createDirectConversation).toHaveBeenCalledWith({ target_user_id: 501 })
     expect(await screen.findByText('Existing thread')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn...' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Nhập tin nhắn…' })).toBeInTheDocument()
   })
 })

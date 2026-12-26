@@ -12,6 +12,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -94,28 +95,6 @@ const JSX_HARDCODED_PX_RE =
   /(?<![.\w$-])(?:m|my|mx|mt|mb|ms|me|ml|mr|p|py|px|pt|pb|ps|pe|pl|pr|fz|lh|gap|rowGap|columnGap|spacing|radius|w|miw|maw|h|mih|mah|top|bottom|left|right|inset|size)\s*=\s*(?:"[^"]*\b\d+(?:\.\d+)?px\b[^"]*"|'[^']*\b\d+(?:\.\d+)?px\b[^']*'|\{\s*['"][^'"]*\b\d+(?:\.\d+)?px\b[^'"]*['"]\s*\})/g
 
 const RAW_HTML_CONTAINER_TAGS = new Set(['div', 'span'])
-const RAW_HTML_ELEMENT_TAGS = new Set([
-  'p',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'button',
-  'a',
-  'form',
-  'input',
-  'select',
-  'textarea',
-  'ul',
-  'ol',
-  'li',
-  'table',
-  'hr',
-  'img',
-  'svg',
-])
 
 const CSS_STRICT_NO_PX_PROPS = new Set([
   'font-size',
@@ -376,6 +355,32 @@ function getLineNumberFromIndex(source, index) {
     if (source[i] === '\n') line += 1
   }
   return line
+}
+
+function findRawHtmlJsxTags(content, filePath, ext) {
+  const scriptKind = ext === '.tsx' ? ts.ScriptKind.TSX : ts.ScriptKind.JSX
+  const sf = ts.createSourceFile(
+    filePath,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind
+  )
+  const results = []
+
+  function visit(node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tagName = node.tagName.getText(sf)
+      if (/^[a-z]/.test(tagName)) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        results.push({ tagName, line: line + 1 })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+
+  visit(sf)
+  return results
 }
 
 function findJsxOpeningTags(code, componentNames) {
@@ -774,27 +779,31 @@ export function analyzeSource(content, filePath, options = {}) {
           `Hardcoded pixel string in JSX prop (${match[0].trim()}) is forbidden; use theme scale tokens or numeric props.`
         )
       }
-
-      // Group 7: Ban Raw HTML Elements (SEM-HTML-001 & SEM-HTML-002)
-      const rawTagRe = /(?<![\w$])<([a-z][a-z0-9]*)(?=\s*\/?>|\s+[a-zA-Z_{])/g
-      while ((match = rawTagRe.exec(line)) !== null) {
-        const tag = match[1]
-        if (RAW_HTML_CONTAINER_TAGS.has(tag)) {
-          report(
-            lineNum,
-            'SEM-HTML-002',
-            `Raw HTML container <${tag}> is forbidden; use Mantine Box, Stack, Group, Paper, or Text.`
-          )
-        } else if (RAW_HTML_ELEMENT_TAGS.has(tag)) {
-          report(
-            lineNum,
-            'SEM-HTML-001',
-            `Raw HTML element <${tag}> is forbidden; use the Mantine v9 equivalent component.`
-          )
-        }
-      }
     }
   })
+
+  // Group 7: Ban all Raw HTML / Intrinsic JSX Elements via TypeScript AST (SEM-HTML-001 & SEM-HTML-002)
+  if (isJsx) {
+    for (const { tagName, line: lineNum } of findRawHtmlJsxTags(
+      content,
+      normalizedPath,
+      ext
+    )) {
+      if (RAW_HTML_CONTAINER_TAGS.has(tagName)) {
+        report(
+          lineNum,
+          'SEM-HTML-002',
+          `Raw HTML container <${tagName}> is forbidden; use Mantine Box, Stack, Group, Paper, or Text.`
+        )
+      } else {
+        report(
+          lineNum,
+          'SEM-HTML-001',
+          `Raw HTML element <${tagName}> is forbidden; use the Mantine v9 equivalent component.`
+        )
+      }
+    }
+  }
 
   // Group 8: Ban non-semantic onClick on Box, Paper, Card, Text (SEM-HTML-003)
   if (isJsx) {

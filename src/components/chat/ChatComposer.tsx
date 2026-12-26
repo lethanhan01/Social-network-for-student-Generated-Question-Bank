@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmojiClickData } from 'emoji-picker-react'
 import {
@@ -10,8 +10,10 @@ import {
   Image,
   Paper,
   Popover,
+  Stack,
   Text,
-  TextInput,
+  Textarea,
+  Tooltip,
   useComputedColorScheme,
 } from '@mantine/core'
 import { IconMoodSmile, IconPhotoPlus, IconSend, IconThumbUp, IconX } from '@tabler/icons-react'
@@ -46,6 +48,7 @@ export function ChatComposer({
   const [mediaUrl, setMediaUrl] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [isEmojiOpen, setIsEmojiOpen] = useState(false)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const resetFileRef = useRef<() => void>(null)
   const lastTypingSentRef = useRef(0)
   const isTypingActiveRef = useRef(false)
@@ -72,6 +75,12 @@ export function ChatComposer({
       }
     }
   }, [onSendTyping])
+
+  useEffect(() => {
+    if (replyTo) {
+      inputRef.current?.focus()
+    }
+  }, [replyTo])
 
   function handleTextChange(val: string) {
     setText(val)
@@ -113,6 +122,7 @@ export function ChatComposer({
   function handleEmojiClick(data: EmojiClickData) {
     setText((prev) => prev + data.emoji)
     setIsEmojiOpen(false)
+    requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   async function submitContent(content: string, type: 'TEXT' | 'IMAGE', urls?: string[]) {
@@ -128,8 +138,7 @@ export function ChatComposer({
     }
   }
 
-  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault()
+  function submitCurrentInput() {
     if (!text.trim() && !mediaUrl) return
     if (mediaUrl) {
       void submitContent(text.trim() || t('sentImage'), 'IMAGE', [mediaUrl])
@@ -138,14 +147,37 @@ export function ChatComposer({
     }
   }
 
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+    e.preventDefault()
+    submitCurrentInput()
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      submitCurrentInput()
+    }
+  }
+
   return (
     <Box component="footer" className={classes.chatComposer}>
       {replyTo ? (
-        <Paper className={surfaces.subtleSurface} radius="md" px="sm" py="xs" mb="xs">
+        <Paper
+          className={`${surfaces.subtleSurface} ${classes.chatReplyBar}`}
+          radius="sm"
+          px="sm"
+          py="xs"
+          mb="xs"
+        >
           <Group justify="space-between" wrap="nowrap" gap="xs">
-            <Text size="xs" c="dimmed" truncate="end">
-              {t('replyingTo', { name: replyTo.sender_name || 'bạn bè' })}: {replyTo.content}
-            </Text>
+            <Stack gap={0} miw={0} flex={1}>
+              <Text size="xs" fw={600} truncate="end">
+                {t('replyingTo', { name: replyTo.sender_name || t('sender') })}
+              </Text>
+              <Text size="xs" c="dimmed" truncate="end">
+                {replyTo.content || t('imageAttachment')}
+              </Text>
+            </Stack>
             <CloseButton size="xs" onClick={onClearReply} aria-label={t('cancelReply')} />
           </Group>
         </Paper>
@@ -168,35 +200,39 @@ export function ChatComposer({
       ) : null}
 
       <Box component="form" onSubmit={handleSubmit} noValidate>
-        <Group gap="xs" wrap="nowrap" align="center">
+        <Group gap="xs" wrap="nowrap" align="flex-end">
           <FileButton resetRef={resetFileRef} onChange={handleImageSelect} accept="image/*">
             {(props) => (
-              <ActionIcon
-                {...props}
-                variant="subtle"
-                color="neutral"
-                size="lg"
-                radius="xl"
-                loading={isUploading}
-                aria-label={t('uploadImage')}
-              >
-                <IconPhotoPlus size={19} />
-              </ActionIcon>
+              <Tooltip label={t('uploadImage')} openDelay={350}>
+                <ActionIcon
+                  {...props}
+                  variant="subtle"
+                  color="neutral"
+                  size="lg"
+                  radius="xl"
+                  loading={isUploading}
+                  aria-label={t('uploadImage')}
+                >
+                  <IconPhotoPlus size={19} />
+                </ActionIcon>
+              </Tooltip>
             )}
           </FileButton>
 
           <Popover opened={isEmojiOpen} onChange={setIsEmojiOpen} position="top-start" shadow="md">
             <Popover.Target>
-              <ActionIcon
-                variant="subtle"
-                color="neutral"
-                size="lg"
-                radius="xl"
-                onClick={() => setIsEmojiOpen((prev) => !prev)}
-                aria-label={t('emojiPicker')}
-              >
-                <IconMoodSmile size={19} />
-              </ActionIcon>
+              <Tooltip label={t('emojiPicker')} openDelay={350}>
+                <ActionIcon
+                  variant="subtle"
+                  color="neutral"
+                  size="lg"
+                  radius="xl"
+                  onClick={() => setIsEmojiOpen((prev) => !prev)}
+                  aria-label={t('emojiPicker')}
+                >
+                  <IconMoodSmile size={19} />
+                </ActionIcon>
+              </Tooltip>
             </Popover.Target>
             <Popover.Dropdown p={0}>
               {isEmojiOpen ? (
@@ -211,40 +247,49 @@ export function ChatComposer({
             </Popover.Dropdown>
           </Popover>
 
-          <TextInput
+          <Textarea
+            ref={inputRef}
             value={text}
             onChange={(e) => handleTextChange(e.currentTarget.value)}
+            onKeyDown={handleKeyDown}
             placeholder={t('typeMessage')}
             aria-label={t('typeMessage')}
             radius="xl"
+            autosize
+            minRows={1}
+            maxRows={4}
             className={classes.chatComposerInput}
           />
 
           {!text.trim() && !mediaUrl ? (
-            <ActionIcon
-              variant="subtle"
-              color="brand"
-              size="lg"
-              radius="xl"
-              onClick={() => {
-                void submitContent('👍', 'TEXT')
-              }}
-              aria-label={t('likeThumb')}
-            >
-              <IconThumbUp size={19} />
-            </ActionIcon>
+            <Tooltip label={t('likeThumb')} openDelay={350}>
+              <ActionIcon
+                variant="subtle"
+                color="brand"
+                size="lg"
+                radius="xl"
+                onClick={() => {
+                  void submitContent('👍', 'TEXT')
+                }}
+                aria-label={t('likeThumb')}
+              >
+                <IconThumbUp size={19} />
+              </ActionIcon>
+            </Tooltip>
           ) : (
-            <ActionIcon
-              type="submit"
-              variant="filled"
-              color="brand"
-              size="lg"
-              radius="xl"
-              disabled={isUploading}
-              aria-label={t('send')}
-            >
-              <IconSend size={16} />
-            </ActionIcon>
+            <Tooltip label={t('send')} openDelay={350}>
+              <ActionIcon
+                type="submit"
+                variant="filled"
+                color="brand"
+                size="lg"
+                radius="xl"
+                disabled={isUploading}
+                aria-label={t('send')}
+              >
+                <IconSend size={16} />
+              </ActionIcon>
+            </Tooltip>
           )}
         </Group>
       </Box>

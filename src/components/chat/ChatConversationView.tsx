@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Center, Group, Modal, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { Box, Button, Center, Drawer, Group, Modal, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { IconAlertCircle, IconEdit, IconMessageCircle } from '@tabler/icons-react'
 import {
   useConversationMessagesInfiniteQuery,
@@ -43,6 +44,7 @@ export function ChatConversationView({
 }: Readonly<ChatConversationViewProps>) {
   const { t } = useTranslation('chat')
   const { t: tp } = useTranslation('portal')
+  const isWideDesktop = useMediaQuery('(min-width: 75em)')
   const currentUserId = useAuthStore((state) => resolveCurrentUserId(state.user))
   const [replyTo, setReplyTo] = useState<MessageDto | null>(null)
   const [recallTarget, setRecallTarget] = useState<MessageDto | null>(null)
@@ -159,13 +161,19 @@ export function ChatConversationView({
   }
 
   const typingNames = Object.values(typingUsers).join(', ')
+  const detailsContent = (
+    <Suspense fallback={null}>
+      <LazyChatPortalActions
+        conversationId={conversationId}
+        conversation={activeConv}
+        onClose={closeDetails}
+      />
+    </Suspense>
+  )
+
   return (
     <>
-      <Box
-        component="section"
-        className={classes.chatConversationPane}
-        mod={{ 'details-open': isDetailsOpen }}
-      >
+      <Box component="section" className={classes.chatConversationPane}>
         <ChatConversationHeader
           conversation={activeConv}
           status={connectionStatus}
@@ -235,7 +243,8 @@ export function ChatConversationView({
           </Stack>
         </Modal>
       </Box>
-      {isDetailsOpen ? (
+
+      {isDetailsOpen && isWideDesktop ? (
         <Box
           component="aside"
           ref={focusDetails}
@@ -244,14 +253,24 @@ export function ChatConversationView({
           aria-label={tp('messages.details')}
           className={classes.chatDetailsAside}
         >
-          <Suspense fallback={null}>
-            <LazyChatPortalActions
-              conversationId={conversationId}
-              conversation={activeConv}
-              onClose={closeDetails}
-            />
-          </Suspense>
+          {detailsContent}
         </Box>
+      ) : null}
+
+      {!isWideDesktop ? (
+        <Drawer
+          opened={isDetailsOpen}
+          onClose={closeDetails}
+          position="right"
+          size="sm"
+          padding={0}
+          withCloseButton={false}
+          aria-label={tp('messages.details')}
+        >
+          <Box id="conversation-details" h="100%">
+            {isDetailsOpen ? detailsContent : null}
+          </Box>
+        </Drawer>
       ) : null}
     </>
   )

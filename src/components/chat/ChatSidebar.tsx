@@ -3,25 +3,29 @@ import { useTranslation } from 'react-i18next'
 import {
   ActionIcon,
   Avatar,
+  Badge,
   Box,
+  Button,
   CloseButton,
   Group,
-  Menu,
+  Indicator,
   SegmentedControl,
   Stack,
   Text,
   TextInput,
   ThemeIcon,
   Title,
+  Tooltip,
   UnstyledButton,
 } from '@mantine/core'
-import { IconBellOff, IconChecks, IconDots, IconEdit, IconSearch } from '@tabler/icons-react'
+import { IconBellOff, IconEdit, IconSearch, IconUsers } from '@tabler/icons-react'
 import { useInfiniteConversationsQuery } from '@/hooks/queries/useMessengerQuery'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { LoadMore } from '@/components/social/LoadMore'
 import { formatDateTime } from '@/utils/date'
 import type { ConversationDto } from '@/types'
 import layout from '@/styles/layout.module.css'
+import { formatChatShortTime, normalizeAvatarUrl } from './chat-utils'
 import classes from './chat.module.css'
 
 interface ChatSidebarProps {
@@ -30,14 +34,18 @@ interface ChatSidebarProps {
   onOpenNewChat: () => void
 }
 
-function renderStatusIndicator(hasUnread: boolean, isMuted?: boolean) {
-  if (hasUnread) {
-    return <Box className={classes.chatUnreadDot} aria-hidden="true" />
+function renderStatusIndicator(unreadCount: number, isMuted?: boolean) {
+  if (unreadCount > 0) {
+    return (
+      <Badge color="brand" variant="filled" size="xs" circle={unreadCount < 10} className={layout.shrink0}>
+        {unreadCount > 99 ? '99+' : unreadCount}
+      </Badge>
+    )
   }
   if (isMuted) {
     return (
       <ThemeIcon variant="transparent" color="neutral" size="xs" className={layout.shrink0}>
-        <IconBellOff size={13} />
+        <IconBellOff size={13} aria-hidden="true" />
       </ThemeIcon>
     )
   }
@@ -55,9 +63,18 @@ export function ChatSidebar({
 
   const query = useInfiniteConversationsQuery()
 
+  const allConversations = useMemo(
+    () => query.data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    [query.data]
+  )
+
+  const unreadConversationsCount = useMemo(
+    () => allConversations.filter((c) => (c.unread_count ?? 0) > 0).length,
+    [allConversations]
+  )
+
   const filteredConversations = useMemo(() => {
-    const conversations = query.data?.pages.flatMap((page) => page.items ?? []) ?? []
-    return conversations.filter((c) => {
+    return allConversations.filter((c) => {
       if (tab === 'UNREAD' && (!c.unread_count || c.unread_count === 0)) return false
       if (tab === 'GROUP' && c.type !== 'GROUP') return false
       if (search.trim()) {
@@ -69,7 +86,9 @@ export function ChatSidebar({
       }
       return true
     })
-  }, [query.data, tab, search])
+  }, [allConversations, tab, search])
+
+  const hasActiveFilter = Boolean(search.trim()) || tab !== 'ALL'
 
   function renderSnippet(c: ConversationDto) {
     if (!c.last_message) return t('noMessagesShort')
@@ -86,23 +105,7 @@ export function ChatSidebar({
           <Title order={1} size="h3">
             {t('messengerTitle')}
           </Title>
-          <Group gap={4} wrap="nowrap">
-            <Menu position="bottom-end" shadow="md" width={220}>
-              <Menu.Target>
-                <ActionIcon
-                  variant="subtle"
-                  color="neutral"
-                  size="lg"
-                  radius="xl"
-                  aria-label={t('options')}
-                >
-                  <IconDots size={18} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item leftSection={<IconChecks size={16} />}>{t('markAllAsRead')}</Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
+          <Tooltip label={t('newMessage')} withArrow>
             <ActionIcon
               variant="subtle"
               color="neutral"
@@ -113,7 +116,7 @@ export function ChatSidebar({
             >
               <IconEdit size={18} />
             </ActionIcon>
-          </Group>
+          </Tooltip>
         </Group>
       </Box>
 
@@ -122,10 +125,10 @@ export function ChatSidebar({
           type="search"
           value={search}
           onChange={(e) => setSearch(e.currentTarget.value)}
-          placeholder={t('searchMessenger')}
-          aria-label={t('searchMessenger')}
+          placeholder={t('searchConversations')}
+          aria-label={t('searchConversations')}
           radius="xl"
-          leftSection={<IconSearch size={16} />}
+          leftSection={<IconSearch size={16} aria-hidden="true" />}
           rightSection={
             search ? (
               <CloseButton size="sm" onClick={() => setSearch('')} aria-label={t('close')} />
@@ -134,14 +137,21 @@ export function ChatSidebar({
         />
       </Box>
 
-      <Box px="sm" py="xs" className={layout.shrink0}>
+      <Box px="sm" pb="xs" className={layout.shrink0}>
         <SegmentedControl
           fullWidth
+          size="xs"
           value={tab}
           onChange={(val) => setTab(val as 'ALL' | 'UNREAD' | 'GROUP')}
           data={[
             { value: 'ALL', label: t('filterAll') },
-            { value: 'UNREAD', label: t('filterUnread') },
+            {
+              value: 'UNREAD',
+              label:
+                unreadConversationsCount > 0
+                  ? `${t('filterUnread')} (${unreadConversationsCount})`
+                  : t('filterUnread'),
+            },
             { value: 'GROUP', label: t('filterGroups') },
           ]}
         />
@@ -155,9 +165,24 @@ export function ChatSidebar({
           filteredConversations.map((c) => {
             const cid = c.conversation_id ?? 0
             const isActive = activeId === cid
-            const hasUnread = (c.unread_count ?? 0) > 0
-            const name = c.display_name || 'Đoạn chat'
+            const unreadCount = c.unread_count ?? 0
+            const hasUnread = unreadCount > 0
+            const name = c.display_name || t('messengerTitle')
             const timestamp = c.last_message?.created_at || c.updated_at
+            const shortTime = formatChatShortTime(timestamp)
+            const avatarSrc = normalizeAvatarUrl(c.display_avatar_url)
+
+            const avatarNode = (
+              <Avatar
+                key={avatarSrc ?? cid}
+                src={avatarSrc}
+                alt=""
+                name={name}
+                size="md"
+                color="brand"
+                className={layout.shrink0}
+              />
+            )
 
             return (
               <UnstyledButton
@@ -165,44 +190,85 @@ export function ChatSidebar({
                 onClick={() => onSelectConversation(cid)}
                 className={classes.chatSidebarItem}
                 mod={{ active: isActive }}
+                aria-current={isActive ? 'page' : undefined}
               >
                 <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
-                  <Avatar
-                    src={c.display_avatar_url ?? undefined}
-                    name={name}
-                    size="md"
-                    color="brand"
-                    className={layout.shrink0}
-                  />
+                  {c.type === 'GROUP' ? (
+                    <Indicator
+                      inline
+                      size={18}
+                      offset={4}
+                      position="bottom-end"
+                      color="neutral"
+                      withBorder
+                      label={<IconUsers size={10} aria-hidden="true" />}
+                      className={layout.shrink0}
+                    >
+                      {avatarNode}
+                    </Indicator>
+                  ) : (
+                    avatarNode
+                  )}
                   <Stack gap={2} flex={1} miw={0}>
-                    <Text size="sm" fw={hasUnread ? 700 : 500} truncate="end">
-                      {name}
-                    </Text>
                     <Group justify="space-between" gap="xs" wrap="nowrap">
                       <Text
                         size="sm"
+                        fw={hasUnread ? 700 : 600}
+                        c={isActive ? 'brand' : undefined}
+                        truncate="end"
+                        title={name}
+                      >
+                        {name}
+                      </Text>
+                      {timestamp && shortTime ? (
+                        <Tooltip label={formatDateTime(timestamp)} openDelay={400}>
+                          <Text
+                            component="time"
+                            dateTime={timestamp}
+                            size="xs"
+                            c={isActive ? undefined : 'dimmed'}
+                            className={classes.chatTimestamp}
+                          >
+                            {shortTime}
+                          </Text>
+                        </Tooltip>
+                      ) : null}
+                    </Group>
+                    <Group justify="space-between" gap="xs" wrap="nowrap">
+                      <Text
+                        size="xs"
                         fw={hasUnread ? 600 : 400}
-                        c={hasUnread ? undefined : 'dimmed'}
+                        c={hasUnread || isActive ? undefined : 'dimmed'}
                         truncate="end"
                       >
                         {renderSnippet(c)}
                       </Text>
-                      {renderStatusIndicator(hasUnread, c.muted)}
+                      {renderStatusIndicator(unreadCount, c.muted)}
                     </Group>
-                    {timestamp ? (
-                      <Text component="time" dateTime={timestamp} size="xs" c="dimmed">
-                        {formatDateTime(timestamp)}
-                      </Text>
-                    ) : null}
                   </Stack>
                 </Group>
               </UnstyledButton>
             )
           })
         ) : query.isSuccess ? (
-          <Text ta="center" py="xl" size="sm" c="dimmed">
-            {t('noConversations')}
-          </Text>
+          <Stack align="center" gap="xs" py="xl" px="sm" ta="center">
+            <Text size="sm" c="dimmed">
+              {hasActiveFilter ? t('noFilterMatch') : t('noConversations')}
+            </Text>
+            {hasActiveFilter ? (
+              <Button
+                variant="subtle"
+                color="brand"
+                size="xs"
+                onClick={() => {
+                  setSearch('')
+                  setTab('ALL')
+                }}
+              >
+                {t('clearFilter')}
+              </Button>
+            ) : null}
+          </Stack>
         ) : null}
         <LoadMore query={query} />
       </Box>
