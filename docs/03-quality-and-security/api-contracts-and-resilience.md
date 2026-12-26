@@ -150,7 +150,7 @@ import axios from 'axios'
 async function loadStudyHubBad(baseUrl: string) {
   const subjects = await axios.get(`${baseUrl}/subjects`)
   const submissions = await axios.get(`${baseUrl}/sessions/my-submissions`)
-  const exams = await axios.get(`${baseUrl}/exams/my-exams`)
+  const exams = await axios.get(`${baseUrl}/lecturer/exams/my-exams`)
   return {
     subjects: subjects.data,
     submissions: submissions.data,

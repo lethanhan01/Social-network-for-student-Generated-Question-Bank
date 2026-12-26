@@ -72,7 +72,7 @@ export function useExportQuestionsMutation() {
       examService.exportQuestions({
         subject_id: subjectId,
         format,
-        include_answer_key: includeAnswerKey,
+        include_answer: includeAnswerKey,
       }),
   })
 }

@@ -8,15 +8,13 @@ import {
   Container,
   Divider,
   Group,
-  Select,
   SimpleGrid,
   Stack,
   Text,
-  TextInput,
   ThemeIcon,
   Title,
 } from '@mantine/core'
-import { IconPlus, IconSearch, IconUsers } from '@tabler/icons-react'
+import { IconPlus, IconUsers } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import {
   useCourseClassesQuery,
@@ -43,7 +41,7 @@ export default function TeacherClassesPage() {
   const currentUser = useAuthStore((state) => state.user)
   const tab = params.get('tab') === 'all' ? 'all' : 'mine'
   const subjectId = positiveId(params.get('subjectId'))
-  const [search, setSearch] = useState('')
+  const [search] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedClass, setSelectedClass] = useState<CourseClassResponse | null>(null)
 
@@ -53,12 +51,6 @@ export default function TeacherClassesPage() {
   const activeQuery = tab === 'all' ? allClassesQuery : myClassesQuery
 
   const subjects = subjectsQuery.data ?? []
-  const subjectOptions = subjects
-    .filter((item) => item.subject_id != null)
-    .map((item) => ({
-      value: String(item.subject_id),
-      label: `${item.code ?? ''} · ${item.name ?? ''}`.trim(),
-    }))
 
   const keyword = search.trim().toLowerCase()
   const visibleClasses = (activeQuery.data ?? []).filter((cls) => {
@@ -230,24 +222,6 @@ export default function TeacherClassesPage() {
             {t('teacher.classes.tabAll')}
           </Button>
         </Group>
-
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-          <TextInput
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-            aria-label={t('teacher.classes.searchAria')}
-            placeholder={t('teacher.classes.searchPlaceholder')}
-            leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
-          />
-          <Select
-            aria-label={t('teacher.classes.subjectFilterAria')}
-            value={subjectId ? String(subjectId) : null}
-            placeholder={t('teacher.classes.allSubjects')}
-            clearable
-            data={subjectOptions}
-            onChange={(value) => updateParam('subjectId', value ?? undefined)}
-          />
-        </SimpleGrid>
 
         {classesContent}
 

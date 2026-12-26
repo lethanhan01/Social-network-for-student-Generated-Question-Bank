@@ -66,24 +66,38 @@ describe('Teacher services API contracts', () => {
     expect(mockedPost).toHaveBeenCalledWith('/lecturer/sessions/55/complete-review')
   })
 
-  it('calls /exams/* with after pagination and PDF/EXCEL + include_answer_key', async () => {
+  it('calls /lecturer/exams/* and /lecturer/questions/export with backend contract', async () => {
     mockedGet.mockResolvedValue({ data: { code: '1000', message: 'SUCCESS', data: { items: [] } } })
+    mockedPost.mockResolvedValue({ data: { code: '1000', message: 'SUCCESS', data: { exam_id: 103 } } })
+
+    const generatePayload = {
+      subject_id: 1,
+      class_ids: [52],
+      question_count: 20,
+      shuffle_options: true,
+      include_answer_key: true,
+    }
+    await examService.generateExam(generatePayload)
+    expect(mockedPost).toHaveBeenCalledWith('/lecturer/exams/generate', generatePayload)
 
     await examService.getMyExams({ cursor: '103', limit: 10, subject_id: 1 })
-    expect(mockedGet).toHaveBeenCalledWith('/exams/my-exams', {
+    expect(mockedGet).toHaveBeenCalledWith('/lecturer/exams/my-exams', {
       params: { after: '103', limit: 10, subject_id: 1 },
       signal: undefined,
     })
 
+    await examService.getExamDetail(103)
+    expect(mockedGet).toHaveBeenCalledWith('/lecturer/exams/103', { signal: undefined })
+
     await examService.exportExam(103, { format: 'EXCEL', include_answer_key: true })
-    expect(mockedGet).toHaveBeenCalledWith('/exams/103/export', {
+    expect(mockedGet).toHaveBeenCalledWith('/lecturer/exams/103/export', {
       params: { format: 'EXCEL', include_answer_key: true },
       signal: undefined,
     })
 
-    await examService.exportQuestions({ subject_id: 2, format: 'PDF', include_answer_key: false })
+    await examService.exportQuestions({ subject_id: 2, format: 'PDF', include_answer: false })
     expect(mockedGet).toHaveBeenCalledWith('/lecturer/questions/export', {
-      params: { subject_id: 2, format: 'PDF', include_answer_key: false },
+      params: { subject_id: 2, format: 'PDF', include_answer: false },
       signal: undefined,
     })
   })

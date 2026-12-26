@@ -11,7 +11,7 @@ export type ExamExportFormat = 'PDF' | 'EXCEL'
 export const examService = {
   async generateExam(payload: GenerateExamRequest): Promise<ExamDetailResponse> {
     return requestData<ExamDetailResponse>(
-      api.post<GlobalResponse<ExamDetailResponse>>('/exams/generate', payload)
+      api.post<GlobalResponse<ExamDetailResponse>>('/lecturer/exams/generate', payload)
     )
   },
 
@@ -25,7 +25,7 @@ export const examService = {
     if (params?.subject_id != null) queryParams.subject_id = params.subject_id
 
     return requestData<ExamListResponse>(
-      api.get<GlobalResponse<ExamListResponse>>('/exams/my-exams', {
+      api.get<GlobalResponse<ExamListResponse>>('/lecturer/exams/my-exams', {
         params: queryParams,
         signal: options?.signal,
       })
@@ -37,7 +37,7 @@ export const examService = {
     options?: { signal?: AbortSignal }
   ): Promise<ExamDetailResponse> {
     return requestData<ExamDetailResponse>(
-      api.get<GlobalResponse<ExamDetailResponse>>(`/exams/${examId}`, {
+      api.get<GlobalResponse<ExamDetailResponse>>(`/lecturer/exams/${examId}`, {
         signal: options?.signal,
       })
     )
@@ -49,7 +49,7 @@ export const examService = {
     options?: { signal?: AbortSignal }
   ): Promise<ExportResponse> {
     return requestData<ExportResponse>(
-      api.get<GlobalResponse<ExportResponse>>(`/exams/${examId}/export`, {
+      api.get<GlobalResponse<ExportResponse>>(`/lecturer/exams/${examId}/export`, {
         params,
         signal: options?.signal,
       })
@@ -57,7 +57,7 @@ export const examService = {
   },
 
   async exportQuestions(
-    params: { subject_id: number; format?: ExamExportFormat; include_answer_key?: boolean },
+    params: { subject_id: number; format?: ExamExportFormat; include_answer?: boolean },
     options?: { signal?: AbortSignal }
   ): Promise<ExportResponse> {
     return requestData<ExportResponse>(
