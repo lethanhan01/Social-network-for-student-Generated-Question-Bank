@@ -131,7 +131,7 @@
       "editTitle": "Chỉnh sửa phiên đề xuất",
       "subject": "Môn học",
       "subjectPlaceholder": "Chọn môn học bạn đang tham gia",
-      "title": "Tiêu đề phiên",
+      "title": "Tiêu đề",
       "content": "Mô tả / ghi chú",
       "sourceUrl": "Nguồn tài liệu tham khảo",
       "sourceUrlHint": "Đường dẫn giáo trình hoặc tài liệu tham khảo trực tuyến (không bắt buộc).",
@@ -163,7 +163,7 @@
       "submitError": "Không thể lưu phiên đề xuất.",
       "loadError": "Không tải được nội dung phiên đề xuất.",
       "errors": {
-        "titleRequired": "Vui lòng nhập tiêu đề phiên.",
+        "titleRequired": "Vui lòng nhập tiêu đề.",
         "subjectRequired": "Vui lòng chọn môn học.",
         "questionsRequired": "Cần ít nhất một câu hỏi.",
         "questionContentRequired": "Vui lòng nhập nội dung câu hỏi.",
@@ -180,7 +180,7 @@
     "editTitle": "Chỉnh sửa đề xuất",
     "subject": "Môn học",
     "chooseSubject": "Chọn môn đã tham gia",
-    "sessionTitle": "Tiêu đề phiên",
+    "sessionTitle": "Tiêu đề",
     "description": "Mô tả",
     "source": "Liên kết tài liệu tham khảo",
     "question": "Câu hỏi {{number}}",
@@ -245,7 +245,12 @@
     "resultLabel": "Kết quả và lời giải",
     "alreadyAnswered": "Bạn đã trả lời câu này",
     "rated": "Đã đánh giá",
-    "viewAnalytics": "Xem phân tích chuyên sâu"
+    "viewAnalytics": "Xem phân tích chuyên sâu",
+    "viewHistory": "Xem lịch sử",
+    "newAttempt": "Làm bài mới",
+    "historyMode": "Lịch sử bài làm",
+    "prev": "Câu trước",
+    "notAnsweredYet": "Bạn chưa trả lời câu này trong lần làm trước."
   },
   "rating": {
     "0": "0 · Sai kiến thức",

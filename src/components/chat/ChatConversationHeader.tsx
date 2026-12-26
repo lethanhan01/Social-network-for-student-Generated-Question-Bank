@@ -33,12 +33,12 @@ export function ChatConversationHeader({
   const displayName = conversation?.display_name || t('messengerTitle')
   const avatarSrc = normalizeAvatarUrl(conversation?.display_avatar_url)
 
-  const subtitle =
-    conversation?.type === 'GROUP' && conversation.member_count != null
-      ? t('memberCount', { count: conversation.member_count })
-      : conversation?.type === 'DIRECT'
-        ? t('directChat')
-        : null
+  let subtitle: string | null = null
+  if (conversation?.type === 'GROUP' && conversation.member_count != null) {
+    subtitle = t('memberCount', { count: conversation.member_count })
+  } else if (conversation?.type === 'DIRECT') {
+    subtitle = t('directChat')
+  }
 
   return (
     <Box component="header" className={classes.chatHeader}>

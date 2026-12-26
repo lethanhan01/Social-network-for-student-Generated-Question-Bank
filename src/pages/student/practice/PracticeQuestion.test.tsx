@@ -63,7 +63,9 @@ describe('Practice answer flow', () => {
     expect(screen.getByRole('button', { name: 'Đánh giá / Báo lỗi' })).toBeEnabled()
   })
 
-  it('renders existing answer result immediately when question was already answered on server', async () => {
+  it('starts fresh even when the question was previously answered on server, and falls back to hidden_fields if re-submit fails', async () => {
+    vi.spyOn(practiceService, 'answerQuestion').mockRejectedValue(new Error('Already answered'))
+    const user = userEvent.setup()
     render(
       <PracticeQuestion
         sessionId={9}
@@ -86,8 +88,44 @@ describe('Practice answer flow', () => {
       />,
       { initialEntries: ['/student/practice/9'] }
     )
+    expect(screen.queryByText('Existing explanation')).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: /A\. First/ })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: 'Kiểm tra đáp án' })).toBeDisabled()
+
+    await user.click(screen.getByRole('checkbox', { name: /B\. Second/ }))
+    await user.click(screen.getByRole('button', { name: 'Kiểm tra đáp án' }))
+    expect(await screen.findByText('Chưa chính xác')).toBeInTheDocument()
+    expect(screen.getByText('Existing explanation')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeInTheDocument()
+  })
+
+  it('renders existing answer result read-only in history mode', async () => {
+    render(
+      <PracticeQuestion
+        sessionId={9}
+        onNext={vi.fn()}
+        mode="history"
+        question={{
+          question_id: 15,
+          content: 'Already answered question',
+          options: [
+            { key: 'A', text: 'First' },
+            { key: 'B', text: 'Second' },
+          ],
+          my_interaction: { answered: true },
+          hidden_fields: {
+            correct_answer: 'A',
+            explanation: 'Existing explanation',
+            selected_options: [{ key: 'A' }],
+            was_correct: true,
+          } as never,
+        }}
+      />,
+      { initialEntries: ['/student/practice/9'] }
+    )
     expect(await screen.findByText('Existing explanation')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: /A\. First/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /A\. First/ })).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Kiểm tra đáp án' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tiếp tục' })).toBeInTheDocument()
   })

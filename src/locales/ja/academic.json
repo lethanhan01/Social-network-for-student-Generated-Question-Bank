@@ -245,7 +245,12 @@
     "resultLabel": "結果と解説",
     "alreadyAnswered": "この問題は回答済みです",
     "rated": "評価済み",
-    "viewAnalytics": "詳細分析を見る"
+    "viewAnalytics": "詳細分析を見る",
+    "viewHistory": "履歴を見る",
+    "newAttempt": "新しく練習する",
+    "historyMode": "解答履歴",
+    "prev": "前の問題",
+    "notAnsweredYet": "前回の練習ではこの問題に未回答です。"
   },
   "rating": {
     "0": "0 · 内容に誤り",
