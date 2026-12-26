@@ -32,14 +32,11 @@ export default function PostDetailPage() {
   const { data: post, isLoading, isError, error } = usePostDetailQuery(postId)
   const toggleReactionMutation = useToggleReactionMutation()
 
-  async function handleToggleReact(
-    targetPostId: number,
-    reactionType: 'LIKE' | 'LOVE' | 'WOW' = 'LIKE'
-  ) {
+  async function handleToggleReact(targetPostId: number) {
     return toggleReactionMutation.mutateAsync({
       target_type: 'POST',
       target_id: targetPostId,
-      reaction_type: reactionType,
+      reaction_type: 'LIKE',
     })
   }
 

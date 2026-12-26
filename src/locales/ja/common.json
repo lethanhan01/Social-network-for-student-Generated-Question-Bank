@@ -544,11 +544,8 @@
   },
   "reaction": {
     "like": "いいね",
-    "love": "お気に入り",
-    "wow": "すごい",
     "likes_count": "いいね {{count}}件",
-    "reacted": "いいね済み",
-    "choose": "他のリアクションを選択"
+    "reacted": "いいね済み"
   },
   "profile": {
     "title": "プロフィール",

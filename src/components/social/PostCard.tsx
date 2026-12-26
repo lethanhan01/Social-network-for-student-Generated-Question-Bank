@@ -31,7 +31,7 @@ interface PostCardProps {
   post: PostResponseDto
   currentUserAvatar?: string
   currentUserName?: string
-  onToggleReact?: (postId: number, reactionType?: 'LIKE' | 'LOVE' | 'WOW') => Promise<unknown>
+  onToggleReact?: (postId: number) => Promise<unknown>
 }
 
 export const PostCard = memo(function PostCard({
@@ -146,7 +146,7 @@ export const PostCard = memo(function PostCard({
                   <IconThumbUp size={14} aria-hidden="true" />
                 </ThemeIcon>
                 <Text size="xs" c="dimmed">
-                  {reaction.count} {t('post.likeCountUnit')}
+                  {t('reaction.likes_count', { count: reaction.count })}
                 </Text>
               </Group>
               <Button
@@ -162,7 +162,7 @@ export const PostCard = memo(function PostCard({
           <PostCardActions
             disabled={reaction.pending || !post.post_id}
             localReacted={reaction.reacted}
-            onReact={reaction.react}
+            onToggleLike={reaction.toggleLike}
             onToggleComments={() => setShowComments((prev) => !prev)}
             onShare={handleCopyLink}
           />

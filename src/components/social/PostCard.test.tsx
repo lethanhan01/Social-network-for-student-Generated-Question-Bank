@@ -24,22 +24,33 @@ const mockPost: PostResponseDto = {
 }
 
 describe('PostCard Component', () => {
-  it('keeps the reaction total when changing LIKE to LOVE via reaction menu', async () => {
+  it('toggles like on and off directly without a reaction picker menu', async () => {
     const toggle = vi
       .fn()
       .mockResolvedValueOnce({ my_reaction: 'LIKE', total_count: 6 })
-      .mockResolvedValueOnce({ my_reaction: 'LOVE', total_count: 6 })
+      .mockResolvedValueOnce({ my_reaction: undefined, total_count: 5 })
     const user = userEvent.setup()
     render(<PostCard post={mockPost} onToggleReact={toggle} />, {
       initialEntries: ['/feed'],
     })
-    await user.click(screen.getByRole('button', { name: 'Thích' }))
-    expect(screen.getByText(/6 lượt/)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Chọn cảm xúc khác' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Yêu thích' }))
-    expect(screen.getByText(/6 lượt/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đã thích' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /Chọn cảm xúc khác/i })
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Thích' }))
+    expect(screen.getByText('6 lượt thích')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đã thích' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Đã thích' }))
+    expect(screen.getByText('5 lượt thích')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thích' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
   })
 
   it('renders author, content, subject tag and lecturer note', () => {
@@ -54,19 +65,17 @@ describe('PostCard Component', () => {
       screen.getByText(/Thảo luận câu hỏi tích phân/i)
     ).toBeInTheDocument()
     expect(screen.getByText(/Lưu ý xét tính hội tụ/i)).toBeInTheDocument()
-    expect(screen.getByText(/5 lượt/)).toBeInTheDocument()
+    expect(screen.getByText('5 lượt thích')).toBeInTheDocument()
     expect(screen.getByText('2 bình luận')).toBeInTheDocument()
   })
 
   it('hides engagement stats row when react_count and comment_count are both zero', () => {
     render(
-      <PostCard
-        post={{ ...mockPost, react_count: 0, comment_count: 0 }}
-      />,
+      <PostCard post={{ ...mockPost, react_count: 0, comment_count: 0 }} />,
       { initialEntries: ['/feed'] }
     )
 
-    expect(screen.queryByText(/lượt tương tác/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/lượt thích/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/0 bình luận/i)).not.toBeInTheDocument()
   })
 
@@ -81,8 +90,8 @@ describe('PostCard Component', () => {
     const user = userEvent.setup()
     await user.click(likeBtn)
 
-    expect(screen.getByText(/6 lượt/)).toBeInTheDocument()
-    expect(handleToggleReact).toHaveBeenCalledWith(101, 'LIKE')
+    expect(screen.getByText('6 lượt thích')).toBeInTheDocument()
+    expect(handleToggleReact).toHaveBeenCalledWith(101)
   })
 
   it('persists reactions when the parent does not provide a callback', async () => {
@@ -109,7 +118,7 @@ describe('PostCard Component', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: /^Thích$/i }))
     await waitFor(() =>
-      expect(screen.getByText(/5 lượt/)).toBeInTheDocument()
+      expect(screen.getByText('5 lượt thích')).toBeInTheDocument()
     )
     expect(screen.getByRole('button', { name: /^Thích$/i })).toBeEnabled()
   })

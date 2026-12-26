@@ -156,14 +156,6 @@
   border-radius: var(--mantine-radius-md);
 }
 
-.reactionMenu {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-  padding: var(--mantine-spacing-xs);
-  border-radius: var(--mantine-radius-xl);
-}
-
 .avatarLink {
   display: inline-flex;
   flex-shrink: 0;
@@ -210,16 +202,6 @@
 
 .actionButton {
   width: 100%;
-  min-height: rem(32px);
-
-  @media (max-width: $mantine-breakpoint-md) {
-    min-height: rem(40px);
-  }
-}
-
-.likePrimaryBtn {
-  flex: 1;
-  min-width: 0;
   min-height: rem(32px);
 
   @media (max-width: $mantine-breakpoint-md) {

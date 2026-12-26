@@ -544,11 +544,8 @@
   },
   "reaction": {
     "like": "Thích",
-    "love": "Yêu thích",
-    "wow": "Bất ngờ",
     "likes_count": "{{count}} lượt thích",
-    "reacted": "Đã thích",
-    "choose": "Chọn cảm xúc khác"
+    "reacted": "Đã thích"
   },
   "profile": {
     "title": "Hồ sơ cá nhân",
