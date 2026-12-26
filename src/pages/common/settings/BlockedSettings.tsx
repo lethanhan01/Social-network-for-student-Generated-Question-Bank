@@ -52,7 +52,7 @@ export function BlockedSettings() {
       />
 
       {!query.isLoading && !query.error && items.length === 0 ? (
-        <Paper withBorder radius="md" p="xl">
+        <Paper withBorder p="xl">
           <Text size="sm" c="dimmed" ta="center">
             {t('blocked.empty')}
           </Text>
@@ -60,13 +60,12 @@ export function BlockedSettings() {
       ) : null}
 
       {items.map((item) => (
-        <Paper key={item.user_id} component="article" withBorder radius="md" p="md">
+        <Paper key={item.user_id} component="article" withBorder p="md">
           <Group justify="space-between" wrap="nowrap" gap="md">
             <Group gap="sm" wrap="nowrap" miw={0} flex={1}>
               <Avatar
                 src={item.avatar_url ?? undefined}
                 alt={item.full_name ?? ''}
-                radius="xl"
                 color="brand"
               />
               <Title order={3} size="h5" lineClamp={1}>

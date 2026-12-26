@@ -136,7 +136,7 @@ export function ChatConversationView({
       <Box component="section" className={classes.chatConversationPane}>
         <Center flex={1} p="lg">
           <Stack align="center" gap="sm" ta="center" maw={360}>
-            <ThemeIcon size="xl" radius="xl" variant="light" color="brand">
+            <ThemeIcon size="xl" variant="light" color="brand">
               <IconMessageCircle size={28} />
             </ThemeIcon>
             <Title order={2} size="h4">
@@ -219,7 +219,7 @@ export function ChatConversationView({
         >
           <Stack gap="md">
             <Group gap="sm" wrap="nowrap" align="flex-start">
-              <ThemeIcon color="danger" variant="light" size="lg" radius="xl">
+              <ThemeIcon color="danger" variant="light" size="lg">
                 <IconAlertCircle size={20} />
               </ThemeIcon>
               <Text size="sm" c="dimmed">

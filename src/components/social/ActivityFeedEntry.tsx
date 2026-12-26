@@ -59,7 +59,6 @@ export const ActivityPost = memo(function ActivityPost({
           component="article"
           aria-label={t('zone2.loading')}
           withBorder
-          radius="md"
           p="sm"
           className={classes.postCard}
         >
@@ -132,7 +131,6 @@ export const ActivityFeedEntry = memo(function ActivityFeedEntry({
     <Paper
       component="article"
       withBorder
-      radius="md"
       p="sm"
       className={classes.postCard}
     >

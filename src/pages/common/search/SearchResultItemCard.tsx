@@ -32,7 +32,6 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
       <Card
         component="article"
         withBorder
-        radius="md"
         padding="md"
         className={interactions.interactiveCard}
       >
@@ -74,7 +73,6 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
       <Card
         component="article"
         withBorder
-        radius="md"
         padding="md"
         className={interactions.interactiveCard}
       >
@@ -119,7 +117,6 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
       <Card
         component="article"
         withBorder
-        radius="md"
         padding="md"
         className={interactions.interactiveCard}
       >
@@ -163,7 +160,6 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
       <Card
         component="article"
         withBorder
-        radius="md"
         padding="md"
         className={interactions.interactiveCard}
       >
@@ -193,7 +189,6 @@ export function SearchResultItemCard({ item }: Readonly<SearchResultItemCardProp
       <Card
         component="article"
         withBorder
-        radius="md"
         padding="md"
         className={interactions.interactiveCard}
       >

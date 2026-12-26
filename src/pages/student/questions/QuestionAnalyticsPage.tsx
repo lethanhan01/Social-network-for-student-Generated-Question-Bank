@@ -83,7 +83,7 @@ export default function QuestionAnalyticsPage() {
         </Group>
 
         {question ? (
-          <Paper component="article" withBorder radius="md" p="lg">
+          <Paper component="article" withBorder p="lg">
             <Title order={2} size="h4" className={typography.preWrap}>
               {question.content}
             </Title>
@@ -103,13 +103,13 @@ export default function QuestionAnalyticsPage() {
         ) : (
           <Stack gap="lg">
             <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
-              <Paper component="section" withBorder radius="md" p="md">
+              <Paper component="section" withBorder p="md">
                 <Stack gap="xs">
                   <Group justify="space-between" wrap="nowrap">
                     <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
                       {t('analytics.answers')}
                     </Text>
-                    <ThemeIcon variant="light" color="brand" size="md" radius="md">
+                    <ThemeIcon variant="light" color="brand" size="md">
                       <IconUsers size={16} stroke={1.5} aria-hidden="true" />
                     </ThemeIcon>
                   </Group>
@@ -119,7 +119,7 @@ export default function QuestionAnalyticsPage() {
                 </Stack>
               </Paper>
 
-              <Paper component="section" withBorder radius="md" p="md">
+              <Paper component="section" withBorder p="md">
                 <Group justify="space-between" wrap="nowrap">
                   <Stack gap="xs">
                     <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
@@ -138,13 +138,13 @@ export default function QuestionAnalyticsPage() {
                 </Group>
               </Paper>
 
-              <Paper component="section" withBorder radius="md" p="md">
+              <Paper component="section" withBorder p="md">
                 <Stack gap="xs">
                   <Group justify="space-between" wrap="nowrap">
                     <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
                       {t('analytics.average')}
                     </Text>
-                    <ThemeIcon variant="light" color="warning" size="md" radius="md">
+                    <ThemeIcon variant="light" color="warning" size="md">
                       <IconStar size={16} stroke={1.5} aria-hidden="true" />
                     </ThemeIcon>
                   </Group>
@@ -154,13 +154,13 @@ export default function QuestionAnalyticsPage() {
                 </Stack>
               </Paper>
 
-              <Paper component="section" withBorder radius="md" p="md">
+              <Paper component="section" withBorder p="md">
                 <Stack gap="xs">
                   <Group justify="space-between" wrap="nowrap">
                     <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
                       {t('analytics.ratings')}
                     </Text>
-                    <ThemeIcon variant="light" color="neutral" size="md" radius="md">
+                    <ThemeIcon variant="light" color="neutral" size="md">
                       <IconMessageCircle size={16} stroke={1.5} aria-hidden="true" />
                     </ThemeIcon>
                   </Group>
@@ -172,7 +172,7 @@ export default function QuestionAnalyticsPage() {
             </SimpleGrid>
 
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-              <Paper component="section" withBorder radius="md" p="lg" h="100%">
+              <Paper component="section" withBorder p="lg" h="100%">
                 <Stack gap="md">
                   <Title order={2} size="h4">
                     {t('analytics.distribution')}
@@ -194,7 +194,6 @@ export default function QuestionAnalyticsPage() {
                           <Progress
                             value={pct}
                             color="brand"
-                            radius="xl"
                             size="sm"
                             aria-label={key}
                           />
@@ -205,7 +204,7 @@ export default function QuestionAnalyticsPage() {
                 </Stack>
               </Paper>
 
-              <Paper component="section" withBorder radius="md" p="lg" h="100%">
+              <Paper component="section" withBorder p="lg" h="100%">
                 <Stack gap="md">
                   <Title order={2} size="h4">
                     {t('analytics.ratings')}
@@ -228,7 +227,6 @@ export default function QuestionAnalyticsPage() {
                           <Progress
                             value={pct}
                             color="warning"
-                            radius="xl"
                             size="sm"
                             aria-label={t(`rating.${score}`)}
                           />
@@ -243,7 +241,7 @@ export default function QuestionAnalyticsPage() {
         )}
 
         {id ? (
-          <Paper component="section" withBorder radius="md" p="lg">
+          <Paper component="section" withBorder p="lg">
             <Stack gap="md">
               <Title order={2} size="h4">
                 {t('analytics.community')}
@@ -263,7 +261,6 @@ export default function QuestionAnalyticsPage() {
                       component="article"
                       key={`${item.user_id}-${index}`}
                       className={surfaces.subtleSurface}
-                      radius="md"
                       p="md"
                     >
                       <Stack gap="xs">

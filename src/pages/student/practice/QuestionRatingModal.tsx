@@ -92,7 +92,6 @@ export function QuestionRatingModal({
             <Alert
               variant="light"
               color="danger"
-              radius="md"
               role="alert"
               icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
             >

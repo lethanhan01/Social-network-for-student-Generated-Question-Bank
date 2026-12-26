@@ -74,7 +74,6 @@ export default function TeacherReviewsPage() {
               key={item.session_id}
               component="article"
               withBorder
-              radius="md"
               p="md"
               className={interactions.selectableCard}
               mod={{ selected: isSelected }}
@@ -147,7 +146,7 @@ export default function TeacherReviewsPage() {
       <Stack gap="lg">
         <Stack component="header" gap={4} pb="xs" className={surfaces.borderedBottom}>
           <Group gap="xs" wrap="nowrap">
-            <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+            <ThemeIcon variant="light" color="brand" size="lg">
               <IconCheckbox size={20} stroke={1.5} aria-hidden="true" />
             </ThemeIcon>
             <Title order={1} size="h2">

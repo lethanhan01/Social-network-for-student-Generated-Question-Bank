@@ -104,7 +104,6 @@ export default function TeacherClassesPage() {
               key={cls.course_class_id ?? cls.class_code}
               component="article"
               withBorder
-              radius="md"
               padding="lg"
             >
               <Stack gap="md" h="100%">
@@ -187,7 +186,7 @@ export default function TeacherClassesPage() {
         <Group component="header" justify="space-between" align="flex-start" wrap="wrap" gap="md">
           <Stack gap={4}>
             <Group gap="sm" align="center" wrap="nowrap">
-              <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+              <ThemeIcon variant="light" color="brand" size="lg">
                 <IconUsers size={20} stroke={1.5} aria-hidden="true" />
               </ThemeIcon>
               <Title order={1} size="h2">

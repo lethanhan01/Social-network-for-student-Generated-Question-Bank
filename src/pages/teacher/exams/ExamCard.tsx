@@ -33,7 +33,7 @@ export function ExamCard({ exam, exportingKey, onPreview, onExport }: Readonly<E
   const stats = statEntries(exam.statistic)
 
   return (
-    <Card component="article" withBorder radius="md" padding="lg">
+    <Card component="article" withBorder padding="lg">
       <Stack gap="md" h="100%" justify="space-between">
         <Stack gap="sm">
           <Box component="header">

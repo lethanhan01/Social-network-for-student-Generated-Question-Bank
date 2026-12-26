@@ -131,7 +131,7 @@ export function NumberPredictionModal({
     if (options.length === 0) {
       return (
         <Stack gap="md">
-          <Paper withBorder radius="md" p="lg">
+          <Paper withBorder p="lg">
             <Text size="sm" c="dimmed" ta="center">
               {emptyMessage}
             </Text>

@@ -133,7 +133,6 @@ const MessageItemRow = memo(function MessageItemRow({
           variant="subtle"
           color="neutral"
           size="sm"
-          radius="xl"
           onClick={() => onReply(msg)}
           aria-label={t('reply')}
         >
@@ -146,7 +145,6 @@ const MessageItemRow = memo(function MessageItemRow({
             variant="subtle"
             color="neutral"
             size="sm"
-            radius="xl"
             onClick={() => onCopy(msg.content ?? '')}
             aria-label={t('copyMessage')}
           >
@@ -160,7 +158,6 @@ const MessageItemRow = memo(function MessageItemRow({
             variant="subtle"
             color="danger"
             size="sm"
-            radius="xl"
             onClick={() => onRecall(msg)}
             aria-label={t('recallMessage')}
           >
@@ -498,7 +495,7 @@ export const ChatMessageList = memo(function ChatMessageList({
     return (
       <Center flex={1} p="lg">
         <Stack align="center" gap="sm" ta="center" maw={360}>
-          <ThemeIcon color="danger" variant="light" size="xl" radius="xl">
+          <ThemeIcon color="danger" variant="light" size="xl">
             <IconAlertCircle size={24} />
           </ThemeIcon>
           <Text size="sm" fw={500}>
@@ -618,7 +615,6 @@ export const ChatMessageList = memo(function ChatMessageList({
         <ActionIcon
           variant="default"
           size="xl"
-          radius="xl"
           onClick={scrollToBottom}
           aria-label={t('scrollToBottom')}
           className={classes.chatScrollBottomBtn}

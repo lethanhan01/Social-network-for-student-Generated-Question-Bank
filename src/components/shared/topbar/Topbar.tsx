@@ -68,7 +68,6 @@ export function Topbar({
           variant={isMessagesActive ? 'light' : 'subtle'}
           color={isMessagesActive ? 'brand' : 'neutral'}
           size={36}
-          radius="xl"
           aria-label={t('nav.messages')}
           aria-current={isMessagesActive ? 'page' : undefined}
         >
@@ -79,7 +78,6 @@ export function Topbar({
           variant="subtle"
           color="neutral"
           size={36}
-          radius="xl"
           aria-label={t('theme.toggle', 'Toggle color scheme')}
           onClick={() =>
             setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')

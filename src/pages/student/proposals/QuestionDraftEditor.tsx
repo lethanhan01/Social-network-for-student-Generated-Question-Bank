@@ -34,7 +34,7 @@ export function QuestionDraftEditor({
   const { t } = useTranslation('academic')
 
   return (
-    <Paper withBorder radius="md" p="md" className={surfaces.subtleSurface}>
+    <Paper withBorder p="md" className={surfaces.subtleSurface}>
       <Stack gap="md">
         <Group justify="space-between" wrap="nowrap">
           <Title order={3} size="h5">

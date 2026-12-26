@@ -51,7 +51,7 @@ export function StartConversationPanel({
       </Button>
       <Center flex={1}>
         <Stack align="center" gap="sm" ta="center" maw={360}>
-          <ThemeIcon size="xl" radius="xl" variant="light" color="brand">
+          <ThemeIcon size="xl" variant="light" color="brand">
             <IconMessageCircle size={28} />
           </ThemeIcon>
           <Title order={2} size="h4">

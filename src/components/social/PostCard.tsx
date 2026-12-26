@@ -89,7 +89,6 @@ export const PostCard = memo(function PostCard({
     <Paper
       component="article"
       withBorder
-      radius="md"
       p="sm"
       className={classes.postCard}
     >

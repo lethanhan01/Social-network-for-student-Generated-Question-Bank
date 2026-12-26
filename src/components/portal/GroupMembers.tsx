@@ -48,7 +48,6 @@ export function GroupMembers({
           <Paper
             key={member.user_id}
             component="article"
-            radius="md"
             p="sm"
             className={surfaces.subtleSurface}
           >
@@ -59,7 +58,6 @@ export function GroupMembers({
                     src={member.avatar_url ?? undefined}
                     alt={member.full_name ?? ''}
                     size="sm"
-                    radius="xl"
                     color="brand"
                   />
                   <Stack gap={0} miw={0} flex={1}>

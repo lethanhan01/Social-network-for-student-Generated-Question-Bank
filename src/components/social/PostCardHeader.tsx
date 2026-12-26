@@ -56,7 +56,6 @@ export function PostCardHeader({
       alt={authorName}
       size={36}
       color="brand"
-      radius="xl"
     >
       {initials}
     </Avatar>
@@ -120,7 +119,6 @@ export function PostCardHeader({
             variant="subtle"
             color="neutral"
             size="sm"
-            radius="xl"
             aria-label={t('post.options')}
           >
             <IconDots size={16} aria-hidden="true" />

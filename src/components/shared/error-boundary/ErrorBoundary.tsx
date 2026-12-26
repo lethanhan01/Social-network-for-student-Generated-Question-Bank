@@ -98,10 +98,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               withBorder
               shadow="sm"
               p="xl"
-              radius="lg"
             >
               <Stack align="center" gap="md">
-                <ThemeIcon size={64} radius="xl" variant="light" color="danger">
+                <ThemeIcon size={64} variant="light" color="danger">
                   <IconAlertTriangle size={32} />
                 </ThemeIcon>
 

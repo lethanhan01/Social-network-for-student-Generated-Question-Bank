@@ -127,7 +127,7 @@ export function EditReviewQuestionModal({
             }}
           />
 
-          <Paper component="section" withBorder radius="md" p="md">
+          <Paper component="section" withBorder p="md">
             <Radio.Group
               value={correctKey}
               label={t('teacher.reviews.editModal.optionsLegend')}
@@ -190,7 +190,6 @@ export function EditReviewQuestionModal({
             <Alert
               variant="light"
               color="danger"
-              radius="md"
               role="alert"
               icon={<IconAlertCircle size={16} stroke={1.5} aria-hidden="true" />}
             >

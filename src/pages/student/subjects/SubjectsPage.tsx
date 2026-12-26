@@ -62,7 +62,7 @@ export default function SubjectsPage() {
           </Text>
         </Stack>
 
-        <Paper component="section" withBorder radius="md" p="md">
+        <Paper component="section" withBorder p="md">
           <Group justify="space-between" wrap="wrap" gap="sm">
             <TextInput
               flex={1}
@@ -110,13 +110,12 @@ export default function SubjectsPage() {
                   component="article"
                   key={subject.subject_id ?? subject.code}
                   withBorder
-                  radius="md"
                   padding="lg"
                 >
                   <Stack gap="md" h="100%">
                     <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
                       <Group align="flex-start" wrap="nowrap" gap="sm">
-                        <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+                        <ThemeIcon variant="light" color="brand" size="lg">
                           <IconBook size={20} stroke={1.5} aria-hidden="true" />
                         </ThemeIcon>
                         <Stack gap={2}>

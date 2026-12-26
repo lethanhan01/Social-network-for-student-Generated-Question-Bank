@@ -46,7 +46,6 @@ export function ConnectionCard({
     <Card
       component="article"
       withBorder
-      radius="md"
       padding="md"
       className={interactions.interactiveCard}
     >

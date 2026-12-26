@@ -93,7 +93,6 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
               key={student.user_id ?? student.student_code}
               className={surfaces.subtleSurface}
               withBorder
-              radius="md"
               p="sm"
             >
               <Group justify="space-between" align="center" wrap="wrap" gap="xs">
@@ -141,7 +140,7 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
           </Text>
         ) : null}
 
-        <Paper className={surfaces.subtleSurface} withBorder radius="md" p="md">
+        <Paper className={surfaces.subtleSurface} withBorder p="md">
           <Stack gap="sm">
             <Box
               component="form"

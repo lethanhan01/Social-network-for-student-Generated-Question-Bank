@@ -49,7 +49,7 @@ export function ShopItemCard({ item, balance, onBuy }: Readonly<ShopItemCardProp
   }
 
   return (
-    <Card component="article" withBorder radius="md" padding="md" h="100%">
+    <Card component="article" withBorder padding="md" h="100%">
       <Card.Section className={surfaces.subtleSurface} p="md">
         <AspectRatio ratio={1}>
           <Image src={item.asset_url} alt={item.name ?? ''} fit="contain" radius="sm" />

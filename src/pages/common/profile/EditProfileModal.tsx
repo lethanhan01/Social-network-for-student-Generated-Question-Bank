@@ -156,7 +156,7 @@ export function EditProfileModal({
         onSubmit={form.onSubmit((values) => void handleSubmit(values))}
       >
         <Stack gap="md">
-          <Card withBorder radius="md" padding="md">
+          <Card withBorder padding="md">
             <Card.Section>
               <Box className={classes.modalCoverBanner}>
                 {coverSrc ? (
@@ -198,7 +198,6 @@ export function EditProfileModal({
                   src={avatarSrc}
                   alt={profile.full_name || 'HUST'}
                   size={84}
-                  radius={84}
                   color="brand"
                   className={classes.profileAvatar}
                 >
@@ -217,7 +216,6 @@ export function EditProfileModal({
                   {(props) => (
                     <ActionIcon
                       variant="default"
-                      radius="xl"
                       size="md"
                       aria-label={t('profile.edit_profile')}
                       className={classes.avatarEditTrigger}

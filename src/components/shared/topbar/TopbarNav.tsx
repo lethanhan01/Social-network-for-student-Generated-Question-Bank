@@ -44,7 +44,6 @@ export function TopbarNav({ className }: Readonly<TopbarNavProps>) {
               variant={isActive ? 'light' : 'subtle'}
               color={isActive ? 'brand' : 'neutral'}
               size={36}
-              radius="md"
               className={topbarClasses.navIconBtn}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}

@@ -35,7 +35,7 @@ export function SocialLeftSidebar({ user }: Readonly<SocialLeftSidebarProps>) {
 
   return (
     <Stack gap="sm">
-      <Paper component="section" withBorder radius="md" p="sm">
+      <Paper component="section" withBorder p="sm">
         <UnstyledButton
           component={Link}
           to="/profile"
@@ -46,7 +46,6 @@ export function SocialLeftSidebar({ user }: Readonly<SocialLeftSidebarProps>) {
             alt={displayName}
             size={40}
             color="brand"
-            radius="xl"
           >
             {initials}
           </Avatar>
@@ -84,7 +83,7 @@ export function SocialLeftSidebar({ user }: Readonly<SocialLeftSidebarProps>) {
         ) : null}
       </Paper>
 
-      <Paper component="section" withBorder radius="md" p="xs">
+      <Paper component="section" withBorder p="xs">
         <FeatureShortcutsNav
           roles={effectiveRoles}
           compact

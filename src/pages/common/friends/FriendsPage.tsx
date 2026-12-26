@@ -117,7 +117,7 @@ export default function FriendsPage() {
           color="brand"
         >
           <Stack gap="md">
-            <Paper withBorder radius="md" p="xs">
+            <Paper withBorder p="xs">
               <ScrollArea type="auto" offsetScrollbars={false}>
                 <Tabs.List aria-label={t('social.connectionsTitle')}>
                   {TABS.map((value) => {
@@ -143,7 +143,7 @@ export default function FriendsPage() {
                   />
                 ) : null}
                 {query.isSuccess && entries.length === 0 ? (
-                  <Paper component="section" withBorder radius="md" p="lg">
+                  <Paper component="section" withBorder p="lg">
                     <Text size="sm" c="dimmed" ta="center">
                       {t('social.emptyConnections')}
                     </Text>

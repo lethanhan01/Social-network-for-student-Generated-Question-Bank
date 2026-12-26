@@ -74,12 +74,12 @@ export function ShopItemsPanel({
     return (
       <SimpleGrid cols={{ base: 1, sm: 2, lg: 3, xl: 4 }} spacing="md">
         {SKELETON_KEYS.map((key) => (
-          <Card key={key} withBorder radius="md" padding="md">
+          <Card key={key} withBorder padding="md">
             <Stack gap="sm">
               <Skeleton h={180} radius="sm" />
               <Skeleton h={18} w="70%" radius="sm" />
               <Skeleton h={14} w="40%" radius="sm" />
-              <Skeleton h={36} radius="md" mt="sm" />
+              <Skeleton h={36} mt="sm" />
             </Stack>
           </Card>
         ))}
@@ -92,7 +92,6 @@ export function ShopItemsPanel({
       <Alert
         color="danger"
         variant="light"
-        radius="md"
         icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
       >
         <Group justify="space-between" align="center" wrap="wrap" gap="sm">
@@ -115,9 +114,9 @@ export function ShopItemsPanel({
 
   if (visibleItems.length === 0) {
     return (
-      <Paper withBorder radius="md" p="xl">
+      <Paper withBorder p="xl">
         <Stack align="center" gap="xs">
-          <ThemeIcon variant="light" color="neutral" size="lg" radius="md" aria-hidden="true">
+          <ThemeIcon variant="light" color="neutral" size="lg" aria-hidden="true">
             <IconBuildingStore size={20} stroke={1.5} />
           </ThemeIcon>
           <Title order={2} size="h4">

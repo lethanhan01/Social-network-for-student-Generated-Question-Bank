@@ -26,7 +26,7 @@ export function ProfileBadgesCard({
   const { data: badges = [], isLoading } = useUserBadgesQuery(userId)
 
   return (
-    <Paper withBorder radius="md" p="md">
+    <Paper withBorder p="md">
       <Stack gap="sm">
         <Group component="header" justify="space-between">
           <Group gap="xs">
@@ -52,7 +52,6 @@ export function ProfileBadgesCard({
               <Paper
                 key={badge.badge_id || badge.name}
                 withBorder
-                radius="md"
                 p="sm"
                 className={surfaces.subtleSurface}
               >
@@ -68,7 +67,6 @@ export function ProfileBadgesCard({
                   ) : (
                     <ThemeIcon
                       size={40}
-                      radius="xl"
                       variant="light"
                       color="warning"
                     >
@@ -99,7 +97,7 @@ export function ProfileBadgesCard({
           </SimpleGrid>
         ) : (
           <Stack align="center" gap="xs" py="sm">
-            <ThemeIcon size="lg" radius="xl" variant="light" color="neutral">
+            <ThemeIcon size="lg" variant="light" color="neutral">
               <IconShieldExclamation size={20} />
             </ThemeIcon>
             <Text size="xs" c="dimmed" ta="center">

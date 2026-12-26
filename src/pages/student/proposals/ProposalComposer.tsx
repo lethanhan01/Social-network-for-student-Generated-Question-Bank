@@ -241,7 +241,7 @@ function ProposalComposerForm({
                 {t('composer.reviewSummary')}
               </Text>
 
-              <Paper withBorder radius="md" p="md" className={surfaces.subtleSurface}>
+              <Paper withBorder p="md" className={surfaces.subtleSurface}>
                 <Stack gap="xs">
                   {selectedClassObj ? (
                     <Badge variant="light" color="brand" w="fit-content">
@@ -266,7 +266,7 @@ function ProposalComposerForm({
                 {questions.map((question, index) => {
                   const correctKey = question.options.find((opt) => opt.is_correct)?.key
                   return (
-                    <Paper key={question.draftId} withBorder radius="md" p="md">
+                    <Paper key={question.draftId} withBorder p="md">
                       <Stack gap="xs">
                         <Group justify="space-between" wrap="wrap" gap="xs">
                           <Text size="sm" fw={600}>
@@ -301,7 +301,6 @@ function ProposalComposerForm({
           <Alert
             variant="light"
             color="danger"
-            radius="md"
             role="alert"
             icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
           >

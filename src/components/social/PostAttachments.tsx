@@ -50,7 +50,6 @@ export function PostAttachments({
       {files.map((file, index) => (
         <Paper
           key={`${file.name}-${file.lastModified}-${index}`}
-          radius="md"
           px="sm"
           py={4}
           className={surfaces.subtleSurface}

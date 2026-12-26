@@ -23,7 +23,6 @@ export function Game6Panel() {
       <Paper
         component="section"
         className={`${surfaces.subtleSurface} ${surfaces.dashedBorder}`}
-        radius="md"
         p="md"
       >
         <Stack gap={4}>
@@ -42,7 +41,7 @@ export function Game6Panel() {
 
   function renderBody() {
     if (sessionQuery.isLoading) {
-      return <Skeleton height={96} radius="md" />
+      return <Skeleton height={96} />
     }
     if (isOpen && session) {
       return <Game6QuestionForm session={session} />
@@ -51,11 +50,11 @@ export function Game6Panel() {
   }
 
   return (
-    <Card component="article" withBorder radius="md" p="lg" aria-labelledby="game6-heading">
+    <Card component="article" withBorder p="lg" aria-labelledby="game6-heading">
       <Stack gap="md">
         <Group component="header" justify="space-between" align="flex-start" wrap="wrap" gap="sm">
           <Group align="flex-start" wrap="nowrap" gap="sm">
-            <ThemeIcon size="xl" radius="md" variant="light" color="brand" aria-hidden="true">
+            <ThemeIcon size="xl" variant="light" color="brand" aria-hidden="true">
               <IconRobot size={22} stroke={1.5} />
             </ThemeIcon>
             <Stack gap={4}>

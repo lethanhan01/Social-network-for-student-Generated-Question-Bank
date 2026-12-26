@@ -26,7 +26,7 @@ export function ProposalCard({
   const status = readSessionStatus(session)
 
   return (
-    <Card component="article" withBorder radius="md" padding="lg">
+    <Card component="article" withBorder padding="lg">
       <Stack gap="sm">
         <Group justify="space-between" align="flex-start" wrap="wrap" gap="xs">
           <Stack gap={2}>

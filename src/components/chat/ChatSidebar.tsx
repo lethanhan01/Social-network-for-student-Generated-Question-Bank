@@ -110,7 +110,6 @@ export function ChatSidebar({
               variant="subtle"
               color="neutral"
               size="lg"
-              radius="xl"
               onClick={onOpenNewChat}
               aria-label={t('newMessage')}
             >
@@ -127,7 +126,6 @@ export function ChatSidebar({
           onChange={(e) => setSearch(e.currentTarget.value)}
           placeholder={t('searchConversations')}
           aria-label={t('searchConversations')}
-          radius="xl"
           leftSection={<IconSearch size={16} aria-hidden="true" />}
           rightSection={
             search ? (

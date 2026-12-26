@@ -73,7 +73,7 @@ export function PracticeQuestion({
   const result = answer.data ?? saved?.result ?? serverResult
 
   return (
-    <Paper component="article" withBorder radius="md" p="lg">
+    <Paper component="article" withBorder p="lg">
       <Stack gap="md">
         <Title order={2} size="h4" className={typography.preWrap}>
           {question.content}
@@ -98,7 +98,6 @@ export function PracticeQuestion({
                 <Checkbox.Card
                   key={key}
                   value={key}
-                  radius="md"
                   p="md"
                   disabled={answer.isPending || Boolean(result) || !key}
                   className={interactions.optionCard}
@@ -120,7 +119,6 @@ export function PracticeQuestion({
           <Alert
             variant="light"
             color="danger"
-            radius="md"
             role="alert"
             icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
           >
@@ -133,7 +131,6 @@ export function PracticeQuestion({
             <Alert
               variant="light"
               color={result.is_correct ? 'success' : 'danger'}
-              radius="md"
               role="status"
               icon={
                 result.is_correct ? (
@@ -152,7 +149,7 @@ export function PracticeQuestion({
             </Alert>
 
             {result.explanation ? (
-              <Accordion variant="separated" radius="md" defaultValue="explanation">
+              <Accordion variant="separated" defaultValue="explanation">
                 <Accordion.Item value="explanation">
                   <Accordion.Control icon={<IconBulb size={16} stroke={1.5} aria-hidden="true" />}>
                     {t('composer.explanation')}

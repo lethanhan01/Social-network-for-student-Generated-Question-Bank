@@ -105,7 +105,6 @@ export default function FeedPage() {
         </Title>
         <SegmentedControl
           size="xs"
-          radius="md"
           aria-label={t('social.feedFilters')}
           value={tab === 'MINE' ? 'MINE' : 'ALL'}
           onChange={(nextTab) => {
@@ -172,7 +171,7 @@ export default function FeedPage() {
           ))}
 
       {showEmptyFeed ? (
-        <Paper withBorder radius="md" p="lg">
+        <Paper withBorder p="lg">
           <Text size="sm" c="dimmed" ta="center">
             {t('social.emptyFeed')}
           </Text>

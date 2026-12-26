@@ -99,7 +99,7 @@ export default function LoginPage() {
   }
 
   return (
-    <Paper withBorder shadow="md" p="xl" radius="lg">
+    <Paper withBorder shadow="md" p="xl">
       <Stack gap="lg">
         <Stack component="header" align="center" gap="xs">
           <Title order={1} size="h3" ta="center">

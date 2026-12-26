@@ -90,7 +90,7 @@ function ReportForm({
       description={t('report.description')}
       onClose={handleClose}
     >
-      <Paper radius="md" className={classes.lecturerNote}>
+      <Paper className={classes.lecturerNote}>
         <Group align="flex-start" gap="sm" wrap="nowrap">
           <ThemeIcon variant="transparent" color="brand" size="sm">
             <IconFlag size={18} aria-hidden="true" />

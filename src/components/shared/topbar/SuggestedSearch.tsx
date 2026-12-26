@@ -132,7 +132,6 @@ export function SuggestedSearch({
             autoComplete="off"
             aria-label={label}
             placeholder={label}
-            radius="xl"
             leftSection={<IconSearch size={16} />}
             onFocus={() => setOpen(true)}
             onChange={(event) => {

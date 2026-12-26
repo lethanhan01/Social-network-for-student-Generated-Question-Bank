@@ -42,7 +42,6 @@ export function TopbarSearch() {
         to="/search"
         variant="default"
         size={36}
-        radius="xl"
         hiddenFrom="xl"
         aria-label={t('common.search')}
       >

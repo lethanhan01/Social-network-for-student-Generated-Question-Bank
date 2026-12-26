@@ -45,7 +45,7 @@ export function LeaderboardTable({
     return (
       <Stack gap="xs" aria-busy="true" aria-label={t('loading', { ns: 'common' })}>
         {SKELETON_ROWS.map((row) => (
-          <Skeleton key={row} h={44} radius="md" />
+          <Skeleton key={row} h={44} />
         ))}
       </Stack>
     )
@@ -56,7 +56,6 @@ export function LeaderboardTable({
       <Alert
         color="danger"
         variant="light"
-        radius="md"
         role="alert"
         icon={<IconAlertCircle size={18} stroke={1.5} />}
       >
@@ -80,9 +79,9 @@ export function LeaderboardTable({
 
   if (entries.length === 0) {
     return (
-      <Paper withBorder radius="md" p="xl">
+      <Paper withBorder p="xl">
         <Stack align="center" gap="xs">
-          <ThemeIcon variant="light" color="neutral" size="lg" radius="md" aria-hidden="true">
+          <ThemeIcon variant="light" color="neutral" size="lg" aria-hidden="true">
             <IconTrophy size={20} stroke={1.5} />
           </ThemeIcon>
           <Text fw={600} size="sm" ta="center">
@@ -97,7 +96,7 @@ export function LeaderboardTable({
   }
 
   return (
-    <Paper withBorder radius="md">
+    <Paper withBorder>
       <Table.ScrollContainer minWidth={520}>
         <Table striped highlightOnHover verticalSpacing="sm" tabularNums>
           <Table.Thead>
@@ -144,7 +143,6 @@ export function LeaderboardTable({
                         src={entry.avatar_url}
                         name={entry.full_name}
                         size="sm"
-                        radius="xl"
                         color="brand"
                       />
                       <Text size="sm" fw={entry.is_current_user ? 700 : 500} truncate="end">

@@ -90,7 +90,6 @@ export function ProposalDetailModal({
                   component="article"
                   key={question.question_id ?? index}
                   withBorder
-                  radius="md"
                   p="md"
                   className={surfaces.subtleSurface}
                 >

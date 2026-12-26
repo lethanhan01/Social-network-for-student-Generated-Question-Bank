@@ -33,7 +33,7 @@ export function CheckInCard() {
 
   function renderStreak() {
     if (statusQuery.isLoading) {
-      return <Skeleton h={48} w={128} radius="md" />
+      return <Skeleton h={48} w={128} />
     }
     if (statusQuery.isError) {
       return (
@@ -55,10 +55,10 @@ export function CheckInCard() {
   }
 
   return (
-    <Paper component="section" aria-labelledby="check-in-heading" withBorder radius="md" p="lg">
+    <Paper component="section" aria-labelledby="check-in-heading" withBorder p="lg">
       <Stack gap="md">
         <Group align="flex-start" gap="sm" wrap="nowrap">
-          <ThemeIcon variant="light" color="warning" size="xl" radius="md" aria-hidden="true">
+          <ThemeIcon variant="light" color="warning" size="xl" aria-hidden="true">
             <IconFlame size={22} stroke={1.5} />
           </ThemeIcon>
           <Stack gap={2} flex={1} miw={0}>

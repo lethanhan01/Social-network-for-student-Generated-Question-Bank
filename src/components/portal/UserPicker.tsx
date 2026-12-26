@@ -121,7 +121,6 @@ export function UserPicker({
                         src={user.avatar_url ?? undefined}
                         alt={user.full_name ?? ''}
                         size="sm"
-                        radius="xl"
                         color="brand"
                       />
                       <Text size="sm" truncate>

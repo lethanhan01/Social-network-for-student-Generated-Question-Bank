@@ -141,7 +141,6 @@ export function EditPostModal({
           {media.map((item) => (
             <Paper
               key={item.key ?? item.url}
-              radius="md"
               px="sm"
               py={4}
               className={surfaces.subtleSurface}

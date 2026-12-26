@@ -90,7 +90,6 @@ export function CommentItem({
           alt={author}
           size="md"
           color="brand"
-          radius="xl"
         >
           {author.charAt(0).toUpperCase()}
         </Avatar>

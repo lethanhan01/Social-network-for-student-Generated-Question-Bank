@@ -67,7 +67,6 @@ export function ChatPortalActions({
             alt=""
             name={name}
             size="lg"
-            radius="xl"
             color="brand"
           />
           <Title order={3} size="h5" ta="center">
@@ -116,7 +115,6 @@ export function ChatPortalActions({
                         alt=""
                         name={memberName}
                         size="sm"
-                        radius="xl"
                         color="brand"
                       />
                       <Text size="sm" truncate="end">

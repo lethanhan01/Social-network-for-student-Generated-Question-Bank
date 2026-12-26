@@ -32,9 +32,9 @@ export default function NotFoundPage() {
   return (
     <Center component="main" mih="100dvh" p="md" w="100%">
       <Container size="sm" w="100%">
-        <Paper component="section" withBorder shadow="sm" p="xl" radius="lg">
+        <Paper component="section" withBorder shadow="sm" p="xl">
           <Stack align="center" gap="md">
-            <ThemeIcon size={64} radius="xl" variant="light" color="brand">
+            <ThemeIcon size={64} variant="light" color="brand">
               <IconFileUnknown size={32} />
             </ThemeIcon>
 

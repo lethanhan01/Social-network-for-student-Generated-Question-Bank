@@ -102,7 +102,6 @@ export function NotificationPanel({
       component="section"
       withBorder
       shadow="md"
-      radius="md"
       p="sm"
       aria-labelledby={titleId}
       className={className}

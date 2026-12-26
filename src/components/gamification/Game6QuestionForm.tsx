@@ -69,7 +69,7 @@ export function Game6QuestionForm({ session }: Readonly<Game6QuestionFormProps>)
             const questionId = question.question_id ?? 0
             const questionLabel = t('minigames.game6.questionLabel', { index: index + 1 })
             return (
-              <Paper key={questionId} withBorder radius="md" p="md">
+              <Paper key={questionId} withBorder p="md">
                 <Stack gap="xs">
                   <Text size="xs" fw={600} c="brand">
                     {questionLabel}

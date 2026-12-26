@@ -189,7 +189,6 @@ export function ChatComposer({
           <ActionIcon
             variant="default"
             size="xs"
-            radius="xl"
             onClick={() => setMediaUrl(null)}
             aria-label={t('deletePhoto')}
             className={classes.chatMediaRemoveBtn}
@@ -209,7 +208,6 @@ export function ChatComposer({
                   variant="subtle"
                   color="neutral"
                   size="lg"
-                  radius="xl"
                   loading={isUploading}
                   aria-label={t('uploadImage')}
                 >
@@ -226,7 +224,6 @@ export function ChatComposer({
                   variant="subtle"
                   color="neutral"
                   size="lg"
-                  radius="xl"
                   onClick={() => setIsEmojiOpen((prev) => !prev)}
                   aria-label={t('emojiPicker')}
                 >
@@ -254,7 +251,6 @@ export function ChatComposer({
             onKeyDown={handleKeyDown}
             placeholder={t('typeMessage')}
             aria-label={t('typeMessage')}
-            radius="xl"
             autosize
             minRows={1}
             maxRows={4}
@@ -267,7 +263,6 @@ export function ChatComposer({
                 variant="subtle"
                 color="brand"
                 size="lg"
-                radius="xl"
                 onClick={() => {
                   void submitContent('👍', 'TEXT')
                 }}
@@ -283,7 +278,6 @@ export function ChatComposer({
                 variant="filled"
                 color="brand"
                 size="lg"
-                radius="xl"
                 disabled={isUploading}
                 aria-label={t('send')}
               >

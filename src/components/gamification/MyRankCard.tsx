@@ -30,9 +30,9 @@ function RankStatItem({
   loading = false,
 }: Readonly<RankStatItemProps>) {
   return (
-    <Paper withBorder radius="md" p="md">
+    <Paper withBorder p="md">
       <Group align="flex-start" gap="sm" wrap="nowrap">
-        <ThemeIcon variant="light" color={color} size="lg" radius="md" aria-hidden="true">
+        <ThemeIcon variant="light" color={color} size="lg" aria-hidden="true">
           {icon}
         </ThemeIcon>
         <Stack gap={2} flex={1} miw={0}>

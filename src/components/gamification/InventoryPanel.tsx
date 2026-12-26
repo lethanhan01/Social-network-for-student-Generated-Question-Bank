@@ -61,16 +61,16 @@ export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanel
   if (inventoryQuery.isLoading) {
     return (
       <Stack gap="md">
-        <Paper withBorder radius="md" p="md">
+        <Paper withBorder p="md">
           <Skeleton h={48} radius="sm" />
         </Paper>
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3, xl: 4 }} spacing="md">
           {SKELETON_KEYS.map((key) => (
-            <Card key={key} withBorder radius="md" padding="md">
+            <Card key={key} withBorder padding="md">
               <Stack gap="sm">
                 <Skeleton h={180} radius="sm" />
                 <Skeleton h={18} w="70%" radius="sm" />
-                <Skeleton h={36} radius="md" mt="sm" />
+                <Skeleton h={36} mt="sm" />
               </Stack>
             </Card>
           ))}
@@ -84,7 +84,6 @@ export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanel
       <Alert
         color="danger"
         variant="light"
-        radius="md"
         icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
       >
         <Group justify="space-between" align="center" wrap="wrap" gap="sm">
@@ -115,7 +114,7 @@ export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanel
 
   return (
     <Stack component="section" gap="md" aria-labelledby="inventory-summary-heading">
-      <Paper component="section" withBorder radius="md" p="md">
+      <Paper component="section" withBorder p="md">
         <Grid align="center" gap="md">
           <Grid.Col span={{ base: 12, sm: 4 }}>
             <Stack gap={4}>
@@ -145,7 +144,6 @@ export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanel
               <Progress
                 value={completionPercent}
                 color="brand"
-                radius="xl"
                 size="md"
                 aria-label={t('shop.inventory.completion')}
               />
@@ -167,9 +165,9 @@ export function InventoryPanel({ typeFilter, onGoShop }: Readonly<InventoryPanel
           ))}
         </SimpleGrid>
       ) : (
-        <Paper withBorder radius="md" p="xl">
+        <Paper withBorder p="xl">
           <Stack align="center" gap="xs">
-            <ThemeIcon variant="light" color="neutral" size="lg" radius="md" aria-hidden="true">
+            <ThemeIcon variant="light" color="neutral" size="lg" aria-hidden="true">
               <IconBackpack size={20} stroke={1.5} />
             </ThemeIcon>
             <Title order={3} size="h4">

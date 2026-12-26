@@ -128,7 +128,7 @@ export default function NotificationsPage() {
           </Group>
         </Group>
 
-        <Paper component="section" withBorder radius="md">
+        <Paper component="section" withBorder>
           <QueryFeedback
             loading={query.isLoading}
             error={query.error}
@@ -137,7 +137,7 @@ export default function NotificationsPage() {
 
           {!query.isLoading && !query.error && visible.length === 0 ? (
             <Stack align="center" gap="xs" p="xl">
-              <ThemeIcon size="xl" radius="xl" variant="light" color="neutral">
+              <ThemeIcon size="xl" variant="light" color="neutral">
                 <IconBell size={24} />
               </ThemeIcon>
               <Title order={2} size="h4" ta="center">
@@ -168,7 +168,6 @@ export default function NotificationsPage() {
                         <Avatar
                           src={item.actor?.avatar_url || item.icon_url || undefined}
                           alt={item.actor?.full_name || item.title || ''}
-                          radius="xl"
                           color="brand"
                         />
                       </Indicator>

@@ -59,7 +59,7 @@ function PredictionHistoryItem({ prediction }: Readonly<{ prediction: GamePredic
   }
 
   return (
-    <Paper component="article" withBorder radius="md" p="md">
+    <Paper component="article" withBorder p="md">
       <Group justify="space-between" align="center" wrap="wrap" gap="sm">
         <Stack gap={2} flex={1} miw={0}>
           <Text size="sm" fw={600}>
@@ -92,9 +92,9 @@ export function PredictionHistoryList() {
     if (historyQuery.isLoading) {
       return (
         <Stack gap="sm">
-          <Skeleton height={72} radius="md" />
-          <Skeleton height={72} radius="md" />
-          <Skeleton height={72} radius="md" />
+          <Skeleton height={72} />
+          <Skeleton height={72} />
+          <Skeleton height={72} />
         </Stack>
       )
     }
@@ -123,9 +123,9 @@ export function PredictionHistoryList() {
     }
     if (predictions.length === 0) {
       return (
-        <Paper withBorder radius="md" p="xl">
+        <Paper withBorder p="xl">
           <Stack align="center" gap="xs">
-            <ThemeIcon size="xl" radius="xl" variant="light" color="neutral">
+            <ThemeIcon size="xl" variant="light" color="neutral">
               <IconHistory size={22} stroke={1.5} />
             </ThemeIcon>
             <Text size="sm" fw={600} ta="center">

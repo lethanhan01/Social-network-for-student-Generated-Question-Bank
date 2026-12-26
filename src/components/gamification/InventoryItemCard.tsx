@@ -25,7 +25,6 @@ export function InventoryItemCard({
     <Card
       component="article"
       withBorder
-      radius="md"
       padding="md"
       h="100%"
       className={interactions.selectableCard}

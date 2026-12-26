@@ -82,7 +82,7 @@ export default function DashboardPage() {
   return (
     <Container size="lg" px={0}>
       <Stack gap="lg">
-        <Paper component="section" withBorder radius="md" p="lg">
+        <Paper component="section" withBorder p="lg">
           <Group justify="space-between" align="center" wrap="wrap" gap="md">
             <Stack gap="xs">
               <Group gap="xs">
@@ -121,13 +121,13 @@ export default function DashboardPage() {
           spacing="md"
         >
           {STAT_ITEMS.map(({ key, value, color, icon: StatIcon }) => (
-            <Paper key={key} withBorder radius="md" p="md">
+            <Paper key={key} withBorder p="md">
               <Stack gap="xs">
                 <Group justify="space-between" wrap="nowrap">
                   <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
                     {t(`studentDashboard.stats.${key}.label`)}
                   </Text>
-                  <ThemeIcon variant="light" color={color} size="md" radius="md">
+                  <ThemeIcon variant="light" color={color} size="md">
                     <StatIcon size={16} stroke={1.5} aria-hidden="true" />
                   </ThemeIcon>
                 </Group>
@@ -142,7 +142,7 @@ export default function DashboardPage() {
           ))}
         </SimpleGrid>
 
-        <Paper component="section" withBorder radius="md" p="lg">
+        <Paper component="section" withBorder p="lg">
           <Stack gap="md">
             <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
               <Stack gap={4}>

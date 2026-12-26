@@ -21,7 +21,6 @@ export function AcademicFeedback({
       <Alert
         variant="light"
         color="danger"
-        radius="md"
         role="alert"
         icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
       >
@@ -46,12 +45,12 @@ export function AcademicFeedback({
   }
 
   return (
-    <Paper component="section" withBorder radius="md" p="xl" aria-live="polite">
+    <Paper component="section" withBorder p="xl" aria-live="polite">
       <Stack align="center" gap="sm" role="status">
         {pending ? (
           <Loader size="sm" color="brand" />
         ) : (
-          <ThemeIcon variant="light" color="neutral" size="lg" radius="md">
+          <ThemeIcon variant="light" color="neutral" size="lg">
             <IconInbox size={20} stroke={1.5} aria-hidden="true" />
           </ThemeIcon>
         )}

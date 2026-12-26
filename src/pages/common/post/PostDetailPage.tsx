@@ -54,7 +54,7 @@ export default function PostDetailPage() {
           >
             {t('common.back')}
           </Button>
-          <Paper withBorder shadow="sm" radius="lg" p="xl">
+          <Paper withBorder shadow="sm" p="xl">
             <Stack align="center" gap="sm">
               <Loader size="sm" color="brand" />
               <Text size="sm" c="dimmed">
@@ -83,9 +83,9 @@ export default function PostDetailPage() {
           >
             {t('common.back')}
           </Button>
-          <Paper withBorder shadow="sm" radius="lg" p="xl">
+          <Paper withBorder shadow="sm" p="xl">
             <Stack align="center" gap="md">
-              <ThemeIcon size={56} radius="xl" variant="light" color="danger">
+              <ThemeIcon size={56} variant="light" color="danger">
                 {isForbidden ? (
                   <IconAlertCircle size={28} />
                 ) : (

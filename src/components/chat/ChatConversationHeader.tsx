@@ -48,7 +48,6 @@ export function ChatConversationHeader({
             variant="subtle"
             color="neutral"
             size="lg"
-            radius="xl"
             onClick={onBack}
             aria-label={t('conversationList')}
             className={classes.chatHeaderBack}
@@ -95,7 +94,6 @@ export function ChatConversationHeader({
             variant={detailsOpen ? 'light' : 'subtle'}
             color={detailsOpen ? 'brand' : 'neutral'}
             size="lg"
-            radius="xl"
             aria-label={tp('messages.details')}
             aria-expanded={detailsOpen}
             aria-controls={controls}

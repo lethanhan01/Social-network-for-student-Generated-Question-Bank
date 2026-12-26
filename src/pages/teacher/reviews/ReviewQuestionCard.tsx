@@ -67,7 +67,7 @@ export function ReviewQuestionCard({
   const statusKey = resolveStatusKey(question.status)
 
   return (
-    <Card component="article" withBorder radius="md" padding="lg">
+    <Card component="article" withBorder padding="lg">
       <Stack gap="md">
         <Group component="header" justify="space-between" gap="xs" wrap="wrap">
           <Group gap="xs" wrap="wrap">
@@ -99,7 +99,6 @@ export function ReviewQuestionCard({
           <Alert
             variant="light"
             color="warning"
-            radius="md"
             role="note"
             icon={<IconAlertTriangle size={16} stroke={1.5} aria-hidden="true" />}
           >
@@ -129,11 +128,10 @@ export function ReviewQuestionCard({
         {images.length > 0 ? (
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
             {images.map((url, imgIdx) => (
-              <Paper key={url} withBorder radius="md" p="xs" className={surfaces.subtleSurface}>
+              <Paper key={url} withBorder p="xs" className={surfaces.subtleSurface}>
                 <Image
                   src={url}
                   alt={t('practice.imageAlt', { index: index + 1 + imgIdx })}
-                  radius="md"
                   fit="contain"
                   mah={240}
                 />
@@ -150,7 +148,6 @@ export function ReviewQuestionCard({
                 key={opt.key}
                 withBorder
                 p="sm"
-                radius="md"
                 className={interactions.optionCard}
                 mod={{ selected: isCorrect }}
                 data-correct={isCorrect ? 'true' : undefined}
@@ -171,7 +168,6 @@ export function ReviewQuestionCard({
             component="section"
             withBorder
             p="sm"
-            radius="md"
             className={surfaces.subtleSurface}
           >
             <Stack gap={4}>

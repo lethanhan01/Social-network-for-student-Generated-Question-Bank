@@ -55,7 +55,7 @@ function SearchBox({
           onChange={onChange}
           label={t('search.placeholder')}
         />
-        <Button type="submit" color="brand" radius="xl">
+        <Button type="submit" color="brand">
           {t('social.searchSubmit')}
         </Button>
       </Group>
@@ -152,7 +152,7 @@ export default function SearchPage() {
               />
             ) : null}
             {query.isSuccess && items.length === 0 ? (
-              <Paper withBorder radius="md" p="lg">
+              <Paper withBorder p="lg">
                 <Text size="sm" c="dimmed" ta="center">
                   {t('search.empty_results')}
                 </Text>

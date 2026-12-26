@@ -166,7 +166,7 @@ export function ReviewSessionPanel({
 
   return (
     <Stack component="section" gap="md">
-      <Paper component="section" withBorder radius="md" p="lg">
+      <Paper component="section" withBorder p="lg">
         <Stack gap="sm">
           <Button
             type="button"
@@ -266,7 +266,7 @@ export function ReviewSessionPanel({
       {questionsContent}
 
       {!isResolved && !detailQuery.isPending && !detailQuery.isError && questions.length > 0 ? (
-        <Paper component="section" withBorder radius="md" p="md">
+        <Paper component="section" withBorder p="md">
           <Group justify="space-between" align="center" gap="sm" wrap="wrap">
             <Text size="xs" c="dimmed" className={typography.tabularNums}>
               {pendingIds.length > 0

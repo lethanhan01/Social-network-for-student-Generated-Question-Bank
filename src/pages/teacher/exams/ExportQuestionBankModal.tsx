@@ -124,7 +124,6 @@ export function ExportQuestionBankModal({
             <Alert
               variant="light"
               color="danger"
-              radius="md"
               role="alert"
               icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
             >
@@ -136,7 +135,6 @@ export function ExportQuestionBankModal({
             <Alert
               variant="light"
               color="warning"
-              radius="md"
               role="status"
               icon={<IconAlertTriangle size={18} stroke={1.5} aria-hidden="true" />}
             >

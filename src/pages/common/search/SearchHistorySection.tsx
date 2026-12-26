@@ -25,7 +25,7 @@ export function SearchHistorySection({ onSelectKeyword }: Readonly<SearchHistory
   return (
     <Stack gap="sm">
       {savedSearches.length > 0 ? (
-        <Card component="section" withBorder radius="md" padding="md">
+        <Card component="section" withBorder padding="md">
           <Stack gap="sm">
             <Group component="header" gap="xs" align="center">
               <ThemeIcon variant="subtle" color="brand" size="sm">
@@ -42,7 +42,6 @@ export function SearchHistorySection({ onSelectKeyword }: Readonly<SearchHistory
                     variant="light"
                     color="neutral"
                     size="sm"
-                    radius="xl"
                     onClick={() => item.query_text && onSelectKeyword(item.query_text)}
                   >
                     {item.query_text}
@@ -52,7 +51,6 @@ export function SearchHistorySection({ onSelectKeyword }: Readonly<SearchHistory
                       variant="light"
                       color="neutral"
                       size="input-sm"
-                      radius="xl"
                       aria-label={t('button.delete')}
                       onClick={() =>
                         item.saved_search_id && deleteMutation.mutate(item.saved_search_id)
@@ -69,7 +67,7 @@ export function SearchHistorySection({ onSelectKeyword }: Readonly<SearchHistory
       ) : null}
 
       {trendingSearches.length > 0 ? (
-        <Card component="section" withBorder radius="md" padding="md">
+        <Card component="section" withBorder padding="md">
           <Stack gap="sm">
             <Group component="header" gap="xs" align="center">
               <ThemeIcon variant="subtle" color="warning" size="sm">
@@ -85,7 +83,6 @@ export function SearchHistorySection({ onSelectKeyword }: Readonly<SearchHistory
                   key={`${term}-${idx}`}
                   variant="default"
                   size="sm"
-                  radius="xl"
                   onClick={() => onSelectKeyword(term)}
                 >
                   #{term}

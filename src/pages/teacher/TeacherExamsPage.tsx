@@ -141,7 +141,7 @@ export default function TeacherExamsPage() {
               <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
                 <Stack gap={4}>
                   <Group gap="sm" align="center" wrap="nowrap">
-                    <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+                    <ThemeIcon variant="light" color="brand" size="lg">
                       <IconBook size={20} stroke={1.5} aria-hidden="true" />
                     </ThemeIcon>
                     <Title order={1} size="h2">
@@ -174,7 +174,7 @@ export default function TeacherExamsPage() {
             </Stack>
           </Box>
 
-          <Paper component="section" withBorder radius="md" p="md">
+          <Paper component="section" withBorder p="md">
             <Group justify="space-between" align="center" wrap="wrap" gap="md">
               <Select
                 aria-label={t('teacher.exams.subjectFilterAria')}
@@ -197,7 +197,6 @@ export default function TeacherExamsPage() {
             <Alert
               variant="light"
               color="warning"
-              radius="md"
               role="status"
               icon={<IconAlertTriangle size={18} stroke={1.5} aria-hidden="true" />}
             >

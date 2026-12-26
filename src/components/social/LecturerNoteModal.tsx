@@ -79,7 +79,7 @@ export function LecturerNoteModal({
         onSubmit={form.onSubmit((values) => void handleSubmit(values))}
       >
         <Stack gap="md">
-          <Paper radius="md" className={classes.lecturerNote}>
+          <Paper className={classes.lecturerNote}>
             <Group align="flex-start" gap="sm" wrap="nowrap">
               <ThemeIcon variant="transparent" color="brand" size="sm">
                 <IconSchool size={18} aria-hidden="true" />

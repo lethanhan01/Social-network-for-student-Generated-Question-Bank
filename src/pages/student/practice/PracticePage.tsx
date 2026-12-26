@@ -94,7 +94,6 @@ export default function PracticePage() {
                     component="article"
                     key={session.session_id}
                     withBorder
-                    radius="md"
                     padding="lg"
                   >
                     <Stack gap="sm" h="100%">
@@ -148,9 +147,9 @@ export default function PracticePage() {
           <AcademicFeedback error={query.error} onRetry={query.refetch} />
         ) : !current ? (
           isCompleted ? (
-            <Paper component="section" withBorder radius="md" p="xl">
+            <Paper component="section" withBorder p="xl">
               <Stack align="center" gap="md">
-                <ThemeIcon variant="light" color="success" size={56} radius="xl">
+                <ThemeIcon variant="light" color="success" size={56}>
                   <IconTrophy size={28} stroke={1.5} aria-hidden="true" />
                 </ThemeIcon>
                 <Title order={2} size="h3" ta="center">
@@ -193,7 +192,7 @@ export default function PracticePage() {
           )
         ) : (
           <Stack component="section" gap="md">
-            <Paper withBorder radius="md" p="md">
+            <Paper withBorder p="md">
               <Stack gap="xs">
                 <Group justify="space-between" wrap="wrap" gap="xs">
                   <Badge variant="light" color="brand" size="md">
@@ -213,7 +212,6 @@ export default function PracticePage() {
                 <Progress
                   value={progressValue}
                   color="brand"
-                  radius="xl"
                   size="sm"
                   aria-label={t('practice.progress', { current: index + 1, total: questions.length })}
                 />

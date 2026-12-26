@@ -65,7 +65,6 @@ export function ExamPreviewModal({
             key={question.question_id ?? `order-${question.order ?? 0}`}
             component="article"
             withBorder
-            radius="md"
             p="md"
             className={surfaces.subtleSurface}
           >
@@ -101,7 +100,7 @@ export function ExamPreviewModal({
               {(question.image_urls ?? []).length > 0 ? (
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
                   {(question.image_urls ?? []).map((url) => (
-                    <Paper key={url} withBorder radius="md" p="xs">
+                    <Paper key={url} withBorder p="xs">
                       <Image
                         src={url}
                         alt={t('practice.imageAlt', { index: question.order ?? idx + 1 })}
@@ -122,7 +121,6 @@ export function ExamPreviewModal({
                       key={opt.key}
                       withBorder
                       p="sm"
-                      radius="md"
                       className={interactions.optionCard}
                       mod={{ selected: isCorrect }}
                       data-correct={isCorrect ? 'true' : undefined}

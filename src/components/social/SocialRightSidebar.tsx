@@ -40,7 +40,7 @@ export function SocialRightSidebar({
 
   return (
     <Stack gap="sm">
-      <Paper component="section" withBorder radius="md" p="sm">
+      <Paper component="section" withBorder p="sm">
         <Group component="header" justify="space-between" gap="xs" wrap="nowrap">
           <Group gap={6} wrap="nowrap" miw={0}>
             <ThemeIcon variant="transparent" color="brand" size="xs">
@@ -82,7 +82,6 @@ export function SocialRightSidebar({
                     alt={name}
                     size={32}
                     color="brand"
-                    radius="xl"
                   >
                     {initials}
                   </Avatar>
@@ -115,7 +114,7 @@ export function SocialRightSidebar({
           </Stack>
         ) : (
           <Stack align="center" gap="xs" py="xs">
-            <ThemeIcon variant="light" color="neutral" size="md" radius="xl">
+            <ThemeIcon variant="light" color="neutral" size="md">
               <IconUserPlus size={16} stroke={1.75} aria-hidden="true" />
             </ThemeIcon>
             <Text size="xs" c="dimmed" ta="center">
@@ -137,7 +136,7 @@ export function SocialRightSidebar({
       </Paper>
 
       {visibleSubjects.length > 0 ? (
-        <Paper component="section" withBorder radius="md" p="sm">
+        <Paper component="section" withBorder p="sm">
           <Group
             component="header"
             justify="space-between"

@@ -109,7 +109,7 @@ export default function SettingsPage() {
           </Text>
         </Stack>
 
-        <Paper withBorder radius="md" p="lg">
+        <Paper withBorder p="lg">
           <Tabs
             value={active}
             onChange={(value) => {

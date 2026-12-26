@@ -39,7 +39,6 @@ export function CreatePostBox({
     <Paper
       component="section"
       withBorder
-      radius="md"
       p="sm"
       className={classes.postCard}
     >
@@ -49,13 +48,11 @@ export function CreatePostBox({
           alt={displayName}
           size={36}
           color="brand"
-          radius="xl"
         >
           {initials}
         </Avatar>
         <Button
           variant="default"
-          radius="xl"
           size="sm"
           justify="flex-start"
           fw={400}

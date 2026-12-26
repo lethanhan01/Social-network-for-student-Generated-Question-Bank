@@ -30,7 +30,6 @@ export default function AuthLayout() {
         <ActionIcon
           variant="default"
           size="lg"
-          radius="md"
           aria-label={t('theme.toggle', 'Toggle color scheme')}
           onClick={() =>
             setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')

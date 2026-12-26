@@ -104,7 +104,7 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <Container size="md" py="xl">
-        <Paper withBorder radius="md" p="xl">
+        <Paper withBorder p="xl">
           <Stack align="center" gap="md">
             <Text size="sm" c="dimmed">
               {t('profile.notFound')}
@@ -123,7 +123,7 @@ export default function ProfilePage() {
   return (
     <Container size="lg" py="sm">
       <Stack gap="lg">
-        <Card component="section" withBorder radius="lg" padding="lg">
+        <Card component="section" withBorder padding="lg">
           <Card.Section>
             <Box className={classes.coverBanner}>
               {profile.cover_url ? (
@@ -150,7 +150,6 @@ export default function ProfilePage() {
                 src={profile.avatar_url || undefined}
                 alt={profile.full_name || 'HUST'}
                 size={96}
-                radius={96}
                 color="brand"
                 className={classes.profileAvatar}
               >
@@ -276,7 +275,7 @@ export default function ProfilePage() {
                   ))}
                 </Stack>
               ) : (
-                <Paper withBorder radius="md" p="xl">
+                <Paper withBorder p="xl">
                   <Text size="sm" c="dimmed" ta="center">
                     {t('profile.noPosts')}
                   </Text>

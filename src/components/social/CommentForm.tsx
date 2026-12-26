@@ -96,7 +96,6 @@ export function CommentForm({
             alt={displayName}
             size="md"
             color="brand"
-            radius="xl"
           >
             {displayName.charAt(0).toUpperCase()}
           </Avatar>

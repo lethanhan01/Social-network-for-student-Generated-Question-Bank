@@ -152,7 +152,6 @@ export default function TeacherDashboardPage() {
             key={item.session_id}
             className={surfaces.subtleSurface}
             withBorder
-            radius="md"
             p="sm"
           >
             <Group justify="space-between" align="center" wrap="wrap" gap="sm">
@@ -193,7 +192,7 @@ export default function TeacherDashboardPage() {
         <Group component="header" justify="space-between" align="flex-start" wrap="wrap" gap="md">
           <Stack gap={4}>
             <Group gap="sm" align="center" wrap="nowrap">
-              <ThemeIcon variant="light" color="brand" size="lg" radius="md">
+              <ThemeIcon variant="light" color="brand" size="lg">
                 <IconSchool size={20} stroke={1.5} aria-hidden="true" />
               </ThemeIcon>
               <Title order={1} size="h2">
@@ -228,13 +227,13 @@ export default function TeacherDashboardPage() {
           {stats.map((stat) => {
             const StatIcon = stat.icon
             return (
-              <Card key={stat.key} component="article" withBorder radius="md" padding="lg">
+              <Card key={stat.key} component="article" withBorder padding="lg">
                 <Stack gap="md" justify="space-between" h="100%">
                   <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
                     <Text size="xs" fw={700} tt="uppercase" c="dimmed">
                       {stat.title}
                     </Text>
-                    <ThemeIcon variant="light" color={stat.color} size="lg" radius="md">
+                    <ThemeIcon variant="light" color={stat.color} size="lg">
                       <StatIcon size={20} stroke={1.5} aria-hidden="true" />
                     </ThemeIcon>
                   </Group>
@@ -296,7 +295,7 @@ export default function TeacherDashboardPage() {
           cols={{ base: 1, md: 2 }}
           spacing="lg"
         >
-          <Card component="section" withBorder radius="md" padding="lg">
+          <Card component="section" withBorder padding="lg">
             <Stack gap="md">
               <Stack component="header" gap={4}>
                 <Title order={2} size="h4">
@@ -311,7 +310,7 @@ export default function TeacherDashboardPage() {
             </Stack>
           </Card>
 
-          <Card component="section" withBorder radius="md" padding="lg">
+          <Card component="section" withBorder padding="lg">
             <Stack gap="md">
               <Stack component="header" gap={4}>
                 <Title order={2} size="h4">
@@ -337,9 +336,9 @@ export default function TeacherDashboardPage() {
                       to={item.to}
                       className={`${interactions.cardLink} ${interactions.focusRing}`}
                     >
-                      <Paper withBorder radius="md" p="md" className={interactions.interactiveCard}>
+                      <Paper withBorder p="md" className={interactions.interactiveCard}>
                         <Stack align="center" gap="xs">
-                          <ThemeIcon variant="light" color="brand" size="md" radius="md">
+                          <ThemeIcon variant="light" color="brand" size="md">
                             <LinkIcon size={18} stroke={1.5} aria-hidden="true" />
                           </ThemeIcon>
                           <Text size="xs" fw={600} ta="center">

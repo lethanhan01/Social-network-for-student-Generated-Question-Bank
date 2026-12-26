@@ -67,7 +67,6 @@ export function RejectQuestionsModal({
             <Alert
               variant="light"
               color="danger"
-              radius="md"
               role="alert"
               icon={<IconAlertCircle size={16} stroke={1.5} aria-hidden="true" />}
             >

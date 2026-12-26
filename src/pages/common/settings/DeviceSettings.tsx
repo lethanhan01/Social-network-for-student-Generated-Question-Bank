@@ -61,7 +61,7 @@ export function DeviceSettings() {
       />
 
       {!query.isLoading && !query.error && !query.data?.devices?.length ? (
-        <Paper withBorder radius="md" p="xl">
+        <Paper withBorder p="xl">
           <Text size="sm" c="dimmed" ta="center">
             {t('devices.empty')}
           </Text>
@@ -72,10 +72,10 @@ export function DeviceSettings() {
         const isMobile =
           device.platform === 'ANDROID' || device.platform === 'IOS'
         return (
-          <Paper key={device.device_id} component="article" withBorder radius="md" p="md">
+          <Paper key={device.device_id} component="article" withBorder p="md">
             <Group justify="space-between" wrap="wrap" gap="md">
               <Group gap="md" wrap="nowrap" miw={0} flex={1}>
-                <ThemeIcon size="lg" radius="md" variant="light" color="brand">
+                <ThemeIcon size="lg" variant="light" color="brand">
                   {isMobile ? (
                     <IconDeviceMobile size={20} />
                   ) : (

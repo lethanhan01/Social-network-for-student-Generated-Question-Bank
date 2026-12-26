@@ -73,7 +73,7 @@ export default function ProposalsPage() {
           </Button>
         </Group>
 
-        <Paper component="section" withBorder radius="md" p="md">
+        <Paper component="section" withBorder p="md">
           <Button
             variant="default"
             fullWidth
@@ -86,7 +86,7 @@ export default function ProposalsPage() {
           </Button>
         </Paper>
 
-        <Paper component="section" withBorder radius="md" p="sm">
+        <Paper component="section" withBorder p="sm">
           <Stack gap="sm">
             <Tabs
               value={status}

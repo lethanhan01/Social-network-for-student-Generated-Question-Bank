@@ -184,7 +184,7 @@ export function GenerateExamModal({
           />
 
           {parsedSubjectId > 0 ? (
-            <Paper className={surfaces.subtleSurface} withBorder radius="md" p="md">
+            <Paper className={surfaces.subtleSurface} withBorder p="md">
               <Stack gap="sm">
                 <Text size="xs" fw={600} tt="uppercase" c="dimmed">
                   {t('teacher.exams.generateModal.classesLegend')}
@@ -263,7 +263,7 @@ export function GenerateExamModal({
           </Stack>
 
           {useCustomDifficulty ? (
-            <Paper className={surfaces.subtleSurface} withBorder radius="md" p="md">
+            <Paper className={surfaces.subtleSurface} withBorder p="md">
               <Stack gap="sm">
                 <Text size="xs" fw={600} tt="uppercase" c="dimmed">
                   {t('teacher.exams.generateModal.difficultySum', { sum: difficultySum })}
@@ -297,7 +297,6 @@ export function GenerateExamModal({
             <Alert
               variant="light"
               color="danger"
-              radius="md"
               role="alert"
               icon={<IconAlertCircle size={18} stroke={1.5} aria-hidden="true" />}
             >

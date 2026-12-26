@@ -1,31 +1,25 @@
 .feedContainer {
   width: 100%;
-  max-width: rem(1320px);
-  margin-inline: auto;
 }
 
 .feedLayout {
   display: grid;
+  width: 100%;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--mantine-spacing-xs);
 
   @media (min-width: $mantine-breakpoint-md) {
-    grid-template-columns: rem(224px) minmax(0, 1fr);
+    grid-template-columns: minmax(rem(220px), 1fr) minmax(0, 2.4fr);
     gap: var(--mantine-spacing-sm);
-    max-width: rem(960px);
-    margin-inline: auto;
   }
 
   @media (min-width: $mantine-breakpoint-lg) {
-    grid-template-columns: rem(240px) minmax(rem(540px), rem(680px)) rem(240px);
-    justify-content: center;
-    max-width: none;
+    grid-template-columns: minmax(rem(220px), 1fr) minmax(0, 2.4fr) minmax(rem(220px), 1fr);
     gap: var(--mantine-spacing-sm);
   }
 
   @media (min-width: $mantine-breakpoint-xl) {
-    grid-template-columns: rem(264px) minmax(rem(600px), rem(720px)) rem(264px);
     gap: var(--mantine-spacing-md);
   }
 }

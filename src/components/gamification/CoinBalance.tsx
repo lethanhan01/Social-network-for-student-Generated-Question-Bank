@@ -17,12 +17,11 @@ export function CoinBalance({ amount, loading = false }: Readonly<CoinBalancePro
       component="section"
       aria-label={t('shop.balance')}
       withBorder
-      radius="md"
       px="md"
       py="xs"
     >
       <Group gap="xs" wrap="nowrap">
-        <ThemeIcon variant="light" color="warning" size="md" radius="md" aria-hidden="true">
+        <ThemeIcon variant="light" color="warning" size="md" aria-hidden="true">
           <IconCoins size={18} stroke={1.5} />
         </ThemeIcon>
         <Text size="xs" c="dimmed">
