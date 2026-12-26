@@ -1,10 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, userEvent } from '@test-utils'
 import { useAuthStore } from '@/stores/authStore'
+import { notificationService } from '@/services/notification.service'
 import { Topbar } from './Topbar'
 
 describe('Topbar', () => {
   beforeEach(() => {
+    vi.restoreAllMocks()
+    vi.spyOn(notificationService, 'getNotifications').mockResolvedValue({
+      items: [],
+      unread_count: 0,
+    })
     useAuthStore.setState({
       user: { user_id: 1, roles: ['STUDENT'] },
       token: 'test-token',
@@ -20,7 +26,22 @@ describe('Topbar', () => {
     expect(screen.getByRole('link', { name: /sqb hust/i })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /sqb hust/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /menu người dùng/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /thông báo/i })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: /^tìm kiếm$/i })).toBeInTheDocument()
+  })
+
+  it('renders notification trigger for teacher role as well', () => {
+    useAuthStore.setState({
+      user: { user_id: 2, roles: ['LECTURER'] },
+      token: 'test-token',
+      isAuthenticated: true,
+      hasHydrated: true,
+    })
+
+    render(<Topbar />, { initialEntries: ['/teacher/dashboard'] })
+
+    expect(screen.getByRole('button', { name: /thông báo/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /tổng quan giảng dạy/i })).toBeInTheDocument()
   })
 
   it('renders 5 primary navigation links in TopbarNav', () => {

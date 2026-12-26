@@ -73,19 +73,6 @@ export default function ProposalsPage() {
           </Button>
         </Group>
 
-        <Paper component="section" withBorder p="md">
-          <Button
-            variant="default"
-            fullWidth
-            justify="flex-start"
-            size="md"
-            leftSection={<IconPencil size={18} stroke={1.5} aria-hidden="true" />}
-            onClick={() => setCreating(true)}
-          >
-            {t('proposals.composer')}
-          </Button>
-        </Paper>
-
         <Paper component="section" withBorder p="sm">
           <Stack gap="sm">
             <Tabs

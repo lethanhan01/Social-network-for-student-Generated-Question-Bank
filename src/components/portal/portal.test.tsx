@@ -5,7 +5,7 @@ import { ChatPortalActions } from './ChatPortalActions'
 import { SecuritySettings } from '@/pages/common/settings/SecuritySettings'
 import { utilityService } from '@/services/utility.service'
 import i18n from '@/lib/i18n'
-import { notificationPath } from '@/pages/common/notifications/notification-target'
+import { notificationPath } from '@/utils/notification-target'
 
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 

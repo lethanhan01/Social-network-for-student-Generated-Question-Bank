@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { BrandLogo } from '@/components/shared/BrandLogo'
 import { TopbarNav } from './TopbarNav'
 import { TopbarSearch } from './TopbarSearch'
+import { TopbarNotificationPopover } from './TopbarNotificationPopover'
 import { TopbarAvatarDropdown } from './TopbarAvatarDropdown'
 import type { TopbarProps } from './topbar.types'
 import interactions from '@/styles/interactions.module.css'
@@ -73,6 +74,8 @@ export function Topbar({
         >
           <IconMessageCircle size={18} stroke={1.75} aria-hidden="true" />
         </ActionIcon>
+
+        <TopbarNotificationPopover />
 
         <ActionIcon
           variant="subtle"

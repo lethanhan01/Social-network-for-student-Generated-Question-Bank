@@ -4,7 +4,11 @@ import { chatService } from '@/services/chat.service'
 import { notificationService } from '@/services/notification.service'
 import { deviceService } from '@/services/device.service'
 import { authService } from '@/services/auth.service'
-import type { UpdatePushSettingsRequestDto, ChangePasswordRequest } from '@/types'
+import type {
+  ChangePasswordRequest,
+  NotificationListResponseDto,
+  UpdatePushSettingsRequestDto,
+} from '@/types'
 
 export function useInboxQuery() {
   return useInfiniteQuery({
@@ -44,6 +48,106 @@ export function usePortalMutation<T, R>(
     },
   })
 }
+export const TOPBAR_NOTIFICATION_LIMIT = 8
+
+export function useTopbarNotificationsQuery(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.notifications.list({ limit: TOPBAR_NOTIFICATION_LIMIT }),
+    queryFn: ({ signal }) =>
+      notificationService.getNotifications(
+        { limit: TOPBAR_NOTIFICATION_LIMIT },
+        { signal }
+      ),
+    enabled,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useMarkNotificationReadMutation() {
+  const client = useQueryClient()
+  const topbarKey = queryKeys.notifications.list({
+    limit: TOPBAR_NOTIFICATION_LIMIT,
+  })
+
+  return useMutation({
+    mutationFn: (id: number) => notificationService.markAsRead(id),
+    onMutate: async (id) => {
+      await client.cancelQueries({ queryKey: topbarKey })
+      const previous = client.getQueryData<NotificationListResponseDto>(topbarKey)
+
+      if (previous) {
+        const nowIso = new Date().toISOString()
+        let decremented = false
+        const items = previous.items?.map((item) => {
+          if (item.notification_id === id && !item.read_at) {
+            decremented = true
+            return { ...item, read_at: nowIso }
+          }
+          return item
+        })
+        const unreadCount =
+          typeof previous.unread_count === 'number'
+            ? Math.max(0, previous.unread_count - (decremented ? 1 : 0))
+            : previous.unread_count
+
+        client.setQueryData<NotificationListResponseDto>(topbarKey, {
+          ...previous,
+          items,
+          unread_count: unreadCount,
+        })
+      }
+
+      return { previous }
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) {
+        client.setQueryData(topbarKey, context.previous)
+      }
+    },
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.notifications.all })
+    },
+  })
+}
+
+export function useMarkAllNotificationsReadMutation() {
+  const client = useQueryClient()
+  const topbarKey = queryKeys.notifications.list({
+    limit: TOPBAR_NOTIFICATION_LIMIT,
+  })
+
+  return useMutation({
+    mutationFn: () => notificationService.markAllAsRead(),
+    onMutate: async () => {
+      await client.cancelQueries({ queryKey: topbarKey })
+      const previous = client.getQueryData<NotificationListResponseDto>(topbarKey)
+
+      if (previous) {
+        const nowIso = new Date().toISOString()
+        client.setQueryData<NotificationListResponseDto>(topbarKey, {
+          ...previous,
+          items: previous.items?.map((item) =>
+            item.read_at ? item : { ...item, read_at: nowIso }
+          ),
+          unread_count: 0,
+        })
+      }
+
+      return { previous }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) {
+        client.setQueryData(topbarKey, context.previous)
+      }
+    },
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.notifications.all })
+    },
+  })
+}
+
 export function useNotificationsQuery() {
   return useInfiniteQuery({
     queryKey: queryKeys.notifications.list(),

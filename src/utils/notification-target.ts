@@ -1,4 +1,5 @@
 import type { NotificationTargetDto } from '@/types'
+
 export function notificationPath(target?: NotificationTargetDto): string | null {
   const id = target?.target_id
   if (!id || !Number.isSafeInteger(id) || id <= 0) return null

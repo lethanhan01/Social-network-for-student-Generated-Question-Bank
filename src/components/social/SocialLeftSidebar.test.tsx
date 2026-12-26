@@ -79,7 +79,6 @@ describe('SocialLeftSidebar', () => {
       '/teacher/reviews',
       '/teacher/exams',
       '/friends',
-      '/notifications',
     ])
 
     expect(screen.queryByRole('link', { name: /tất cả bảng tin/i })).not.toBeInTheDocument()
@@ -103,10 +102,7 @@ describe('SocialLeftSidebar', () => {
       'href',
       '/friends'
     )
-    expect(screen.getByRole('link', { name: /thông báo/i })).toHaveAttribute(
-      'href',
-      '/notifications'
-    )
+    expect(screen.queryByRole('link', { name: /thông báo/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /báo cáo vi phạm/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /tìm kiếm toàn cục/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /điểm danh & vinh danh/i })).not.toBeInTheDocument()

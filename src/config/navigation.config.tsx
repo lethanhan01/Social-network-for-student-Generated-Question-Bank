@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { ParseKeys } from 'i18next'
 import {
-  IconBell,
   IconBook,
   IconCalendarCheck,
   IconCheckbox,
@@ -165,13 +164,6 @@ export const TEACHER_SECONDARY_SHORTCUT_ITEMS: NavItemConfig[] = [
     defaultLabel: 'Bạn bè & kết nối',
     to: '/friends',
     icon: <IconUsers size={18} />,
-  },
-  {
-    id: 'notifications',
-    labelKey: 'notification.title',
-    defaultLabel: 'Thông báo',
-    to: '/notifications',
-    icon: <IconBell size={18} />,
   },
 ]
 

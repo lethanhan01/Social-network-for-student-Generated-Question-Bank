@@ -38,3 +38,7 @@
   width: rem(44px);
   height: rem(36px);
 }
+
+.notificationDropdown {
+  max-width: calc(100vw - var(--mantine-spacing-md) * 2);
+}
