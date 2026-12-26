@@ -1,3 +1,8 @@
+@layer mantine, components;
+@import '@mantine/core/styles.layer.css';
+@import '@mantine/notifications/styles.layer.css';
+@import '@mantine/dates/styles.layer.css';
+@import '@mantine/dropzone/styles.layer.css';
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./tokens.css";
@@ -11,7 +16,7 @@
  * Button sweep animation contract
  * Unlayered CSS so it takes natural precedence over layered styles
  */
-button:not(.rogym-text-link):not([data-no-sweep]),
+button:not(.rogym-text-link):not([data-no-sweep]):not(.mantine-UnstyledButton-root),
 .rogym-sweep {
   --rogym-button-sweep: var(--color-line-strong);
   background-image:

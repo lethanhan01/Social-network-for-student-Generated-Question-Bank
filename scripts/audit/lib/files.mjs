@@ -44,6 +44,19 @@ export function isInsideUseEffect(lines, idx) {
   return !isClosed
 }
 
+export function isMantineManagedFile(filePath) {
+  const normalized = normalizePath(filePath)
+  return (
+    normalized.endsWith('.module.css') ||
+    normalized.endsWith('/src/theme.ts') ||
+    normalized === 'src/theme.ts' ||
+    normalized.includes('/src/test/test-utils/') ||
+    normalized.startsWith('src/test/test-utils/') ||
+    normalized.endsWith('/src/test/mantine-setup.test.tsx') ||
+    normalized === 'src/test/mantine-setup.test.tsx'
+  )
+}
+
 export function getAllFiles(dirPath, arrayOfFiles = []) {
   if (!fs.existsSync(dirPath)) return arrayOfFiles
   const entries = fs.readdirSync(dirPath, { withFileTypes: true })
@@ -62,7 +75,7 @@ export function getAllFiles(dirPath, arrayOfFiles = []) {
       getAllFiles(fullPath, arrayOfFiles)
     } else {
       const ext = path.extname(entry.name)
-      if (ALLOWED_EXTS.has(ext)) {
+      if (ALLOWED_EXTS.has(ext) && !isMantineManagedFile(fullPath)) {
         arrayOfFiles.push(fullPath)
       }
     }

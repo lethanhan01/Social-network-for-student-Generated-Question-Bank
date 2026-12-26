@@ -1,80 +1,94 @@
-# SQB HUST Frontend Mandatory AI Agent Rules (`AGENTS.md`)
+# AI Agent Guidelines — SQB HUST Frontend (`@sqb/frontend`)
 
-> **Chỉ thị Cốt lõi dành cho Toàn bộ AI Coding Assistants & Subagents**  
-> Áp dụng cho: Antigravity IDE, Claude Code, GitHub Copilot, và các công cụ phát triển AI trong kho lưu trữ `Social-network-for-student-Generated-Question-Bank`.
+These rules are mandatory for every frontend task in `Social-network-for-student-Generated-Question-Bank`.
 
----
+## 1. Verified Project Stack (`package.json`)
 
-## 1. Tháp Ngữ Nghĩa & UI Primitives (Semantic Hierarchy)
+- **Active SPA Core**: `vite` `5.2.10`, `react` `19.0.0`, `react-router-dom` `6.23.1`, `typescript` `5.4.5`, `@tanstack/react-query` `^5.35.1` (`src/lib/query-keys.ts`, 17 domains), `@tanstack/react-virtual` `^3.14.20`, `zod` `^4.6.7`, `zustand` `^4.5.2` (`authStore`), `axios` `^1.6.8`, `@stomp/stompjs` `^7.5.0`, `i18next` + `react-i18next` (`vi`, `ja`, 7 namespaces), `dompurify` `^3.4.17`
+- **Active UI Stack (Mantine v9 Zero-Hex)**: `@mantine/core`, `@mantine/hooks`, `@mantine/form`, `@mantine/notifications`, `@mantine/modals`, `@mantine/dates`, `@mantine/dropzone` (`^9.9.2`), `@tabler/icons-react` (`^3.62.0`), `dayjs` (`^1.11.23`)
+- **Styling Toolchain**: `postcss` (`^8.5.35`), `postcss-preset-mantine` (`^1.18.0`), `postcss-simple-vars` (`^7.0.1`, `$mantine-breakpoint-xs`..`xl` in `postcss.config.mjs`), `stylelint` (`^17.16.0`, `stylelint-config-standard` `^40.0.0` in `.stylelintrc.json`)
+- **Build, Lint, Format & Test**: `npm`, ESLint `8.57.0`, Prettier `3.2.5`, Vitest `2.1.9`, `@testing-library/react` `16.1.0`, `jest-axe` (`^11.0.0`), Playwright `1.64.1`
+- **Deferred `[Target]` (Not installed)**: `@mantine/charts`, `recharts`, Storybook (`@storybook/react-vite`), `@mantine/spotlight`, `@mantine/tiptap`. Always inspect `package.json` before importing an extension package.
 
-- **TUYỆT ĐỐI CẤM** dùng trực tiếp các thẻ HTML tương tác nguyên bản trên Pages và High-level Components:
-  - ❌ CẤM `<button>` ➔ ✅ BẮT BUỘC dùng `<Button>`, `<SubmitButton>`, hoặc `<BackButton>`.
-  - ❌ CẤM `<a href="...">` ➔ ✅ BẮT BUỘC dùng `<ButtonLink to="...">` (nội bộ SPA) hoặc `<ButtonAnchor href="..." target="_blank" rel="noopener noreferrer">` (liên kết ngoài).
-  - ❌ CẤM `<form>` ➔ ✅ BẮT BUỘC dùng `<Form onSubmit={handleSubmit} noValidate>`.
-- **TUYỆT ĐỐI CẤM** dùng thẻ non-semantic (`<div>`, `<span>`, `<b>`, `<i>`, `<u>`) thiếu chú thích ngoại lệ có cấu trúc:
-  - Thay thế bằng thẻ ngữ nghĩa: `<header>`, `<main>`, `<nav>`, `<aside>`, `<section>`, `<article>`, `<footer>`, `<p>`, `<strong>`, `<em>`...
-  - Hoặc UI Primitives: `<Page>`, `<Card as="article">`, `<Card as="section">`, `<Badge>`, `<Separator>`, `<Icon>`...
-  - **Bắt buộc cú pháp ngoại lệ có cấu trúc nếu dùng div/span**: `{/* rogym-convention-exempt: NO_NONSEMANTIC_TAGS [Lý do kỹ thuật cụ thể] */}` ngay liền kề.
+## 2. Official Documentation Lookup Protocol
 
----
+Never guess Mantine v9 APIs or copy deprecated v6/v7/v8 patterns. Always check:
 
-## 2. Kỷ Luật Màu Sắc & Cấm Tuyệt Đối Mã Màu Thô Trong JSX/TSX
+1. **API, Props, Hooks, Form, Theme & Styles (`v9`)**: Look up `https://mantine.dev/`
+   - Vite setup guide: `https://mantine.dev/guides/vite/`
+   - Core components: `https://mantine.dev/core/package/` (and `/core/<component>/`)
+   - Hooks: `https://mantine.dev/hooks/package/` (and `/hooks/<hook>/`)
+   - Forms & validation: `https://mantine.dev/form/use-form/` (and `/form/schema-validation/`)
+   - Styling, PostCSS & Styles API: `https://mantine.dev/styles/mantine-styles/`, `/styles/postcss-preset/`, `/styles/styles-api/`
+   - Theming & color schemes: `https://mantine.dev/theming/theme-object/`, `/theming/color-schemes/`
+2. **Prebuilt UI Blocks & Layouts**: Look up `https://ui.mantine.dev/`
+   - Browse `Application UI` (Navbars, Headers, Footers, Inputs, Cards, Stats, Tables, Dropzones) and `Page Sections` before designing sections from scratch.
+   - **Mandatory 4-step snippet adaptation**:
+     - Verify dependencies against `package.json` (use `@tabler/icons-react` and `react-router-dom` `Link`).
+     - Replace raw HTML and non-semantic `onClick` with Mantine equivalents per Section 3, and wrap visible strings in `useTranslation()`.
+     - Convert raw `px` spacing/font values in CSS Modules to `rem()` / `--mantine-*` semantic tokens (Zero-Hex) and keep CSS in `*.module.css`.
+     - Keep theme tokens centralized in `src/theme.ts` (`brand: blue`, font `Be Vietnam Pro`).
 
-- **CSS Stylesheets (`src/styles/`)**: Mọi thuộc tính màu bắt buộc dùng mã **HEX**:
-  - **6-digit HEX** cho màu đặc (`#06c384`, `#ffffff`, `#080e0b`).
-  - **8-digit HEX** cho màu có độ trong suốt (`#0c1611d1`, `#ffffff12`, `#42e09e1a`).
-  - **CẤM TRIỆT ĐỂ**: `rgba()`, `rgb()`, `hsla()`, `hsl()`, `color-mix()`, và mã 3-digit shorthand `#fff`.
-- **JSX / TSX Components**: **TUYỆT ĐỐI CẤM MÃ MÀU THÔ (HEX, RGB, RGBA, HSL)**:
-  - ❌ CẤM Tailwind arbitrary color: `bg-[#0f1c16]`, `text-[rgb(6,195,132)]`, `border-[rgba(...)]`.
-  - ❌ CẤM Inline style color: `style={{ color: '#06c384' }}`, `style={{ backgroundColor: '...' }}`.
-  - ❌ CẤM Props màu trực tiếp: `fill="#..."`, `stroke="#..."`.
-  - ✅ BẮT BUỘC dùng: Semantic Tailwind tokens (`bg-card`, `text-primary`, `border-border`), CSS Variables (`var(--rogym-*)`), hoặc `TOKEN_COLORS` từ `@/styles/token-values` (cho Canvas / Recharts).
+## 3. Strict UI Rules (Zero-Tolerance for New & Migrated Mantine v9 Code)
 
----
+1. **Maximize Mantine UI (Direct Import)**: Import `@mantine/core`, `@mantine/hooks`, and `@mantine/form` directly. Freeze legacy wrappers in `src/components/ui/`; do not add new thin wrappers when Mantine covers the requirement.
+2. **Build custom components on Mantine primitives**: Compose domain widgets from Mantine elements (`Box`, `Paper`, `UnstyledButton`, `Group`, `Stack`, `Input.Wrapper`, `InputBase`, polymorphic `component="..."`, `createPolymorphicComponent`) so they inherit theme tokens, style props, and Styles API.
+3. **No raw HTML elements**: Never write raw `<div>`, `<span>`, `<p>`, `<h1>`-`<h6>`, `<button>`, `<a>`, `<form>`, `<input>`, `<select>`, `<textarea>`, `<ul>`, `<ol>`, `<li>`, `<table>`, `<hr>`, `<img>`, or inline `<svg>` in Mantine JSX when Mantine provides an equivalent (`Box`/`Stack`/`Group`/`Paper`, `Text`, `Title`, `Button`/`ActionIcon`/`UnstyledButton`/`CloseButton`, `Anchor` / `component={Link}` from `react-router-dom`, `<Box component="form" noValidate>`, `TextInput`/`Select`/`Textarea`, `List`, `Table`, `Divider`, `Image`/`Avatar`, `@tabler/icons-react`).
+4. **No non-semantic elements**:
+   - Never attach `onClick` to `<Box>`, `<Paper>`, `<Card>`, or `<Text>`; use `<Button>`, `<ActionIcon>`, `<UnstyledButton>`, or `<Anchor>` / `component={Link}`.
+   - Preserve semantic landmarks via `AppShell.*` or `<Box component="main"|"section"|"article"|"nav"|"header"|"footer">`, sequential `<Title order={1..6}>`, and `aria-label` on icon-only buttons.
+   - Rare DOM mount refs (canvas/chart/third-party mount) require `<Box ref={...} />` with a time-bound exemption comment: `// rogym-convention-exempt: <RULE_ID> <reason> until: YYYY-MM-DD`.
+5. **No competing styling frameworks on new/migrated files**: Never write Tailwind CSS, `class-variance-authority` (CVA), `cn()`, `styled-components`, or Emotion in new/migrated Mantine files. Follow the 3-tier Mantine hierarchy (Style Props -> `*.module.css` -> Styles API). Apply Boy Scout migration when touching legacy Tailwind/Radix files; legacy `--rogym-*` tokens exist strictly for unmigrated files.
+6. **No hardcoded `px` for font sizes, spacing, or radius**: Use Mantine theme scale (`xs`-`xl`), CSS variables (`--mantine-spacing-*`, `--mantine-font-size-*`, `--mantine-radius-*`), PostCSS `rem()` / `em()`, or Mantine numeric props. Only `1px` hairline borders in `*.module.css` or fixed media dimensions are allowed.
+7. **Zero-Hex & Semantic-Only Colors**:
+   - Color props (`color`, `c`) MUST use only the 5 semantic roles registered via `DEFAULT_THEME.colors` in `src/theme.ts`: `brand` (`blue`), `success` (`green`), `warning` (`yellow`), `danger` (`red`), `neutral` (`gray`), plus `c="dimmed"` for secondary text.
+   - Never use hex codes (`#...`), `rgb()`/`rgba()`, `hsl()`/`hsla()`, `colorsTuple(...)`, `virtualColor(...)`, custom `MantineColorsTuple` arrays, `--rogym-*`/`--app-*` variables, standalone numeric shades (`brand.6`, `--mantine-color-gray-0`), or physical color names (`blue`, `teal`, `yellow`, `red`, `gray`, `green`, `white`, `black`, `dark`) in Mantine JSX, TS, or `*.module.css`.
+   - Single allowed exception for nested subtle surfaces in `src/styles/surfaces.module.css`: `light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6))`.
+8. **No inline border, radius-shorthand, or `style` props in JSX**: Never pass `bd="..."`, `bdrs="..."`, or `style={{...}}`. Use `<Paper withBorder radius="...">`, `<Card>`, `<Table.ScrollContainer>`, and CSS Modules with `mod={{ active, selected }}` + `&[data-*]`.
+9. **2-Tier CSS Modules Architecture (`src/styles/*.module.css` -> Domain `*.module.css` vs `src/styles/globals.css`)**:
+   - **Tier 1 (Shared CSS Modules)**: Reuse `layout.module.css`, `surfaces.module.css`, `interactions.module.css`, and `typography.module.css` before creating new CSS.
+   - **Tier 2 (Domain CSS Modules)**: Place domain styles inside `src/components/<domain>/<domain>.module.css` with widget-prefixed classes; never import CSS Modules across unrelated domains.
+   - Keep `@layer mantine, components;` and `@mantine/*/styles.layer.css` at the top of `src/styles/globals.css` and keep `:not(.mantine-UnstyledButton-root)` on legacy unlayered button rules.
+10. **Standardized Forms, State, Realtime & i18n**:
+    - Forms: `@mantine/form` (`mode: 'uncontrolled'`, `form.key('path')`, `schemaResolver(zodSchema, { sync: true })` with Zod v4) + `<Box component="form" onSubmit={form.onSubmit(...)} noValidate>`.
+    - State & Realtime: TanStack Query v5 (`queryOptions()`, `src/lib/query-keys.ts` 17 domains, `AbortSignal`, never fetch in `useEffect`), Zustand `useAuthStore` (`onLogout` clears `queryClient` and disconnects STOMP), `@stomp/stompjs` syncing into `QueryClient`, `useSearchParams` for URL state, `@mantine/hooks` for local/DOM helpers, `useMantineColorScheme` replacing legacy `themeStore`.
+    - i18n & Errors: `useTranslation()` (`vi`/`ja`, zero hardcoded UI strings), hoisted `Intl.*` / `src/utils/date.ts` (UTC+7 `Asia/Ho_Chi_Minh`), structured errors via `src/lib/api-error.ts` + `rfc7807-parser.ts`, zero `console.log`.
 
-## 3. Kiến Trúc Form, State & Clean Code
+## 4. Testing & Verification
 
-- **Clean Visual Architecture**:
-  - ❌ CẤM Magic Dimensions / Arbitrary Spacing (`w-[327px]`, `p-[19px]`): Dùng Spacing Scale 8pt (`p-4`, `h-11`) hoặc layout variables.
-  - ❌ CẤM Magic Z-Index (`z-[9999]`, `z-[100]`): Dùng thang 5 tầng chuẩn (`z-0`, `z-10`, `z-20`, `z-50`, `z-100`).
-  - ❌ CẤM nhúng raw `<svg>` trực tiếp trên page: Bắt buộc dùng `lucide-react` hoặc UI primitive `<Icon>`.
-  - ❌ CẤM hardcode URL API (`/api/v1/...`): Bắt buộc gọi qua Services và custom Query hooks.
-  - ❌ CẤM Falsy leakage (`items.length && <Component />`): Bắt buộc viết `{items.length > 0 ? <Component /> : null}`.
-  - ⚠️ Giới hạn File Size: File component `.tsx` tối đa 250 dòng vật lý; JSX nesting depth <= 4, prop drilling <= 2.
-- **Form**: Dùng bộ ba `<Form>`, `<FormField>`, `<SubmitButton>`. Tích hợp xóa lỗi khi người dùng gõ phím (On-input Error Clearing).
-- **Server State**: Bắt buộc dùng TanStack Query v5 kết hợp factory `@/lib/query-keys`. Cấm fetch API trực tiếp trong `useEffect`.
-- **Derived State**: Tính toán trực tiếp trong render. Không dùng `useEffect` sao chép state phụ; không dùng `useMemo` sớm cho biểu thức tính toán đơn giản.
+- Import `{ render, screen, userEvent }` from `@test-utils` (`src/test/test-utils/index.ts`), never `render` directly from `@testing-library/react` for Mantine components.
+- Format code per `.prettierrc` (`semi: false`, `singleQuote: true`, `trailingComma: 'es5'`, `printWidth: 100`).
+- **Two-Linter Boundary**: `npm run ui:lint` + `npm run stylelint` enforce Mantine v9 Zero-Hex on Mantine-managed files (`src/theme.ts`, `src/styles/*.module.css`, new/migrated files); `npm run audit:strict` (64 rules + baseline) guards architecture rules and unmigrated legacy files.
+- Run verification commands before finishing:
+  - `npm run type-check` (`tsc --noEmit`)
+  - `npm run lint` (ESLint)
+  - `npm run stylelint` (`src/**/*.module.css`)
+  - `npm run ui:lint` (or `npm run ui:lint -- <touched-files>`)
+  - `npm run audit:strict` (64 legacy/architecture rules + baseline)
+  - `npm test` (Vitest 2.1, includes `docs-integrity.test.ts` and `mantine-setup.test.tsx`)
+  - `npm run verify:docs` (14 documentation integrity & code-block checks)
+  - `npm run build` (Vite 5 production build)
 
----
+## 5. Project Skills (`.agents/skills/`)
 
-## 4. Đa Ngôn Ngữ (i18n), Ngày Tháng & Toast
+Read the matching `.agents/skills/<skill-name>/SKILL.md` before starting a related task:
 
-- **i18n**: Dùng `useTranslation()` (`t('key')`). **CẤM hardcode raw text hiển thị** trong JSX trên pages.
-- **Ngày tháng**: Dùng formatters từ `@/utils/date` (`formatDate`, `formatDateTime`).
-- **Toast & Error**: Dùng `@/lib/toast` (Sonner), parse lỗi từ `@/lib/api-error`. Tuyệt đối cấm `console.log`.
-- **Touch Targets**: Kích thước tương tác tối thiểu **44x44px** (`min-h-[44px]`).
+| Task / Trigger | Skill to Read (`.agents/skills/...`) | Scope & Adaptation Notes |
+| :--- | :--- | :--- |
+| Enforcing SQB HUST conventions, Mantine v9 Zero-Hex, or migration boundaries | `sqb-frontend-conventions/SKILL.md` | Progressive-disclosure summary aligned with `docs/` v9.0 |
+| Writing, refactoring, or optimizing React components, data fetching, or bundle size | `vercel-react-best-practices/SKILL.md` | Apply React 19 + SPA client/bundle/rerender rules (skip server-only RSC rules) |
+| Designing reusable/compound components, fixing boolean-prop bloat, React 19 APIs | `vercel-composition-patterns/SKILL.md` | Compose on Mantine primitives (`Box`, `Paper`, `UnstyledButton`, `createPolymorphicComponent`) |
+| Adding route or UI enter/exit transitions without third-party animation libs | `vercel-react-view-transitions/SKILL.md` | Combine `document.startViewTransition` / `<ViewTransition>` with `*.module.css` |
+| UI/UX, accessibility, or design compliance review | `web-design-guidelines/SKILL.md` | Audit alongside Section 3 Mantine v9 Zero-Hex rules |
+| Reviewing documentation or long-form UI prose | `writing-guidelines/SKILL.md` | Use when editing `docs/` or module READMEs |
 
----
+- **Deploy-only skills**: Use `deploy-to-vercel`, `vercel-cli-with-tokens`, and `vercel-optimize` only when explicitly deploying or auditing a Vercel deployment.
+- **Not applicable**: Ignore `vercel-react-native-skills` (this repo is a Vite web SPA).
+- **Precedence rule**: Section 3 (Strict Mantine-First Zero-Hex UI Rules) always overrides generic code examples inside skills.
 
-## 5. Tiêu Chuẩn Kiểm Thử & Kiểm Soát Chất Lượng
+## 6. Project Documentation
 
-- Vitest 2.1: Ưu tiên `getByRole` có accessible name. Cấm lạm dụng `getByTestId`.
-- **Hệ thống 19 Rules Kiểm Toán Tĩnh & Baseline Snapshot**:
-  - Boy Scout Rule: `audit:strict` cấm phát sinh bất kỳ lỗi ERROR mới nào so với baseline.
-- **Bắt buộc chạy kiểm tra tự động trước khi hoàn tất**:
-  ```bash
-  npm run verify:docs
-  npm run audit:strict
-  npm test
-  ```
-
----
-
-## 6. Quy Chuẩn Tài Liệu Markdown & Biểu Đồ Mermaid
-
-- **CẤM TUYỆT ĐỐI đường dẫn tuyệt đối**: Không dùng `file:///...`, `c:/...`, `C:\...` trong bất kỳ file tài liệu `.md` nào. Bắt buộc dùng đường dẫn tương đối (Relative Paths) tính từ vị trí tệp hiện tại (ví dụ: `src/components/ui/actions/Button.tsx`).
-- **Đồng bộ nhãn và liên kết**: Nhãn hiển thị phải đồng bộ với đích trỏ.
-- **Mermaid Syntax Safety**: Bọc nhãn node có chứa ngoặc đơn trong `["..."]` và nhãn cạnh `|...|` trong `|"..."|` để triệt tiêu lỗi cú pháp Mermaid.
-- Tham chiếu chi tiết: [`.agents/rules/markdown-standards.md`](.agents/rules/markdown-standards.md).
-
-> Tra cứu cẩm nang hướng dẫn đầy đủ qua skill `sqb-frontend-conventions` hoặc tài liệu [`FRONTEND_CONVENTIONS.md`](FRONTEND_CONVENTIONS.md).
+- Read [docs/mantine/README.md](./docs/mantine/README.md) for the Vietnamese Mantine v9 lookup map, Zero-Hex strict rules, Vite setup/form/hook/testing patterns, TanStack Query + STOMP guide, and templates catalog.
+- Read [docs/README.md](./docs/README.md) for the Master Hub of SQB HUST Frontend Architecture & Engineering Conventions (16 topics across 4 domain folders + Quick Reference).
+- Read [docs/QUICK_REFERENCE.md](./docs/QUICK_REFERENCE.md) for the 15-minute Cheat-Recipes, 12-item PR DoD, and bidirectional matrix of 131 Core Rule IDs (+ 18 Vercel Sub-Rules).
+- Read [FRONTEND_CONVENTIONS.md](./FRONTEND_CONVENTIONS.md) for the executive overview and Legacy -> Mantine v9 migration summary.

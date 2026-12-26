@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
+        '@test-utils': path.resolve(__dirname, './src/test/test-utils'),
       },
     },
     server: {
@@ -72,6 +73,9 @@ export default defineConfig(({ mode }) => {
             if (!id.includes('node_modules')) return
             if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/.test(id)) {
               return 'vendor-react'
+            }
+            if (id.includes('@mantine/') || id.includes('@tabler/icons-react')) {
+              return 'vendor-mantine'
             }
             if (id.includes('@tanstack/react-query')) return 'vendor-query'
             if (id.includes('emoji-picker-react')) return 'vendor-emoji'
