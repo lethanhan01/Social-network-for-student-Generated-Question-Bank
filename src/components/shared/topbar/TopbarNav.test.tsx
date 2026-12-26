@@ -51,6 +51,18 @@ describe('TopbarNav', () => {
 
     render(<TopbarNav />, { initialEntries: ['/teacher/dashboard'] })
 
+    const links = screen.getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/feed',
+      '/teacher/dashboard',
+      '/teacher/classes',
+      '/teacher/reviews',
+      '/teacher/exams',
+    ])
+    expect(screen.getByRole('link', { name: /mạng xã hội học tập/i })).toHaveAttribute(
+      'href',
+      '/feed'
+    )
     expect(screen.getByRole('link', { name: /tổng quan giảng dạy/i })).toHaveAttribute(
       'href',
       '/teacher/dashboard'
@@ -66,10 +78,6 @@ describe('TopbarNav', () => {
     expect(screen.getByRole('link', { name: /ngân hàng đề thi/i })).toHaveAttribute(
       'href',
       '/teacher/exams'
-    )
-    expect(screen.getByRole('link', { name: /mạng xã hội học tập/i })).toHaveAttribute(
-      'href',
-      '/feed'
     )
   })
 

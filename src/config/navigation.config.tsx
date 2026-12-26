@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ParseKeys } from 'i18next'
 import {
+  IconBell,
   IconBook,
   IconCalendarCheck,
   IconCheckbox,
@@ -9,7 +10,6 @@ import {
   IconHome,
   IconLayoutDashboard,
   IconPencil,
-  IconSearch,
   IconShoppingBag,
   IconUsers,
 } from '@tabler/icons-react'
@@ -63,6 +63,13 @@ export const PRIMARY_NAV_ITEMS: NavItemConfig[] = [
 
 export const TEACHER_PRIMARY_NAV_ITEMS: NavItemConfig[] = [
   {
+    id: 'feed',
+    labelKey: 'nav.feed',
+    defaultLabel: 'Mạng xã hội học tập',
+    to: '/feed',
+    icon: <IconHome size={22} />,
+  },
+  {
     id: 'teacher-dashboard',
     labelKey: 'nav.teacherDashboard',
     defaultLabel: 'Tổng quan giảng dạy',
@@ -89,13 +96,6 @@ export const TEACHER_PRIMARY_NAV_ITEMS: NavItemConfig[] = [
     defaultLabel: 'Ngân hàng đề thi',
     to: '/teacher/exams',
     icon: <IconBook size={22} />,
-  },
-  {
-    id: 'feed',
-    labelKey: 'nav.feed',
-    defaultLabel: 'Mạng xã hội học tập',
-    to: '/feed',
-    icon: <IconHome size={22} />,
   },
 ]
 
@@ -128,13 +128,6 @@ export const SECONDARY_SHORTCUT_ITEMS: NavItemConfig[] = [
     to: '/student/gamification/leaderboard',
     icon: <IconCalendarCheck size={18} />,
   },
-  {
-    id: 'search',
-    labelKey: 'nav.search',
-    defaultLabel: 'Tìm kiếm toàn cục',
-    to: '/search',
-    icon: <IconSearch size={18} />,
-  },
 ]
 
 export const TEACHER_SECONDARY_SHORTCUT_ITEMS: NavItemConfig[] = [
@@ -146,11 +139,39 @@ export const TEACHER_SECONDARY_SHORTCUT_ITEMS: NavItemConfig[] = [
     icon: <IconLayoutDashboard size={18} />,
   },
   {
-    id: 'search',
-    labelKey: 'nav.search',
-    defaultLabel: 'Tìm kiếm toàn cục',
-    to: '/search',
-    icon: <IconSearch size={18} />,
+    id: 'classes',
+    labelKey: 'nav.classes',
+    defaultLabel: 'Lớp học phần',
+    to: '/teacher/classes',
+    icon: <IconUsers size={18} />,
+  },
+  {
+    id: 'reviews',
+    labelKey: 'nav.reviews',
+    defaultLabel: 'Thẩm định câu hỏi',
+    to: '/teacher/reviews',
+    icon: <IconCheckbox size={18} />,
+  },
+  {
+    id: 'exams',
+    labelKey: 'nav.exams',
+    defaultLabel: 'Ngân hàng đề thi',
+    to: '/teacher/exams',
+    icon: <IconBook size={18} />,
+  },
+  {
+    id: 'friends',
+    labelKey: 'nav.friends',
+    defaultLabel: 'Bạn bè & kết nối',
+    to: '/friends',
+    icon: <IconUsers size={18} />,
+  },
+  {
+    id: 'notifications',
+    labelKey: 'notification.title',
+    defaultLabel: 'Thông báo',
+    to: '/notifications',
+    icon: <IconBell size={18} />,
   },
 ]
 
