@@ -4,7 +4,6 @@ import {
   Badge,
   Button,
   Group,
-  Image,
   Modal,
   Paper,
   SimpleGrid,
@@ -14,7 +13,7 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core'
-import { IconArrowLeft, IconAward } from '@tabler/icons-react'
+import { IconArrowLeft, IconMedal } from '@tabler/icons-react'
 import { useAllBadgesQuery, useBadgeDetailQuery } from '@/queries/useGamificationQuery'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import type { BadgeResponseDto, BadgeTier } from '@/types'
@@ -36,24 +35,23 @@ function getTierColor(tier?: BadgeTier): SemanticColor {
 }
 
 function BadgeArtwork({
-  iconUrl,
-  alt,
+  tier,
   earned,
   size,
   iconSize,
 }: Readonly<{
-  iconUrl?: string | null
-  alt: string
+  tier?: BadgeTier
   earned: boolean
   size: number
   iconSize: number
 }>) {
-  if (iconUrl) {
-    return <Image src={iconUrl} alt={alt} h={size} w={size} fit="contain" />
-  }
   return (
-    <ThemeIcon size={size} variant="light" color={earned ? 'warning' : 'neutral'}>
-      <IconAward size={iconSize} />
+    <ThemeIcon
+      size={size}
+      variant="light"
+      color={earned ? getTierColor(tier) : 'neutral'}
+    >
+      <IconMedal size={iconSize} />
     </ThemeIcon>
   )
 }
@@ -94,14 +92,12 @@ function BadgeDetailBody({
   earned: boolean
 }>) {
   const { t: tg } = useTranslation('gamification')
-  const alt = badge.name || tg('badges.detailTitle')
 
   return (
     <Stack gap="md">
       <Stack align="center" gap="xs" py="xs">
         <BadgeArtwork
-          iconUrl={badge.icon_url}
-          alt={alt}
+          tier={badge.badge_tier}
           earned={earned}
           size={64}
           iconSize={32}
@@ -202,7 +198,6 @@ function BadgeCatalogCard({
   onSelect: (badgeId: number) => void
 }>) {
   const { t: tg } = useTranslation('gamification')
-  const alt = badge.name || tg('badges.detailTitle')
 
   function handleClick() {
     if (badge.badge_id != null) {
@@ -218,8 +213,7 @@ function BadgeCatalogCard({
       <Paper withBorder p="sm" className={interactions.interactiveCard}>
         <Group align="flex-start" gap="sm" wrap="nowrap">
           <BadgeArtwork
-            iconUrl={badge.icon_url}
-            alt={alt}
+            tier={badge.badge_tier}
             earned={earned}
             size={40}
             iconSize={20}
