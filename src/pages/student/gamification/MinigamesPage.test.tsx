@@ -65,7 +65,24 @@ describe('MinigamesPage', () => {
     expect(await screen.findByText(/Thử thách chỉ mở vào Thứ Bảy/i)).toBeInTheDocument()
     expect(screen.getByText('Đã khóa')).toBeInTheDocument()
     expect(await screen.findByText('Dự đoán 25 sinh viên nộp bài')).toBeInTheDocument()
-    expect(screen.getByText('Chính xác')).toBeInTheDocument()
+    expect(screen.getAllByText('Chính xác').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('renders Game 5 card linking to practice, standardized Game 2 title, and omits Game 3', async () => {
+    mockedService.getActiveGameSession.mockRejectedValue(new Error('No active session'))
+    renderPage()
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Game 2: Dự đoán AI vs Tự soạn' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Game 5: Săn lỗi câu hỏi' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Luyện tập & Báo lỗi: Game 5: Săn lỗi câu hỏi/i })
+    ).toHaveAttribute('href', '/student/practice')
+    expect(screen.queryByText(/Game 3/i)).not.toBeInTheDocument()
+    expect(await screen.findByText('Tổng dự đoán')).toBeInTheDocument()
   })
 
   it('requires at least one selection before submitting Game 6', async () => {

@@ -172,6 +172,8 @@ describe('MinigamesPage — Game 2 & Game 5', () => {
 
     renderPage()
 
+    await user.click(screen.getByRole('button', { name: /Xem lịch sử/i }))
+
     expect(await screen.findByText(/Câu hỏi về HTTP status code 418/i)).toBeInTheDocument()
     expect(screen.getByText('Chờ thẩm định')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Mở phiên luyện tập/i })).toHaveAttribute(
@@ -194,13 +196,17 @@ describe('MinigamesPage — Game 2 & Game 5', () => {
     )
   })
 
-  it('has zero axe accessibility violations on MinigamesPage', async () => {
+  it('has zero axe accessibility violations on MinigamesPage across both activity tabs', async () => {
+    const user = userEvent.setup()
     const { container } = renderPage()
 
     expect(await screen.findByText('Dự đoán 3 câu AI · 5 câu tự soạn')).toBeInTheDocument()
-    expect(await screen.findByText(/Câu hỏi về HTTP status code 418/i)).toBeInTheDocument()
+    const predictionsAxe = await axe(container)
+    expect(predictionsAxe).toHaveNoViolations()
 
-    const results = await axe(container)
-    expect(results).toHaveNoViolations()
+    await user.click(screen.getByRole('tab', { name: /Lịch sử báo lỗi câu hỏi \(Game 5\)/i }))
+    expect(await screen.findByText(/Câu hỏi về HTTP status code 418/i)).toBeInTheDocument()
+    const reportsAxe = await axe(container)
+    expect(reportsAxe).toHaveNoViolations()
   })
 })

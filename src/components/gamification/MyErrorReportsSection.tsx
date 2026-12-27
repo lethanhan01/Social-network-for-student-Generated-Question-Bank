@@ -13,13 +13,13 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core'
-import { IconAlertCircle, IconFlag, IconRefresh } from '@tabler/icons-react'
+import { IconAlertCircle, IconArrowRight, IconFlag, IconRefresh } from '@tabler/icons-react'
 import { useMyErrorReportsQuery } from '@/queries/useGamificationQuery'
 import { getApiError } from '@/lib/api-error'
 import { formatDateTime } from '@/utils/date'
 import typography from '@/styles/typography.module.css'
 
-export function MyErrorReportsSection() {
+export function MyErrorReportsSection({ hideHeader = false }: Readonly<{ hideHeader?: boolean }>) {
   const { t } = useTranslation('gamification')
   const { t: tCommon } = useTranslation('common')
   const [page, setPage] = useState(0)
@@ -74,6 +74,16 @@ export function MyErrorReportsSection() {
             <Text size="sm" c="dimmed" ta="center">
               {t('minigames.game5.empty')}
             </Text>
+            <Button
+              component={Link}
+              to="/student/practice"
+              variant="light"
+              color="danger"
+              size="xs"
+              rightSection={<IconArrowRight size={14} stroke={1.5} />}
+            >
+              {t('minigames.game5.cta')}
+            </Button>
           </Stack>
         </Paper>
       )
@@ -164,6 +174,17 @@ export function MyErrorReportsSection() {
             </Button>
           </Group>
         ) : null}
+      </Stack>
+    )
+  }
+
+  if (hideHeader) {
+    return (
+      <Stack gap="sm">
+        <Text size="sm" c="dimmed">
+          {t('minigames.game5.description')}
+        </Text>
+        {renderBody()}
       </Stack>
     )
   }

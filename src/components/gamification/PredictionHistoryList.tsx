@@ -111,7 +111,7 @@ function PredictionHistoryItem({ prediction }: Readonly<{ prediction: GamePredic
   )
 }
 
-export function PredictionHistoryList() {
+export function PredictionHistoryList({ hideHeader = false }: Readonly<{ hideHeader?: boolean }>) {
   const { t } = useTranslation('gamification')
   const { t: tCommon } = useTranslation('common')
   const historyQuery = useMyPredictionsQuery()
@@ -177,6 +177,10 @@ export function PredictionHistoryList() {
         ))}
       </Stack>
     )
+  }
+
+  if (hideHeader) {
+    return renderBody()
   }
 
   return (
