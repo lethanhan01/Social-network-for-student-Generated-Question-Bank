@@ -106,9 +106,13 @@ export function CreatePostModal({
   const { t } = useTranslation()
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
+  const [selectedPostType, setSelectedPostType] =
+    useState<CreatePostFormValues['postType']>('SOCIAL_POST')
   const [resumable, setResumable] = useState<ResumableLectureUpload | null>(null)
   const resumableRef = useRef<ResumableLectureUpload | null>(null)
   const uploadAttemptRef = useRef(0)
+
+  const canPostLectureVideo = authorRole === 'LECTURER' || authorRole === 'ADMIN'
 
   const lectureUpload = useLectureVideoUpload()
   const cancelLectureUpload = useCancelLectureUploadMutation()
@@ -139,6 +143,13 @@ export function CreatePostModal({
       postType: 'SOCIAL_POST',
     },
     validate: schemaResolver(schema, { sync: true }),
+  })
+
+  form.watch('postType', ({ value }) => {
+    setSelectedPostType(value)
+    if (value !== 'LEARNING_VIDEO') {
+      form.setFieldValue('subjectId', null)
+    }
   })
 
   async function handleCancelLectureUpload() {
@@ -216,13 +227,13 @@ export function CreatePostModal({
     setBusy(true)
     try {
       const media_urls = files.length > 0 ? await uploadMultipleMedia(files, 'POST') : undefined
-      await onSubmit({
+      const payload: CreatePostRequest = {
         content: values.content.trim(),
         visibility: values.visibility,
-        post_type: values.postType,
-        subject_id: values.subjectId ? Number(values.subjectId) : undefined,
-        media_urls,
-      })
+        post_type: 'SOCIAL_POST',
+        ...(media_urls ? { media_urls } : {}),
+      }
+      await onSubmit(payload)
       toast.success(t('social.postCreated'))
       onClose()
     } catch (cause) {
@@ -277,7 +288,7 @@ export function CreatePostModal({
         onSubmit={form.onSubmit((values) => void handleSubmit(values))}
       >
         <Stack gap="md">
-          {authorRole === 'LECTURER' || authorRole === 'ADMIN' ? (
+          {canPostLectureVideo ? (
             <Select
               label={t('social.postType')}
               aria-label={t('social.postType')}
@@ -292,16 +303,18 @@ export function CreatePostModal({
             />
           ) : null}
 
-          <Select
-            label={t('feed.createPost.subject')}
-            aria-label={t('feed.createPost.selectSubject')}
-            placeholder={t('feed.createPost.selectSubject')}
-            clearable
-            disabled={isBusy}
-            data={subjectOptions}
-            key={form.key('subjectId')}
-            {...form.getInputProps('subjectId')}
-          />
+          {canPostLectureVideo && selectedPostType === 'LEARNING_VIDEO' ? (
+            <Select
+              label={t('feed.createPost.subject')}
+              aria-label={t('feed.createPost.selectSubject')}
+              placeholder={t('feed.createPost.selectSubject')}
+              clearable
+              disabled={isBusy}
+              data={subjectOptions}
+              key={form.key('subjectId')}
+              {...form.getInputProps('subjectId')}
+            />
+          ) : null}
 
           <Select
             label={t('feed.createPost.visibility')}

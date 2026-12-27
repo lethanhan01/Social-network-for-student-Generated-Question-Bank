@@ -71,7 +71,80 @@ describe('CreatePostModal Component', () => {
           post_type: 'SOCIAL_POST',
         })
       )
+      expect(handleSubmit.mock.calls[0][0]).not.toHaveProperty('subject_id')
       expect(handleClose).toHaveBeenCalled()
+    })
+  })
+
+  it('hides subject selector for STUDENT and omits subject_id from payload', async () => {
+    const user = userEvent.setup()
+    const handleSubmit = vi.fn().mockResolvedValue({})
+
+    render(
+      <CreatePostModal
+        isOpen={true}
+        onClose={vi.fn()}
+        onSubmit={handleSubmit}
+        subjects={mockSubjects}
+        authorRole="STUDENT"
+      />
+    )
+
+    expect(screen.queryByRole('combobox', { name: /Loại bài viết/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: /Chọn học phần/i })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/Nội dung bài viết/i), 'Câu hỏi từ sinh viên')
+    await user.click(screen.getByRole('button', { name: /Đăng bài viết/i }))
+
+    await waitFor(() => {
+      expect(handleSubmit).toHaveBeenCalledWith({
+        content: 'Câu hỏi từ sinh viên',
+        visibility: 'PUBLIC',
+        post_type: 'SOCIAL_POST',
+      })
+      expect(handleSubmit.mock.calls[0][0]).not.toHaveProperty('subject_id')
+    })
+  })
+
+  it('shows subject selector for LECTURER only when postType is LEARNING_VIDEO and clears it when switching back to SOCIAL_POST', async () => {
+    const user = userEvent.setup()
+    const handleSubmit = vi.fn().mockResolvedValue({})
+
+    render(
+      <CreatePostModal
+        isOpen={true}
+        onClose={vi.fn()}
+        onSubmit={handleSubmit}
+        subjects={mockSubjects}
+        authorRole="LECTURER"
+      />
+    )
+
+    expect(screen.queryByRole('combobox', { name: /Chọn học phần/i })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('combobox', { name: /Loại bài viết/i }))
+    await user.click(await screen.findByRole('option', { name: /Video bài giảng/i }))
+
+    const subjectSelect = screen.getByRole('combobox', { name: /Chọn học phần/i })
+    expect(subjectSelect).toBeInTheDocument()
+    await user.click(subjectSelect)
+    await user.click(await screen.findByRole('option', { name: 'IT4409 · Công nghệ Web' }))
+
+    await user.click(screen.getByRole('combobox', { name: /Loại bài viết/i }))
+    await user.click(await screen.findByRole('option', { name: /Hỏi bài tập/i }))
+
+    expect(screen.queryByRole('combobox', { name: /Chọn học phần/i })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/Nội dung bài viết/i), 'Thông báo thảo luận')
+    await user.click(screen.getByRole('button', { name: /Đăng bài viết/i }))
+
+    await waitFor(() => {
+      expect(handleSubmit).toHaveBeenCalledWith({
+        content: 'Thông báo thảo luận',
+        visibility: 'PUBLIC',
+        post_type: 'SOCIAL_POST',
+      })
+      expect(handleSubmit.mock.calls[0][0]).not.toHaveProperty('subject_id')
     })
   })
 })

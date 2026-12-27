@@ -117,8 +117,10 @@ export function useCreatePostMutation() {
         queryKeys.posts.recentlyCreated(),
         (previous = []) => [post, ...previous]
       )
-      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeed(10) })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivity(10) })
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'infiniteFeed'] })
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'infiniteUserPosts'] })
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'user'] })
+      void queryClient.invalidateQueries({ queryKey: ['feed', 'infiniteActivity'] })
     },
   })
 }
