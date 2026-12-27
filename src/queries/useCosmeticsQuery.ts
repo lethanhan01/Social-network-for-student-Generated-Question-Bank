@@ -22,7 +22,9 @@ export function useBuyCosmeticMutation() {
     mutationFn: (cosmeticId: number) => cosmeticService.buyCosmetic(cosmeticId),
     onSuccess: () => {
       // Mua hàng làm thay đổi số dư xu, trạng thái owned và túi đồ
-      void queryClient.invalidateQueries({ queryKey: queryKeys.cosmetics.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cosmetics.inventory() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cosmetics.shopPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users.profile('me') })
     },
   })
 }
@@ -37,8 +39,8 @@ export function useToggleEquipCosmeticMutation() {
     onSuccess: () => {
       // Khung avatar hiển thị trên hồ sơ và bảng xếp hạng cũng thay đổi theo
       void queryClient.invalidateQueries({ queryKey: queryKeys.cosmetics.inventory() })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.users.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.gamification.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users.profile('me') })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.gamification.leaderboardPrefix() })
     },
   })
 }

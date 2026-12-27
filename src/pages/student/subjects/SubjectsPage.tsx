@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Badge,
   Button,
@@ -28,6 +28,8 @@ import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useSubjectsQuery } from '@/queries/useAcademicQuery'
 import { useEnrolledSubjectsQuery } from '@/queries/useSessionsQuery'
 import { SubjectDetailModal } from './SubjectDetailModal'
+import { useDebounceValue } from '@/hooks/useDebounce'
+import { createVietnameseMatcher, normalizeSearchQuery } from '@/utils/vietnamese-search'
 import type { SubjectResponse } from '@/types'
 
 function SubjectCard({
@@ -165,14 +167,45 @@ export default function SubjectsPage() {
   const subjects = useSubjectsQuery()
   const enrolled = useEnrolledSubjectsQuery()
   const mine = params.get('tab') === 'mine'
-  const search = params.get('q') ?? ''
+  const urlQ = params.get('q') ?? ''
+  const [searchInput, setSearchInput] = useState(urlQ)
+  const lastSyncedUrlRef = useRef(urlQ)
+  const debouncedSearch = useDebounceValue(searchInput, 300)
+  const deferredSearch = useDeferredValue(searchInput)
   const active = mine ? enrolled : subjects
-  const enrolledIds = new Set((enrolled.data ?? []).map((subject) => subject.subject_id))
-  const filtered = (active.data ?? []).filter((subject) =>
-    `${subject.code ?? ''} ${subject.name ?? ''}`
-      .toLocaleLowerCase()
-      .includes(search.trim().toLocaleLowerCase())
+  const enrolledIds = useMemo(
+    () => new Set((enrolled.data ?? []).map((subject) => subject.subject_id)),
+    [enrolled.data]
   )
+  const filtered = useMemo(() => {
+    const items = active.data ?? []
+    const trimmed = deferredSearch.trim()
+    if (!trimmed) return items
+    const matches = createVietnameseMatcher(trimmed)
+    return items.filter((subject) => matches(`${subject.code ?? ''} ${subject.name ?? ''}`))
+  }, [active.data, deferredSearch])
+
+  useEffect(() => {
+    if (urlQ !== lastSyncedUrlRef.current) {
+      lastSyncedUrlRef.current = urlQ
+      setSearchInput(urlQ)
+    }
+  }, [urlQ])
+
+  useEffect(() => {
+    const normalized = normalizeSearchQuery(debouncedSearch)
+    if (normalized === lastSyncedUrlRef.current) return
+    lastSyncedUrlRef.current = normalized
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (normalized) next.set('q', normalized)
+        else next.delete('q')
+        return next
+      },
+      { replace: true }
+    )
+  }, [debouncedSearch, setParams])
 
   function update(key: string, value: string) {
     setParams(
@@ -208,8 +241,8 @@ export default function SubjectsPage() {
               aria-label={t('subjects.search')}
               placeholder={t('subjects.search')}
               leftSection={<IconSearch size={16} stroke={1.5} aria-hidden="true" />}
-              value={search}
-              onChange={(event) => update('q', event.currentTarget.value)}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.currentTarget.value)}
             />
             <SegmentedControl
               size="sm"

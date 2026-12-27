@@ -3,7 +3,6 @@ export const config = {
 }
 
 const DEFAULT_UPSTREAM = 'https://hieudv.id.vn'
-// hello
 // Mirror vite.config.ts dev proxy: rewrite Origin to upstream host so Spring Security CorsFilter accepts requests from Vercel.
 // shortcut: WebSocket (wss://) upgrades cannot be proxied via Vercel Edge Functions, whitelist Vercel origin on Backend when backend access is available.
 export default async function handler(req) {
@@ -35,6 +34,23 @@ export default async function handler(req) {
     init.body = req.body
   }
 
-  return fetch(targetUrl, init)
+  try {
+    return await fetch(targetUrl, init)
+  } catch {
+    return new Response(
+      JSON.stringify({
+        success: false,
+        code: 'BACKEND_UNAVAILABLE',
+        message: 'SQB Backend service is restarting or temporarily unavailable',
+      }),
+      {
+        status: 502,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+        },
+      }
+    )
+  }
 }
 

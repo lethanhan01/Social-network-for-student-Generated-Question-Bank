@@ -4,6 +4,7 @@ import { ActionIcon, Box, Group } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { SuggestedSearch } from './SuggestedSearch'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 
 export function TopbarSearch() {
   const [query, setQuery] = useState('')
@@ -12,7 +13,7 @@ export function TopbarSearch() {
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const trimmed = query.trim()
+    const trimmed = normalizeSearchQuery(query)
     if (trimmed) {
       navigate(`/search?q=${encodeURIComponent(trimmed)}`)
     } else {

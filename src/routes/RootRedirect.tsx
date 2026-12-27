@@ -3,7 +3,8 @@ import { useAuthStore } from '@/stores/authStore'
 
 export function RootRedirect() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const user = useAuthStore((s) => s.user)
+  const hasUser = useAuthStore((s) => Boolean(s.user))
+  const userRoles = useAuthStore((s) => s.user?.roles)
   const token = useAuthStore((s) => s.token)
   const hasHydrated = useAuthStore((s) => s.hasHydrated)
 
@@ -11,11 +12,11 @@ export function RootRedirect() {
     return null
   }
 
-  if (!isAuthenticated || !user || !token) {
+  if (!isAuthenticated || !hasUser || !token) {
     return <Navigate to="/login" replace />
   }
 
-  const isTeacher = user.roles.some((r) =>
+  const isTeacher = (userRoles ?? []).some((r) =>
     ['teacher', 'LECTURER', 'admin', 'ADMIN'].includes(r)
   )
 

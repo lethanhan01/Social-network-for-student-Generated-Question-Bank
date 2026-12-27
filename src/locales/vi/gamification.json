@@ -120,6 +120,21 @@
     "cancel": "Hủy",
     "success": "Đã ghi nhận dự đoán của bạn!",
     "error": "Gửi dự đoán thất bại",
+    "stats": {
+      "total": "Tổng dự đoán",
+      "correct": "Chính xác",
+      "pending": "Chờ kết quả"
+    },
+    "cadence": {
+      "daily": "Hằng ngày",
+      "perSession": "Theo phiên",
+      "semester": "Cuối kỳ",
+      "practice": "Khi luyện tập",
+      "weeklyEvent": "Sự kiện Thứ Bảy"
+    },
+    "activity": {
+      "title": "Hoạt động gần đây"
+    },
     "game1": {
       "title": "Game 1: Dự đoán số SV nộp bài",
       "description": "Dự đoán số sinh viên sẽ đề xuất câu hỏi vào ngày mai ở lớp học phần của bạn.",
@@ -148,6 +163,8 @@
       "lockedBadge": "Đã khóa",
       "locked": "Thử thách chỉ mở vào Thứ Bảy hằng tuần.",
       "countdown": "Mở sau {{days}} ngày {{hours}} giờ",
+      "daysUnit": "Ngày",
+      "hoursUnit": "Giờ",
       "openingToday": "Phiên hôm nay chưa mở hoặc đã kết thúc.",
       "hint": "Đánh dấu những câu hỏi bạn nghĩ là do AI tạo ra.",
       "selected": "Đã chọn {{count}} câu",
@@ -157,7 +174,7 @@
       "endsAt": "Kết thúc lúc {{date}}"
     },
     "game2": {
-      "title": "Game 2 · Dự đoán AI vs Tự soạn",
+      "title": "Game 2: Dự đoán AI vs Tự soạn",
       "description": "Dự đoán số câu hỏi do AI sinh và số câu tự soạn được giảng viên duyệt trong phiên đề xuất của bạn.",
       "sessionLabel": "Phiên đề xuất đang chờ duyệt",
       "sessionPlaceholder": "Chọn phiên đề xuất của bạn",
@@ -168,6 +185,10 @@
       "countInvalid": "Nhập số nguyên không âm hợp lệ."
     },
     "game5": {
+      "cardTitle": "Game 5: Săn lỗi câu hỏi",
+      "cardDescription": "Phát hiện và báo cáo câu hỏi sai kiến thức trong lúc luyện tập để nhận thưởng sau khi giảng viên thẩm định.",
+      "cta": "Luyện tập & Báo lỗi",
+      "viewHistory": "Xem lịch sử",
       "title": "Lịch sử báo lỗi câu hỏi (Game 5)",
       "description": "Theo dõi các báo lỗi câu hỏi bạn đã gửi khi luyện tập và trạng thái thẩm định của giảng viên.",
       "empty": "Bạn chưa gửi báo lỗi câu hỏi nào.",

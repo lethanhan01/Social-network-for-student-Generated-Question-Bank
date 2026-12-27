@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -32,6 +32,7 @@ import { toast } from '@/lib/toast'
 import { formatDateTime } from '@/utils/date'
 import { notificationPath } from '@/utils/notification-target'
 import type { NotificationDto } from '@/types'
+import { queryKeys } from '@/lib/query-keys'
 import { NotificationDetailModal } from './NotificationDetailModal'
 import interactions from '@/styles/interactions.module.css'
 import typography from '@/styles/typography.module.css'
@@ -45,23 +46,35 @@ export default function NotificationsPage() {
   const [detailId, setDetailId] = useState<number | null>(null)
   const unreadOnly = params.get('filter') === 'unread'
   const query = useNotificationsQuery()
+  const notificationInvalidateKeys = useMemo(
+    () => [queryKeys.notifications.listPrefix(), queryKeys.notifications.unread()],
+    []
+  )
   const read = usePortalMutation(
     (id: number) => notificationService.markAsRead(id),
-    'notifications'
+    'notifications',
+    notificationInvalidateKeys
   )
   const readAll = usePortalMutation(
     () => notificationService.markAllAsRead(),
-    'notifications'
+    'notifications',
+    notificationInvalidateKeys
   )
 
-  const items = [
-    ...new Map(
-      query.data?.pages
-        .flatMap((p) => p.items ?? [])
-        .map((item) => [item.notification_id, item])
-    ).values(),
-  ]
-  const visible = unreadOnly ? items.filter((item) => !item.read_at) : items
+  const items = useMemo(
+    () => [
+      ...new Map(
+        query.data?.pages
+          .flatMap((p) => p.items ?? [])
+          .map((item) => [item.notification_id, item])
+      ).values(),
+    ],
+    [query.data?.pages]
+  )
+  const visible = useMemo(
+    () => (unreadOnly ? items.filter((item) => !item.read_at) : items),
+    [items, unreadOnly]
+  )
 
   async function handleOpen(item: NotificationDto) {
     try {

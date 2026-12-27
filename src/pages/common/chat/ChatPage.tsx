@@ -26,7 +26,7 @@ export default function ChatPage() {
   const targetId = activeId ? undefined : validId(params.get('userId'))
   const showConversation = Boolean(activeId || targetId)
 
-  const { connectionStatus, typingUsers, sendTypingStatus } = useChatRealtimeSync(activeId)
+  const { connectionStatus } = useChatRealtimeSync(activeId, { subscribeTyping: false })
 
   const handleSelectConversation = useCallback(
     (id: number) => {
@@ -39,6 +39,14 @@ export default function ChatPage() {
     navigate('/messages')
   }, [navigate])
 
+  const handleOpenNewChat = useCallback(() => {
+    setIsNewChatOpen(true)
+  }, [])
+
+  const handleCloseNewChat = useCallback(() => {
+    setIsNewChatOpen(false)
+  }, [])
+
   return (
     <Box className={classes.chatShell}>
       <Box
@@ -50,7 +58,7 @@ export default function ChatPage() {
         <ChatSidebar
           activeId={activeId}
           onSelectConversation={handleSelectConversation}
-          onOpenNewChat={() => setIsNewChatOpen(true)}
+          onOpenNewChat={handleOpenNewChat}
         />
       </Box>
 
@@ -72,19 +80,19 @@ export default function ChatPage() {
             key={activeId ?? 'empty'}
             conversationId={activeId}
             onBackToList={handleBackToList}
-            onOpenNewChat={() => setIsNewChatOpen(true)}
+            onOpenNewChat={handleOpenNewChat}
             connectionStatus={connectionStatus}
-            typingUsers={typingUsers}
-            onSendTyping={sendTypingStatus}
           />
         )}
       </Box>
 
-      <NewChatModal
-        open={isNewChatOpen}
-        onClose={() => setIsNewChatOpen(false)}
-        onCreated={handleSelectConversation}
-      />
+      {isNewChatOpen ? (
+        <NewChatModal
+          open
+          onClose={handleCloseNewChat}
+          onCreated={handleSelectConversation}
+        />
+      ) : null}
     </Box>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { IconSearch } from '@tabler/icons-react'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
@@ -37,10 +37,6 @@ export function ErrorReportsPanel() {
   const [page, setPage] = useState(0)
   const [selectedQuestionId, setSelectedQuestionId] = useState<number | null>(null)
 
-  useEffect(() => {
-    setPage(0)
-  }, [status, classId, debouncedQ])
-
   const countsQuery = useErrorReportCountsQuery()
   const myClassesQuery = useMyClassesQuery()
   const groupsQuery = useErrorReportGroupsQuery({
@@ -54,27 +50,36 @@ export function ErrorReportsPanel() {
   const items = groupsQuery.data?.items ?? []
   const hasMore = Boolean(groupsQuery.data?.has_more)
 
-  const classOptions = (myClassesQuery.data ?? [])
-    .filter((cls) => cls.course_class_id != null)
-    .map((cls) => ({
-      value: String(cls.course_class_id),
-      label: [cls.class_code, cls.subject_name].filter(Boolean).join(' · '),
-    }))
+  const classOptions = useMemo(
+    () =>
+      (myClassesQuery.data ?? [])
+        .filter((cls) => cls.course_class_id != null)
+        .map((cls) => ({
+          value: String(cls.course_class_id),
+          label: [cls.class_code, cls.subject_name].filter(Boolean).join(' · '),
+        })),
+    [myClassesQuery.data]
+  )
 
-  const statusOptions = [
-    {
-      value: 'PENDING',
-      label: t('teacher.reviews.errorReports.statusPending', { count: counts?.pending ?? 0 }),
-    },
-    {
-      value: 'CONFIRMED',
-      label: t('teacher.reviews.errorReports.statusConfirmed', { count: counts?.confirmed ?? 0 }),
-    },
-    {
-      value: 'REJECTED',
-      label: t('teacher.reviews.errorReports.statusRejected', { count: counts?.rejected ?? 0 }),
-    },
-  ]
+  const statusOptions = useMemo(
+    () => [
+      {
+        value: 'PENDING',
+        label: t('teacher.reviews.errorReports.statusPending', { count: counts?.pending ?? 0 }),
+      },
+      {
+        value: 'CONFIRMED',
+        label: t('teacher.reviews.errorReports.statusConfirmed', {
+          count: counts?.confirmed ?? 0,
+        }),
+      },
+      {
+        value: 'REJECTED',
+        label: t('teacher.reviews.errorReports.statusRejected', { count: counts?.rejected ?? 0 }),
+      },
+    ],
+    [counts?.confirmed, counts?.pending, counts?.rejected, t]
+  )
 
   let listContent: ReactNode
   if (groupsQuery.isPending) {

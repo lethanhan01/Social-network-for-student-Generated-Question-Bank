@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,6 +8,7 @@ import {
   Box,
   Button,
   Card,
+  Center,
   Container,
   Divider,
   Grid,
@@ -35,15 +36,22 @@ import {
 import { useInfiniteUserPostsQuery } from '@/queries/usePostsQuery'
 import { LoadMore } from '@/components/social/LoadMore'
 import { PostCard } from '@/components/social/PostCard'
-import { ReportModal } from '@/components/social/ReportPostModal'
 import { QueryFeedback } from '@/components/social/QueryFeedback'
 import { formatDate } from '@/utils/date'
 import { ProfileActions } from './ProfileActions'
-import { EditProfileModal } from './EditProfileModal'
 import { ProfileBadgesCard } from './ProfileBadgesCard'
-import { ProfileProposedSessions } from './ProfileProposedSessions'
 import typography from '@/styles/typography.module.css'
 import classes from './ProfilePage.module.css'
+
+const LazyEditProfileModal = lazy(() =>
+  import('./EditProfileModal').then((m) => ({ default: m.EditProfileModal }))
+)
+const LazyReportModal = lazy(() =>
+  import('@/components/social/ReportPostModal').then((m) => ({ default: m.ReportModal }))
+)
+const LazyProfileProposedSessions = lazy(() =>
+  import('./ProfileProposedSessions').then((m) => ({ default: m.ProfileProposedSessions }))
+)
 
 export default function ProfilePage() {
   const { userId } = useParams<{ userId: string }>()
@@ -70,7 +78,9 @@ export default function ProfilePage() {
   const profileQuery = isMe ? myProfileQuery : userProfileQuery
   const profile = profileQuery.data
 
-  const targetId = profile?.user_id ?? 0
+  const targetId = isMe
+    ? (currentUserId ?? profile?.user_id ?? 0)
+    : (routeId ?? profile?.user_id ?? 0)
   const postsQuery = useInfiniteUserPostsQuery(targetId)
   const myRole = myProfileQuery.data?.role ?? currentUser?.role
 
@@ -312,7 +322,15 @@ export default function ProfilePage() {
               </Group>
 
               {activeTab === 'sessions' ? (
-                <ProfileProposedSessions userId={targetId} />
+                <Suspense
+                  fallback={
+                    <Center py="md">
+                      <Loader size="sm" color="brand" />
+                    </Center>
+                  }
+                >
+                  <LazyProfileProposedSessions userId={targetId} />
+                </Suspense>
               ) : (
                 <>
                   {postsQuery.isPending || postsQuery.isError ? (
@@ -352,19 +370,25 @@ export default function ProfilePage() {
         </Grid>
 
         {isMe && isEditOpen ? (
-          <EditProfileModal
-            isOpen
-            profile={profile}
-            onClose={() => setIsEditOpen(false)}
-          />
+          <Suspense fallback={null}>
+            <LazyEditProfileModal
+              isOpen
+              profile={profile}
+              onClose={() => setIsEditOpen(false)}
+            />
+          </Suspense>
         ) : null}
 
-        <ReportModal
-          isOpen={isReportOpen}
-          targetType="USER"
-          targetId={profile.user_id}
-          onClose={() => setIsReportOpen(false)}
-        />
+        {isReportOpen ? (
+          <Suspense fallback={null}>
+            <LazyReportModal
+              isOpen
+              targetType="USER"
+              targetId={profile.user_id}
+              onClose={() => setIsReportOpen(false)}
+            />
+          </Suspense>
+        ) : null}
       </Stack>
     </Container>
   )

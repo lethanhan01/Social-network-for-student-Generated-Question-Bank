@@ -1,4 +1,5 @@
 import api, { requestData, type GlobalResponse } from './api'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 import { afterParams } from '@/lib/pagination'
 import type {
   ConversationListResponseDto,
@@ -97,7 +98,14 @@ export const chatService = {
         })
       )
     } catch (error) {
-      if (params?.after == null && params?.cursor == null && !options?.signal?.aborted) {
+      const status = (error as { response?: { status?: number } })?.response?.status
+      const isClientError = status != null && status >= 400 && status < 500
+      if (
+        !isClientError &&
+        params?.after == null &&
+        params?.cursor == null &&
+        !options?.signal?.aborted
+      ) {
         const fallback = await this.recoverMessagesFallback(id, params?.limit ?? 20, options?.signal)
         if (fallback) return fallback
       }
@@ -198,12 +206,13 @@ export const chatService = {
     params?: { conversation_id?: number; search?: string; after?: number; cursor?: string; limit?: number },
     options?: { signal?: AbortSignal }
   ): Promise<CursorResponseGroupCandidateDto> {
+    const search = params?.search ? normalizeSearchQuery(params.search) : ''
     return requestData<CursorResponseGroupCandidateDto>(
       api.get<GlobalResponse<CursorResponseGroupCandidateDto>>('/conversations/group/candidates', {
         params: {
           ...afterParams(params),
           ...(params?.conversation_id != null ? { conversation_id: params.conversation_id } : {}),
-          ...(params?.search ? { search: params.search } : {}),
+          ...(search ? { search } : {}),
         },
         signal: options?.signal,
       })

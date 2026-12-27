@@ -39,37 +39,55 @@ export function useSessionReviewDetailQuery(sessionId?: number) {
   })
 }
 
-export function useApproveQuestionsMutation() {
+export function useApproveQuestionsMutation(sessionId?: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload: ApproveQuestionsRequest) => reviewService.approveQuestions(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
+      void queryClient.invalidateQueries({
+        queryKey:
+          sessionId != null
+            ? queryKeys.sessions.reviewDetail(sessionId)
+            : queryKeys.sessions.reviewDetailPrefix(),
+      })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.pendingPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.exams.bankSummaryPrefix() })
     },
   })
 }
 
-export function useRejectQuestionsMutation() {
+export function useRejectQuestionsMutation(sessionId?: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (payload: RejectQuestionsRequest) => reviewService.rejectQuestions(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
+      void queryClient.invalidateQueries({
+        queryKey:
+          sessionId != null
+            ? queryKeys.sessions.reviewDetail(sessionId)
+            : queryKeys.sessions.reviewDetailPrefix(),
+      })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.pendingPrefix() })
     },
   })
 }
 
-export function useEditQuestionMutation() {
+export function useEditQuestionMutation(sessionId?: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ questionId, payload }: { questionId: number; payload: EditQuestionRequest }) =>
       reviewService.editQuestion(questionId, payload),
     onSuccess: (_, variables) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
+      void queryClient.invalidateQueries({
+        queryKey:
+          sessionId != null
+            ? queryKeys.sessions.reviewDetail(sessionId)
+            : queryKeys.sessions.reviewDetailPrefix(),
+      })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.pendingPrefix() })
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.detail(variables.questionId) })
       if (variables.payload.auto_approve) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.bankSummaryPrefix() })
       }
     },
   })
@@ -79,9 +97,10 @@ export function useCompleteSessionReviewMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (sessionId: number) => reviewService.completeSessionReview(sessionId),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
+    onSuccess: (_, sessionId) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.reviewDetail(sessionId) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.pendingPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.exams.bankSummaryPrefix() })
     },
   })
 }
@@ -126,7 +145,8 @@ export function useResolveBankConflictMutation(sessionId: number, questionId: nu
       })
       void queryClient.invalidateQueries({ queryKey: queryKeys.sessions.reviewDetail(sessionId) })
       if (variables.payload.action === 'WITHDRAW') {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.all })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.bankSummaryPrefix() })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.exams.listPrefix() })
       }
     },
   })

@@ -1,9 +1,7 @@
-import 'dayjs/locale/vi'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './lib/i18n' // must be before App
 import { MantineProvider } from '@mantine/core'
-import { DatesProvider } from '@mantine/dates'
 import { ModalsProvider } from '@mantine/modals'
 import { Notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -13,10 +11,19 @@ import { onLogout } from './stores/authStore'
 import { theme } from './theme'
 import './styles/globals.css'
 
+function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (failureCount >= 1) return false
+  const status = (error as { response?: { status?: number } })?.response?.status
+  if (status != null && status >= 400 && status < 500) return false
+  const name = (error as { name?: string })?.name
+  if (name === 'CanceledError' || name === 'AbortError') return false
+  return true
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: shouldRetryQuery,
       staleTime: 1000 * 60 * 5, // 5 minutes
       gcTime: 1000 * 60 * 30, // 30 minutes garbage collection
       refetchOnWindowFocus: false,
@@ -34,12 +41,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <QueryClientProvider client={queryClient}>
         <MantineProvider theme={theme} defaultColorScheme="auto">
-          <DatesProvider settings={{ locale: 'vi', firstDayOfWeek: 1 }}>
-            <ModalsProvider>
-              <Notifications />
-              <App />
-            </ModalsProvider>
-          </DatesProvider>
+          <ModalsProvider>
+            <Notifications />
+            <App />
+          </ModalsProvider>
         </MantineProvider>
       </QueryClientProvider>
     </BrowserRouter>

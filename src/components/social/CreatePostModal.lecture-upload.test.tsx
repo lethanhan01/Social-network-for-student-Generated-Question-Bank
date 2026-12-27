@@ -303,7 +303,6 @@ describe('CreatePostModal chunked lecture video upload', () => {
         content: 'Ảnh bài tập',
         visibility: 'PUBLIC',
         post_type: 'SOCIAL_POST',
-        subject_id: undefined,
         media_urls: [uploadedImage],
       })
       expect(onClose).toHaveBeenCalledTimes(1)

@@ -337,8 +337,10 @@ export function ReviewQuestionCard({
                 <Image
                   src={url}
                   alt={t('practice.imageAlt', { index: index + 1 + imgIdx })}
+                  loading="lazy"
+                  decoding="async"
                   fit="contain"
-                  mah={240}
+                  h={240}
                 />
               </Paper>
             ))}

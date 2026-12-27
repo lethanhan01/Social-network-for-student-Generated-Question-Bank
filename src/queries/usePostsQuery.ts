@@ -117,8 +117,10 @@ export function useCreatePostMutation() {
         queryKeys.posts.recentlyCreated(),
         (previous = []) => [post, ...previous]
       )
-      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeed(10) })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivity(10) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeedPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteUserPostsPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.userPostsPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivityPrefix() })
     },
   })
 }
@@ -139,14 +141,14 @@ export function useUpdatePostMutation(postId: number) {
         previous ? { ...previous, ...payload, ...updated } : updated
       )
       queryClient.setQueriesData<InfiniteData<CursorResponsePostResponseDto>>(
-        { queryKey: ['posts', 'infiniteFeed'] },
+        { queryKey: queryKeys.posts.infiniteFeedPrefix() },
         (old) =>
           old
             ? { ...old, pages: old.pages.map((p) => ({ ...p, items: p.items?.map(patch) })) }
             : old
       )
       queryClient.setQueriesData<InfiniteData<CursorResponsePostResponseDto>>(
-        { queryKey: ['posts', 'infiniteUserPosts'] },
+        { queryKey: queryKeys.posts.infiniteUserPostsPrefix() },
         (old) =>
           old
             ? { ...old, pages: old.pages.map((p) => ({ ...p, items: p.items?.map(patch) })) }
@@ -166,7 +168,7 @@ export function useDeletePostMutation() {
         (previous = []) => previous.filter((post) => post.post_id !== postId)
       )
       queryClient.setQueriesData<InfiniteData<CursorResponsePostResponseDto>>(
-        { queryKey: ['posts', 'infiniteFeed'] },
+        { queryKey: queryKeys.posts.infiniteFeedPrefix() },
         (old) =>
           old
             ? {
@@ -179,7 +181,7 @@ export function useDeletePostMutation() {
             : old
       )
       queryClient.setQueriesData<InfiniteData<CursorResponsePostResponseDto>>(
-        { queryKey: ['posts', 'infiniteUserPosts'] },
+        { queryKey: queryKeys.posts.infiniteUserPostsPrefix() },
         (old) =>
           old
             ? {
@@ -192,7 +194,7 @@ export function useDeletePostMutation() {
             : old
       )
       queryClient.setQueriesData<InfiniteData<CursorResponseActivityFeedItemDto>>(
-        { queryKey: ['feed', 'infiniteActivity'] },
+        { queryKey: queryKeys.feed.infiniteActivityPrefix() },
         (old) =>
           old
             ? {
@@ -246,14 +248,14 @@ export function useToggleReactionMutation() {
           (prev) => (prev ? patchPost(prev) : prev)
         )
         queryClient.setQueriesData<InfiniteData<CursorResponsePostResponseDto>>(
-          { queryKey: ['posts', 'infiniteFeed'] },
+          { queryKey: queryKeys.posts.infiniteFeedPrefix() },
           (old) =>
             old
               ? { ...old, pages: old.pages.map((p) => ({ ...p, items: p.items?.map(patchPost) })) }
               : old
         )
         queryClient.setQueriesData<InfiniteData<CursorResponsePostResponseDto>>(
-          { queryKey: ['posts', 'infiniteUserPosts'] },
+          { queryKey: queryKeys.posts.infiniteUserPostsPrefix() },
           (old) =>
             old
               ? { ...old, pages: old.pages.map((p) => ({ ...p, items: p.items?.map(patchPost) })) }

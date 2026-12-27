@@ -50,11 +50,11 @@ export function useCreateCommentMutation(postId: number) {
     mutationFn: (payload: CreateCommentRequest) => commentService.createComment(payload),
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({
-        queryKey: ['comments', 'post', postId],
+        queryKey: queryKeys.comments.byPostPrefix(postId),
       })
       if (variables.parent_comment_id) {
         void queryClient.invalidateQueries({
-          queryKey: ['comments', 'replies', postId, variables.parent_comment_id],
+          queryKey: queryKeys.comments.repliesPrefix(postId, variables.parent_comment_id),
         })
       }
       queryClient.setQueryData<PostResponseDto>(queryKeys.posts.detail(postId), (prev) =>
@@ -71,10 +71,10 @@ export function useUpdateCommentMutation(postId: number) {
       commentService.updateComment(commentId, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['comments', 'post', postId],
+        queryKey: queryKeys.comments.byPostPrefix(postId),
       })
       void queryClient.invalidateQueries({
-        queryKey: ['comments', 'replies', postId],
+        queryKey: queryKeys.comments.repliesPrefix(postId),
       })
     },
   })
@@ -86,10 +86,10 @@ export function useDeleteCommentMutation(postId: number) {
     mutationFn: (commentId: number) => commentService.deleteComment(commentId),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ['comments', 'post', postId],
+        queryKey: queryKeys.comments.byPostPrefix(postId),
       })
       void queryClient.invalidateQueries({
-        queryKey: ['comments', 'replies', postId],
+        queryKey: queryKeys.comments.repliesPrefix(postId),
       })
       queryClient.setQueryData<PostResponseDto>(queryKeys.posts.detail(postId), (prev) =>
         prev ? { ...prev, comment_count: Math.max(0, (prev.comment_count ?? 1) - 1) } : prev

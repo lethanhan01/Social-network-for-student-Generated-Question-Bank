@@ -10,17 +10,19 @@ export function ProtectedRoute({
   children,
 }: Readonly<ProtectedRouteProps> = {}) {
   const { t } = useTranslation('common')
-  const user = useAuthStore((state) => state.user)
+  const hasUser = useAuthStore((state) => Boolean(state.user))
+  const userRoles = useAuthStore((state) => state.user?.roles)
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const token = useAuthStore((state) => state.token)
   const hasHydrated = useAuthStore((state) => state.hasHydrated)
   const hasWarnedRef = useRef(false)
 
   const isRoleDenied = Boolean(
-    user &&
+    hasUser &&
+      userRoles &&
       allowedRoles &&
       allowedRoles.length > 0 &&
-      !user.roles.some((r) => allowedRoles.includes(r as Role))
+      !userRoles.some((r) => allowedRoles.includes(r as Role))
   )
 
   useEffect(() => {
@@ -36,12 +38,12 @@ export function ProtectedRoute({
     return null
   }
 
-  if (!isAuthenticated || !user || !token) {
+  if (!isAuthenticated || !hasUser || !token) {
     return <Navigate to="/login" replace />
   }
 
   if (isRoleDenied) {
-    const isTeacher = user.roles.some((r) =>
+    const isTeacher = (userRoles ?? []).some((r) =>
       ['teacher', 'LECTURER', 'admin', 'ADMIN'].includes(r)
     )
     const fallbackPath = isTeacher ? '/teacher/dashboard' : '/feed'

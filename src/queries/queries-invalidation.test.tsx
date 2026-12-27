@@ -7,6 +7,7 @@ import { gamificationService } from '@/services/gamification.service'
 import { practiceService } from '@/services/practice.service'
 import { chatService } from '@/services/chat.service'
 import { reviewService } from '@/services/review.service'
+import { postService } from '@/services/post.service'
 import {
   useAllBadgesQuery,
   useErrorReportGroupsQuery,
@@ -14,8 +15,13 @@ import {
   useUserBadgesQuery,
 } from './useGamificationQuery'
 import { useRateQuestionMutation, useReportQuestionMutation } from './useAcademicQuery'
-import { useDeclineGroupInvitationMutation, useGroupInvitationsQuery } from './useChatQuery'
+import {
+  useDeclineGroupInvitationMutation,
+  useGroupInvitationsQuery,
+  useRecallMessageMutation,
+} from './useChatQuery'
 import { useResolveBankConflictMutation, useSessionReviewDetailQuery } from './useReviewQuery'
+import { useCreatePostMutation } from './usePostsQuery'
 
 function createWrapper(client: QueryClient) {
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -163,6 +169,59 @@ describe('Wave 0 query keys and cache invalidations', () => {
     })
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.sessions.reviewDetail(9) })
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.exams.all })
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.exams.bankSummaryPrefix() })
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.exams.listPrefix() })
+  })
+
+  it('invalidates feed, activity, and profile post queries when createPost succeeds', async () => {
+    vi.spyOn(postService, 'createPost').mockResolvedValue({
+      post_id: 501,
+      content: 'New student post',
+      visibility: 'PUBLIC',
+      post_type: 'SOCIAL_POST',
+    })
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries')
+    const wrapper = createWrapper(client)
+
+    const { result } = renderHook(() => useCreatePostMutation(), { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync({
+        content: 'New student post',
+        visibility: 'PUBLIC',
+        post_type: 'SOCIAL_POST',
+      })
+    })
+
+    expect(client.getQueryData(queryKeys.posts.detail(501))).toMatchObject({ post_id: 501 })
+    expect(client.getQueryData(queryKeys.posts.recentlyCreated())).toHaveLength(1)
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['posts', 'infiniteFeed'] })
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['posts', 'infiniteUserPosts'] })
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['posts', 'user'] })
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['feed', 'infiniteActivity'] })
+  })
+
+  it('surgically invalidates only the recalled conversation thread and list when conversationId is provided', async () => {
+    vi.spyOn(chatService, 'recallMessage').mockResolvedValue({})
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries')
+    const wrapper = createWrapper(client)
+
+    const { result } = renderHook(() => useRecallMessageMutation(), { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync({ messageId: 88, mode: 'EVERYONE', conversationId: 12 })
+    })
+
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: queryKeys.conversations.infiniteMessages(12),
+    })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: queryKeys.conversations.infiniteList(),
+    })
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
+      queryKey: queryKeys.conversations.all,
+    })
   })
 })

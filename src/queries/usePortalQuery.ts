@@ -11,25 +11,6 @@ import type {
   UpdatePushSettingsRequestDto,
 } from '@/types'
 
-export function useInboxQuery() {
-  return useInfiniteQuery({
-    queryKey: queryKeys.conversations.inbox(),
-    initialPageParam: undefined as string | undefined,
-    queryFn: ({ signal, pageParam }) => chatService.getConversations({ cursor: pageParam, limit: 30 }, { signal }),
-    getNextPageParam: (page) =>
-      page.pagination?.has_next && page.pagination.after != null ? String(page.pagination.after) : undefined,
-  })
-}
-export function useMessagesQuery(id: number) {
-  return useInfiniteQuery({
-    queryKey: queryKeys.conversations.messages(id),
-    initialPageParam: undefined as string | undefined,
-    queryFn: ({ signal, pageParam }) => chatService.getMessages(id, { cursor: pageParam, limit: 40 }, { signal }),
-    getNextPageParam: (page) =>
-      page.pagination?.has_next && page.pagination.after != null ? String(page.pagination.after) : undefined,
-    enabled: id > 0,
-  })
-}
 export function useGroupMembersQuery(id: number) {
   return useQuery({
     queryKey: queryKeys.conversations.members(id),
@@ -39,12 +20,19 @@ export function useGroupMembersQuery(id: number) {
 }
 export function usePortalMutation<T, R>(
   mutationFn: (payload: T) => Promise<R>,
-  domain: 'conversations' | 'notifications' | 'auth' = 'conversations'
+  domain: 'conversations' | 'notifications' | 'auth' = 'conversations',
+  invalidateKeys?: readonly (readonly unknown[])[]
 ) {
   const client = useQueryClient()
   return useMutation({
     mutationFn,
     onSuccess: () => {
+      if (invalidateKeys && invalidateKeys.length > 0) {
+        for (const queryKey of invalidateKeys) {
+          void client.invalidateQueries({ queryKey })
+        }
+        return
+      }
       void client.invalidateQueries({ queryKey: queryKeys[domain].all })
     },
   })
@@ -109,7 +97,8 @@ export function useMarkNotificationReadMutation() {
       }
     },
     onSettled: () => {
-      void client.invalidateQueries({ queryKey: queryKeys.notifications.all })
+      void client.invalidateQueries({ queryKey: queryKeys.notifications.listPrefix() })
+      void client.invalidateQueries({ queryKey: queryKeys.notifications.unread() })
     },
   })
 }
@@ -145,7 +134,8 @@ export function useMarkAllNotificationsReadMutation() {
       }
     },
     onSettled: () => {
-      void client.invalidateQueries({ queryKey: queryKeys.notifications.all })
+      void client.invalidateQueries({ queryKey: queryKeys.notifications.listPrefix() })
+      void client.invalidateQueries({ queryKey: queryKeys.notifications.unread() })
     },
   })
 }
@@ -169,7 +159,8 @@ export function usePushSettingsQuery() {
 export function useUpdatePushMutation() {
   return usePortalMutation(
     (payload: UpdatePushSettingsRequestDto) => notificationService.updatePushSettings(payload),
-    'notifications'
+    'notifications',
+    [queryKeys.notifications.pushSettings()]
   )
 }
 export function useDevicesQuery() {
@@ -179,10 +170,14 @@ export function useDevicesQuery() {
   })
 }
 export function useRevokeDeviceMutation() {
-  return usePortalMutation((id: string) => deviceService.revokeDevice(id), 'auth')
+  return usePortalMutation((id: string) => deviceService.revokeDevice(id), 'auth', [
+    queryKeys.auth.devices(),
+  ])
 }
 export function useDeleteDeviceMutation() {
-  return usePortalMutation((id: string) => deviceService.deleteDevice(id), 'auth')
+  return usePortalMutation((id: string) => deviceService.deleteDevice(id), 'auth', [
+    queryKeys.auth.devices(),
+  ])
 }
 export function useNotificationDetailQuery(id: number, enabled = true) {
   return useQuery({

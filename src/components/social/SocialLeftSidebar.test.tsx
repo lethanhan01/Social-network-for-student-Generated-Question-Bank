@@ -1,9 +1,16 @@
 import { render, screen } from '@test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '@/lib/i18n'
+import { gamificationService } from '@/services/gamification.service'
 import { useAuthStore } from '@/stores/authStore'
 import { SocialLeftSidebar } from './SocialLeftSidebar'
 import type { ProfileResponse } from '@/types'
+
+vi.mock('@/services/gamification.service', () => ({
+  gamificationService: {
+    getLeaderboard: vi.fn(),
+  },
+}))
 
 const mockUser: ProfileResponse = {
   user_id: 1,
@@ -24,7 +31,14 @@ const mockLecturer: ProfileResponse = {
 
 describe('SocialLeftSidebar', () => {
   beforeEach(() => {
+    vi.clearAllMocks()
     useAuthStore.setState({ user: null, token: null, isAuthenticated: false, hasHydrated: true })
+    vi.mocked(gamificationService.getLeaderboard).mockResolvedValue({
+      entries: [
+        { rank: 1, user_id: 11, full_name: 'Trần Minh Quân', total_points: 2450 },
+      ],
+      my_rank: { rank: 5, full_name: 'Nguyễn Văn An', total_points: 800 },
+    })
   })
 
   afterEach(async () => {
@@ -63,6 +77,11 @@ describe('SocialLeftSidebar', () => {
     expect(screen.getByRole('link', { name: /điểm danh & vinh danh/i })).toHaveAttribute(
       'href',
       '/student/gamification/leaderboard'
+    )
+    expect(screen.getByRole('heading', { name: 'Bảng vinh danh' })).toBeInTheDocument()
+    expect(gamificationService.getLeaderboard).toHaveBeenCalledWith(
+      { type: 'ALL_TIME', limit: 3 },
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
     )
     expect(screen.queryByRole('link', { name: /tìm kiếm toàn cục/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /báo cáo vi phạm/i })).not.toBeInTheDocument()
@@ -107,6 +126,8 @@ describe('SocialLeftSidebar', () => {
     expect(screen.queryByRole('link', { name: /tìm kiếm toàn cục/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /điểm danh & vinh danh/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /luyện đề thi/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Bảng vinh danh' })).not.toBeInTheDocument()
+    expect(gamificationService.getLeaderboard).not.toHaveBeenCalled()
   })
 
   it('renders bilingual Japanese labels when language is switched to ja', async () => {

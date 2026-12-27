@@ -296,14 +296,14 @@ describe('Teacher Portal pages', () => {
 
     // Generate modal validates required subject before submit
     await user.click(screen.getByRole('button', { name: /cấu hình sinh đề mới/i }))
-    const genDialog = screen.getByRole('dialog')
+    const genDialog = await screen.findByRole('dialog')
     await user.click(within(genDialog).getByRole('button', { name: /sinh đề thi/i }))
     expect(await within(genDialog).findByRole('alert')).toHaveTextContent(/vui lòng chọn môn học/i)
     await user.click(within(genDialog).getByRole('button', { name: /hủy/i }))
 
     // Export question bank modal opens and validates subject
     await user.click(screen.getByRole('button', { name: /xuất ngân hàng câu hỏi/i }))
-    const bankDialog = screen.getByRole('dialog')
+    const bankDialog = await screen.findByRole('dialog')
     await user.click(within(bankDialog).getByRole('button', { name: /xuất tệp/i }))
     expect(await within(bankDialog).findByRole('alert')).toHaveTextContent(/vui lòng chọn môn học/i)
     openSpy.mockRestore()

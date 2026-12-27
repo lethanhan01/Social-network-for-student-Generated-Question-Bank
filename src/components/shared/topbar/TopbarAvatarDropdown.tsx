@@ -8,13 +8,22 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
 import { authService } from '@/services/auth.service'
 import { isTeacherRole, resolveUserRoles } from '@/config/navigation.config'
 import { toast } from '@/lib/toast'
 
 export function TopbarAvatarDropdown() {
-  const user = useAuthStore((state) => state.user)
+  const user = useAuthStore(
+    useShallow((state) => ({
+      roles: state.user?.roles,
+      role: state.user?.role,
+      fullName: state.user?.fullName,
+      avatarUrl: state.user?.avatarUrl,
+      email: state.user?.email,
+    }))
+  )
   const clearAuth = useAuthStore((state) => state.clearAuth)
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()

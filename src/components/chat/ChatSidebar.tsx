@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { memo, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ActionIcon,
@@ -20,6 +20,7 @@ import {
 } from '@mantine/core'
 import { IconBellOff, IconEdit, IconMailOpened, IconSearch, IconUsers } from '@tabler/icons-react'
 import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
+import { createVietnameseMatcher } from '@/utils/vietnamese-search'
 import {
   useConversationsPresenceQuery,
   useGroupInvitationsQuery,
@@ -142,13 +143,14 @@ function ChatSidebarEmptyState({
   )
 }
 
-export function ChatSidebar({
+export const ChatSidebar = memo(function ChatSidebar({
   activeId,
   onSelectConversation,
   onOpenNewChat,
 }: Readonly<ChatSidebarProps>) {
   const { t } = useTranslation('chat')
   const [search, setSearch] = useState('')
+  const deferredSearch = useDeferredValue(search)
   const [tab, setTab] = useState<'ALL' | 'UNREAD' | 'GROUP'>('ALL')
   const [invitesOpen, setInvitesOpen] = useState(false)
 
@@ -186,19 +188,17 @@ export function ChatSidebar({
   )
 
   const filteredConversations = useMemo(() => {
+    const trimmed = deferredSearch.trim()
+    const matches = trimmed ? createVietnameseMatcher(trimmed) : null
     return allConversations.filter((c) => {
       if (tab === 'UNREAD' && (!c.unread_count || c.unread_count === 0)) return false
       if (tab === 'GROUP' && c.type !== 'GROUP') return false
-      if (search.trim()) {
-        const q = search.trim().toLowerCase()
-        return (
-          (c.display_name || '').toLowerCase().includes(q) ||
-          (c.last_message?.content || '').toLowerCase().includes(q)
-        )
+      if (matches) {
+        return matches(c.display_name) || matches(c.last_message?.content)
       }
       return true
     })
-  }, [allConversations, tab, search])
+  }, [allConversations, tab, deferredSearch])
 
   const hasActiveFilter = Boolean(search.trim()) || tab !== 'ALL'
 
@@ -372,4 +372,4 @@ export function ChatSidebar({
       />
     </Box>
   )
-}
+})

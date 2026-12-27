@@ -7,6 +7,7 @@ import { userService } from '@/services/user.service'
 import { courseService } from '@/services/course.service'
 import { relationshipService } from '@/services/relationship.service'
 import { sessionService } from '@/services/session.service'
+import { gamificationService } from '@/services/gamification.service'
 import { useAuthStore } from '@/stores/authStore'
 import FeedPage from './FeedPage'
 
@@ -48,6 +49,12 @@ vi.mock('@/services/course.service', () => ({
 vi.mock('@/services/relationship.service', () => ({
   relationshipService: {
     getMyFriends: vi.fn(),
+  },
+}))
+
+vi.mock('@/services/gamification.service', () => ({
+  gamificationService: {
+    getLeaderboard: vi.fn(),
   },
 }))
 
@@ -107,6 +114,10 @@ describe('FeedPage Component', () => {
     vi.mocked(relationshipService.getMyFriends).mockResolvedValue({
       items: [],
       total_friends: 0,
+    })
+    vi.mocked(gamificationService.getLeaderboard).mockResolvedValue({
+      entries: [],
+      my_rank: undefined,
     })
     vi.mocked(feedService.getNewFeedCount).mockResolvedValue({ new_count: 0 })
     vi.mocked(feedService.getActivityFeeds).mockResolvedValue({

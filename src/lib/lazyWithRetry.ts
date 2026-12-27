@@ -17,7 +17,12 @@ export function lazyWithRetry<P extends object = Record<string, never>>(
       const tryImport = () => {
         attempts++
         componentImport()
-          .then(resolve)
+          .then((mod) => {
+            if (typeof window !== 'undefined') {
+              sessionStorage.removeItem('chunk_reload_flag')
+            }
+            resolve(mod)
+          })
           .catch((error) => {
             if (attempts <= maxRetries) {
               setTimeout(tryImport, intervalMs)

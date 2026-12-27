@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import {
   Button,
   Container,
@@ -19,8 +19,13 @@ import { useAcademicSessionsQuery } from '@/queries/useAcademicQuery'
 import { useEnrolledSubjectsQuery } from '@/queries/useSessionsQuery'
 import { matchesSessionFilter, positiveId, type AcademicSession } from '@/types/academic.types'
 import { ProposalCard } from './ProposalCard'
-import { ProposalDetailModal } from './ProposalDetailModal'
-import { ProposalComposer } from './ProposalComposer'
+
+const LazyProposalDetailModal = lazy(() =>
+  import('./ProposalDetailModal').then((m) => ({ default: m.ProposalDetailModal }))
+)
+const LazyProposalComposer = lazy(() =>
+  import('./ProposalComposer').then((m) => ({ default: m.ProposalComposer }))
+)
 
 const FILTERS = ['ALL', 'PENDING', 'REVIEWING', 'APPROVED', 'REJECTED', 'RESOLVED'] as const
 
@@ -178,16 +183,20 @@ export default function ProposalsPage() {
         />
 
         {creating ? (
-          <ProposalComposer subjectId={subjectId} onClose={() => setCreating(false)} />
+          <Suspense fallback={null}>
+            <LazyProposalComposer subjectId={subjectId} onClose={() => setCreating(false)} />
+          </Suspense>
         ) : null}
 
         {selectedId ? (
-          <ProposalDetailModal
-            key={selectedId}
-            sessionId={selectedId}
-            onClose={() => update('session')}
-            summary={all.find((session) => session.session_id === selectedId)}
-          />
+          <Suspense fallback={null}>
+            <LazyProposalDetailModal
+              key={selectedId}
+              sessionId={selectedId}
+              onClose={() => update('session')}
+              summary={all.find((session) => session.session_id === selectedId)}
+            />
+          </Suspense>
         ) : null}
       </Stack>
     </Container>

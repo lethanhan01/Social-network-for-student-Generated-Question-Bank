@@ -19,6 +19,7 @@ import type { GroupAction } from './group.types'
 import { UserPicker, type PickedUser } from './UserPicker'
 import { PortalDialog } from './PortalDialog'
 import { QueryFeedback } from './QueryFeedback'
+import { queryKeys } from '@/lib/query-keys'
 import {
   useGroupMembersQuery,
   usePortalMutation,
@@ -62,26 +63,39 @@ export function GroupSettingsModal({
     validate: schemaResolver(renameFormSchema, { sync: true }),
   })
 
-  const update = usePortalMutation((value: string) =>
-    chatService.updateGroupInfo(id, { name: value })
+  const groupInvalidateKeys = [
+    queryKeys.conversations.detail(id),
+    queryKeys.conversations.members(id),
+    queryKeys.conversations.infiniteList(),
+  ]
+  const update = usePortalMutation(
+    (value: string) => chatService.updateGroupInfo(id, { name: value }),
+    'conversations',
+    groupInvalidateKeys
   )
-  const invite = usePortalMutation((ids: number[]) =>
-    chatService.addGroupMembers(id, { user_ids: ids })
+  const invite = usePortalMutation(
+    (ids: number[]) => chatService.addGroupMembers(id, { user_ids: ids }),
+    'conversations',
+    groupInvalidateKeys
   )
-  const perform = usePortalMutation(async (value: GroupAction) => {
-    if (value.kind === 'remove') {
-      return chatService.removeGroupMember(id, value.userId)
-    }
-    if (value.kind === 'role') {
-      return chatService.updateMemberRole(id, value.userId, {
-        role: value.role,
-      })
-    }
-    return chatService.leaveGroup(
-      id,
-      successor ? { new_chief_id: Number(successor) } : undefined
-    )
-  })
+  const perform = usePortalMutation(
+    async (value: GroupAction) => {
+      if (value.kind === 'remove') {
+        return chatService.removeGroupMember(id, value.userId)
+      }
+      if (value.kind === 'role') {
+        return chatService.updateMemberRole(id, value.userId, {
+          role: value.role,
+        })
+      }
+      return chatService.leaveGroup(
+        id,
+        successor ? { new_chief_id: Number(successor) } : undefined
+      )
+    },
+    'conversations',
+    groupInvalidateKeys
+  )
   const busy = update.isPending || invite.isPending || perform.isPending
 
   async function handleRename(values: { name: string }) {

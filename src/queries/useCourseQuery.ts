@@ -8,11 +8,12 @@ import type {
   UpdateTopicRequest,
 } from '@/types'
 
-export function useSubjectsQuery() {
+export function useSubjectsQuery(enabled = true) {
   return useQuery({
     queryKey: queryKeys.subjects.list(),
     queryFn: ({ signal }) => courseService.getSubjects({ signal }),
     staleTime: 10 * 60 * 1000,
+    enabled,
   })
 }
 

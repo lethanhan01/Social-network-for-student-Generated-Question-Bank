@@ -2,16 +2,23 @@ import { Link, useLocation } from 'react-router-dom'
 import { Group, Paper, UnstyledButton } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { getPrimaryNavItems, resolveUserRoles } from '@/config/navigation.config'
+import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
 import classes from './navigation.module.css'
 
 export function BottomNavBar() {
   const { t } = useTranslation('common')
   const { pathname } = useLocation()
-  const user = useAuthStore((state) => state.user)
-  const effectiveRoles = resolveUserRoles(user?.roles, user?.role)
+  const { hasUser, roles, role } = useAuthStore(
+    useShallow((state) => ({
+      hasUser: Boolean(state.user),
+      roles: state.user?.roles,
+      role: state.user?.role,
+    }))
+  )
+  const effectiveRoles = resolveUserRoles(roles, role)
 
-  if (!user || !effectiveRoles) {
+  if (!hasUser || !effectiveRoles) {
     return null
   }
 

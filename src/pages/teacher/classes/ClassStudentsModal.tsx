@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useDeferredValue, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge,
@@ -23,6 +23,7 @@ import {
 } from '@/queries/useCourseQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
+import { createVietnameseMatcher } from '@/utils/vietnamese-search'
 import { formatDate } from '@/utils/date'
 import type { AssignStudentsResponse, CourseClassResponse } from '@/types'
 import surfaces from '@/styles/surfaces.module.css'
@@ -41,6 +42,7 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
   const [assignError, setAssignError] = useState<string | undefined>()
   const [assignResult, setAssignResult] = useState<AssignStudentsResponse | null>(null)
   const [search, setSearch] = useState('')
+  const deferredSearch = useDeferredValue(search)
 
   const detailQuery = useCourseClassDetailQuery(classId)
   const studentsQuery = useClassStudentsQuery(classId)
@@ -48,15 +50,17 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
 
   const detail = detailQuery.data ?? courseClass
 
-  const allStudents = studentsQuery.data ?? []
-  const keyword = search.trim().toLowerCase()
-  const filteredStudents = keyword
-    ? allStudents.filter((student) =>
-        [student.student_code, student.full_name, student.email, student.class_name]
-          .filter(Boolean)
-          .some((field) => field!.toLowerCase().includes(keyword))
+  const allStudents = useMemo(() => studentsQuery.data ?? [], [studentsQuery.data])
+  const filteredStudents = useMemo(() => {
+    const trimmed = deferredSearch.trim()
+    if (!trimmed) return allStudents
+    const matches = createVietnameseMatcher(trimmed)
+    return allStudents.filter((student) =>
+      [student.student_code, student.full_name, student.email, student.class_name].some((field) =>
+        matches(field)
       )
-    : allStudents
+    )
+  }, [allStudents, deferredSearch])
 
   async function handleAssign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

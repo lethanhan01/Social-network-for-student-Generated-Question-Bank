@@ -1,10 +1,11 @@
+import { lazy } from 'react'
 import { useRoutes, type RouteObject } from 'react-router-dom'
 import { publicRoutes } from './public.routes'
 import { commonRoutes } from './common.routes'
 import { studentRoutes } from './student.routes'
 import { teacherRoutes } from './teacher.routes'
 import { RootRedirect } from './RootRedirect'
-import NotFoundPage from '@/pages/common/not-found/NotFoundPage'
+const NotFoundPage = lazy(() => import('@/pages/common/not-found/NotFoundPage'))
 
 const APP_ROUTES: RouteObject[] = [
   ...publicRoutes,

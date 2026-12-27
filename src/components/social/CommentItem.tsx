@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, memo, Suspense, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { IconChevronDown, IconChevronUp, IconDots } from '@tabler/icons-react'
@@ -19,12 +19,15 @@ import { useInfinitePostCommentsQuery } from '@/queries/useCommentsQuery'
 import { formatDateTime } from '@/utils/date'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
-import { ReportModal } from './ReportPostModal'
 import { CommentForm } from './CommentForm'
 import { LoadMore } from './LoadMore'
 import { QueryFeedback } from './QueryFeedback'
 import classes from './social.module.css'
 import type { CommentResponseDto } from '@/types'
+
+const LazyReportModal = lazy(() =>
+  import('./ReportPostModal').then((m) => ({ default: m.ReportModal }))
+)
 
 interface CommentItemProps {
   comment: CommentResponseDto
@@ -39,7 +42,7 @@ interface CommentItemProps {
   onDelete: (commentId: number) => Promise<unknown>
 }
 
-export function CommentItem({
+export const CommentItem = memo(function CommentItem({
   comment,
   postId,
   currentUserId,
@@ -60,7 +63,10 @@ export function CommentItem({
     comment.comment_id,
     expanded && Boolean(comment.comment_id)
   )
-  const children = expanded ? (replies.data?.pages.flatMap((page) => page.items ?? []) ?? []) : []
+  const children = useMemo(
+    () => (expanded ? (replies.data?.pages.flatMap((page) => page.items ?? []) ?? []) : []),
+    [expanded, replies.data?.pages]
+  )
   const owner = Boolean(currentUserId && currentUserId === comment.author?.user_id)
   const author = comment.author?.full_name ?? t('social.member')
   const replyCount = comment.reply_count ?? comment.replies?.length ?? 0
@@ -161,6 +167,8 @@ export function CommentItem({
           <Image
             src={comment.media_url}
             alt={t('social.attachment')}
+            loading="lazy"
+            decoding="async"
             className={classes.commentMediaImage}
           />
         ) : null}
@@ -274,13 +282,17 @@ export function CommentItem({
           </Modal>
         ) : null}
 
-        <ReportModal
-          isOpen={mode === 'report'}
-          targetType="COMMENT"
-          targetId={comment.comment_id}
-          onClose={() => setMode('view')}
-        />
+        {mode === 'report' ? (
+          <Suspense fallback={null}>
+            <LazyReportModal
+              isOpen
+              targetType="COMMENT"
+              targetId={comment.comment_id}
+              onClose={() => setMode('view')}
+            />
+          </Suspense>
+        ) : null}
       </Stack>
     </Group>
   )
-}
+})

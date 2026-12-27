@@ -1,0 +1,75 @@
+.heroBanner {
+  border-top: rem(3px) solid var(--mantine-color-brand-filled);
+}
+
+.statTile {
+  background-color: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.spotlightCard {
+  border-top: rem(3px) solid var(--mantine-color-brand-filled);
+
+  &[data-open='true'] {
+    border-top-color: var(--mantine-color-success-filled);
+  }
+}
+
+.countdownTile {
+  min-width: rem(76px);
+  background-color: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  text-align: center;
+}
+
+.gameCard {
+  border-top: rem(3px) solid var(--mantine-color-brand-filled);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+
+  @mixin hover {
+    transform: translateY(rem(-2px));
+    border-color: var(--mantine-color-brand-outline);
+  }
+
+  &[data-accent='brand'] {
+    border-top-color: var(--mantine-color-brand-filled);
+  }
+
+  &[data-accent='warning'] {
+    border-top-color: var(--mantine-color-warning-filled);
+
+    @mixin hover {
+      border-color: var(--mantine-color-warning-outline);
+    }
+  }
+
+  &[data-accent='success'] {
+    border-top-color: var(--mantine-color-success-filled);
+
+    @mixin hover {
+      border-color: var(--mantine-color-success-outline);
+    }
+  }
+
+  &[data-accent='danger'] {
+    border-top-color: var(--mantine-color-danger-filled);
+
+    @mixin hover {
+      border-color: var(--mantine-color-danger-outline);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    @mixin hover {
+      transform: none;
+    }
+  }
+}

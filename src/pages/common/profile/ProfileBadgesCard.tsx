@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge,
   Button,
   Group,
-  Image,
   Paper,
   SimpleGrid,
   Stack,
@@ -13,12 +12,23 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core'
-import { IconAward, IconShieldExclamation } from '@tabler/icons-react'
+import { IconAward, IconMedal, IconShieldExclamation } from '@tabler/icons-react'
 import { useUserBadgesQuery } from '@/queries/useGamificationQuery'
+import type { BadgeTier } from '@/types'
+import type { SemanticColor } from '@/theme'
 import { formatDate } from '@/utils/date'
-import { BadgesCatalogModal } from './BadgesCatalogModal'
 import surfaces from '@/styles/surfaces.module.css'
 import interactions from '@/styles/interactions.module.css'
+
+const LazyBadgesCatalogModal = lazy(() =>
+  import('./BadgesCatalogModal').then((m) => ({ default: m.BadgesCatalogModal }))
+)
+
+function getTierColor(tier?: BadgeTier): SemanticColor {
+  if (tier === 'PLATINUM') return 'brand'
+  if (tier === 'GOLD' || tier === 'BRONZE') return 'warning'
+  return 'neutral'
+}
 
 interface ProfileBadgesCardProps {
   userId?: number
@@ -32,10 +42,12 @@ export function ProfileBadgesCard({
   const [catalogOpen, setCatalogOpen] = useState(false)
   const [selectedBadgeId, setSelectedBadgeId] = useState<number | null>(null)
 
-  const earnedBadgeIds = new Set(
-    badges
-      .map((b) => b.badge_id)
-      .filter((id): id is number => id != null)
+  const earnedBadgeIds = useMemo(
+    () =>
+      new Set(
+        badges.map((b) => b.badge_id).filter((id): id is number => id != null)
+      ),
+    [badges]
   )
 
   return (
@@ -76,19 +88,13 @@ export function ProfileBadgesCard({
                   className={`${surfaces.subtleSurface} ${interactions.interactiveCard}`}
                 >
                   <Stack align="center" gap={4}>
-                    {badge.icon_url ? (
-                      <Image
-                        src={badge.icon_url}
-                        alt={badge.name || t('profile.badgeUnit')}
-                        h={40}
-                        w={40}
-                        fit="contain"
-                      />
-                    ) : (
-                      <ThemeIcon size={40} variant="light" color="warning">
-                        <IconAward size={20} />
-                      </ThemeIcon>
-                    )}
+                    <ThemeIcon
+                      size={40}
+                      variant="light"
+                      color={getTierColor(badge.badge_tier)}
+                    >
+                      <IconMedal size={20} />
+                    </ThemeIcon>
                     <Text size="xs" fw={600} ta="center" lineClamp={1}>
                       {badge.name}
                     </Text>
@@ -136,15 +142,20 @@ export function ProfileBadgesCard({
         </Button>
       </Stack>
 
-      <BadgesCatalogModal
-        opened={catalogOpen}
-        initialBadgeId={selectedBadgeId}
-        earnedBadgeIds={earnedBadgeIds}
-        onClose={() => {
-          setCatalogOpen(false)
-          setSelectedBadgeId(null)
-        }}
-      />
+      {catalogOpen ? (
+        <Suspense fallback={null}>
+          <LazyBadgesCatalogModal
+            key={String(selectedBadgeId ?? 'all')}
+            opened
+            initialBadgeId={selectedBadgeId}
+            earnedBadgeIds={earnedBadgeIds}
+            onClose={() => {
+              setCatalogOpen(false)
+              setSelectedBadgeId(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
     </Paper>
   )
 }

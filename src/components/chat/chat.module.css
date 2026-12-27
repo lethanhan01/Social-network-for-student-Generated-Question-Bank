@@ -218,6 +218,19 @@
   flex-direction: column;
 }
 
+.chatVirtualStage {
+  position: relative;
+  width: 100%;
+}
+
+.chatVirtualItem {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  will-change: transform;
+}
+
 .chatMessageItem {
   display: flex;
   flex-direction: column;
@@ -394,6 +407,12 @@
     opacity: 0.9;
   }
 
+  .chatMediaStack & {
+    width: auto;
+    max-width: min(100%, rem(320px));
+    margin-bottom: 0;
+  }
+
   .chatBubble[data-mine] & {
     border-left-color: var(--mantine-primary-color-contrast);
     background-color: var(--mantine-color-brand-filled-hover);
@@ -405,23 +424,40 @@
   }
 }
 
-.chatMediaTrigger {
-  display: block;
-  border-radius: var(--mantine-radius-md);
-  overflow: hidden;
-  margin-bottom: rem(6px);
+.chatMediaStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: rem(4px);
+  max-width: 100%;
+  min-width: 0;
 
-  &:last-child {
-    margin-bottom: 0;
+  &[data-mine] {
+    align-items: flex-end;
+  }
+
+  &[data-optimistic] {
+    opacity: 0.7;
   }
 }
 
-.chatMediaImage {
-  max-height: rem(220px);
-  max-width: 100%;
-  border-radius: var(--mantine-radius-md);
-  object-fit: cover;
+.chatMediaTrigger {
   display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-lg);
+  border: 1px solid var(--mantine-color-default-border);
+  overflow: hidden;
+  background-color: var(--mantine-color-default);
+}
+
+.chatMediaImage {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, rem(320px));
+  max-height: rem(300px);
+  object-fit: contain;
 }
 
 .chatLightboxImage {

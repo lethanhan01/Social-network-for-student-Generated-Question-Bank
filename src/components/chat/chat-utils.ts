@@ -7,6 +7,11 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000
 const EMOJI_TOKEN_RE =
   /^(?:\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*|\p{Regional_Indicator}{2})$/u
 
+const GRAPHEME_SEGMENTER =
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : null
+
 export type BubbleGroupPosition = 'single' | 'first' | 'middle' | 'last'
 
 export function normalizeAvatarUrl(url?: string | null): string | undefined {
@@ -24,14 +29,15 @@ export function isSameLocalDay(isoA?: string, isoB?: string): boolean {
 
 export function formatDateDividerLabel(
   iso: string | undefined,
-  labels: { today: string; yesterday: string }
+  labels: { today: string; yesterday: string },
+  refDays?: { today: string; yesterday: string }
 ): string | null {
   if (!iso) return null
   const msgDay = toDateInput(iso)
   if (!msgDay) return null
-  const today = todayInput()
+  const today = refDays?.today ?? todayInput()
   if (msgDay === today) return labels.today
-  const yesterday = toDateInput(new Date(Date.now() - ONE_DAY_MS))
+  const yesterday = refDays?.yesterday ?? toDateInput(new Date(Date.now() - ONE_DAY_MS))
   if (msgDay === yesterday) return labels.yesterday
   return formatDate(iso)
 }
@@ -85,13 +91,9 @@ export function isEmojiOnlyMessage(
   const compact = trimmed.replace(/\s+/g, '')
   if (!compact) return false
 
-  let tokens: string[]
-  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
-    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-    tokens = Array.from(segmenter.segment(compact), (s) => s.segment)
-  } else {
-    tokens = Array.from(compact)
-  }
+  const tokens = GRAPHEME_SEGMENTER
+    ? Array.from(GRAPHEME_SEGMENTER.segment(compact), (s) => s.segment)
+    : Array.from(compact)
 
   if (tokens.length < 1 || tokens.length > 3) return false
   return tokens.every((token) => EMOJI_TOKEN_RE.test(token))

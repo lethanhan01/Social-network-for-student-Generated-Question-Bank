@@ -36,6 +36,23 @@
     "myProfile": "Hồ sơ của tôi",
     "study": "Môn học & luyện tập",
     "leaderboard": "Bảng xếp hạng",
+    "leaderboardWidget": {
+      "title": "Bảng vinh danh",
+      "myPosition": "Vị trí của tôi",
+      "unranked": "Chưa xếp hạng",
+      "empty": "Chưa có dữ liệu xếp hạng."
+    },
+    "minigamesWidget": {
+      "title": "Đấu trường Minigame",
+      "viewAll": "Mở đấu trường",
+      "saturdayBadge": "Thứ Bảy",
+      "todayBadge": "Hôm nay",
+      "game1": "Game 1: Số SV nộp bài",
+      "game2": "Game 2: AI vs Tự soạn",
+      "game4": "Game 4: Quy mô ngân hàng đề",
+      "game5": "Game 5: Săn lỗi câu hỏi",
+      "game6": "Game 6: Ai là AI?"
+    },
     "member": "Thành viên HUST",
     "view": "Xem chi tiết",
     "loadMore": "Xem thêm",

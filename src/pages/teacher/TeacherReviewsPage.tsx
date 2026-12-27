@@ -1,22 +1,8 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { IconCheckbox } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import {
-  Badge,
-  Box,
-  Button,
-  Container,
-  Grid,
-  Group,
-  Paper,
-  Select,
-  Stack,
-  Tabs,
-  Text,
-  ThemeIcon,
-  Title,
-} from '@mantine/core'
+import { Badge, Box, Button, Center, Container, Grid, Group, Loader, Paper, Select, Stack, Tabs, Text, ThemeIcon, Title } from '@mantine/core'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
 import { useSubjectsQuery } from '@/queries/useCourseQuery'
 import { useErrorReportCountsQuery } from '@/queries/useGamificationQuery'
@@ -26,8 +12,14 @@ import surfaces from '@/styles/surfaces.module.css'
 import typography from '@/styles/typography.module.css'
 import { positiveId } from '@/types/academic.types'
 import { formatDateTime } from '@/utils/date'
-import { ErrorReportsPanel } from './reviews/ErrorReportsPanel'
-import { ReviewSessionPanel } from './reviews/ReviewSessionPanel'
+
+const LazyErrorReportsPanel = lazy(() =>
+  import('./reviews/ErrorReportsPanel').then((m) => ({ default: m.ErrorReportsPanel }))
+)
+const LazyReviewSessionPanel = lazy(() =>
+  import('./reviews/ReviewSessionPanel').then((m) => ({ default: m.ReviewSessionPanel }))
+)
+const PANEL_FALLBACK = <Center py="md"><Loader size="sm" color="brand" /></Center>
 
 export default function TeacherReviewsPage() {
   const { t } = useTranslation('academic')
@@ -205,13 +197,15 @@ export default function TeacherReviewsPage() {
               <Grid.Col span={{ base: 12, lg: 8 }} visibleFrom={!selectedSessionId ? 'lg' : undefined}>
                 <Box component="section">
                   {selectedSessionId ? (
-                    <ReviewSessionPanel
-                      key={selectedSessionId}
-                      sessionId={selectedSessionId}
-                      summary={selectedSummary}
-                      onBack={() => updateParam('session')}
-                      onCompleted={() => updateParam('session')}
-                    />
+                    <Suspense fallback={PANEL_FALLBACK}>
+                      <LazyReviewSessionPanel
+                        key={selectedSessionId}
+                        sessionId={selectedSessionId}
+                        summary={selectedSummary}
+                        onBack={() => updateParam('session')}
+                        onCompleted={() => updateParam('session')}
+                      />
+                    </Suspense>
                   ) : (
                     <AcademicFeedback empty={t('teacher.reviews.selectPrompt')} />
                   )}
@@ -221,7 +215,11 @@ export default function TeacherReviewsPage() {
           </Tabs.Panel>
 
           <Tabs.Panel value="reports" pt="md">
-            {activeTab === 'reports' ? <ErrorReportsPanel /> : null}
+            {activeTab === 'reports' ? (
+              <Suspense fallback={PANEL_FALLBACK}>
+                <LazyErrorReportsPanel />
+              </Suspense>
+            ) : null}
           </Tabs.Panel>
         </Tabs>
       </Stack>

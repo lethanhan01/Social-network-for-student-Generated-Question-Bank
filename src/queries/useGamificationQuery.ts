@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { gamificationService } from '@/services/gamification.service'
-import { courseService } from '@/services/course.service'
+import { useSubjectsQuery } from '@/queries/useCourseQuery'
 import { queryKeys } from '@/lib/query-keys'
 import type {
   Game1PredictionRequest,
@@ -26,16 +26,32 @@ export function useCheckInMutation() {
     mutationFn: () => gamificationService.checkInDaily(),
     onSuccess: () => {
       // Điểm danh làm thay đổi streak, điểm xếp hạng và số dư xu trong cửa hàng
-      void queryClient.invalidateQueries({ queryKey: queryKeys.gamification.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.cosmetics.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.gamification.checkIn() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.gamification.leaderboardPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.gamification.myBadges() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cosmetics.shopPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users.profile('me') })
     },
   })
 }
 
-export function useLeaderboardQuery(type: LeaderboardPeriod) {
+export interface UseLeaderboardQueryOptions {
+  limit?: number
+  enabled?: boolean
+}
+
+export function useLeaderboardQuery(
+  type: LeaderboardPeriod,
+  options?: UseLeaderboardQueryOptions
+) {
+  const limit = options?.limit ?? 50
+  const enabled = options?.enabled ?? true
+  const keyParams = limit === 50 ? { type } : { type, limit }
+
   return useQuery({
-    queryKey: queryKeys.gamification.leaderboard({ type }),
-    queryFn: ({ signal }) => gamificationService.getLeaderboard({ type, limit: 50 }, { signal }),
+    queryKey: queryKeys.gamification.leaderboard(keyParams),
+    queryFn: ({ signal }) => gamificationService.getLeaderboard({ type, limit }, { signal }),
+    enabled,
   })
 }
 
@@ -55,12 +71,7 @@ export function useGame1ClassesQuery(enabled = true) {
 }
 
 export function useSubjectListQuery(enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.subjects.list(),
-    queryFn: ({ signal }) => courseService.getSubjects({ signal }),
-    staleTime: 10 * 60 * 1000,
-    enabled,
-  })
+  return useSubjectsQuery(enabled)
 }
 
 export function useGame6ActiveSessionQuery() {

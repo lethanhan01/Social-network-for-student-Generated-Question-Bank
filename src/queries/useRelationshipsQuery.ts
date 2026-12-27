@@ -7,10 +7,11 @@ import type {
   DeclineFriendRequestDto,
 } from '@/types/relationship.types'
 
-export function useFriendsQuery(params?: { cursor?: string; limit?: number }) {
+export function useFriendsQuery(params?: { cursor?: string; limit?: number }, enabled = true) {
   return useQuery({
     queryKey: queryKeys.relationships.friends(params as Record<string, unknown>),
     queryFn: ({ signal }) => relationshipService.getMyFriends(params, { signal }),
+    enabled,
   })
 }
 
@@ -74,7 +75,8 @@ export function useAcceptFriendRequestMutation() {
           queryKey: queryKeys.users.relationshipStats(payload.requester_id),
         })
       }
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivityPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeedPrefix() })
     },
   })
 }
@@ -110,7 +112,8 @@ export function useUnfriendMutation() {
     onSuccess: (_, friendId) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.relationships.all })
       void queryClient.invalidateQueries({ queryKey: queryKeys.users.relationshipStats(friendId) })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivityPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeedPrefix() })
     },
   })
 }
@@ -124,8 +127,9 @@ export function useBlockUserMutation() {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.users.relationshipStats(targetUserId),
       })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.all })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivityPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeedPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteUserPostsPrefix() })
     },
   })
 }
@@ -139,7 +143,8 @@ export function useUnblockUserMutation() {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.users.relationshipStats(targetUserId),
       })
-      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.feed.infiniteActivityPrefix() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.posts.infiniteFeedPrefix() })
     },
   })
 }

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   Alert,
@@ -33,9 +33,16 @@ import { toast } from '@/lib/toast'
 import { positiveId } from '@/types/academic.types'
 import { triggerExportDownload } from './exams/exam-export'
 import { ExamCard } from './exams/ExamCard'
-import { GenerateExamModal } from './exams/GenerateExamModal'
-import { ExamPreviewModal } from './exams/ExamPreviewModal'
-import { ExportQuestionBankModal } from './exams/ExportQuestionBankModal'
+
+const LazyGenerateExamModal = lazy(() =>
+  import('./exams/GenerateExamModal').then((m) => ({ default: m.GenerateExamModal }))
+)
+const LazyExamPreviewModal = lazy(() =>
+  import('./exams/ExamPreviewModal').then((m) => ({ default: m.ExamPreviewModal }))
+)
+const LazyExportQuestionBankModal = lazy(() =>
+  import('./exams/ExportQuestionBankModal').then((m) => ({ default: m.ExportQuestionBankModal }))
+)
 
 export default function TeacherExamsPage() {
   const { t } = useTranslation('academic')
@@ -232,35 +239,41 @@ export default function TeacherExamsPage() {
       </Box>
 
       {generateOpen ? (
-        <GenerateExamModal
-          open
-          subjects={subjects}
-          onGenerated={(examId) => {
-            setGenerateOpen(false)
-            if (examId) updateParam('preview', String(examId))
-          }}
-          onClose={() => setGenerateOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <LazyGenerateExamModal
+            open
+            subjects={subjects}
+            onGenerated={(examId) => {
+              setGenerateOpen(false)
+              if (examId) updateParam('preview', String(examId))
+            }}
+            onClose={() => setGenerateOpen(false)}
+          />
+        </Suspense>
       ) : null}
 
       {previewExamId ? (
-        <ExamPreviewModal
-          key={previewExamId}
-          examId={previewExamId}
-          exportingKey={exportingKey}
-          onExport={(examId, format) => {
-            void handleExportExam(examId, format)
-          }}
-          onClose={() => updateParam('preview')}
-        />
+        <Suspense fallback={null}>
+          <LazyExamPreviewModal
+            key={previewExamId}
+            examId={previewExamId}
+            exportingKey={exportingKey}
+            onExport={(examId, format) => {
+              void handleExportExam(examId, format)
+            }}
+            onClose={() => updateParam('preview')}
+          />
+        </Suspense>
       ) : null}
 
       {exportBankOpen ? (
-        <ExportQuestionBankModal
-          open
-          subjects={subjects}
-          onClose={() => setExportBankOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <LazyExportQuestionBankModal
+            open
+            subjects={subjects}
+            onClose={() => setExportBankOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </Container>
   )

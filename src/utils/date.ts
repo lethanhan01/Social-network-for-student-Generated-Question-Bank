@@ -1,5 +1,59 @@
 import i18n from '@/lib/i18n'
 
+const TIME_ZONE = 'Asia/Ho_Chi_Minh'
+const intlDateTimeCache = new Map<string, Intl.DateTimeFormat>()
+
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+}
+
+const DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+}
+
+const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+}
+
+const DATE_INPUT_OPTIONS: Intl.DateTimeFormatOptions = {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}
+
+const DATE_TIME_LOCAL_OPTIONS: Intl.DateTimeFormatOptions = {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+}
+
+function getDateTimeFormatter(
+  locale: string,
+  key: string,
+  options: Intl.DateTimeFormatOptions
+): Intl.DateTimeFormat {
+  const cacheKey = `${locale}|${key}`
+  const cached = intlDateTimeCache.get(cacheKey)
+  if (cached) return cached
+  const created = new Intl.DateTimeFormat(locale, options)
+  intlDateTimeCache.set(cacheKey, created)
+  return created
+}
 
 function getIntlLocale(): string {
   return i18n.language === 'ja' ? 'ja-JP' : 'vi-VN'
@@ -9,37 +63,21 @@ export function formatDate(value?: string | Date | null): string {
   if (!value) return i18n.t('common:date.notAvailable')
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return i18n.t('common:date.invalid')
-  return new Intl.DateTimeFormat(getIntlLocale(), {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date)
+  return getDateTimeFormatter(getIntlLocale(), 'date', DATE_OPTIONS).format(date)
 }
 
 export function formatDateTime(value?: string | Date | null): string {
   if (!value) return i18n.t('common:date.notAvailable')
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return i18n.t('common:date.invalid')
-  return new Intl.DateTimeFormat(getIntlLocale(), {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return getDateTimeFormatter(getIntlLocale(), 'datetime', DATE_TIME_OPTIONS).format(date)
 }
 
 export function formatTime(value?: string | Date | null): string {
   if (!value) return i18n.t('common:date.notAvailable')
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return i18n.t('common:date.invalid')
-  return new Intl.DateTimeFormat(getIntlLocale(), {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return getDateTimeFormatter(getIntlLocale(), 'time', TIME_OPTIONS).format(date)
 }
 
 const MINUTE_MS = 60_000
@@ -77,27 +115,18 @@ export function toDateInput(value?: string | Date | null): string {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date)
+  return getDateTimeFormatter('en-CA', 'dateInput', DATE_INPUT_OPTIONS).format(date)
 }
 
 export function toDateTimeLocalInput(value?: string | Date | null): string {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(date)
+  const parts = getDateTimeFormatter(
+    'en-CA',
+    'dateTimeLocal',
+    DATE_TIME_LOCAL_OPTIONS
+  ).formatToParts(date)
   const map = Object.fromEntries(parts.map((part) => [part.type, part.value]))
   return `${map.year}-${map.month}-${map.day}T${map.hour}:${map.minute}`
 }

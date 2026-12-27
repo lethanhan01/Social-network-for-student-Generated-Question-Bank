@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import {
   Badge,
   Box,
@@ -38,7 +38,10 @@ export function ExamPreviewModal({
   const { t } = useTranslation('academic')
   const detailQuery = useExamDetailQuery(examId)
   const exam = detailQuery.data
-  const questions = [...(exam?.questions ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const questions = useMemo(
+    () => [...(exam?.questions ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [exam?.questions]
+  )
 
   const subtitle = exam
     ? [
@@ -104,9 +107,11 @@ export function ExamPreviewModal({
                       <Image
                         src={url}
                         alt={t('practice.imageAlt', { index: question.order ?? idx + 1 })}
+                        loading="lazy"
+                        decoding="async"
                         fit="contain"
                         radius="sm"
-                        mah={192}
+                        h={192}
                       />
                     </Paper>
                   ))}

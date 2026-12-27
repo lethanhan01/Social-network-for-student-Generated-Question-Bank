@@ -19,6 +19,7 @@ import {
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconCheck, IconSearch, IconUser, IconUsers } from '@tabler/icons-react'
 import { useFriendsQuery } from '@/queries/useRelationshipsQuery'
+import { createVietnameseMatcher } from '@/utils/vietnamese-search'
 import {
   useCreateDirectConversationMutation,
   useCreateGroupConversationMutation,
@@ -38,9 +39,10 @@ interface NewChatModalProps {
 }
 
 function filterFriendsByQuery(friends: FriendDto[], searchQuery: string): FriendDto[] {
-  const q = searchQuery.trim().toLowerCase()
-  if (!q) return friends
-  return friends.filter((f) => (f.full_name || '').toLowerCase().includes(q))
+  const trimmed = searchQuery.trim()
+  if (!trimmed) return friends
+  const matches = createVietnameseMatcher(trimmed)
+  return friends.filter((f) => matches(f.full_name))
 }
 
 function mergeCandidatePages(
@@ -149,6 +151,7 @@ function GroupCandidateList({
   onLoadMore: (after: number) => void
 }>) {
   const { t } = useTranslation('chat')
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds])
 
   if ((isPending || isError) && candidates.length === 0) {
     return <QueryFeedback pending={isPending} error={error} onRetry={onRetry} />
@@ -170,7 +173,7 @@ function GroupCandidateList({
           <GroupCandidateRow
             key={candidateId}
             candidate={candidate}
-            isSelected={selectedIds.includes(candidateId)}
+            isSelected={selectedIdSet.has(candidateId)}
             onToggle={onToggle}
           />
         )
@@ -304,7 +307,7 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
     validate: schemaResolver(groupSchema, { sync: true }),
   })
 
-  const friendsQuery = useFriendsQuery()
+  const friendsQuery = useFriendsQuery(undefined, open)
   const candidatesQuery = useGroupCandidatesQuery(
     {
       search: trimmedSearch || undefined,
@@ -319,8 +322,8 @@ export function NewChatModal({ open, onClose, onCreated }: Readonly<NewChatModal
   const friends = useMemo(() => friendsQuery.data?.items ?? [], [friendsQuery.data?.items])
 
   const filteredFriends = useMemo(
-    () => filterFriendsByQuery(friends, searchQuery),
-    [friends, searchQuery]
+    () => filterFriendsByQuery(friends, debouncedSearch),
+    [friends, debouncedSearch]
   )
 
   const candidates = useMemo(

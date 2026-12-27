@@ -89,5 +89,38 @@ describe('SocialRightSidebar', () => {
       'href',
       '/teacher/classes'
     )
+    expect(
+      screen.queryByRole('heading', { level: 2, name: /Đấu trường Minigame/i })
+    ).not.toBeInTheDocument()
+  })
+
+  it('renders 5 minigame shortcuts for STUDENT role and omits Game 3', () => {
+    render(
+      <SocialRightSidebar friends={[]} subjects={mockSubjects} />,
+      { initialEntries: ['/feed'] }
+    )
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Đấu trường Minigame/i })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Game 1: Số SV nộp bài/i })
+    ).toHaveAttribute('href', '/student/gamification/minigames?game=game1')
+    expect(
+      screen.getByRole('link', { name: /Game 2: AI vs Tự soạn/i })
+    ).toHaveAttribute('href', '/student/gamification/minigames?game=game2')
+    expect(
+      screen.getByRole('link', { name: /Game 4: Quy mô ngân hàng đề/i })
+    ).toHaveAttribute('href', '/student/gamification/minigames?game=game4')
+    expect(
+      screen.getByRole('link', { name: /Game 5: Săn lỗi câu hỏi/i })
+    ).toHaveAttribute('href', '/student/practice')
+    expect(
+      screen.getByRole('link', { name: /Game 6: Ai là AI\?/i })
+    ).toHaveAttribute('href', '/student/gamification/minigames')
+    expect(
+      screen.getByRole('link', { name: /Mở đấu trường/i })
+    ).toHaveAttribute('href', '/student/gamification/minigames')
+    expect(screen.queryByText(/Game 3/i)).not.toBeInTheDocument()
   })
 })

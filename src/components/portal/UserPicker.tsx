@@ -49,8 +49,9 @@ function filterPickableUsers<T extends { user_id?: number }>(
   me: number,
   excluded: number[]
 ): T[] {
+  const excludedSet = new Set(excluded)
   return users.filter(
-    (user) => user.user_id && user.user_id !== me && !excluded.includes(user.user_id)
+    (user) => user.user_id && user.user_id !== me && !excludedSet.has(user.user_id)
   )
 }
 
@@ -156,10 +157,11 @@ function CandidateOptionList({
   selected: PickedUser[]
   onToggle: (id: number, name: string) => void
 }>) {
+  const selectedIdSet = useMemo(() => new Set(selected.map((item) => item.id)), [selected])
   return (
     <>
       {users.map((user) => {
-        const isSelected = selected.some((item) => item.id === user.user_id)
+        const isSelected = user.user_id != null && selectedIdSet.has(user.user_id)
         return (
           <UnstyledButton
             key={user.user_id}
@@ -202,10 +204,11 @@ function SearchOptionList({
   selected: PickedUser[]
   onToggle: (id: number, name: string) => void
 }>) {
+  const selectedIdSet = useMemo(() => new Set(selected.map((item) => item.id)), [selected])
   return (
     <>
       {users.map((user) => {
-        const isSelected = selected.some((item) => item.id === user.user_id)
+        const isSelected = user.user_id != null && selectedIdSet.has(user.user_id)
         return (
           <UnstyledButton
             key={user.user_id}
@@ -267,7 +270,7 @@ export function UserPicker({
 
   const searchQuery = useGlobalSearchQuery(
     {
-      keyword: debounced,
+      keyword: trimmedSearch,
       type: 'USER',
       limit: 20,
     },

@@ -21,6 +21,7 @@ const mockMyBadges: UserBadgeResponseDto[] = [
     name: 'Chiến binh Giải tích',
     description: 'Đạt 10 bài điểm tối đa',
     badge_tier: 'GOLD',
+    icon_url: 'https://invalid.local/broken-badge.png',
     earned_at: '2026-03-01T08:00:00Z',
   },
 ]
@@ -31,6 +32,7 @@ const mockAllBadges: BadgeResponseDto[] = [
     name: 'Chiến binh Giải tích',
     description: 'Đạt 10 bài điểm tối đa',
     badge_tier: 'GOLD',
+    icon_url: 'https://invalid.local/broken-badge.png',
     badge_trigger_event: 'APPROVED_QUESTIONS',
     total_earned_users: 42,
     active: true,
@@ -40,6 +42,7 @@ const mockAllBadges: BadgeResponseDto[] = [
     name: 'Người truyền lửa',
     description: 'Giữ chuỗi điểm danh 30 ngày',
     badge_tier: 'PLATINUM',
+    icon_url: 'https://invalid.local/broken-badge-2.png',
     badge_trigger_event: 'STUDY_STREAK',
     total_earned_users: 7,
     active: true,
@@ -61,6 +64,7 @@ describe('ProfileBadgesCard', () => {
     const { container } = render(<ProfileBadgesCard />, { queryClient })
 
     expect(await screen.findByText('Chiến binh Giải tích')).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(queryClient.getQueryData(queryKeys.gamification.myBadges())).toEqual(mockMyBadges)
 
     const initialAxe = await axe(container)
@@ -72,6 +76,7 @@ describe('ProfileBadgesCard', () => {
     await waitFor(() => expect(gamificationService.getAllBadges).toHaveBeenCalledTimes(1))
 
     expect(await screen.findByText('Người truyền lửa')).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.getByText('42 người đã đạt')).toBeInTheDocument()
     expect(screen.getByText('7 người đã đạt')).toBeInTheDocument()
     expect(screen.getByText('Đã đạt')).toBeInTheDocument()
@@ -104,6 +109,7 @@ describe('ProfileBadgesCard', () => {
     )
 
     expect(await screen.findByText('Chi tiết huy hiệu')).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(await screen.findByText('42 người đã đạt')).toBeInTheDocument()
     expect(screen.getByText('Vàng')).toBeInTheDocument()
     expect(screen.getByText('APPROVED_QUESTIONS')).toBeInTheDocument()

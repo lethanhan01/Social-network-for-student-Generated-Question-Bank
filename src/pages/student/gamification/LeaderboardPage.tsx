@@ -17,7 +17,9 @@ import {
 } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
-import { CheckInCard, LeaderboardTable, MyRankCard } from '@/components/gamification'
+import { CheckInCard } from '@/components/gamification/CheckInCard'
+import { LeaderboardTable } from '@/components/gamification/LeaderboardTable'
+import { MyRankCard } from '@/components/gamification/MyRankCard'
 import {
   useLeaderboardQuery,
   useLeaderboardSearchQuery,
