@@ -315,6 +315,74 @@ function MessageBubbleContent({
   const reply = msg.reply_to_message
   const mediaUrl = msg.media_urls?.[0]
 
+  const replyQuoteNode =
+    !isRevoked && reply ? (
+      <UnstyledButton
+        className={classes.chatReplyQuoteBtn}
+        onClick={() => {
+          if (reply.message_id) onJumpToMessage(reply.message_id)
+        }}
+      >
+        {reply.sender_name ? (
+          <Text size="xs" fw={600} c="inherit" truncate="end">
+            {reply.sender_name}
+          </Text>
+        ) : null}
+        <Text size="xs" c="inherit" truncate="end">
+          {reply.content_preview || t('recalledNote')}
+        </Text>
+      </UnstyledButton>
+    ) : null
+
+  const textNode = showTextContent ? (
+    <Text size={isEmojiOnly ? undefined : 'sm'} c="inherit">
+      {msg.content}
+      {msg.edited ? (
+        <Text component="span" size="xs" c="inherit" fs="italic" ml={6}>
+          ({t('edited')})
+        </Text>
+      ) : null}
+    </Text>
+  ) : null
+
+  if (!isRevoked && mediaUrl) {
+    return (
+      <Box
+        className={classes.chatMediaStack}
+        mod={{
+          mine: isMe,
+          optimistic: isOptimistic,
+        }}
+      >
+        {replyQuoteNode}
+        <UnstyledButton
+          className={classes.chatMediaTrigger}
+          onClick={() => onPreviewImage(mediaUrl)}
+          aria-label={t('viewImage')}
+        >
+          <Image
+            src={mediaUrl}
+            alt={t('imageAttachment')}
+            loading="lazy"
+            decoding="async"
+            className={classes.chatMediaImage}
+          />
+        </UnstyledButton>
+        {textNode ? (
+          <Box
+            className={classes.chatBubble}
+            mod={{
+              mine: isMe,
+              'group-pos': groupPos,
+            }}
+          >
+            {textNode}
+          </Box>
+        ) : null}
+      </Box>
+    )
+  }
+
   return (
     <Box
       className={classes.chatBubble}
@@ -326,56 +394,14 @@ function MessageBubbleContent({
         optimistic: isOptimistic,
       }}
     >
-      {!isRevoked && reply ? (
-        <UnstyledButton
-          className={classes.chatReplyQuoteBtn}
-          onClick={() => {
-            if (reply.message_id) onJumpToMessage(reply.message_id)
-          }}
-        >
-          {reply.sender_name ? (
-            <Text size="xs" fw={600} c="inherit" truncate="end">
-              {reply.sender_name}
-            </Text>
-          ) : null}
-          <Text size="xs" c="inherit" truncate="end">
-            {reply.content_preview || t('recalledNote')}
-          </Text>
-        </UnstyledButton>
-      ) : null}
+      {replyQuoteNode}
 
       {isRevoked ? (
         <Text size="sm" fs="italic" c="inherit">
           {t('recalledNote')}
         </Text>
       ) : (
-        <>
-          {mediaUrl ? (
-            <UnstyledButton
-              className={classes.chatMediaTrigger}
-              onClick={() => onPreviewImage(mediaUrl)}
-              aria-label={t('viewImage')}
-            >
-              <Image
-                src={mediaUrl}
-                alt={t('imageAttachment')}
-                loading="lazy"
-                decoding="async"
-                className={classes.chatMediaImage}
-              />
-            </UnstyledButton>
-          ) : null}
-          {showTextContent ? (
-            <Text size={isEmojiOnly ? undefined : 'sm'} c="inherit">
-              {msg.content}
-              {msg.edited ? (
-                <Text component="span" size="xs" c="inherit" fs="italic" ml={6}>
-                  ({t('edited')})
-                </Text>
-              ) : null}
-            </Text>
-          ) : null}
-        </>
+        textNode
       )}
     </Box>
   )
@@ -503,7 +529,13 @@ const MessageItemRow = memo(function MessageItemRow({
 
         <Box className={classes.chatBubbleGroup}>
           {isMe ? actionsNode : null}
-          {timestampTooltip ? <Box title={timestampTooltip}>{bubbleContent}</Box> : bubbleContent}
+          {timestampTooltip ? (
+            <Box title={timestampTooltip} miw={0}>
+              {bubbleContent}
+            </Box>
+          ) : (
+            bubbleContent
+          )}
           {!isMe ? actionsNode : null}
         </Box>
       </Box>

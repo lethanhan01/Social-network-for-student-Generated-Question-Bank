@@ -594,6 +594,85 @@ describe('Messenger Chat Components', () => {
       expect(screen.getByRole('link', { name: 'Tải ảnh về' })).toBeInTheDocument()
     })
 
+    it('ChatMessageList stacks image independently from text bubble and places reply quote above image', () => {
+      const messages = [
+        {
+          message_id: 10,
+          sender_id: 2,
+          sender_name: 'Lan',
+          content: 'Slide chương 3 đây nhé',
+          created_at: '2026-12-19T10:00:00Z',
+        },
+        {
+          message_id: 11,
+          sender_id: 1,
+          sender_name: 'An',
+          content: 'phần này ko hiểu, ae nào giải thích cho tôi với',
+          media_urls: ['https://example.com/slide.png'],
+          reply_to_message: {
+            message_id: 10,
+            sender_name: 'Lan',
+            content_preview: 'Slide chương 3 đây nhé',
+          },
+          created_at: '2026-12-19T10:01:00Z',
+        },
+        {
+          message_id: -12,
+          sender_id: 1,
+          sender_name: 'An',
+          content: 'Đang gửi ảnh kèm chữ',
+          media_urls: ['https://example.com/pending.png'],
+          created_at: '2026-12-19T10:02:00Z',
+        },
+        {
+          message_id: 13,
+          sender_id: 2,
+          sender_name: 'Lan',
+          content: 'đã gửi một ảnh',
+          media_urls: ['https://example.com/only.png'],
+          created_at: '2026-12-19T10:03:00Z',
+        },
+      ]
+
+      const { container } = render(
+        <ChatMessageList
+          allMessages={messages}
+          currentUserId={1}
+          isLoading={false}
+          isError={false}
+          messagesEndRef={createRef()}
+          onReply={vi.fn()}
+          onRecall={vi.fn()}
+          onRetry={vi.fn()}
+        />
+      )
+
+      const imageButtons = screen.getAllByRole('button', { name: 'Xem ảnh' })
+      expect(imageButtons).toHaveLength(3)
+
+      // Message 11: reply quote -> standalone image -> separate text bubble
+      const row11 = container.querySelector('[data-message-id="11"]')!
+      const replyBtn = row11.querySelector('button')!
+      const imgBtn11 = imageButtons[0]
+      const caption11 = screen.getByText('phần này ko hiểu, ae nào giải thích cho tôi với')
+      const textBubble11 = caption11.closest('[data-group-pos]')!
+
+      expect(imgBtn11.closest('[data-group-pos]')).toBeNull()
+      expect(textBubble11).toHaveAttribute('data-mine', 'true')
+      expect(replyBtn.compareDocumentPosition(imgBtn11) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(imgBtn11.compareDocumentPosition(textBubble11) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+      // Message -12: optimistic flag on outer stack only, not duplicated on inner text bubble
+      const pendingCaption = screen.getByText('Đang gửi ảnh kèm chữ')
+      const pendingBubble = pendingCaption.closest('[data-group-pos]')!
+      expect(imageButtons[1].closest('[data-optimistic]')).not.toBeNull()
+      expect(pendingBubble).not.toHaveAttribute('data-optimistic')
+
+      // Message 13: image-only omits text bubble
+      const row13 = container.querySelector('[data-message-id="13"]')!
+      expect(row13.querySelector('[data-group-pos]')).toBeNull()
+    })
+
     it('ChatComposer sends on Enter and inserts newline on Shift+Enter', async () => {
       const onSend = vi.fn().mockResolvedValue(true)
       render(
