@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -47,6 +47,11 @@ const LazyGame4Modal = lazy(() =>
 type ActiveGame = 'game1' | 'game2' | 'game4' | null
 type ActivityTab = 'predictions' | 'reports'
 
+function parseActiveGame(value: string | null): ActiveGame {
+  if (value === 'game1' || value === 'game2' || value === 'game4') return value
+  return null
+}
+
 interface HeroStatTileProps {
   label: string
   value: number
@@ -78,10 +83,20 @@ function HeroStatTile({ label, value, color, isLoading, isError }: Readonly<Hero
 
 export default function MinigamesPage() {
   const { t } = useTranslation('gamification')
-  const [activeGame, setActiveGame] = useState<ActiveGame>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const reducedMotion = useReducedMotion()
   const activityRef = useRef<HTMLDivElement | null>(null)
+  const activeGame = parseActiveGame(searchParams.get('game'))
+
+  function setActiveGame(nextGame: ActiveGame) {
+    const nextParams = new URLSearchParams(searchParams)
+    if (nextGame) {
+      nextParams.set('game', nextGame)
+    } else {
+      nextParams.delete('game')
+    }
+    setSearchParams(nextParams, { replace: true })
+  }
 
   const predictionsQuery = useMyPredictionsQuery()
   const predictions = predictionsQuery.data?.contents ?? []

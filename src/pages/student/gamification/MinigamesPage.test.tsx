@@ -129,4 +129,13 @@ describe('MinigamesPage', () => {
     expect(screen.getByText('Số dự đoán phải là số nguyên không âm.')).toBeInTheDocument()
     expect(mockedService.predictGame1).not.toHaveBeenCalled()
   })
+
+  it('auto-opens Game 1 modal when navigated with ?game=game1', async () => {
+    mockedService.getActiveGameSession.mockRejectedValue(new Error('No active session'))
+    render(<MinigamesPage />, {
+      initialEntries: ['/student/gamification/minigames?game=game1'],
+    })
+
+    expect(await screen.findByRole('form', { name: /Game 1/i })).toBeInTheDocument()
+  })
 })

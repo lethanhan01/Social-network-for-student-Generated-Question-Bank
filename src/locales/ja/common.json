@@ -42,6 +42,17 @@
       "unranked": "ランク外",
       "empty": "ランキングデータがありません。"
     },
+    "minigamesWidget": {
+      "title": "ミニゲームアリーナ",
+      "viewAll": "アリーナを開く",
+      "saturdayBadge": "土曜日",
+      "todayBadge": "本日開催",
+      "game1": "ゲーム1: 提出者数を予想",
+      "game2": "ゲーム2: AI vs 人間予想",
+      "game4": "ゲーム4: 問題バンクの規模",
+      "game5": "ゲーム5: 問題エラー報告",
+      "game6": "ゲーム6: AIはどれ？"
+    },
     "member": "HUSTメンバー",
     "view": "詳細を見る",
     "loadMore": "もっと見る",

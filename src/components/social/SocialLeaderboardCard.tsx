@@ -67,8 +67,8 @@ export const SocialLeaderboardCard = memo(function SocialLeaderboardCard({
     <Paper component="section" withBorder p="sm">
       <Group component="header" justify="space-between" gap="xs" wrap="nowrap">
         <Group gap={6} wrap="nowrap" miw={0}>
-          <ThemeIcon variant="light" color="warning" size="sm" aria-hidden="true">
-            <IconTrophy size={15} stroke={1.75} />
+          <ThemeIcon variant="transparent" color="brand" size="xs" aria-hidden="true">
+            <IconTrophy size={16} stroke={1.75} />
           </ThemeIcon>
           <Title order={2} size="sm" fw={700} lineClamp={1}>
             {t('social.leaderboardWidget.title')}
