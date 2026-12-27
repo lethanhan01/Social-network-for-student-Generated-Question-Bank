@@ -12,9 +12,10 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { FeatureShortcutsNav } from '@/components/shared/navigation/FeatureShortcutsNav'
-import { resolveUserRoles } from '@/config/navigation.config'
+import { isTeacherRole, resolveUserRoles } from '@/config/navigation.config'
 import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
+import { SocialLeaderboardCard } from './SocialLeaderboardCard'
 import interactions from '@/styles/interactions.module.css'
 import surfaces from '@/styles/surfaces.module.css'
 import classes from './social.module.css'
@@ -38,6 +39,7 @@ export const SocialLeftSidebar = memo(function SocialLeftSidebar({
     user?.role ? [user.role] : authUser.roles,
     authUser.role
   )
+  const isTeacher = isTeacherRole(effectiveRoles)
   const displayName = user?.full_name || user?.email || t('social.member')
   const initials = displayName.trim().charAt(0).toUpperCase()
   const studentCode = user?.student_lecturer_code || '—'
@@ -99,6 +101,8 @@ export const SocialLeftSidebar = memo(function SocialLeftSidebar({
           itemClassName={classes.compactNavLink}
         />
       </Paper>
+
+      {!isTeacher ? <SocialLeaderboardCard user={user} /> : null}
     </Stack>
   )
 })

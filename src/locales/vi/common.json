@@ -36,6 +36,12 @@
     "myProfile": "Hồ sơ của tôi",
     "study": "Môn học & luyện tập",
     "leaderboard": "Bảng xếp hạng",
+    "leaderboardWidget": {
+      "title": "Bảng vinh danh",
+      "myPosition": "Vị trí của tôi",
+      "unranked": "Chưa xếp hạng",
+      "empty": "Chưa có dữ liệu xếp hạng."
+    },
     "member": "Thành viên HUST",
     "view": "Xem chi tiết",
     "loadMore": "Xem thêm",

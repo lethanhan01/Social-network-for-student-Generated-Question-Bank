@@ -36,6 +36,12 @@
     "myProfile": "マイプロフィール",
     "study": "科目と練習",
     "leaderboard": "ランキング",
+    "leaderboardWidget": {
+      "title": "ランキング",
+      "myPosition": "自分の順位",
+      "unranked": "ランク外",
+      "empty": "ランキングデータがありません。"
+    },
     "member": "HUSTメンバー",
     "view": "詳細を見る",
     "loadMore": "もっと見る",

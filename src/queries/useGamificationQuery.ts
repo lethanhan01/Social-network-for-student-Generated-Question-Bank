@@ -35,10 +35,23 @@ export function useCheckInMutation() {
   })
 }
 
-export function useLeaderboardQuery(type: LeaderboardPeriod) {
+export interface UseLeaderboardQueryOptions {
+  limit?: number
+  enabled?: boolean
+}
+
+export function useLeaderboardQuery(
+  type: LeaderboardPeriod,
+  options?: UseLeaderboardQueryOptions
+) {
+  const limit = options?.limit ?? 50
+  const enabled = options?.enabled ?? true
+  const keyParams = limit === 50 ? { type } : { type, limit }
+
   return useQuery({
-    queryKey: queryKeys.gamification.leaderboard({ type }),
-    queryFn: ({ signal }) => gamificationService.getLeaderboard({ type, limit: 50 }, { signal }),
+    queryKey: queryKeys.gamification.leaderboard(keyParams),
+    queryFn: ({ signal }) => gamificationService.getLeaderboard({ type, limit }, { signal }),
+    enabled,
   })
 }
 
