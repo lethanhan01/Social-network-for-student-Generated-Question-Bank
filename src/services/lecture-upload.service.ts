@@ -126,44 +126,66 @@ export const lectureUploadService = {
       if (end > start) completedBytes += end - start
     }
 
+    const pendingParts: number[] = []
     for (let partNumber = 1; partNumber <= totalParts; partNumber++) {
-      if (uploadedSet.has(partNumber)) continue
+      if (!uploadedSet.has(partNumber)) pendingParts.push(partNumber)
+    }
 
-      const start = (partNumber - 1) * partSize
-      const end = Math.min(file.size, start + partSize)
-      const chunk = file.slice(start, end)
-      const { upload_url } = await this.getPartUploadUrl(uploadId, partNumber, {
-        signal: options?.signal,
+    const PART_UPLOAD_CONCURRENCY = 3
+    const inFlightBytes = new Map<number, number>()
+    let maxReportedBytes = completedBytes
+    let nextIndex = 0
+
+    const emitProgress = () => {
+      let activeBytes = 0
+      inFlightBytes.forEach((bytes) => {
+        activeBytes += bytes
       })
-
-      if (!upload_url) {
-        throw new Error(`Missing presigned upload URL for part ${partNumber}`)
-      }
-
-      const baseBytes = completedBytes
-      await this.uploadPartBinary(upload_url, chunk, {
-        signal: options?.signal,
-        onUploadProgress: (loadedBytes) => {
-          options?.onProgress?.({
-            uploadId,
-            uploadedParts: uploadedSet.size,
-            totalParts,
-            uploadedBytes: Math.min(file.size, baseBytes + loadedBytes),
-            totalBytes: file.size,
-          })
-        },
-      })
-
-      uploadedSet.add(partNumber)
-      completedBytes += chunk.size
+      const currentBytes = Math.min(file.size, completedBytes + activeBytes)
+      if (currentBytes > maxReportedBytes) maxReportedBytes = currentBytes
       options?.onProgress?.({
         uploadId,
         uploadedParts: uploadedSet.size,
         totalParts,
-        uploadedBytes: Math.min(file.size, completedBytes),
+        uploadedBytes: maxReportedBytes,
         totalBytes: file.size,
       })
     }
+
+    const worker = async () => {
+      while (nextIndex < pendingParts.length) {
+        if (options?.signal?.aborted) {
+          throw new DOMException('Upload aborted', 'AbortError')
+        }
+        const partNumber = pendingParts[nextIndex++]
+        const start = (partNumber - 1) * partSize
+        const end = Math.min(file.size, start + partSize)
+        const chunk = file.slice(start, end)
+        const { upload_url } = await this.getPartUploadUrl(uploadId, partNumber, {
+          signal: options?.signal,
+        })
+
+        if (!upload_url) {
+          throw new Error(`Missing presigned upload URL for part ${partNumber}`)
+        }
+
+        await this.uploadPartBinary(upload_url, chunk, {
+          signal: options?.signal,
+          onUploadProgress: (loadedBytes) => {
+            inFlightBytes.set(partNumber, Math.min(chunk.size, loadedBytes))
+            emitProgress()
+          },
+        })
+
+        inFlightBytes.delete(partNumber)
+        uploadedSet.add(partNumber)
+        completedBytes += chunk.size
+        emitProgress()
+      }
+    }
+
+    const workerCount = Math.min(PART_UPLOAD_CONCURRENCY, pendingParts.length)
+    await Promise.all(Array.from({ length: workerCount }, () => worker()))
 
     return this.completeUpload(uploadId, { signal: options?.signal })
   },

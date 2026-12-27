@@ -1,4 +1,9 @@
-import api, { requestData, resolveApiBaseUrl, type GlobalResponse } from './api'
+import api, {
+  refreshAccessToken,
+  requestData,
+  resolveApiBaseUrl,
+  type GlobalResponse,
+} from './api'
 import { useAuthStore } from '@/stores/authStore'
 import { getDeviceId } from '@/utils/device'
 import type {
@@ -120,22 +125,11 @@ export const aiService = {
       options.signal
     )
 
-    // fetch() bypasses Axios interceptors; retry once after refreshing token on 401.
+    // fetch() bypasses Axios interceptors; share api.ts refresh lock to avoid concurrent /auth/refresh races.
     if (response.status === 401) {
-      const refreshToken = useAuthStore.getState().refreshToken
-      if (refreshToken) {
-        const refreshed = await requestData<{ access_token: string }>(
-          api.post<GlobalResponse<{ access_token: string }>>('/auth/refresh', {
-            refresh_token: refreshToken,
-          })
-        )
-        useAuthStore.getState().setToken(refreshed.access_token)
-        response = await openRefineStream(
-          questionId,
-          payload,
-          refreshed.access_token,
-          options.signal
-        )
+      const newToken = await refreshAccessToken(api)
+      if (newToken) {
+        response = await openRefineStream(questionId, payload, newToken, options.signal)
       }
     }
 

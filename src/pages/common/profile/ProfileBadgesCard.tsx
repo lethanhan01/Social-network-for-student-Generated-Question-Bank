@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge,
@@ -16,9 +16,12 @@ import {
 import { IconAward, IconShieldExclamation } from '@tabler/icons-react'
 import { useUserBadgesQuery } from '@/queries/useGamificationQuery'
 import { formatDate } from '@/utils/date'
-import { BadgesCatalogModal } from './BadgesCatalogModal'
 import surfaces from '@/styles/surfaces.module.css'
 import interactions from '@/styles/interactions.module.css'
+
+const LazyBadgesCatalogModal = lazy(() =>
+  import('./BadgesCatalogModal').then((m) => ({ default: m.BadgesCatalogModal }))
+)
 
 interface ProfileBadgesCardProps {
   userId?: number
@@ -32,10 +35,12 @@ export function ProfileBadgesCard({
   const [catalogOpen, setCatalogOpen] = useState(false)
   const [selectedBadgeId, setSelectedBadgeId] = useState<number | null>(null)
 
-  const earnedBadgeIds = new Set(
-    badges
-      .map((b) => b.badge_id)
-      .filter((id): id is number => id != null)
+  const earnedBadgeIds = useMemo(
+    () =>
+      new Set(
+        badges.map((b) => b.badge_id).filter((id): id is number => id != null)
+      ),
+    [badges]
   )
 
   return (
@@ -136,15 +141,20 @@ export function ProfileBadgesCard({
         </Button>
       </Stack>
 
-      <BadgesCatalogModal
-        opened={catalogOpen}
-        initialBadgeId={selectedBadgeId}
-        earnedBadgeIds={earnedBadgeIds}
-        onClose={() => {
-          setCatalogOpen(false)
-          setSelectedBadgeId(null)
-        }}
-      />
+      {catalogOpen ? (
+        <Suspense fallback={null}>
+          <LazyBadgesCatalogModal
+            key={String(selectedBadgeId ?? 'all')}
+            opened
+            initialBadgeId={selectedBadgeId}
+            earnedBadgeIds={earnedBadgeIds}
+            onClose={() => {
+              setCatalogOpen(false)
+              setSelectedBadgeId(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
     </Paper>
   )
 }

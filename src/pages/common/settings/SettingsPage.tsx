@@ -1,7 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  Center,
   Container,
+  Loader,
   Select,
   Paper,
   SegmentedControl,
@@ -21,10 +24,25 @@ import {
   IconShieldCheck,
 } from '@tabler/icons-react'
 import { useLanguageSwitch } from '@/hooks/useLanguageSwitch'
-import { BlockedSettings } from './BlockedSettings'
-import { DeviceSettings } from './DeviceSettings'
-import { SecuritySettings } from './SecuritySettings'
-import { PushSettings } from './PushSettings'
+
+const LazyBlockedSettings = lazy(() =>
+  import('./BlockedSettings').then((m) => ({ default: m.BlockedSettings }))
+)
+const LazyDeviceSettings = lazy(() =>
+  import('./DeviceSettings').then((m) => ({ default: m.DeviceSettings }))
+)
+const LazySecuritySettings = lazy(() =>
+  import('./SecuritySettings').then((m) => ({ default: m.SecuritySettings }))
+)
+const LazyPushSettings = lazy(() =>
+  import('./PushSettings').then((m) => ({ default: m.PushSettings }))
+)
+
+const TAB_FALLBACK = (
+  <Center py="md">
+    <Loader size="sm" color="brand" />
+  </Center>
+)
 
 const SETTINGS_TABS = [
   { key: 'appearance', icon: IconPalette },
@@ -113,6 +131,7 @@ export default function SettingsPage() {
         <Paper withBorder p="lg">
           <Tabs
             value={active}
+            keepMounted={false}
             onChange={(value) => {
               if (value) setParams({ tab: value }, { replace: true })
             }}
@@ -135,16 +154,24 @@ export default function SettingsPage() {
               <AppearanceSettings />
             </Tabs.Panel>
             <Tabs.Panel value="security" flex={1}>
-              <SecuritySettings />
+              <Suspense fallback={TAB_FALLBACK}>
+                <LazySecuritySettings />
+              </Suspense>
             </Tabs.Panel>
             <Tabs.Panel value="notifications" flex={1}>
-              <PushSettings />
+              <Suspense fallback={TAB_FALLBACK}>
+                <LazyPushSettings />
+              </Suspense>
             </Tabs.Panel>
             <Tabs.Panel value="devices" flex={1}>
-              <DeviceSettings />
+              <Suspense fallback={TAB_FALLBACK}>
+                <LazyDeviceSettings />
+              </Suspense>
             </Tabs.Panel>
             <Tabs.Panel value="blocked" flex={1}>
-              <BlockedSettings />
+              <Suspense fallback={TAB_FALLBACK}>
+                <LazyBlockedSettings />
+              </Suspense>
             </Tabs.Panel>
           </Tabs>
         </Paper>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Alert,
@@ -80,21 +80,38 @@ export function GenerateExamModal({
   const [errors, setErrors] = useState<FormErrors>({})
 
   const parsedSubjectId = Number(subjectId)
-  const eligibleClasses = (myClassesQuery.data ?? []).filter(
-    (cls) => cls.subject_id === parsedSubjectId && cls.course_class_id != null
+  const eligibleClasses = useMemo(
+    () =>
+      (myClassesQuery.data ?? []).filter(
+        (cls) => cls.subject_id === parsedSubjectId && cls.course_class_id != null
+      ),
+    [myClassesQuery.data, parsedSubjectId]
   )
-  const validSelectedClassIds = selectedClassIds.filter((id) =>
-    eligibleClasses.some((cls) => cls.course_class_id === id)
+  const eligibleClassIdSet = useMemo(
+    () => new Set(eligibleClasses.map((cls) => cls.course_class_id!)),
+    [eligibleClasses]
+  )
+  const validSelectedClassIds = useMemo(
+    () => selectedClassIds.filter((id) => eligibleClassIdSet.has(id)),
+    [selectedClassIds, eligibleClassIdSet]
+  )
+  const validSelectedClassIdSet = useMemo(
+    () => new Set(validSelectedClassIds),
+    [validSelectedClassIds]
   )
   const difficultySum =
     difficultyPct.easy + difficultyPct.medium + difficultyPct.hard + difficultyPct.unclassified
 
-  const subjectOptions = subjects
-    .filter((item) => item.subject_id != null)
-    .map((item) => ({
-      value: String(item.subject_id),
-      label: `${item.code ?? ''} · ${item.name ?? ''}`.trim(),
-    }))
+  const subjectOptions = useMemo(
+    () =>
+      subjects
+        .filter((item) => item.subject_id != null)
+        .map((item) => ({
+          value: String(item.subject_id),
+          label: `${item.code ?? ''} · ${item.name ?? ''}`.trim(),
+        })),
+    [subjects]
+  )
 
   function handleSubjectChange(nextVal: string) {
     setSubjectId(nextVal)
@@ -216,7 +233,7 @@ export function GenerateExamModal({
                     {eligibleClasses.map((cls) => (
                       <Checkbox
                         key={cls.course_class_id}
-                        checked={validSelectedClassIds.includes(cls.course_class_id!)}
+                        checked={validSelectedClassIdSet.has(cls.course_class_id!)}
                         label={`${cls.class_code ?? ''} (${cls.total_students ?? 0} SV)`}
                         onChange={(event) =>
                           handleToggleClass(cls.course_class_id!, event.currentTarget.checked)

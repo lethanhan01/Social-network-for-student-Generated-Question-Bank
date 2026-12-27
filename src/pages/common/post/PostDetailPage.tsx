@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,6 +24,7 @@ import {
   usePostDetailQuery,
   useToggleReactionMutation,
 } from '@/queries/usePostsQuery'
+import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
 
 export default function PostDetailPage() {
@@ -31,10 +33,15 @@ export default function PostDetailPage() {
   const postId = Number(id)
   const commentId = positiveId(searchParams.get('commentId'))
   const { t } = useTranslation()
-  const currentUser = useAuthStore((s) => s.user)
+  const currentUser = useAuthStore(
+    useShallow((s) => ({
+      avatar_url: s.user?.avatar_url,
+      fullName: s.user?.fullName,
+    }))
+  )
 
   const { data: post, isLoading, isError, error } = usePostDetailQuery(postId)
-  const toggleReactionMutation = useToggleReactionMutation()
+  const { mutateAsync: toggleReactAsync } = useToggleReactionMutation()
 
   function handleDismissContext() {
     const next = new URLSearchParams(searchParams)
@@ -42,13 +49,15 @@ export default function PostDetailPage() {
     setSearchParams(next, { replace: true })
   }
 
-  function handleToggleReact(targetPostId: number) {
-    return toggleReactionMutation.mutateAsync({
-      target_type: 'POST',
-      target_id: targetPostId,
-      reaction_type: 'LIKE',
-    })
-  }
+  const handleToggleReact = useCallback(
+    (targetPostId: number) =>
+      toggleReactAsync({
+        target_type: 'POST',
+        target_id: targetPostId,
+        reaction_type: 'LIKE',
+      }),
+    [toggleReactAsync]
+  )
 
   if (isLoading) {
     return (

@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import i18n from '@/lib/i18n'
 import {
   formatDate,
+  formatDateTime,
   formatRelativeTime,
+  formatTime,
   localDateTimeInputToIso,
   msUntilNextSaturday,
   splitDurationDaysHours,
+  toDateInput,
+  toDateTimeLocalInput,
 } from './date'
 
 describe('msUntilNextSaturday', () => {
@@ -59,5 +64,27 @@ describe('formatRelativeTime', () => {
   it('handles missing and invalid values safely', () => {
     expect(formatRelativeTime(null, now)).toBe(formatDate(null))
     expect(formatRelativeTime('not-a-date', now)).toBe(formatDate('not-a-date'))
+  })
+})
+
+describe('cached Intl date formatters', () => {
+  it('formats consistently across repeated calls and vi/ja locale switches', async () => {
+    const iso = '2026-10-25T03:05:00Z' // 10:05 UTC+7
+    const prevLang = i18n.language
+    try {
+      await i18n.changeLanguage('vi')
+      expect(formatDate(iso)).toBe('25/10/2026')
+      expect(formatDate(iso)).toBe('25/10/2026')
+      expect(formatTime(iso)).toBe('10:05')
+      expect(formatDateTime(iso)).toContain('25/10/2026')
+      expect(toDateInput(iso)).toBe('2026-10-25')
+      expect(toDateTimeLocalInput(iso)).toBe('2026-10-25T10:05')
+
+      await i18n.changeLanguage('ja')
+      expect(formatDate(iso)).toBe('2026/10/25')
+      expect(formatTime(iso)).toBe('10:05')
+    } finally {
+      await i18n.changeLanguage(prevLang)
+    }
   })
 })

@@ -73,8 +73,17 @@ export default defineConfig(({ mode }) => {
             if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/.test(id)) {
               return 'vendor-react'
             }
-            if (id.includes('@mantine/') || id.includes('@tabler/icons-react')) {
+            if (id.includes('@mantine/dates') || /[\\/]node_modules[\\/]dayjs[\\/]/.test(id)) {
+              return 'vendor-dates'
+            }
+            if (id.includes('@tabler/icons-react')) {
+              return 'vendor-icons'
+            }
+            if (id.includes('@mantine/')) {
               return 'vendor-mantine'
+            }
+            if (/[\\/]node_modules[\\/]axios[\\/]/.test(id)) {
+              return 'vendor-axios'
             }
             if (id.includes('@tanstack/react-query')) return 'vendor-query'
             if (id.includes('emoji-picker-react')) return 'vendor-emoji'

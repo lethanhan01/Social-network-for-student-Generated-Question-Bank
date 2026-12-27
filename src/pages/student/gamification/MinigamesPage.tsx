@@ -1,16 +1,21 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Container, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { IconDatabase, IconRobot, IconUsers } from '@tabler/icons-react'
-import {
-  Game1Modal,
-  Game2Modal,
-  Game4Modal,
-  Game6Panel,
-  GameCard,
-  MyErrorReportsSection,
-  PredictionHistoryList,
-} from '@/components/gamification'
+import { Game6Panel } from '@/components/gamification/Game6Panel'
+import { GameCard } from '@/components/gamification/GameCard'
+import { MyErrorReportsSection } from '@/components/gamification/MyErrorReportsSection'
+import { PredictionHistoryList } from '@/components/gamification/PredictionHistoryList'
+
+const LazyGame1Modal = lazy(() =>
+  import('@/components/gamification/PredictionGameModals').then((m) => ({ default: m.Game1Modal }))
+)
+const LazyGame2Modal = lazy(() =>
+  import('@/components/gamification/PredictionGameModals').then((m) => ({ default: m.Game2Modal }))
+)
+const LazyGame4Modal = lazy(() =>
+  import('@/components/gamification/PredictionGameModals').then((m) => ({ default: m.Game4Modal }))
+)
 
 type ActiveGame = 'game1' | 'game2' | 'game4' | null
 
@@ -67,9 +72,21 @@ export default function MinigamesPage() {
 
         <PredictionHistoryList />
 
-        <Game1Modal open={activeGame === 'game1'} onClose={() => setActiveGame(null)} />
-        <Game2Modal open={activeGame === 'game2'} onClose={() => setActiveGame(null)} />
-        <Game4Modal open={activeGame === 'game4'} onClose={() => setActiveGame(null)} />
+        {activeGame === 'game1' ? (
+          <Suspense fallback={null}>
+            <LazyGame1Modal open onClose={() => setActiveGame(null)} />
+          </Suspense>
+        ) : null}
+        {activeGame === 'game2' ? (
+          <Suspense fallback={null}>
+            <LazyGame2Modal open onClose={() => setActiveGame(null)} />
+          </Suspense>
+        ) : null}
+        {activeGame === 'game4' ? (
+          <Suspense fallback={null}>
+            <LazyGame4Modal open onClose={() => setActiveGame(null)} />
+          </Suspense>
+        ) : null}
       </Stack>
     </Container>
   )

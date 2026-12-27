@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { IconBook, IconUserPlus, IconUsers } from '@tabler/icons-react'
@@ -14,6 +15,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { isTeacherRole, resolveUserRoles } from '@/config/navigation.config'
+import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
 import interactions from '@/styles/interactions.module.css'
 import layout from '@/styles/layout.module.css'
@@ -26,16 +28,21 @@ interface SocialRightSidebarProps {
   subjects?: SubjectResponse[]
 }
 
-export function SocialRightSidebar({
+export const SocialRightSidebar = memo(function SocialRightSidebar({
   friends = [],
   subjects = [],
 }: Readonly<SocialRightSidebarProps>) {
   const { t } = useTranslation('common')
-  const authUser = useAuthStore((state) => state.user)
-  const isTeacher = isTeacherRole(
-    resolveUserRoles(authUser?.roles, authUser?.role)
+  const authUser = useAuthStore(
+    useShallow((state) => ({
+      roles: state.user?.roles,
+      role: state.user?.role,
+    }))
   )
-  const visibleSubjects = subjects.slice(0, 5)
+  const isTeacher = isTeacherRole(
+    resolveUserRoles(authUser.roles, authUser.role)
+  )
+  const visibleSubjects = useMemo(() => subjects.slice(0, 5), [subjects])
   const subjectsHref = isTeacher ? '/teacher/classes' : '/student/subjects'
 
   return (
@@ -211,4 +218,4 @@ export function SocialRightSidebar({
       ) : null}
     </Stack>
   )
-}
+})

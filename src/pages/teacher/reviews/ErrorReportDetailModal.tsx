@@ -220,8 +220,10 @@ export function ErrorReportDetailModal({
                     <Image
                       src={url}
                       alt={t('practice.imageAlt', { index: idx + 1 })}
+                      loading="lazy"
+                      decoding="async"
                       fit="contain"
-                      mah={240}
+                      h={240}
                     />
                   </Paper>
                 ))}

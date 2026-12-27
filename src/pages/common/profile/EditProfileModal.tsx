@@ -17,6 +17,7 @@ import {
   TextInput,
 } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
+import { DatesScope } from '@/components/shared/DatesScope'
 import { useForm, schemaResolver } from '@mantine/form'
 import { IconCamera } from '@tabler/icons-react'
 import { z } from 'zod'
@@ -280,15 +281,17 @@ export function EditProfileModal({
             {...form.getInputProps('bio')}
           />
 
-          <DateInput
-            label={t('social.birthDate')}
-            aria-label={t('social.birthDate')}
-            valueFormat="DD/MM/YYYY"
-            clearable
-            disabled={loading}
-            key={form.key('dateOfBirth')}
-            {...form.getInputProps('dateOfBirth')}
-          />
+          <DatesScope>
+            <DateInput
+              label={t('social.birthDate')}
+              aria-label={t('social.birthDate')}
+              valueFormat="DD/MM/YYYY"
+              clearable
+              disabled={loading}
+              key={form.key('dateOfBirth')}
+              {...form.getInputProps('dateOfBirth')}
+            />
+          </DatesScope>
 
           <TextInput
             label={t('social.timezone')}

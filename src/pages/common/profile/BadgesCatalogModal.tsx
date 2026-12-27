@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge,
@@ -314,12 +314,6 @@ export function BadgesCatalogModal({
   const [selectedBadgeId, setSelectedBadgeId] = useState<number | null>(
     initialBadgeId ?? null
   )
-
-  useEffect(() => {
-    if (opened) {
-      setSelectedBadgeId(initialBadgeId ?? null)
-    }
-  }, [opened, initialBadgeId])
 
   const allBadgesQuery = useAllBadgesQuery(opened)
   const badgeDetailQuery = useBadgeDetailQuery(

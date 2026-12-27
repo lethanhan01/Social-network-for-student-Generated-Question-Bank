@@ -144,9 +144,11 @@
 }
 
 .commentMediaImage {
+  width: rem(280px);
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
   max-height: rem(256px);
-  width: auto;
-  object-fit: contain;
+  object-fit: cover;
   border-radius: var(--mantine-radius-md);
 }
 

@@ -1,22 +1,14 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { courseService } from '@/services/course.service'
 import { sessionService } from '@/services/session.service'
 import { practiceService } from '@/services/practice.service'
 import { queryKeys } from '@/lib/query-keys'
+export { useSubjectsQuery } from './useCourseQuery'
 import type {
   AnswerQuestionRequest,
   RateQuestionRequest,
   ReportQuestionRequest,
   UpdateSubmissionSessionRequest,
 } from '@/types'
-
-export function useSubjectsQuery() {
-  return useQuery({
-    queryKey: queryKeys.subjects.list(),
-    queryFn: ({ signal }) => courseService.getSubjects({ signal }),
-    staleTime: 5 * 60 * 1000,
-  })
-}
 
 export function useAcademicSessionsQuery(status?: string, enabled = true) {
   const apiStatus = status === 'APPROVED' || status === 'REJECTED' ? 'RESOLVED' : status

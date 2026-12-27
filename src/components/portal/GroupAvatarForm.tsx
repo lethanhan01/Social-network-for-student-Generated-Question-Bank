@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, FileButton, Group, Stack, Text } from '@mantine/core'
 import { IconUpload } from '@tabler/icons-react'
+import { queryKeys } from '@/lib/query-keys'
 import { usePortalMutation } from '@/queries/usePortalQuery'
 import { uploadSingleMedia } from '@/services/media-upload.service'
 import { chatService } from '@/services/chat.service'
@@ -14,13 +15,17 @@ export function GroupAvatarForm({
   const { t } = useTranslation('portal')
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
-  const mutation = usePortalMutation(async (image: File) => {
-    const media = await uploadSingleMedia(image, 'AVATAR')
-    if (!media.url) throw new Error(t('error'))
-    return chatService.updateGroupInfo(conversationId, {
-      avatar_url: media.url,
-    })
-  })
+  const mutation = usePortalMutation(
+    async (image: File) => {
+      const media = await uploadSingleMedia(image, 'AVATAR')
+      if (!media.url) throw new Error(t('error'))
+      return chatService.updateGroupInfo(conversationId, {
+        avatar_url: media.url,
+      })
+    },
+    'conversations',
+    [queryKeys.conversations.detail(conversationId), queryKeys.conversations.infiniteList()]
+  )
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()

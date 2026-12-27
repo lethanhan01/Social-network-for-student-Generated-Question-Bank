@@ -6,12 +6,13 @@ import { IconAlertCircle, IconEdit, IconMessageCircle } from '@tabler/icons-reac
 import {
   useConversationMessagesInfiniteQuery,
   useConversationsPresenceQuery,
+  useConversationTyping,
   useRecallMessageMutation,
   useSendMessageMutation,
   useAutoMarkAsRead,
   resolveCurrentUserId,
 } from '@/queries/useChatQuery'
-import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
+import { useConversationSummary, useDirectConversationIds } from '@/queries/useMessengerQuery'
 import { type WsConnectionStatus } from '@/services/websocket.service'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from '@/lib/toast'
@@ -31,8 +32,8 @@ interface ChatConversationViewProps {
   onBackToList?: () => void
   onOpenNewChat: () => void
   connectionStatus: WsConnectionStatus
-  typingUsers: Record<number, string>
-  onSendTyping: (isTyping: boolean) => void
+  typingUsers?: Record<number, string>
+  onSendTyping?: (isTyping: boolean) => void
 }
 
 export function ChatConversationView({
@@ -59,28 +60,34 @@ export function ChatConversationView({
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const { data: convListData } = useInfiniteConversationsQuery()
-  const activeConv = useMemo(
-    () =>
-      convListData?.pages
-        .flatMap((page) => page.items ?? [])
-        .find((c) => c.conversation_id === conversationId),
-    [convListData, conversationId]
-  )
+  const { data: activeConv } = useConversationSummary(conversationId)
 
   const isDirectConversation = activeConv?.type === 'DIRECT' && conversationId != null
-  const presenceIds = useMemo(
-    () => (isDirectConversation && conversationId != null ? [conversationId] : []),
-    [isDirectConversation, conversationId]
-  )
+  const { data: allDirectIds = [] } = useDirectConversationIds(isDirectConversation)
+  const presenceIds = useMemo(() => {
+    if (!isDirectConversation || conversationId == null) return []
+    return allDirectIds.includes(conversationId) ? allDirectIds : [conversationId]
+  }, [isDirectConversation, conversationId, allDirectIds])
   const presenceQuery = useConversationsPresenceQuery(presenceIds, isDirectConversation)
-  const isOnline = Boolean(presenceQuery.data?.[0]?.active)
+  const isOnline = useMemo(
+    () => Boolean(presenceQuery.data?.find((p) => p.conversation_id === conversationId)?.active),
+    [presenceQuery.data, conversationId]
+  )
+
+  const selfTyping = useConversationTyping(conversationId, typingUsers === undefined)
+  const effectiveTypingUsers = typingUsers ?? selfTyping.typingUsers
+  const effectiveSendTyping = onSendTyping ?? selfTyping.sendTypingStatus
 
   const messagesQuery = useConversationMessagesInfiniteQuery(conversationId ?? 0)
   const recallMutation = useRecallMessageMutation()
   const sendMessageMutation = useSendMessageMutation()
 
-  useAutoMarkAsRead(conversationId, activeConv?.unread_count, activeConv?.last_message?.message_id)
+  useAutoMarkAsRead(
+    conversationId,
+    activeConv?.unread_count,
+    activeConv?.last_message?.message_id,
+    connectionStatus === 'CONNECTED'
+  )
 
   const allMessages = useMemo(() => {
     if (!messagesQuery.data?.pages) return []
@@ -131,7 +138,11 @@ export function ChatConversationView({
   async function handleConfirmRecall() {
     if (!recallTarget?.message_id) return
     try {
-      await recallMutation.mutateAsync({ messageId: recallTarget.message_id, mode: 'EVERYONE' })
+      await recallMutation.mutateAsync({
+        messageId: recallTarget.message_id,
+        mode: 'EVERYONE',
+        conversationId,
+      })
       toast.success(t('recallSuccess'))
     } catch (err) {
       toast.error(getApiError(err))
@@ -168,7 +179,7 @@ export function ChatConversationView({
     )
   }
 
-  const typingNames = Object.values(typingUsers).join(', ')
+  const typingNames = Object.values(effectiveTypingUsers).join(', ')
   const detailsContent = (
     <Suspense fallback={null}>
       <LazyChatPortalActions
@@ -216,7 +227,7 @@ export function ChatConversationView({
           replyTo={replyTo}
           onClearReply={handleClearReply}
           onSend={handleSend}
-          onSendTyping={onSendTyping}
+          onSendTyping={effectiveSendTyping}
         />
 
         <Modal

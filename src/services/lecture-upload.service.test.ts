@@ -109,4 +109,57 @@ describe('lectureUploadService', () => {
     expect(media).toEqual({ media_id: 99, url: 'https://cdn.test/done.mp4' })
     expect(api.post).not.toHaveBeenCalled()
   })
+
+  it('uploads parts concurrently with bounded concurrency <= 3 and monotonic progress bytes', async () => {
+    let active = 0
+    let maxActive = 0
+
+    vi.spyOn(axios, 'put').mockImplementation(async (_url, data, config) => {
+      active += 1
+      maxActive = Math.max(maxActive, active)
+      await new Promise((r) => setTimeout(r, 15))
+      const size = (data as Blob).size
+      config?.onUploadProgress?.({ loaded: size, total: size } as never)
+      active -= 1
+      return { status: 200 }
+    })
+
+    vi.mocked(api.put).mockResolvedValueOnce({
+      data: {
+        code: '1000',
+        message: 'ok',
+        data: { id: 'upload-par', part_size: 2, uploaded_parts: [] },
+      },
+    })
+
+    vi.mocked(api.post).mockImplementation(async (url) => {
+      if (url.endsWith('/complete')) {
+        return {
+          data: {
+            code: '1000',
+            message: 'ok',
+            data: { media_id: 88, url: 'https://cdn.test/par.mp4' },
+          },
+        }
+      }
+      return {
+        data: { code: '1000', message: 'ok', data: { upload_url: `https://r2.test${url}` } },
+      }
+    })
+
+    const file = new File(['0123456789'], 'parallel.mp4', { type: 'video/mp4' })
+    const reportedBytes: number[] = []
+    const media = await lectureUploadService.uploadLectureVideo(file, {
+      uploadId: 'upload-par',
+      onProgress: (p) => reportedBytes.push(p.uploadedBytes),
+    })
+
+    expect(media).toEqual({ media_id: 88, url: 'https://cdn.test/par.mp4' })
+    expect(maxActive).toBeGreaterThan(1)
+    expect(maxActive).toBeLessThanOrEqual(3)
+    for (let i = 1; i < reportedBytes.length; i++) {
+      expect(reportedBytes[i]).toBeGreaterThanOrEqual(reportedBytes[i - 1])
+    }
+    expect(reportedBytes.at(-1)).toBe(10)
+  })
 })

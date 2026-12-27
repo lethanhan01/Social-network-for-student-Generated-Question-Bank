@@ -22,24 +22,6 @@ import type {
   SetHiddenChatPinDto,
 } from '@/types'
 
-export function useConversationsQuery(params?: { after?: number; limit?: number }) {
-  return useQuery({
-    queryKey: queryKeys.conversations.list(params),
-    queryFn: ({ signal }) => chatService.getConversations(params, { signal }),
-  })
-}
-
-export function useConversationMessagesQuery(
-  conversationId: number,
-  params?: { after?: number; limit?: number }
-) {
-  return useQuery({
-    queryKey: queryKeys.conversations.messages(conversationId, params),
-    queryFn: ({ signal }) => chatService.getMessages(conversationId, params, { signal }),
-    enabled: Number.isFinite(conversationId) && conversationId > 0,
-  })
-}
-
 export function useConversationMessagesInfiniteQuery(conversationId: number) {
   return useInfiniteQuery({
     queryKey: queryKeys.conversations.infiniteMessages(conversationId),
@@ -64,7 +46,7 @@ export function useCreateDirectConversationMutation() {
     mutationFn: (payload: CreateDirectConversationDto) =>
       chatService.createDirectConversation(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.infiniteList() })
     },
   })
 }
@@ -75,7 +57,7 @@ export function useCreateGroupConversationMutation() {
     mutationFn: (payload: CreateGroupConversationDto) =>
       chatService.createGroupConversation(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.infiniteList() })
     },
   })
 }
@@ -83,10 +65,23 @@ export function useCreateGroupConversationMutation() {
 export function useRecallMessageMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ messageId, mode }: { messageId: number; mode?: 'ME' | 'EVERYONE' }) =>
-      chatService.recallMessage(messageId, { mode }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+    mutationFn: ({
+      messageId,
+      mode,
+    }: {
+      messageId: number
+      mode?: 'ME' | 'EVERYONE'
+      conversationId?: number
+    }) => chatService.recallMessage(messageId, { mode }),
+    onSuccess: (_, variables) => {
+      if (variables.conversationId != null) {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.conversations.infiniteMessages(variables.conversationId),
+        })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.infiniteList() })
+      } else {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+      }
     },
   })
 }
@@ -118,7 +113,8 @@ export function useAcceptGroupInvitationMutation() {
   return useMutation({
     mutationFn: (invitationId: number) => chatService.acceptGroupInvitation(invitationId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.infiniteList() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.groupInvitations() })
     },
   })
 }
@@ -169,7 +165,7 @@ export function useLockHiddenChatMutation() {
   return useMutation({
     mutationFn: () => chatService.lockHiddenChat(),
     onSuccess: () => {
-      queryClient.removeQueries({ queryKey: ['conversations', 'hidden'] })
+      queryClient.removeQueries({ queryKey: queryKeys.conversations.hiddenPrefix() })
     },
   })
 }
@@ -179,7 +175,8 @@ export function useHideConversationMutation() {
   return useMutation({
     mutationFn: (conversationId: number) => chatService.hideConversation(conversationId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.infiniteList() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.hiddenPrefix() })
     },
   })
 }
@@ -189,7 +186,8 @@ export function useUnhideConversationMutation() {
   return useMutation({
     mutationFn: (conversationId: number) => chatService.unhideConversation(conversationId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.infiniteList() })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.hiddenPrefix() })
     },
   })
 }
@@ -549,12 +547,69 @@ export function useSendMessageMutation() {
   })
 }
 
-export function useChatRealtimeSync(activeConversationId?: number) {
+export function useConversationTyping(conversationId?: number, enabled = true) {
+  const [typingUsers, setTypingUsers] = useState<Record<number, string>>({})
+
+  useEffect(() => {
+    if (!enabled || !conversationId) return
+    const typingTimers = new Map<number, ReturnType<typeof setTimeout>>()
+
+    const unsubTyping = websocketService.subscribeTyping(conversationId, (data) => {
+      const existing = typingTimers.get(data.user_id)
+      if (existing) {
+        clearTimeout(existing)
+        typingTimers.delete(data.user_id)
+      }
+      if (data.is_typing) {
+        setTypingUsers((prev) => ({ ...prev, [data.user_id]: data.username }))
+        const timer = setTimeout(() => {
+          typingTimers.delete(data.user_id)
+          setTypingUsers((prev) => {
+            const next = { ...prev }
+            delete next[data.user_id]
+            return next
+          })
+        }, 3000)
+        typingTimers.set(data.user_id, timer)
+      } else {
+        setTypingUsers((prev) => {
+          const next = { ...prev }
+          delete next[data.user_id]
+          return next
+        })
+      }
+    })
+
+    return () => {
+      typingTimers.forEach((timer) => clearTimeout(timer))
+      typingTimers.clear()
+      unsubTyping()
+      setTypingUsers({})
+    }
+  }, [conversationId, enabled])
+
+  const sendTypingStatus = useCallback(
+    (isTyping: boolean) => {
+      if (!conversationId) return
+      websocketService.sendTyping({
+        conversation_id: conversationId,
+        is_typing: isTyping,
+      })
+    },
+    [conversationId]
+  )
+
+  return { typingUsers, sendTypingStatus }
+}
+
+export function useChatRealtimeSync(
+  activeConversationId?: number,
+  options?: { subscribeTyping?: boolean }
+) {
   const queryClient = useQueryClient()
   const [connectionStatus, setConnectionStatus] = useState<WsConnectionStatus>(
     websocketService.getStatus()
   )
-  const [typingUsers, setTypingUsers] = useState<Record<number, string>>({})
   const activeConvRef = useRef(activeConversationId)
   activeConvRef.current = activeConversationId
 
@@ -630,54 +685,10 @@ export function useChatRealtimeSync(activeConversationId?: number) {
     }
   }, [queryClient])
 
-  // Subscribe to typing indicators for active conversation
-  useEffect(() => {
-    if (!activeConversationId) return
-    const typingTimers = new Map<number, ReturnType<typeof setTimeout>>()
-
-    const unsubTyping = websocketService.subscribeTyping(activeConversationId, (data) => {
-      const existing = typingTimers.get(data.user_id)
-      if (existing) {
-        clearTimeout(existing)
-        typingTimers.delete(data.user_id)
-      }
-      if (data.is_typing) {
-        setTypingUsers((prev) => ({ ...prev, [data.user_id]: data.username }))
-        const timer = setTimeout(() => {
-          typingTimers.delete(data.user_id)
-          setTypingUsers((prev) => {
-            const next = { ...prev }
-            delete next[data.user_id]
-            return next
-          })
-        }, 3000)
-        typingTimers.set(data.user_id, timer)
-      } else {
-        setTypingUsers((prev) => {
-          const next = { ...prev }
-          delete next[data.user_id]
-          return next
-        })
-      }
-    })
-
-    return () => {
-      typingTimers.forEach((timer) => clearTimeout(timer))
-      typingTimers.clear()
-      unsubTyping()
-      setTypingUsers({})
-    }
-  }, [activeConversationId])
-
-  const sendTypingStatus = useCallback(
-    (isTyping: boolean) => {
-      if (!activeConversationId) return
-      websocketService.sendTyping({
-        conversation_id: activeConversationId,
-        is_typing: isTyping,
-      })
-    },
-    [activeConversationId]
+  const shouldSubscribeTyping = options?.subscribeTyping ?? true
+  const { typingUsers, sendTypingStatus } = useConversationTyping(
+    activeConversationId,
+    shouldSubscribeTyping
   )
 
   return {
@@ -690,11 +701,21 @@ export function useChatRealtimeSync(activeConversationId?: number) {
 export function useAutoMarkAsRead(
   conversationId?: number,
   unreadCount?: number,
-  lastMessageId?: number
+  lastMessageId?: number,
+  isConnected = true
 ) {
   const queryClient = useQueryClient()
   useEffect(() => {
-    if (!conversationId || !unreadCount || unreadCount <= 0 || !lastMessageId) return
+    if (
+      !conversationId ||
+      !unreadCount ||
+      unreadCount <= 0 ||
+      !lastMessageId ||
+      !isConnected ||
+      !websocketService.connected
+    ) {
+      return
+    }
 
     // 1. Optimistic clear unread badge in conversation list
     queryClient.setQueryData<InfiniteData<ConversationListResponseDto>>(
@@ -705,7 +726,9 @@ export function useAutoMarkAsRead(
           ...old,
           pages: old.pages.map((page) => ({
             ...page,
-            items: page.items?.map((c) => c.conversation_id === conversationId ? { ...c, unread_count: 0 } : c),
+            items: page.items?.map((c) =>
+              c.conversation_id === conversationId ? { ...c, unread_count: 0 } : c
+            ),
           })),
         }
       }
@@ -716,5 +739,5 @@ export function useAutoMarkAsRead(
       conversation_id: conversationId,
       message_id: lastMessageId,
     })
-  }, [conversationId, unreadCount, lastMessageId, queryClient])
+  }, [conversationId, unreadCount, lastMessageId, isConnected, queryClient])
 }

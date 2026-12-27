@@ -1,4 +1,15 @@
-import { memo, useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { observeElementRect, useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
 import {
   ActionIcon,
@@ -27,7 +38,7 @@ import {
   IconDownload,
   IconTrash,
 } from '@tabler/icons-react'
-import { formatDateTime } from '@/utils/date'
+import { formatDateTime, toDateInput, todayInput } from '@/utils/date'
 import { toast } from '@/lib/toast'
 import type { MessageDto, ConversationDto } from '@/types'
 import layout from '@/styles/layout.module.css'
@@ -43,6 +54,94 @@ import {
 import classes from './chat.module.css'
 
 const HIGHLIGHT_DURATION_MS = 1600
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+const VIRTUALIZE_THRESHOLD = 30
+const VIRTUAL_INITIAL_RECT = { width: 600, height: 600 }
+
+interface VirtualMessageSlotProps {
+  index: number
+  start: number
+  measureElement: (node: HTMLElement | null) => void
+  children: ReactNode
+}
+
+const VirtualMessageSlot = memo(function VirtualMessageSlot({
+  index,
+  start,
+  measureElement,
+  children,
+}: Readonly<VirtualMessageSlotProps>) {
+  const nodeRef = useRef<HTMLDivElement | null>(null)
+
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      nodeRef.current = node
+      if (node) {
+        node.style.transform = `translateY(${start}px)`
+      }
+      measureElement(node)
+    },
+    [measureElement, start]
+  )
+
+  useLayoutEffect(() => {
+    if (nodeRef.current) {
+      nodeRef.current.style.transform = `translateY(${start}px)`
+    }
+  }, [start])
+
+  return (
+    <Box ref={setRef} data-index={index} className={classes.chatVirtualItem}>
+      {children}
+    </Box>
+  )
+})
+
+interface ImagePreviewModalProps {
+  previewImageUrl: string | null
+  onClose: () => void
+}
+
+const ImagePreviewModal = memo(function ImagePreviewModal({
+  previewImageUrl,
+  onClose,
+}: Readonly<ImagePreviewModalProps>) {
+  const { t } = useTranslation('chat')
+  return (
+    <Modal
+      opened={Boolean(previewImageUrl)}
+      onClose={onClose}
+      title={t('viewImage')}
+      size="xl"
+      centered
+    >
+      {previewImageUrl ? (
+        <Stack gap="md">
+          <Image
+            src={previewImageUrl}
+            alt={t('imageAttachment')}
+            className={classes.chatLightboxImage}
+          />
+          <Group justify="flex-end">
+            <Button
+              component="a"
+              href={previewImageUrl}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="light"
+              color="brand"
+              size="sm"
+              leftSection={<IconDownload size={16} />}
+            >
+              {t('downloadImage')}
+            </Button>
+          </Group>
+        </Stack>
+      ) : null}
+    </Modal>
+  )
+})
 
 function scrollContainerTo(container: HTMLElement | null, top: number, smooth: boolean) {
   if (!container) return
@@ -68,20 +167,6 @@ function isDefaultImageCaptionText(
 ): boolean {
   if (!hasMedia) return false
   return trimmedContent === sentImageLabel || trimmedContent === imageAttachmentLabel
-}
-
-function applyInitialScroll(
-  container: HTMLElement | null,
-  unreadDivider: HTMLElement | null,
-  initialUnread: number
-): boolean {
-  if (initialUnread > 0 && unreadDivider && container) {
-    const targetTop = Math.max(0, unreadDivider.offsetTop - container.clientHeight / 2)
-    scrollContainerTo(container, targetTop, false)
-    return true
-  }
-  scrollContainerTo(container, container?.scrollHeight ?? 0, false)
-  return false
 }
 
 function applyNewMessagesScroll(
@@ -271,7 +356,13 @@ function MessageBubbleContent({
               onClick={() => onPreviewImage(mediaUrl)}
               aria-label={t('viewImage')}
             >
-              <Image src={mediaUrl} alt={t('imageAttachment')} className={classes.chatMediaImage} />
+              <Image
+                src={mediaUrl}
+                alt={t('imageAttachment')}
+                loading="lazy"
+                decoding="async"
+                className={classes.chatMediaImage}
+              />
             </UnstyledButton>
           ) : null}
           {showTextContent ? (
@@ -412,18 +503,7 @@ const MessageItemRow = memo(function MessageItemRow({
 
         <Box className={classes.chatBubbleGroup}>
           {isMe ? actionsNode : null}
-          {timestampTooltip ? (
-            <Tooltip
-              label={timestampTooltip}
-              openDelay={350}
-              position={isMe ? 'left' : 'right'}
-              withArrow
-            >
-              {bubbleContent}
-            </Tooltip>
-          ) : (
-            bubbleContent
-          )}
+          {timestampTooltip ? <Box title={timestampTooltip}>{bubbleContent}</Box> : bubbleContent}
           {!isMe ? actionsNode : null}
         </Box>
       </Box>
@@ -455,6 +535,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   const [highlightedMessageId, setHighlightedMessageId] = useState<number | null>(null)
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null)
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const scrollRafRef = useRef<number | null>(null)
 
   const initialUnread = unreadCount ?? activeConv?.unread_count ?? 0
   const initialUnreadRef = useRef(initialUnread)
@@ -478,19 +559,74 @@ export const ChatMessageList = memo(function ChatMessageList({
       ? allMessages.length - initialUnreadRef.current
       : -1
 
+  const todayLabel = t('today')
+  const yesterdayLabel = t('yesterday')
+  const { rowMeta, messageIndexById } = useMemo(() => {
+    const refDays = {
+      today: todayInput(),
+      yesterday: toDateInput(new Date(Date.now() - ONE_DAY_MS)),
+    }
+    const labels = { today: todayLabel, yesterday: yesterdayLabel }
+    const indexMap = new Map<number, number>()
+    const meta = allMessages.map((msg, idx) => {
+      if (msg.message_id != null) indexMap.set(msg.message_id, idx)
+      const prev = idx > 0 ? allMessages[idx - 1] : undefined
+      const next = idx < allMessages.length - 1 ? allMessages[idx + 1] : undefined
+      const msgSenderId = msg.sender_id != null ? Number(msg.sender_id) : undefined
+      const isMe =
+        currentUserId != null && Number.isFinite(currentUserId) && msgSenderId === currentUserId
+      const showDateDivider = idx === 0 || !isSameLocalDay(prev?.created_at, msg.created_at)
+      const dateLabel = showDateDivider
+        ? formatDateDividerLabel(msg.created_at, labels, refDays)
+        : null
+      const groupedWithPrev =
+        !showDateDivider && idx !== unreadIndex && shouldGroupMessages(prev, msg)
+      const nextShowsUnread = idx + 1 === unreadIndex
+      const groupedWithNext =
+        !nextShowsUnread && Boolean(next && shouldGroupMessages(msg, next))
+      const groupPos = getBubbleGroupPosition(groupedWithPrev, groupedWithNext)
+      return {
+        msg,
+        isMe,
+        groupedWithPrev,
+        groupedWithNext,
+        groupPos,
+        dateLabel,
+        showUnreadDivider: idx === unreadIndex,
+      }
+    })
+    return { rowMeta: meta, messageIndexById: indexMap }
+  }, [allMessages, currentUserId, unreadIndex, todayLabel, yesterdayLabel])
+
+  const isVirtualized = rowMeta.length > VIRTUALIZE_THRESHOLD
+
+  const virtualizer = useVirtualizer({
+    count: isVirtualized ? rowMeta.length : 0,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: () => 72,
+    overscan: 8,
+    getItemKey: (index) => rowMeta[index]?.msg.message_id ?? index,
+    initialRect: VIRTUAL_INITIAL_RECT,
+    observeElementRect: (instance, cb) =>
+      observeElementRect(instance, (rect) => {
+        cb(rect.height > 0 ? rect : VIRTUAL_INITIAL_RECT)
+      }),
+  })
+
   useEffect(() => {
     return () => {
       if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+      if (scrollRafRef.current != null) cancelAnimationFrame(scrollRafRef.current)
     }
   }, [])
 
   const triggerLoadMore = useCallback(() => {
     const container = scrollContainerRef.current
     if (container) {
-      prevScrollHeightRef.current = container.scrollHeight
+      prevScrollHeightRef.current = Math.max(container.scrollHeight, virtualizer.getTotalSize())
     }
     onLoadMore?.()
-  }, [onLoadMore])
+  }, [onLoadMore, virtualizer])
 
   useEffect(() => {
     if (!hasNextPage || isFetchingNextPage || !onLoadMore) return
@@ -513,10 +649,22 @@ export const ChatMessageList = memo(function ChatMessageList({
     const container = scrollContainerRef.current
     const newestMsg = allMessages.at(-1)
     const newestId = newestMsg?.message_id
+    const totalHeight = Math.max(container?.scrollHeight ?? 0, virtualizer.getTotalSize())
 
     if (!hasScrolledRef.current) {
-      if (applyInitialScroll(container, unreadDividerRef.current, initialUnreadRef.current)) {
+      if (unreadIndex >= 0 && initialUnreadRef.current > 0) {
+        if (isVirtualized) {
+          virtualizer.scrollToIndex(unreadIndex, { align: 'center' })
+        } else if (unreadDividerRef.current && container) {
+          const targetTop = Math.max(
+            0,
+            unreadDividerRef.current.offsetTop - container.clientHeight / 2
+          )
+          scrollContainerTo(container, targetTop, false)
+        }
         setShowScrollBottom(true)
+      } else {
+        scrollContainerTo(container, totalHeight, false)
       }
       hasScrolledRef.current = true
     } else if (allMessages.length > prevLengthRef.current) {
@@ -524,31 +672,43 @@ export const ChatMessageList = memo(function ChatMessageList({
         prevLastIdRef.current != null &&
         newestId === prevLastIdRef.current &&
         prevScrollHeightRef.current > 0
-      const { resetPrevHeight, showScrollBottom: nextShowBottom } = applyNewMessagesScroll(
-        container,
-        prevScrollHeightRef.current,
-        wasPrepended,
-        isCurrentUserSender(newestMsg?.sender_id, currentUserId)
-      )
-      if (resetPrevHeight) prevScrollHeightRef.current = 0
-      if (nextShowBottom) setShowScrollBottom(true)
+      if (wasPrepended && container) {
+        const delta = totalHeight - prevScrollHeightRef.current
+        if (delta > 0) {
+          container.scrollTop += delta
+        }
+        prevScrollHeightRef.current = 0
+      } else {
+        const { showScrollBottom: nextShowBottom } = applyNewMessagesScroll(
+          container,
+          prevScrollHeightRef.current,
+          false,
+          isCurrentUserSender(newestMsg?.sender_id, currentUserId)
+        )
+        if (nextShowBottom) setShowScrollBottom(true)
+      }
     }
 
     prevLengthRef.current = allMessages.length
     prevLastIdRef.current = newestId
-  }, [allMessages, currentUserId])
+  }, [allMessages, currentUserId, unreadIndex, isVirtualized, virtualizer])
 
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget
-    const isNearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120
-    setShowScrollBottom((prev) => (prev === !isNearBottom ? prev : !isNearBottom))
+    if (scrollRafRef.current != null) return
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null
+      const isNearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+      setShowScrollBottom((prev) => (prev === !isNearBottom ? prev : !isNearBottom))
+    })
   }, [])
 
   const scrollToBottom = useCallback(() => {
     const container = scrollContainerRef.current
-    scrollContainerTo(container, container?.scrollHeight ?? 0, true)
+    const targetTop = Math.max(container?.scrollHeight ?? 0, virtualizer.getTotalSize())
+    scrollContainerTo(container, targetTop, true)
     setShowScrollBottom(false)
-  }, [])
+  }, [virtualizer])
 
   const handleCopyMessage = useCallback(
     (content: string) => {
@@ -562,22 +722,35 @@ export const ChatMessageList = memo(function ChatMessageList({
     [t]
   )
 
-  const handleJumpToMessage = useCallback((targetId: number) => {
-    const container = scrollContainerRef.current
-    if (!container) return
-    const targetEl = container.querySelector<HTMLElement>(`[data-message-id="${targetId}"]`)
-    if (!targetEl) return
-    const targetTop = Math.max(0, targetEl.offsetTop - container.clientHeight / 2)
-    scrollContainerTo(container, targetTop, true)
-    setHighlightedMessageId(targetId)
-    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
-    highlightTimerRef.current = setTimeout(() => {
-      setHighlightedMessageId(null)
-    }, HIGHLIGHT_DURATION_MS)
-  }, [])
+  const handleJumpToMessage = useCallback(
+    (targetId: number) => {
+      const targetIndex = messageIndexById.get(targetId)
+      if (targetIndex == null) return
+      if (isVirtualized) {
+        virtualizer.scrollToIndex(targetIndex, { align: 'center', behavior: 'smooth' })
+      } else {
+        const container = scrollContainerRef.current
+        const targetEl = container?.querySelector<HTMLElement>(`[data-message-id="${targetId}"]`)
+        if (container && targetEl) {
+          const targetTop = Math.max(0, targetEl.offsetTop - container.clientHeight / 2)
+          scrollContainerTo(container, targetTop, true)
+        }
+      }
+      setHighlightedMessageId(targetId)
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current)
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightedMessageId(null)
+      }, HIGHLIGHT_DURATION_MS)
+    },
+    [isVirtualized, messageIndexById, virtualizer]
+  )
 
   const handlePreviewImage = useCallback((url: string) => {
     if (url) setPreviewImageUrl(url)
+  }, [])
+
+  const handleClosePreview = useCallback(() => {
+    setPreviewImageUrl(null)
   }, [])
 
   if (isLoading && allMessages.length === 0) {
@@ -640,7 +813,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   }
 
   const isGroupChat = activeConv?.type === 'GROUP'
-  const dateLabels = { today: t('today'), yesterday: t('yesterday') }
+  const virtualItems = virtualizer.getVirtualItems()
 
   return (
     <Box className={classes.chatListWrapper}>
@@ -672,37 +845,52 @@ export const ChatMessageList = memo(function ChatMessageList({
             </Alert>
           ) : null}
 
-          {allMessages.map((msg, idx) => {
-            const prev = idx > 0 ? allMessages[idx - 1] : undefined
-            const next = idx < allMessages.length - 1 ? allMessages[idx + 1] : undefined
-            const msgSenderId = msg.sender_id != null ? Number(msg.sender_id) : undefined
-            const isMe =
-              currentUserId != null &&
-              Number.isFinite(currentUserId) &&
-              msgSenderId === currentUserId
-            const showDateDivider = idx === 0 || !isSameLocalDay(prev?.created_at, msg.created_at)
-            const dateLabel = showDateDivider
-              ? formatDateDividerLabel(msg.created_at, dateLabels)
-              : null
-            const groupedWithPrev =
-              !showDateDivider && idx !== unreadIndex && shouldGroupMessages(prev, msg)
-            const nextShowsUnread = idx + 1 === unreadIndex
-            const groupedWithNext =
-              !nextShowsUnread && Boolean(next && shouldGroupMessages(msg, next))
-            const groupPos = getBubbleGroupPosition(groupedWithPrev, groupedWithNext)
-
-            return (
+          {isVirtualized ? (
+            <Box className={classes.chatVirtualStage} h={virtualizer.getTotalSize()}>
+              {virtualItems.map((virtualItem) => {
+                const row = rowMeta[virtualItem.index]
+                if (!row) return null
+                return (
+                  <VirtualMessageSlot
+                    key={virtualItem.key}
+                    index={virtualItem.index}
+                    start={virtualItem.start}
+                    measureElement={virtualizer.measureElement}
+                  >
+                    <MessageItemRow
+                      msg={row.msg}
+                      isMe={row.isMe}
+                      isGroupChat={isGroupChat}
+                      groupedWithPrev={row.groupedWithPrev}
+                      groupedWithNext={row.groupedWithNext}
+                      groupPos={row.groupPos}
+                      dateLabel={row.dateLabel}
+                      showUnreadDivider={row.showUnreadDivider}
+                      isHighlighted={highlightedMessageId === row.msg.message_id}
+                      unreadDividerRef={unreadDividerRef}
+                      onReply={onReply}
+                      onRecall={onRecall}
+                      onCopy={handleCopyMessage}
+                      onJumpToMessage={handleJumpToMessage}
+                      onPreviewImage={handlePreviewImage}
+                    />
+                  </VirtualMessageSlot>
+                )
+              })}
+            </Box>
+          ) : (
+            rowMeta.map((row) => (
               <MessageItemRow
-                key={msg.message_id}
-                msg={msg}
-                isMe={isMe}
+                key={row.msg.message_id}
+                msg={row.msg}
+                isMe={row.isMe}
                 isGroupChat={isGroupChat}
-                groupedWithPrev={groupedWithPrev}
-                groupedWithNext={groupedWithNext}
-                groupPos={groupPos}
-                dateLabel={dateLabel}
-                showUnreadDivider={idx === unreadIndex}
-                isHighlighted={highlightedMessageId === msg.message_id}
+                groupedWithPrev={row.groupedWithPrev}
+                groupedWithNext={row.groupedWithNext}
+                groupPos={row.groupPos}
+                dateLabel={row.dateLabel}
+                showUnreadDivider={row.showUnreadDivider}
+                isHighlighted={highlightedMessageId === row.msg.message_id}
                 unreadDividerRef={unreadDividerRef}
                 onReply={onReply}
                 onRecall={onRecall}
@@ -710,8 +898,8 @@ export const ChatMessageList = memo(function ChatMessageList({
                 onJumpToMessage={handleJumpToMessage}
                 onPreviewImage={handlePreviewImage}
               />
-            )
-          })}
+            ))
+          )}
 
           {typingNames ? (
             <Box className={classes.chatTypingRow} aria-live="polite">
@@ -753,38 +941,7 @@ export const ChatMessageList = memo(function ChatMessageList({
         </ActionIcon>
       ) : null}
 
-      <Modal
-        opened={Boolean(previewImageUrl)}
-        onClose={() => setPreviewImageUrl(null)}
-        title={t('viewImage')}
-        size="xl"
-        centered
-      >
-        {previewImageUrl ? (
-          <Stack gap="md">
-            <Image
-              src={previewImageUrl}
-              alt={t('imageAttachment')}
-              className={classes.chatLightboxImage}
-            />
-            <Group justify="flex-end">
-              <Button
-                component="a"
-                href={previewImageUrl}
-                download
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="light"
-                color="brand"
-                size="sm"
-                leftSection={<IconDownload size={16} />}
-              >
-                {t('downloadImage')}
-              </Button>
-            </Group>
-          </Stack>
-        ) : null}
-      </Modal>
+      <ImagePreviewModal previewImageUrl={previewImageUrl} onClose={handleClosePreview} />
     </Box>
   )
 })

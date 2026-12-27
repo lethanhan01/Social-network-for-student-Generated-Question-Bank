@@ -191,4 +191,45 @@ describe('websocketService', () => {
     ])
     unsub()
   })
+
+  it('injects refreshed JWT in beforeConnect and deactivates when token is cleared', () => {
+    useAuthStore.setState({ token: 'initial-token' })
+    websocketService.connect()
+
+    const config = vi.mocked(Client).mock.calls[0][0]
+    const clientInstance = vi.mocked(Client).mock.results[0]?.value
+    expect(config?.beforeConnect).toBeTypeOf('function')
+
+    useAuthStore.setState({ token: 'fresh-jwt-token' })
+    config?.beforeConnect?.(clientInstance)
+    expect(clientInstance.brokerURL).toContain('token=fresh-jwt-token')
+    expect(clientInstance.connectHeaders).toEqual({ Authorization: 'Bearer fresh-jwt-token' })
+
+    useAuthStore.setState({ token: null })
+    config?.beforeConnect?.(clientInstance)
+    expect(clientInstance.deactivate).toHaveBeenCalled()
+  })
+
+  it('resubscribes active typing topics after graceful STOMP disconnect and reconnect', () => {
+    useAuthStore.setState({ token: 'test-token' })
+    websocketService.connect()
+
+    const config = vi.mocked(Client).mock.calls[0][0]
+    const clientInstance = vi.mocked(Client).mock.results[0]?.value
+    const unsubTyping = websocketService.subscribeTyping(42, vi.fn())
+
+    const typingSubsBefore = clientInstance.subscribe.mock.calls.filter(
+      (call: [string]) => call[0] === '/topic/conv.42.typing'
+    )
+    expect(typingSubsBefore).toHaveLength(1)
+
+    config?.onDisconnect?.({} as never)
+    config?.onConnect?.({} as never)
+
+    const typingSubsAfter = clientInstance.subscribe.mock.calls.filter(
+      (call: [string]) => call[0] === '/topic/conv.42.typing'
+    )
+    expect(typingSubsAfter).toHaveLength(2)
+    unsubTyping()
+  })
 })

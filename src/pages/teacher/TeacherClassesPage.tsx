@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,7 +19,7 @@ import {
 } from '@mantine/core'
 import { IconPlus, IconSearch, IconUsers } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
-import { matchesVietnamese } from '@/utils/vietnamese-search'
+import { createVietnameseMatcher } from '@/utils/vietnamese-search'
 import {
   useCourseClassesQuery,
   useLecturersQuery,
@@ -84,13 +84,14 @@ function filterVisibleClasses(
   lecturerId: number | undefined,
   search: string
 ): CourseClassResponse[] {
-  const hasSearch = Boolean(search.trim())
+  const trimmed = search.trim()
+  const matches = trimmed ? createVietnameseMatcher(trimmed) : null
   return classes.filter((cls) => {
     if (subjectId && cls.subject_id !== subjectId) return false
     if (tab === 'all' && lecturerId && cls.lecturer_id !== lecturerId) return false
-    if (!hasSearch) return true
+    if (!matches) return true
     return [cls.class_code, cls.subject_code, cls.subject_name, cls.lecturer_name].some((field) =>
-      matchesVietnamese(field, search)
+      matches(field)
     )
   })
 }
@@ -328,6 +329,7 @@ export default function TeacherClassesPage() {
   const tab = parseClassesTab(params.get('tab'))
   const subjectId = positiveId(params.get('subjectId'))
   const [search, setSearch] = useState('')
+  const deferredSearch = useDeferredValue(search)
   const [lecturerId, setLecturerId] = useState<number | undefined>(undefined)
   const [createOpen, setCreateOpen] = useState(false)
   const [selectedClass, setSelectedClass] = useState<CourseClassResponse | null>(null)
@@ -338,28 +340,40 @@ export default function TeacherClassesPage() {
   const lecturersQuery = useLecturersQuery(tab === 'all')
   const activeQuery = tab === 'all' ? allClassesQuery : myClassesQuery
 
-  const subjects = subjectsQuery.data ?? []
+  const subjects = useMemo(() => subjectsQuery.data ?? [], [subjectsQuery.data])
 
-  const subjectOptions = subjects
-    .filter((item) => item.subject_id != null)
-    .map((item) => ({
-      value: String(item.subject_id),
-      label: [item.code, item.name].filter(Boolean).join(' · '),
-    }))
+  const subjectOptions = useMemo(
+    () =>
+      subjects
+        .filter((item) => item.subject_id != null)
+        .map((item) => ({
+          value: String(item.subject_id),
+          label: [item.code, item.name].filter(Boolean).join(' · '),
+        })),
+    [subjects]
+  )
 
-  const lecturerOptions = (lecturersQuery.data ?? [])
-    .filter((item) => item.id != null)
-    .map((item) => ({
-      value: String(item.id),
-      label: formatLecturerLabel(item),
-    }))
+  const lecturerOptions = useMemo(
+    () =>
+      (lecturersQuery.data ?? [])
+        .filter((item) => item.id != null)
+        .map((item) => ({
+          value: String(item.id),
+          label: formatLecturerLabel(item),
+        })),
+    [lecturersQuery.data]
+  )
 
-  const visibleClasses = filterVisibleClasses(
-    activeQuery.data ?? [],
-    tab,
-    subjectId,
-    lecturerId,
-    search
+  const visibleClasses = useMemo(
+    () =>
+      filterVisibleClasses(
+        activeQuery.data ?? [],
+        tab,
+        subjectId,
+        lecturerId,
+        deferredSearch
+      ),
+    [activeQuery.data, tab, subjectId, lecturerId, deferredSearch]
   )
 
   function updateParam(key: string, value?: string) {

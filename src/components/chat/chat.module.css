@@ -218,6 +218,19 @@
   flex-direction: column;
 }
 
+.chatVirtualStage {
+  position: relative;
+  width: 100%;
+}
+
+.chatVirtualItem {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  will-change: transform;
+}
+
 .chatMessageItem {
   display: flex;
   flex-direction: column;
@@ -417,6 +430,8 @@
 }
 
 .chatMediaImage {
+  width: rem(240px);
+  aspect-ratio: 4 / 3;
   max-height: rem(220px);
   max-width: 100%;
   border-radius: var(--mantine-radius-md);

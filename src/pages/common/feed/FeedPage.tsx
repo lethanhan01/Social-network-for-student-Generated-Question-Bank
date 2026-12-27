@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -80,12 +80,26 @@ export default function FeedPage() {
     enabled: false,
   })
 
-  const posts = mine.data?.pages.flatMap((page) => page.items ?? []) ?? []
-  const events = activity.data?.pages.flatMap((page) => page.items ?? []) ?? []
+  const posts = useMemo(
+    () => mine.data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    [mine.data?.pages]
+  )
+  const events = useMemo(
+    () => activity.data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    [activity.data?.pages]
+  )
   const recentPosts = recent.data
-  const recentIds = new Set(recentPosts.map((post) => post.post_id))
-  const visiblePosts = dedupePosts(posts, recentIds)
-  const visibleEvents = dedupeActivityEvents(events, recentIds)
+  const recentIds = useMemo(
+    () => new Set(recentPosts.map((post) => post.post_id)),
+    [recentPosts]
+  )
+  const visiblePosts = useMemo(() => dedupePosts(posts, recentIds), [posts, recentIds])
+  const visibleEvents = useMemo(
+    () => dedupeActivityEvents(events, recentIds),
+    [events, recentIds]
+  )
+  const openCreateModal = useCallback(() => setCreating(true), [])
+  const closeCreateModal = useCallback(() => setCreating(false), [])
   const visibleFeedCount =
     tab === 'MINE' ? visiblePosts.length : visibleEvents.length
   const showEmptyFeed =
@@ -123,7 +137,7 @@ export default function FeedPage() {
 
       <CreatePostBox
         user={currentUser}
-        onOpenCreateModal={() => setCreating(true)}
+        onOpenCreateModal={openCreateModal}
       />
 
       {(counter.data?.new_count ?? 0) > 0 ? (
@@ -184,7 +198,7 @@ export default function FeedPage() {
         <Suspense fallback={null}>
           <LazyCreatePostModal
             isOpen
-            onClose={() => setCreating(false)}
+            onClose={closeCreateModal}
             onSubmit={createPost}
             subjects={subjects}
             authorRole={currentUser?.role}

@@ -98,7 +98,14 @@ export const chatService = {
         })
       )
     } catch (error) {
-      if (params?.after == null && params?.cursor == null && !options?.signal?.aborted) {
+      const status = (error as { response?: { status?: number } })?.response?.status
+      const isClientError = status != null && status >= 400 && status < 500
+      if (
+        !isClientError &&
+        params?.after == null &&
+        params?.cursor == null &&
+        !options?.signal?.aborted
+      ) {
         const fallback = await this.recoverMessagesFallback(id, params?.limit ?? 20, options?.signal)
         if (fallback) return fallback
       }

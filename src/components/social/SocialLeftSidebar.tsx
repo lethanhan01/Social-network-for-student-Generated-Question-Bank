@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,6 +13,7 @@ import {
 } from '@mantine/core'
 import { FeatureShortcutsNav } from '@/components/shared/navigation/FeatureShortcutsNav'
 import { resolveUserRoles } from '@/config/navigation.config'
+import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
 import interactions from '@/styles/interactions.module.css'
 import surfaces from '@/styles/surfaces.module.css'
@@ -22,12 +24,19 @@ interface SocialLeftSidebarProps {
   user?: ProfileResponse
 }
 
-export function SocialLeftSidebar({ user }: Readonly<SocialLeftSidebarProps>) {
+export const SocialLeftSidebar = memo(function SocialLeftSidebar({
+  user,
+}: Readonly<SocialLeftSidebarProps>) {
   const { t } = useTranslation('common')
-  const authUser = useAuthStore((state) => state.user)
+  const authUser = useAuthStore(
+    useShallow((state) => ({
+      roles: state.user?.roles,
+      role: state.user?.role,
+    }))
+  )
   const effectiveRoles = resolveUserRoles(
-    user?.role ? [user.role] : authUser?.roles,
-    authUser?.role
+    user?.role ? [user.role] : authUser.roles,
+    authUser.role
   )
   const displayName = user?.full_name || user?.email || t('social.member')
   const initials = displayName.trim().charAt(0).toUpperCase()
@@ -92,4 +101,4 @@ export function SocialLeftSidebar({ user }: Readonly<SocialLeftSidebarProps>) {
       </Paper>
     </Stack>
   )
-}
+})

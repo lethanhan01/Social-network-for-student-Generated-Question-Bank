@@ -56,6 +56,8 @@ export function PostMediaGrid({ media }: Readonly<{ media?: MediaItem[] | null }
                 <Image
                   src={item.url}
                   alt={item.name ?? t('social.imageDetail')}
+                  loading="lazy"
+                  decoding="async"
                   className={classes.mediaThumb}
                 />
               </UnstyledButton>

@@ -60,8 +60,38 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-let isRefreshing = false
 let refreshPromise: Promise<string | null> | null = null
+
+export async function refreshAccessToken(
+  httpClient: Pick<typeof api, 'post'> = api
+): Promise<string | null> {
+  const refreshToken = useAuthStore.getState().refreshToken
+  if (!refreshToken) {
+    useAuthStore.getState().clearAuth()
+    return null
+  }
+
+  if (!refreshPromise) {
+    refreshPromise = httpClient
+      .post<GlobalResponse<{ access_token: string }>>('/auth/refresh', {
+        refresh_token: refreshToken,
+      })
+      .then((res) => {
+        const newToken = res.data.data.access_token
+        useAuthStore.getState().setToken(newToken)
+        return newToken
+      })
+      .catch(() => {
+        useAuthStore.getState().clearAuth()
+        return null
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+
+  return refreshPromise
+}
 
 // Response interceptor for handling 401 Unauthorized
 api.interceptors.response.use(
@@ -76,34 +106,7 @@ api.interceptors.response.use(
       !originalRequest.suppressAuthRedirect
     ) {
       originalRequest._retry = true
-      const refreshToken = useAuthStore.getState().refreshToken
-      if (!refreshToken) {
-        useAuthStore.getState().clearAuth()
-        throw error
-      }
-
-      if (!isRefreshing) {
-        isRefreshing = true
-        refreshPromise = api
-          .post<GlobalResponse<{ access_token: string }>>('/auth/refresh', {
-            refresh_token: refreshToken,
-          })
-          .then((res) => {
-            const newToken = res.data.data.access_token
-            useAuthStore.getState().setToken(newToken)
-            return newToken
-          })
-          .catch(() => {
-            useAuthStore.getState().clearAuth()
-            return null
-          })
-          .finally(() => {
-            isRefreshing = false
-            refreshPromise = null
-          })
-      }
-
-      const newToken = await refreshPromise
+      const newToken = await refreshAccessToken()
       if (newToken) {
         originalRequest.headers = AxiosHeaders.from(originalRequest.headers)
         originalRequest.headers.set('Authorization', `Bearer ${newToken}`)

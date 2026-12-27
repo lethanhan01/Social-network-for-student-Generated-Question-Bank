@@ -37,7 +37,9 @@ export function useUpdateProfileMutation() {
         cover_url: updated.cover_url ?? current.cover_url,
       })
       queryClient.setQueryData(queryKeys.users.profile('me'), updated)
-      void queryClient.invalidateQueries({ queryKey: queryKeys.users.all })
+      if (updated.user_id != null) {
+        queryClient.setQueryData(queryKeys.users.profile(updated.user_id), updated)
+      }
     },
   })
 }

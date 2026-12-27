@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Badge,
   Button,
@@ -29,7 +29,7 @@ import { useSubjectsQuery } from '@/queries/useAcademicQuery'
 import { useEnrolledSubjectsQuery } from '@/queries/useSessionsQuery'
 import { SubjectDetailModal } from './SubjectDetailModal'
 import { useDebounceValue } from '@/hooks/useDebounce'
-import { matchesVietnamese, normalizeSearchQuery } from '@/utils/vietnamese-search'
+import { createVietnameseMatcher, normalizeSearchQuery } from '@/utils/vietnamese-search'
 import type { SubjectResponse } from '@/types'
 
 function SubjectCard({
@@ -171,11 +171,19 @@ export default function SubjectsPage() {
   const [searchInput, setSearchInput] = useState(urlQ)
   const lastSyncedUrlRef = useRef(urlQ)
   const debouncedSearch = useDebounceValue(searchInput, 300)
+  const deferredSearch = useDeferredValue(searchInput)
   const active = mine ? enrolled : subjects
-  const enrolledIds = new Set((enrolled.data ?? []).map((subject) => subject.subject_id))
-  const filtered = (active.data ?? []).filter((subject) =>
-    matchesVietnamese(`${subject.code ?? ''} ${subject.name ?? ''}`, searchInput)
+  const enrolledIds = useMemo(
+    () => new Set((enrolled.data ?? []).map((subject) => subject.subject_id)),
+    [enrolled.data]
   )
+  const filtered = useMemo(() => {
+    const items = active.data ?? []
+    const trimmed = deferredSearch.trim()
+    if (!trimmed) return items
+    const matches = createVietnameseMatcher(trimmed)
+    return items.filter((subject) => matches(`${subject.code ?? ''} ${subject.name ?? ''}`))
+  }, [active.data, deferredSearch])
 
   useEffect(() => {
     if (urlQ !== lastSyncedUrlRef.current) {

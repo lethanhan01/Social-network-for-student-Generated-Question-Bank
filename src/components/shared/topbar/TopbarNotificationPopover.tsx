@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ActionIcon,
@@ -46,19 +46,26 @@ export function TopbarNotificationPopover() {
   const markRead = useMarkNotificationReadMutation()
   const markAllRead = useMarkAllNotificationsReadMutation()
 
-  const items = [
-    ...new Map(
-      (query.data?.items ?? []).map((item, idx) => [
-        item.notification_id ?? `fallback-${idx}`,
-        item,
-      ])
-    ).values(),
-  ].slice(0, TOPBAR_NOTIFICATION_LIMIT)
+  const items = useMemo(
+    () =>
+      [
+        ...new Map(
+          (query.data?.items ?? []).map((item, idx) => [
+            item.notification_id ?? `fallback-${idx}`,
+            item,
+          ])
+        ).values(),
+      ].slice(0, TOPBAR_NOTIFICATION_LIMIT),
+    [query.data?.items]
+  )
 
-  const unreadCount =
-    typeof query.data?.unread_count === 'number'
-      ? Math.max(0, query.data.unread_count)
-      : items.filter((item) => !item.read_at).length
+  const unreadCount = useMemo(
+    () =>
+      typeof query.data?.unread_count === 'number'
+        ? Math.max(0, query.data.unread_count)
+        : items.filter((item) => !item.read_at).length,
+    [items, query.data?.unread_count]
+  )
 
   const badgeLabel = unreadCount > 99 ? '99+' : String(unreadCount)
   const isNotificationsActive = pathname.startsWith('/notifications')

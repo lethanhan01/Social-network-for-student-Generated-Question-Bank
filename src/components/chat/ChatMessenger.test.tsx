@@ -652,5 +652,32 @@ describe('Messenger Chat Components', () => {
       const results = await axe(container)
       expect(results.violations).toHaveLength(0)
     })
+
+    it('virtualizes long message threads (>30 messages) without mounting every row in DOM', () => {
+      const longMessages = Array.from({ length: 60 }, (_, idx) => ({
+        message_id: idx + 1,
+        sender_id: idx % 2 === 0 ? 1 : 2,
+        sender_name: idx % 2 === 0 ? 'Tôi' : 'Lan',
+        content: `Tin nhắn dài số ${idx + 1}`,
+        created_at: new Date(Date.UTC(2026, 11, 19, 10, idx)).toISOString(),
+      }))
+
+      const { container } = render(
+        <ChatMessageList
+          allMessages={longMessages}
+          currentUserId={1}
+          isLoading={false}
+          isError={false}
+          messagesEndRef={createRef()}
+          onReply={vi.fn()}
+          onRecall={vi.fn()}
+          onRetry={vi.fn()}
+        />
+      )
+
+      const renderedRows = container.querySelectorAll('[data-message-id]')
+      expect(renderedRows.length).toBeGreaterThan(0)
+      expect(renderedRows.length).toBeLessThan(longMessages.length)
+    })
   })
 })

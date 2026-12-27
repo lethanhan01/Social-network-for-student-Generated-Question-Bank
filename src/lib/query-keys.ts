@@ -20,8 +20,10 @@ export const queryKeys = {
   exams: {
     all: ['exams'] as const,
     list: (params?: Record<string, unknown>) => ['exams', 'list', params] as const,
+    listPrefix: () => ['exams', 'list'] as const,
     detail: (id: string | number) => ['exams', 'detail', id] as const,
     bankSummary: (subjectId: number) => ['exams', 'bankSummary', subjectId] as const,
+    bankSummaryPrefix: () => ['exams', 'bankSummary'] as const,
   },
   subjects: {
     all: ['subjects'] as const,
@@ -34,12 +36,15 @@ export const queryKeys = {
     all: ['posts'] as const,
     feed: (params?: Record<string, unknown>) => ['posts', 'feed', params] as const,
     infiniteFeed: (limit: number) => ['posts', 'infiniteFeed', limit] as const,
+    infiniteFeedPrefix: () => ['posts', 'infiniteFeed'] as const,
     infiniteUserPosts: (userId: number, limit: number) =>
       ['posts', 'infiniteUserPosts', userId, limit] as const,
+    infiniteUserPostsPrefix: () => ['posts', 'infiniteUserPosts'] as const,
     detail: (id: string | number) => ['posts', 'detail', id] as const,
     comments: (postId: string | number) => ['posts', postId, 'comments'] as const,
     userPosts: (userId: number, params?: Record<string, unknown>) =>
       ['posts', 'user', userId, params] as const,
+    userPostsPrefix: () => ['posts', 'user'] as const,
     videos: (params?: Record<string, unknown>) => ['posts', 'videos', params] as const,
     /** Client-side cache of the reaction type the current user picked (API only exposes a boolean on posts). */
     myReaction: (id: string | number) => ['posts', 'myReaction', id] as const,
@@ -50,8 +55,13 @@ export const queryKeys = {
     all: ['comments'] as const,
     byPost: (postId: number, params?: Record<string, unknown>) =>
       ['comments', 'post', postId, params] as const,
+    byPostPrefix: (postId: number) => ['comments', 'post', postId] as const,
     replies: (postId: number, parentId: number, params?: Record<string, unknown>) =>
       ['comments', 'replies', postId, parentId, params] as const,
+    repliesPrefix: (postId: number, parentId?: number) =>
+      parentId != null
+        ? (['comments', 'replies', postId, parentId] as const)
+        : (['comments', 'replies', postId] as const),
     context: (commentId: number) => ['comments', 'context', commentId] as const,
   },
   users: {
@@ -79,6 +89,7 @@ export const queryKeys = {
     all: ['feed'] as const,
     activity: (params?: Record<string, unknown>) => ['feed', 'activity', params] as const,
     infiniteActivity: (limit: number) => ['feed', 'infiniteActivity', limit] as const,
+    infiniteActivityPrefix: () => ['feed', 'infiniteActivity'] as const,
     newCount: (since?: string) => ['feed', 'newCount', since] as const,
   },
   conversations: {
@@ -100,8 +111,10 @@ export const queryKeys = {
         : (['conversations', 'group', 'invitations'] as const),
     presence: (conversationIds: number[]) =>
       ['conversations', 'presence', conversationIds] as const,
+    presencePrefix: () => ['conversations', 'presence'] as const,
     hiddenList: (params?: Record<string, unknown>) =>
-      ['conversations', 'hidden', params] as const,
+      params ? (['conversations', 'hidden', params] as const) : (['conversations', 'hidden'] as const),
+    hiddenPrefix: () => ['conversations', 'hidden'] as const,
   },
   courses: {
     all: ['courses'] as const,
@@ -120,9 +133,12 @@ export const queryKeys = {
         : (['sessions', 'mySubmissions'] as const),
     detail: (id: number) => ['sessions', 'detail', id] as const,
     reviewDetail: (id: number) => ['sessions', 'reviewDetail', id] as const,
+    reviewDetailPrefix: () => ['sessions', 'reviewDetail'] as const,
     enrolledSubjects: () => ['sessions', 'enrolledSubjects'] as const,
     enrolledClasses: () => ['sessions', 'enrolledClasses'] as const,
-    pending: (params?: Record<string, unknown>) => ['sessions', 'pending', params] as const,
+    pending: (params?: Record<string, unknown>) =>
+      params ? (['sessions', 'pending', params] as const) : (['sessions', 'pending'] as const),
+    pendingPrefix: () => ['sessions', 'pending'] as const,
     practiceCatalog: (params?: Record<string, unknown>) =>
       ['sessions', 'practiceCatalog', params] as const,
     duplicateMatches: (sessionId: number, questionId: number) =>
@@ -142,7 +158,10 @@ export const queryKeys = {
     all: ['gamification'] as const,
     checkIn: () => ['gamification', 'checkIn'] as const,
     leaderboard: (params?: Record<string, unknown>) =>
-      ['gamification', 'leaderboard', params] as const,
+      params
+        ? (['gamification', 'leaderboard', params] as const)
+        : (['gamification', 'leaderboard'] as const),
+    leaderboardPrefix: () => ['gamification', 'leaderboard'] as const,
     leaderboardSearch: (params: Record<string, unknown>) =>
       ['gamification', 'leaderboard', 'search', params] as const,
     myPredictions: (params?: Record<string, unknown>) =>
@@ -167,13 +186,17 @@ export const queryKeys = {
   },
   cosmetics: {
     all: ['cosmetics'] as const,
-    shop: (params?: Record<string, unknown>) => ['cosmetics', 'shop', params] as const,
+    shop: (params?: Record<string, unknown>) =>
+      params ? (['cosmetics', 'shop', params] as const) : (['cosmetics', 'shop'] as const),
+    shopPrefix: () => ['cosmetics', 'shop'] as const,
     inventory: () => ['cosmetics', 'inventory'] as const,
   },
   notifications: {
     all: ['notifications'] as const,
     unread: () => ['notifications', 'unread'] as const,
-    list: (params?: Record<string, unknown>) => ['notifications', 'list', params] as const,
+    list: (params?: Record<string, unknown>) =>
+      params ? (['notifications', 'list', params] as const) : (['notifications', 'list'] as const),
+    listPrefix: () => ['notifications', 'list'] as const,
     detail: (id: number) => ['notifications', 'detail', id] as const,
     pushSettings: () => ['notifications', 'pushSettings'] as const,
   },

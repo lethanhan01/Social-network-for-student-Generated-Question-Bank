@@ -62,6 +62,7 @@ class WebSocketService {
   private client: Client | null = null
   private isConnected = false
   private status: WsConnectionStatus = 'DISCONNECTED'
+  private privateMessageSub: StompSubscription | null = null
   private readonly statusListeners = new Set<(status: WsConnectionStatus) => void>()
   private readonly messageListeners = new Set<(msg: WsMessageBroadcastDto) => void>()
   private readonly typingListeners = new Map<number, Set<(typing: WsTypingBroadcastDto) => void>>()
@@ -112,18 +113,38 @@ class WebSocketService {
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
+      beforeConnect: () => {
+        const freshToken = useAuthStore.getState().token
+        if (!freshToken) {
+          this.isConnected = false
+          this.setStatus('DISCONNECTED')
+          void this.client?.deactivate()
+          return
+        }
+        if (this.client) {
+          this.client.brokerURL = `${normalizedWsUrl}?token=${encodeURIComponent(freshToken)}`
+          this.client.connectHeaders = {
+            Authorization: `Bearer ${freshToken}`,
+          }
+        }
+      },
       onConnect: () => {
         this.isConnected = true
         this.setStatus('CONNECTED')
+        this.activeTypingSubs.clear()
         this.subscribePrivateMessages()
         this.resubscribeTypingListeners()
       },
       onDisconnect: () => {
         this.isConnected = false
+        this.privateMessageSub?.unsubscribe()
+        this.privateMessageSub = null
+        this.activeTypingSubs.clear()
         this.setStatus('DISCONNECTED')
       },
       onWebSocketClose: () => {
         this.isConnected = false
+        this.privateMessageSub = null
         this.activeTypingSubs.clear()
         this.setStatus('DISCONNECTED')
       },
@@ -138,7 +159,8 @@ class WebSocketService {
 
   private subscribePrivateMessages(): void {
     if (!this.client || !this.isConnected) return
-    this.client.subscribe('/user/queue/messages', (message: IMessage) => {
+    this.privateMessageSub?.unsubscribe()
+    this.privateMessageSub = this.client.subscribe('/user/queue/messages', (message: IMessage) => {
       try {
         const parsed: unknown = JSON.parse(message.body)
         const payload = normalizeWsMessage(parsed)
@@ -236,6 +258,8 @@ class WebSocketService {
 
   public disconnect(): void {
     if (this.client) {
+      this.privateMessageSub?.unsubscribe()
+      this.privateMessageSub = null
       void this.client.deactivate()
       this.client = null
       this.isConnected = false

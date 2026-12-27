@@ -1,16 +1,17 @@
-import { Container, Group, SegmentedControl, Stack, Tabs, Text, Title } from '@mantine/core'
+import { lazy, Suspense } from 'react'
+import { Center, Container, Group, Loader, SegmentedControl, Stack, Tabs, Text, Title } from '@mantine/core'
 import { IconBackpack, IconBuildingStore } from '@tabler/icons-react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import {
-  COSMETIC_TYPE_FILTERS,
-  CoinBalance,
-  InventoryPanel,
-  ShopItemsPanel,
-  type CosmeticTypeFilter,
-} from '@/components/gamification'
+import { COSMETIC_TYPE_FILTERS, type CosmeticTypeFilter } from '@/components/gamification/cosmetic-utils'
+import { CoinBalance } from '@/components/gamification/CoinBalance'
+import { ShopItemsPanel } from '@/components/gamification/ShopItemsPanel'
 import { useCosmeticShopQuery } from '@/queries/useCosmeticsQuery'
 import { getApiError } from '@/lib/api-error'
+
+const LazyInventoryPanel = lazy(() =>
+  import('@/components/gamification/InventoryPanel').then((m) => ({ default: m.InventoryPanel }))
+)
 
 type ShopTab = 'shop' | 'inventory'
 
@@ -65,6 +66,7 @@ export default function ShopPage() {
 
         <Tabs
           value={tab}
+          keepMounted={false}
           onChange={(value) => {
             if (value) updateParam('tab', value)
           }}
@@ -107,7 +109,18 @@ export default function ShopPage() {
             </Tabs.Panel>
 
             <Tabs.Panel value="inventory">
-              <InventoryPanel typeFilter={typeFilter} onGoShop={() => updateParam('tab', 'shop')} />
+              <Suspense
+                fallback={
+                  <Center py="md">
+                    <Loader size="sm" color="brand" />
+                  </Center>
+                }
+              >
+                <LazyInventoryPanel
+                  typeFilter={typeFilter}
+                  onGoShop={() => updateParam('tab', 'shop')}
+                />
+              </Suspense>
             </Tabs.Panel>
           </Stack>
         </Tabs>

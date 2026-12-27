@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { IconArrowLeft, IconCheck, IconCircleCheck, IconX } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -66,8 +66,8 @@ export function ReviewSessionPanel({
 }: Readonly<ReviewSessionPanelProps>) {
   const { t } = useTranslation('academic')
   const detailQuery = useSessionReviewDetailQuery(sessionId)
-  const approveMutation = useApproveQuestionsMutation()
-  const rejectMutation = useRejectQuestionsMutation()
+  const approveMutation = useApproveQuestionsMutation(sessionId)
+  const rejectMutation = useRejectQuestionsMutation(sessionId)
   const completeMutation = useCompleteSessionReviewMutation()
   const retryDuplicateMutation = useRetryDuplicateCheckMutation(sessionId)
 
@@ -80,16 +80,26 @@ export function ReviewSessionPanel({
   const [inspectDuplicateQuestion, setInspectDuplicateQuestion] =
     useState<LiveSessionQuestionReviewDto | null>(null)
 
-  const questions = detailQuery.data?.items ?? []
+  const questions = useMemo(() => detailQuery.data?.items ?? [], [detailQuery.data?.items])
   const isResolved = detailQuery.data?.session_status === 'RESOLVED'
-  const pendingIds = questions
-    .filter((item) => item.status === 'PENDING' && item.question_id != null)
-    .map((item) => item.question_id!)
-  const activeSelectedIds = selectedIds.filter((id) => pendingIds.includes(id))
+  const pendingIds = useMemo(
+    () =>
+      questions
+        .filter((item) => item.status === 'PENDING' && item.question_id != null)
+        .map((item) => item.question_id!),
+    [questions]
+  )
+  const pendingIdSet = useMemo(() => new Set(pendingIds), [pendingIds])
+  const activeSelectedIds = useMemo(
+    () => selectedIds.filter((id) => pendingIdSet.has(id)),
+    [selectedIds, pendingIdSet]
+  )
+  const activeSelectedSet = useMemo(() => new Set(activeSelectedIds), [activeSelectedIds])
+  const retriedQuestionSet = useMemo(() => new Set(retriedQuestionIds), [retriedQuestionIds])
   const allPendingSelected = pendingIds.length > 0 && activeSelectedIds.length === pendingIds.length
-  const warningsMap = mapWarningsByIndex(
-    detailQuery.data?.duplicate_warnings ?? [],
-    questions.length
+  const warningsMap = useMemo(
+    () => mapWarningsByIndex(detailQuery.data?.duplicate_warnings ?? [], questions.length),
+    [detailQuery.data?.duplicate_warnings, questions.length]
   )
   const processedCount = questions.length - pendingIds.length
 
@@ -103,7 +113,8 @@ export function ReviewSessionPanel({
     if (ids.length === 0) return
     try {
       const response = await approveMutation.mutateAsync({ question_ids: ids })
-      setSelectedIds((prev) => prev.filter((id) => !ids.includes(id)))
+      const approvedSet = new Set(ids)
+      setSelectedIds((prev) => prev.filter((id) => !approvedSet.has(id)))
       const points = response?.points_earned ?? 0
       toast.success(
         points > 0
@@ -119,7 +130,8 @@ export function ReviewSessionPanel({
     if (!rejectTargetIds || rejectTargetIds.length === 0) return
     try {
       await rejectMutation.mutateAsync({ question_ids: rejectTargetIds, reason })
-      setSelectedIds((prev) => prev.filter((id) => !rejectTargetIds.includes(id)))
+      const rejectedSet = new Set(rejectTargetIds)
+      setSelectedIds((prev) => prev.filter((id) => !rejectedSet.has(id)))
       setRejectTargetIds(null)
       toast.success(t('teacher.reviews.rejectSuccess'))
     } catch (error) {
@@ -168,13 +180,13 @@ export function ReviewSessionPanel({
             index={index}
             warnings={warningsMap.get(index) ?? []}
             selected={
-              question.question_id != null && activeSelectedIds.includes(question.question_id)
+              question.question_id != null && activeSelectedSet.has(question.question_id)
             }
             isResolved={isResolved}
             approving={approveMutation.isPending}
             retryingDuplicate={retryingQuestionId === question.question_id}
             hasRetriedDuplicate={
-              question.question_id != null && retriedQuestionIds.includes(question.question_id)
+              question.question_id != null && retriedQuestionSet.has(question.question_id)
             }
             onToggleSelect={handleToggleSelect}
             onEdit={setEditingQuestion}

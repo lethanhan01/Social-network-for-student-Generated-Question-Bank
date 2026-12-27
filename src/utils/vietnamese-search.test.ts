@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  createVietnameseMatcher,
   foldVietnamese,
   matchesVietnamese,
   normalizeSearchQuery,
@@ -29,6 +30,21 @@ describe('vietnamese-search utilities', () => {
     expect(matchesVietnamese('Giải tích 1', '   ')).toBe(true)
     expect(matchesVietnamese(null, 'giai tich')).toBe(false)
     expect(matchesVietnamese('Giải tích 1', 'vật lý')).toBe(false)
+  })
+
+  it('createVietnameseMatcher folds query once and matches accented/unaccented targets', () => {
+    const matchAll = createVietnameseMatcher('   ')
+    expect(matchAll(null)).toBe(true)
+    expect(matchAll('Bất kỳ')).toBe(true)
+
+    const matchGiaiTich = createVietnameseMatcher('giải tích')
+    expect(matchGiaiTich('MI1110 · Giải tích 1')).toBe(true)
+    expect(matchGiaiTich('Giai tich 2')).toBe(true)
+    expect(matchGiaiTich('Đại số')).toBe(false)
+    expect(matchGiaiTich(undefined)).toBe(false)
+
+    const matchD = createVietnameseMatcher('đại số')
+    expect(matchD('DAI SO TUYEN TINH')).toBe(true)
   })
 
   it('vietnameseOptionsFilter filters flat and grouped options with limit', () => {

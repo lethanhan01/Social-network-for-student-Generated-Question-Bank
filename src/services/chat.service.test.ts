@@ -236,5 +236,14 @@ describe('chatService', () => {
       signal: undefined,
     })
   })
+
+  it('does not trigger recoverMessagesFallback on client 403/404 errors', async () => {
+    vi.mocked(api.get).mockRejectedValueOnce({ response: { status: 403 } })
+
+    await expect(chatService.getMessages(5, { limit: 20 })).rejects.toMatchObject({
+      response: { status: 403 },
+    })
+    expect(api.get).toHaveBeenCalledTimes(1)
+  })
 })
 

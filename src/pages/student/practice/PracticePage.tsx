@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   CloseButton,
@@ -23,7 +23,7 @@ import { useAcademicSessionsQuery, useSessionQuestionsQuery } from '@/queries/us
 import { useSubjectsQuery } from '@/queries/useCourseQuery'
 import { useInfinitePracticeCatalogQuery } from '@/queries/useSessionsQuery'
 import { canPracticeSession, positiveId, type AcademicSession } from '@/types/academic.types'
-import { matchesVietnamese, normalizeSearchQuery } from '@/utils/vietnamese-search'
+import { createVietnameseMatcher, normalizeSearchQuery } from '@/utils/vietnamese-search'
 import { PracticeSessionBody } from './PracticeSessionBody'
 import { PracticeSessionList } from './PracticeSessionList'
 
@@ -72,27 +72,39 @@ function PracticeCatalogSection() {
   )
   const mySessionsQuery = useAcademicSessionsQuery('RESOLVED', source === 'mine')
 
-  const subjectOptions = (subjectsQuery.data ?? [])
-    .filter((subject) => subject.subject_id != null)
-    .map((subject) => ({
-      value: String(subject.subject_id),
-      label:
-        subject.code && subject.name
-          ? `${subject.code} · ${subject.name}`
-          : subject.name ?? subject.code ?? String(subject.subject_id),
-    }))
+  const subjectOptions = useMemo(
+    () =>
+      (subjectsQuery.data ?? [])
+        .filter((subject) => subject.subject_id != null)
+        .map((subject) => ({
+          value: String(subject.subject_id),
+          label:
+            subject.code && subject.name
+              ? `${subject.code} · ${subject.name}`
+              : subject.name ?? subject.code ?? String(subject.subject_id),
+        })),
+    [subjectsQuery.data]
+  )
 
-  const catalogSessions = catalogQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? []
-  const allMySessions = mySessionsQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? []
-  const mySessions = allMySessions.filter((session) => {
-    const matchesSubject = !subjectId || session.subject_id === subjectId
-    const playable = !('status' in session) || canPracticeSession(session as AcademicSession)
-    const matchesQuery = matchesVietnamese(
-      `${session.title ?? ''} ${session.content ?? ''} ${session.subject_name ?? ''} ${session.subject_code ?? ''}`,
-      debouncedQ
-    )
-    return matchesSubject && playable && matchesQuery
-  })
+  const catalogSessions = useMemo(
+    () => catalogQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? [],
+    [catalogQuery.data?.pages]
+  )
+  const allMySessions = useMemo(
+    () => mySessionsQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? [],
+    [mySessionsQuery.data?.pages]
+  )
+  const mySessions = useMemo(() => {
+    const matches = createVietnameseMatcher(debouncedQ)
+    return allMySessions.filter((session) => {
+      const matchesSubject = !subjectId || session.subject_id === subjectId
+      const playable = !('status' in session) || canPracticeSession(session as AcademicSession)
+      const matchesQuery = matches(
+        `${session.title ?? ''} ${session.content ?? ''} ${session.subject_name ?? ''} ${session.subject_code ?? ''}`
+      )
+      return matchesSubject && playable && matchesQuery
+    })
+  }, [allMySessions, debouncedQ, subjectId])
 
   const activeQuery = source === 'catalog' ? catalogQuery : mySessionsQuery
   const visibleSessions = source === 'catalog' ? catalogSessions : mySessions

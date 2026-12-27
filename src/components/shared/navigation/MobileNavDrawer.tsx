@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { BrandLogo } from '@/components/shared/BrandLogo'
 import { getPrimaryNavItems, resolveUserRoles } from '@/config/navigation.config'
 import { FeatureShortcutsNav } from './FeatureShortcutsNav'
+import { useShallow } from 'zustand/react/shallow'
 import { useAuthStore } from '@/stores/authStore'
 
 interface MobileNavDrawerProps {
@@ -20,8 +21,13 @@ export function MobileNavDrawer({
   const { t } = useTranslation('common')
   const { pathname } = useLocation()
   const prevPathRef = useRef(pathname)
-  const user = useAuthStore((state) => state.user)
-  const effectiveRoles = resolveUserRoles(user?.roles, user?.role)
+  const { roles, role } = useAuthStore(
+    useShallow((state) => ({
+      roles: state.user?.roles,
+      role: state.user?.role,
+    }))
+  )
+  const effectiveRoles = resolveUserRoles(roles, role)
   const primaryNavItems = getPrimaryNavItems(effectiveRoles)
 
   useEffect(() => {

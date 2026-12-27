@@ -32,7 +32,14 @@ export function InventoryItemCard({
     >
       <Card.Section className={surfaces.subtleSurface} p="md">
         <AspectRatio ratio={1}>
-          <Image src={item.asset_url} alt={item.name ?? ''} fit="contain" radius="sm" />
+          <Image
+            src={item.asset_url}
+            alt={item.name ?? ''}
+            loading="lazy"
+            decoding="async"
+            fit="contain"
+            radius="sm"
+          />
         </AspectRatio>
       </Card.Section>
 

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box, Button, Divider, SimpleGrid, Stack, Switch } from '@mantine/core'
 import { TimePicker } from '@mantine/dates'
+import { DatesScope } from '@/components/shared/DatesScope'
 import { useForm, schemaResolver } from '@mantine/form'
 import { z } from 'zod'
 import { useUpdatePushMutation } from '@/queries/usePortalQuery'
@@ -76,22 +77,24 @@ export function QuietHoursForm({ initial }: Readonly<{ initial?: QuietHoursDto }
           {...form.getInputProps('enabled', { type: 'checkbox' })}
         />
 
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" maw={480}>
-          <TimePicker
-            label={t('push.start')}
-            aria-label={t('push.start')}
-            withDropdown
-            key={form.key('start')}
-            {...form.getInputProps('start')}
-          />
-          <TimePicker
-            label={t('push.end')}
-            aria-label={t('push.end')}
-            withDropdown
-            key={form.key('end')}
-            {...form.getInputProps('end')}
-          />
-        </SimpleGrid>
+        <DatesScope>
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" maw={480}>
+            <TimePicker
+              label={t('push.start')}
+              aria-label={t('push.start')}
+              withDropdown
+              key={form.key('start')}
+              {...form.getInputProps('start')}
+            />
+            <TimePicker
+              label={t('push.end')}
+              aria-label={t('push.end')}
+              withDropdown
+              key={form.key('end')}
+              {...form.getInputProps('end')}
+            />
+          </SimpleGrid>
+        </DatesScope>
 
         <Button
           type="submit"

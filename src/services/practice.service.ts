@@ -30,15 +30,21 @@ export const practiceService = {
     questionId: number,
     payload: RateQuestionRequest
   ): Promise<RateQuestionResponse> {
-    if (payload.is_error && payload.comment?.trim()) {
-      await this.reportQuestion(questionId, { description: payload.comment.trim() })
-    }
-    return requestData<RateQuestionResponse>(
+    const trimmedComment = payload.comment?.trim()
+    const ratePromise = requestData<RateQuestionResponse>(
       api.post<GlobalResponse<RateQuestionResponse>>(`/questions/${questionId}/rate`, {
         rating: payload.rating,
-        ...(payload.comment?.trim() ? { comment: payload.comment.trim() } : {}),
+        ...(trimmedComment ? { comment: trimmedComment } : {}),
       })
     )
+    if (payload.is_error && trimmedComment) {
+      const [, rateResult] = await Promise.all([
+        this.reportQuestion(questionId, { description: trimmedComment }),
+        ratePromise,
+      ])
+      return rateResult
+    }
+    return ratePromise
   },
 
   async getSessionQuestions(
