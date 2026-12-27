@@ -1,4 +1,5 @@
 import api, { requestData, type GlobalResponse } from './api'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 import type {
   GlobalSearchResponseDto,
   SavedAndTrendingSearchesResponseDto,
@@ -28,7 +29,7 @@ export const utilityService = {
     return requestData<GlobalSearchResponseDto>(
       api.get<GlobalResponse<GlobalSearchResponseDto>>('/search', {
         params: {
-          query: params.keyword,
+          query: normalizeSearchQuery(params.keyword),
           type: params.type,
           after: params.cursor,
           limit: params.limit,
@@ -53,7 +54,7 @@ export const utilityService = {
   },
 
   async saveSearch(query: string): Promise<void> {
-    await api.post('/search/saved', { query })
+    await api.post('/search/saved', { query: normalizeSearchQuery(query) })
   },
 
   async createReport(payload: CreateReportRequestDto): Promise<ReportResponseDto> {

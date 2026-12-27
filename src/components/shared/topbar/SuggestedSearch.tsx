@@ -13,6 +13,7 @@ import {
 import { IconSearch } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { useDebounceValue } from '@/hooks/useDebounce'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 import {
   useInfiniteSearchQuery,
   type SearchType,
@@ -104,7 +105,7 @@ export function SuggestedSearch({
   type?: SearchType
 }>) {
   const [open, setOpen] = useState(false)
-  const term = value.trim()
+  const term = normalizeSearchQuery(value)
   const keyword = useDebounceValue(term, 300)
   const showSuggestions = open && keyword === term && keyword.length >= 2
 
@@ -139,6 +140,7 @@ export function SuggestedSearch({
               onChange(event.currentTarget.value)
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return
               if (event.key === 'Escape' || event.key === 'Enter') {
                 setOpen(false)
               }

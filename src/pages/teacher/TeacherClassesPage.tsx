@@ -19,6 +19,7 @@ import {
 } from '@mantine/core'
 import { IconPlus, IconSearch, IconUsers } from '@tabler/icons-react'
 import { AcademicFeedback } from '@/components/academic/AcademicFeedback'
+import { matchesVietnamese } from '@/utils/vietnamese-search'
 import {
   useCourseClassesQuery,
   useLecturersQuery,
@@ -83,14 +84,14 @@ function filterVisibleClasses(
   lecturerId: number | undefined,
   search: string
 ): CourseClassResponse[] {
-  const keyword = search.trim().toLowerCase()
+  const hasSearch = Boolean(search.trim())
   return classes.filter((cls) => {
     if (subjectId && cls.subject_id !== subjectId) return false
     if (tab === 'all' && lecturerId && cls.lecturer_id !== lecturerId) return false
-    if (!keyword) return true
-    return [cls.class_code, cls.subject_code, cls.subject_name, cls.lecturer_name]
-      .filter(Boolean)
-      .some((field) => field!.toLowerCase().includes(keyword))
+    if (!hasSearch) return true
+    return [cls.class_code, cls.subject_code, cls.subject_name, cls.lecturer_name].some((field) =>
+      matchesVietnamese(field, search)
+    )
   })
 }
 

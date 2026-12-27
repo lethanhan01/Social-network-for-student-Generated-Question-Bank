@@ -1,4 +1,4 @@
-import { type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -25,6 +25,7 @@ import { SearchHistorySection } from './SearchHistorySection'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
 import { useDebounceValue } from '@/hooks/useDebounce'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 
 const TYPES: SearchType[] = ['ALL', 'USER', 'POST', 'QUESTION', 'SESSION', 'SUBJECT']
 
@@ -43,7 +44,7 @@ function SearchBox({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    onSearch(keyword.trim())
+    onSearch(normalizeSearchQuery(keyword))
   }
 
   return (
@@ -66,25 +67,52 @@ function SearchBox({
 export default function SearchPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const keyword = params.get('q') ?? ''
+  const urlKeyword = params.get('q') ?? ''
+  const [inputValue, setInputValue] = useState(urlKeyword)
+  const lastSyncedUrlRef = useRef(urlKeyword)
   const type = TYPES.find((value) => value === params.get('type')) ?? 'ALL'
-  const debounced = useDebounceValue(keyword, 300)
-  const query = useInfiniteSearchQuery(debounced, type)
+  const debounced = useDebounceValue(inputValue, 300)
+  const normalizedDebounced = normalizeSearchQuery(debounced)
+  const query = useInfiniteSearchQuery(normalizedDebounced, type)
   const record = useRecordSearchMutation()
   const items = query.data?.pages.flatMap((page) => page.items ?? []) ?? []
 
-  function update(value: string, confirmed = false) {
+  useEffect(() => {
+    if (urlKeyword !== lastSyncedUrlRef.current) {
+      lastSyncedUrlRef.current = urlKeyword
+      setInputValue(urlKeyword)
+    }
+  }, [urlKeyword])
+
+  useEffect(() => {
+    if (normalizedDebounced === lastSyncedUrlRef.current) return
+    lastSyncedUrlRef.current = normalizedDebounced
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous)
-        if (value) next.set('q', value)
+        if (normalizedDebounced) next.set('q', normalizedDebounced)
         else next.delete('q')
         return next
       },
-      { replace: !confirmed }
+      { replace: true }
     )
-    if (confirmed && value.length >= 2) {
-      record.mutate(value, {
+  }, [normalizedDebounced, setParams])
+
+  function submitSearch(value: string) {
+    const normalized = normalizeSearchQuery(value)
+    lastSyncedUrlRef.current = normalized
+    setInputValue(normalized)
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (normalized) next.set('q', normalized)
+        else next.delete('q')
+        return next
+      },
+      { replace: false }
+    )
+    if (normalized.length >= 2) {
+      record.mutate(normalized, {
         onError: (error) => toast.error(getApiError(error, t('zone2.actionError'))),
       })
     }
@@ -106,9 +134,9 @@ export default function SearchPage() {
 
         <SearchBox
           type={type}
-          keyword={keyword}
-          onChange={(value) => update(value)}
-          onSearch={(value) => update(value, true)}
+          keyword={inputValue}
+          onChange={setInputValue}
+          onSearch={submitSearch}
         />
 
         <ScrollArea type="auto" offsetScrollbars={false}>
@@ -140,8 +168,8 @@ export default function SearchPage() {
           </Group>
         </ScrollArea>
 
-        {!keyword.trim() ? (
-          <SearchHistorySection onSelectKeyword={(value) => update(value, true)} />
+        {!inputValue.trim() ? (
+          <SearchHistorySection onSelectKeyword={submitSearch} />
         ) : (
           <Stack gap="sm">
             {query.isPending || (query.isError && !query.data) ? (

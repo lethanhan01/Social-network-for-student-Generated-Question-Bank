@@ -1,4 +1,5 @@
 import api, { requestData, type GlobalResponse } from './api'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 import type {
   CheckInStatusResponse,
   CheckInResponse,
@@ -112,7 +113,10 @@ export const gamificationService = {
   ): Promise<LeaderboardSearchResponse> {
     return requestData<LeaderboardSearchResponse>(
       api.get<GlobalResponse<LeaderboardSearchResponse>>('/games/leaderboard/search', {
-        params,
+        params: {
+          ...params,
+          q: normalizeSearchQuery(params.q),
+        },
         signal: options?.signal,
       })
     )
@@ -122,9 +126,10 @@ export const gamificationService = {
     params?: { status?: Game5ReportStatus; class_id?: number; q?: string; page?: number },
     options?: { signal?: AbortSignal }
   ): Promise<Game5PageGroup> {
+    const q = params?.q ? normalizeSearchQuery(params.q) : undefined
     return requestData<Game5PageGroup>(
       api.get<GlobalResponse<Game5PageGroup>>('/games/error-reports', {
-        params,
+        params: params ? { ...params, q: q || undefined } : params,
         signal: options?.signal,
       })
     )

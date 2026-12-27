@@ -23,6 +23,7 @@ import {
 } from '@/queries/useCourseQuery'
 import { getApiError } from '@/lib/api-error'
 import { toast } from '@/lib/toast'
+import { matchesVietnamese } from '@/utils/vietnamese-search'
 import { formatDate } from '@/utils/date'
 import type { AssignStudentsResponse, CourseClassResponse } from '@/types'
 import surfaces from '@/styles/surfaces.module.css'
@@ -49,12 +50,11 @@ export function ClassStudentsModal({ courseClass, onClose }: Readonly<ClassStude
   const detail = detailQuery.data ?? courseClass
 
   const allStudents = studentsQuery.data ?? []
-  const keyword = search.trim().toLowerCase()
-  const filteredStudents = keyword
+  const filteredStudents = search.trim()
     ? allStudents.filter((student) =>
-        [student.student_code, student.full_name, student.email, student.class_name]
-          .filter(Boolean)
-          .some((field) => field!.toLowerCase().includes(keyword))
+        [student.student_code, student.full_name, student.email, student.class_name].some((field) =>
+          matchesVietnamese(field, search)
+        )
       )
     : allStudents
 

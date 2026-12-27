@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import {
   Button,
   CloseButton,
@@ -23,6 +23,7 @@ import { useAcademicSessionsQuery, useSessionQuestionsQuery } from '@/queries/us
 import { useSubjectsQuery } from '@/queries/useCourseQuery'
 import { useInfinitePracticeCatalogQuery } from '@/queries/useSessionsQuery'
 import { canPracticeSession, positiveId, type AcademicSession } from '@/types/academic.types'
+import { matchesVietnamese, normalizeSearchQuery } from '@/utils/vietnamese-search'
 import { PracticeSessionBody } from './PracticeSessionBody'
 import { PracticeSessionList } from './PracticeSessionList'
 
@@ -39,25 +40,34 @@ function PracticeCatalogSection() {
   const subjectId = positiveId(params.get('subjectId'))
   const urlQ = params.get('q') ?? ''
   const [searchInput, setSearchInput] = useState(urlQ)
+  const lastSyncedUrlRef = useRef(urlQ)
   const [debouncedQ] = useDebouncedValue(searchInput, 300)
+  const normalizedDebouncedQ = normalizeSearchQuery(debouncedQ)
 
   useEffect(() => {
-    const nextQ = debouncedQ.trim()
-    if (nextQ === urlQ) return
+    if (urlQ !== lastSyncedUrlRef.current) {
+      lastSyncedUrlRef.current = urlQ
+      setSearchInput(urlQ)
+    }
+  }, [urlQ])
+
+  useEffect(() => {
+    if (normalizedDebouncedQ === lastSyncedUrlRef.current) return
+    lastSyncedUrlRef.current = normalizedDebouncedQ
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous)
-        if (nextQ) next.set('q', nextQ)
+        if (normalizedDebouncedQ) next.set('q', normalizedDebouncedQ)
         else next.delete('q')
         return next
       },
       { replace: true }
     )
-  }, [debouncedQ, setParams, urlQ])
+  }, [normalizedDebouncedQ, setParams])
 
   const subjectsQuery = useSubjectsQuery()
   const catalogQuery = useInfinitePracticeCatalogQuery(
-    { subject_id: subjectId, q: debouncedQ.trim() || undefined, limit: 12 },
+    { subject_id: subjectId, q: normalizedDebouncedQ || undefined, limit: 12 },
     source === 'catalog'
   )
   const mySessionsQuery = useAcademicSessionsQuery('RESOLVED', source === 'mine')
@@ -74,15 +84,13 @@ function PracticeCatalogSection() {
 
   const catalogSessions = catalogQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? []
   const allMySessions = mySessionsQuery.data?.pages.flatMap((page) => page.contents ?? []) ?? []
-  const normalizedQ = debouncedQ.trim().toLocaleLowerCase()
   const mySessions = allMySessions.filter((session) => {
     const matchesSubject = !subjectId || session.subject_id === subjectId
     const playable = !('status' in session) || canPracticeSession(session as AcademicSession)
-    const matchesQuery =
-      !normalizedQ ||
-      `${session.title ?? ''} ${session.content ?? ''} ${session.subject_name ?? ''} ${session.subject_code ?? ''}`
-        .toLocaleLowerCase()
-        .includes(normalizedQ)
+    const matchesQuery = matchesVietnamese(
+      `${session.title ?? ''} ${session.content ?? ''} ${session.subject_name ?? ''} ${session.subject_code ?? ''}`,
+      debouncedQ
+    )
     return matchesSubject && playable && matchesQuery
   })
 

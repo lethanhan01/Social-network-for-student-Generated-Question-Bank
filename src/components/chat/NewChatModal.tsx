@@ -19,6 +19,7 @@ import {
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconCheck, IconSearch, IconUser, IconUsers } from '@tabler/icons-react'
 import { useFriendsQuery } from '@/queries/useRelationshipsQuery'
+import { matchesVietnamese } from '@/utils/vietnamese-search'
 import {
   useCreateDirectConversationMutation,
   useCreateGroupConversationMutation,
@@ -38,9 +39,8 @@ interface NewChatModalProps {
 }
 
 function filterFriendsByQuery(friends: FriendDto[], searchQuery: string): FriendDto[] {
-  const q = searchQuery.trim().toLowerCase()
-  if (!q) return friends
-  return friends.filter((f) => (f.full_name || '').toLowerCase().includes(q))
+  if (!searchQuery.trim()) return friends
+  return friends.filter((f) => matchesVietnamese(f.full_name, searchQuery))
 }
 
 function mergeCandidatePages(

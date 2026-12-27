@@ -267,7 +267,7 @@ export function UserPicker({
 
   const searchQuery = useGlobalSearchQuery(
     {
-      keyword: debounced,
+      keyword: trimmedSearch,
       type: 'USER',
       limit: 20,
     },

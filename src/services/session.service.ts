@@ -1,4 +1,5 @@
 import api, { requestData, type GlobalResponse } from './api'
+import { normalizeSearchQuery } from '@/utils/vietnamese-search'
 import type { EnrolledCourseClass } from '@/types/academic.types'
 import type {
   ProposeSessionRequest,
@@ -67,12 +68,13 @@ export const sessionService = {
     params?: { after?: number; cursor?: string; limit?: number; subject_id?: number; q?: string },
     options?: { signal?: AbortSignal }
   ): Promise<PracticeCatalogResponse> {
+    const q = params?.q ? normalizeSearchQuery(params.q) : ''
     return requestData<PracticeCatalogResponse>(
       api.get<GlobalResponse<PracticeCatalogResponse>>('/sessions/practice-catalog', {
         params: {
           ...afterParams(params),
           ...(params?.subject_id != null ? { subject_id: params.subject_id } : {}),
-          ...(params?.q ? { q: params.q } : {}),
+          ...(q ? { q } : {}),
         },
         signal: options?.signal,
       })

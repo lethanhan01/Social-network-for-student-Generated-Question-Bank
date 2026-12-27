@@ -20,6 +20,7 @@ import {
 } from '@mantine/core'
 import { IconBellOff, IconEdit, IconMailOpened, IconSearch, IconUsers } from '@tabler/icons-react'
 import { useInfiniteConversationsQuery } from '@/queries/useMessengerQuery'
+import { matchesVietnamese } from '@/utils/vietnamese-search'
 import {
   useConversationsPresenceQuery,
   useGroupInvitationsQuery,
@@ -190,10 +191,9 @@ export function ChatSidebar({
       if (tab === 'UNREAD' && (!c.unread_count || c.unread_count === 0)) return false
       if (tab === 'GROUP' && c.type !== 'GROUP') return false
       if (search.trim()) {
-        const q = search.trim().toLowerCase()
         return (
-          (c.display_name || '').toLowerCase().includes(q) ||
-          (c.last_message?.content || '').toLowerCase().includes(q)
+          matchesVietnamese(c.display_name, search) ||
+          matchesVietnamese(c.last_message?.content, search)
         )
       }
       return true

@@ -5,6 +5,7 @@ import {
   type MantineColorsTuple,
 } from '@mantine/core'
 import interactions from './styles/interactions.module.css'
+import { vietnameseOptionsFilter } from './utils/vietnamese-search'
 
 export type SemanticColor = 'brand' | 'success' | 'warning' | 'danger' | 'neutral'
 
@@ -31,6 +32,16 @@ export const theme = createTheme({
     Blockquote: {
       defaultProps: {
         icon: null,
+      },
+    },
+    Select: {
+      defaultProps: {
+        filter: vietnameseOptionsFilter,
+      },
+    },
+    MultiSelect: {
+      defaultProps: {
+        filter: vietnameseOptionsFilter,
       },
     },
   },
