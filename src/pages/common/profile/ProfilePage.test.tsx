@@ -153,7 +153,7 @@ describe('ProfilePage Component', () => {
     )
 
     expect(await screen.findByText(/Hoàng Thị Lan/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Nhắn tin/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Nhắn tin/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Kết bạn/i })).toBeInTheDocument()
     expect(
       await screen.findByText(/Bậc thầy Lập trình/i)

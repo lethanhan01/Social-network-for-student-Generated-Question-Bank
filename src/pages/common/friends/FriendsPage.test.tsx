@@ -58,7 +58,7 @@ describe('FriendsPage Component', () => {
     expect(screen.getByRole('tab', { name: /Bạn bè/i, selected: true })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Lời mời nhận/i })).toBeInTheDocument()
     expect(await screen.findByText(/Đặng Tuấn Anh/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Nhắn tin/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Nhắn tin/i })).toBeInTheDocument()
   })
 
   it('does not show an empty friends list when the request fails', async () => {
