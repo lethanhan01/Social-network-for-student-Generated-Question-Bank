@@ -17,7 +17,7 @@ import {
   useComputedColorScheme,
 } from '@mantine/core'
 import { IconMoodSmile, IconPhotoPlus, IconSend, IconThumbUp, IconX } from '@tabler/icons-react'
-import { uploadSingleMedia } from '@/services/media-upload.service'
+import { uploadMultipleMedia } from '@/services/media-upload.service'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { MessageDto } from '@/types'
@@ -28,6 +28,7 @@ const LazyEmojiPicker = lazy(() => import('emoji-picker-react'))
 
 const TYPING_THROTTLE_MS = 1500
 const TYPING_IDLE_STOP_MS = 2500
+const MAX_CHAT_IMAGES = 10
 
 export interface ChatComposerProps {
   replyTo: MessageDto | null
@@ -45,7 +46,7 @@ export function ChatComposer({
   const { t } = useTranslation('chat')
   const colorScheme = useComputedColorScheme('light')
   const [text, setText] = useState('')
-  const [mediaUrl, setMediaUrl] = useState<string | null>(null)
+  const [mediaUrls, setMediaUrls] = useState<string[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const [isEmojiOpen, setIsEmojiOpen] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -105,12 +106,33 @@ export function ChatComposer({
     }, TYPING_IDLE_STOP_MS)
   }
 
-  async function handleImageSelect(file: File | null) {
-    if (!file) return
+  async function handleImagesSelect(files: File[]) {
+    if (files.length === 0) return
+    const remaining = MAX_CHAT_IMAGES - mediaUrls.length
+    if (remaining <= 0) {
+      toast.warning(t('maxImagesReached', { max: MAX_CHAT_IMAGES }))
+      resetFileRef.current?.()
+      return
+    }
+
+    const batch = files.slice(0, remaining)
+    if (files.length > remaining) {
+      toast.warning(
+        t('maxImagesTruncated', {
+          accepted: batch.length,
+          dropped: files.length - remaining,
+          max: MAX_CHAT_IMAGES,
+        })
+      )
+    }
+
     setIsUploading(true)
     try {
-      const res = await uploadSingleMedia(file, 'CHAT')
-      setMediaUrl(res.url ?? null)
+      const uploaded = await uploadMultipleMedia(batch, 'CHAT')
+      const urls = uploaded.map((item) => item.url).filter((url): url is string => Boolean(url))
+      if (urls.length > 0) {
+        setMediaUrls((prev) => [...prev, ...urls].slice(0, MAX_CHAT_IMAGES))
+      }
     } catch (err) {
       toast.error(getApiError(err))
     } finally {
@@ -127,21 +149,22 @@ export function ChatComposer({
 
   async function submitContent(content: string, type: 'TEXT' | 'IMAGE', urls?: string[]) {
     const prevText = text
-    const prevMedia = mediaUrl
+    const prevMedia = mediaUrls
     setText('')
-    setMediaUrl(null)
+    setMediaUrls([])
     stopTypingNow()
     const ok = await onSend(content, type, urls)
     if (!ok) {
       setText(prevText)
-      setMediaUrl(prevMedia)
+      setMediaUrls(prevMedia)
     }
   }
 
   function submitCurrentInput() {
-    if (!text.trim() && !mediaUrl) return
-    if (mediaUrl) {
-      void submitContent(text.trim() || t('sentImage'), 'IMAGE', [mediaUrl])
+    if (isUploading) return
+    if (!text.trim() && mediaUrls.length === 0) return
+    if (mediaUrls.length > 0) {
+      void submitContent(text.trim() || t('sentImage'), 'IMAGE', mediaUrls)
     } else {
       void submitContent(text.trim(), 'TEXT')
     }
@@ -183,32 +206,54 @@ export function ChatComposer({
         </Paper>
       ) : null}
 
-      {mediaUrl ? (
-        <Box className={classes.chatMediaPreviewWrap}>
-          <Image src={mediaUrl} alt="Upload preview" className={classes.chatMediaPreviewImage} />
-          <ActionIcon
-            variant="default"
-            size="xs"
-            onClick={() => setMediaUrl(null)}
-            aria-label={t('deletePhoto')}
-            className={classes.chatMediaRemoveBtn}
-          >
-            <IconX size={12} />
-          </ActionIcon>
+      {mediaUrls.length > 0 ? (
+        <Box className={classes.chatMediaPreviewList}>
+          {mediaUrls.map((url, index) => (
+            <Box key={`${url}-${index}`} className={classes.chatMediaPreviewWrap}>
+              <Image
+                src={url}
+                alt={t('imageAttachment')}
+                className={classes.chatMediaPreviewImage}
+              />
+              <ActionIcon
+                variant="default"
+                size="xs"
+                onClick={() => setMediaUrls((prev) => prev.filter((_, i) => i !== index))}
+                aria-label={t('deletePhoto')}
+                className={classes.chatMediaRemoveBtn}
+              >
+                <IconX size={12} />
+              </ActionIcon>
+            </Box>
+          ))}
         </Box>
       ) : null}
 
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Group gap="xs" wrap="nowrap" align="flex-end">
-          <FileButton resetRef={resetFileRef} onChange={handleImageSelect} accept="image/*">
+          <FileButton
+            resetRef={resetFileRef}
+            onChange={handleImagesSelect}
+            accept="image/*"
+            multiple
+            disabled={isUploading || mediaUrls.length >= MAX_CHAT_IMAGES}
+          >
             {(props) => (
-              <Tooltip label={t('uploadImage')} openDelay={350}>
+              <Tooltip
+                label={
+                  mediaUrls.length >= MAX_CHAT_IMAGES
+                    ? t('maxImagesReached', { max: MAX_CHAT_IMAGES })
+                    : t('uploadImage')
+                }
+                openDelay={350}
+              >
                 <ActionIcon
                   {...props}
                   variant="subtle"
                   color="neutral"
                   size="lg"
                   loading={isUploading}
+                  disabled={isUploading || mediaUrls.length >= MAX_CHAT_IMAGES}
                   aria-label={t('uploadImage')}
                 >
                   <IconPhotoPlus size={19} />
@@ -257,7 +302,7 @@ export function ChatComposer({
             className={classes.chatComposerInput}
           />
 
-          {!text.trim() && !mediaUrl ? (
+          {!text.trim() && mediaUrls.length === 0 ? (
             <Tooltip label={t('likeThumb')} openDelay={350}>
               <ActionIcon
                 variant="subtle"

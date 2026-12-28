@@ -309,7 +309,11 @@ function reconcileIncomingMessage(
       incomingSenderId === undefined ||
       incomingSenderId === currentUserId ||
       (candidate.sender_id != null && Number(candidate.sender_id) === incomingSenderId)
-    if (sameContent && sameType && senderCompatible) {
+    const mediaCompatible =
+      !candidate.media_urls?.length ||
+      !newMsg.media_urls?.length ||
+      candidate.media_urls[0] === newMsg.media_urls[0]
+    if (sameContent && sameType && senderCompatible && mediaCompatible) {
       matchIdx = idx
       break
     }

@@ -30,6 +30,12 @@
   "uploadError": "画像のアップロードに失敗しました。もう一度お試しください。",
   "imageAttachment": "[画像]",
   "viewImage": "画像を表示",
+  "viewImageAt": "画像 {{current}} / {{total}} を表示",
+  "previousImage": "前の画像",
+  "nextImage": "次の画像",
+  "imageCounter": "{{current}} / {{total}}",
+  "maxImagesReached": "1回の送信で添付できる画像は最大{{max}}枚までです。",
+  "maxImagesTruncated": "{{accepted}}枚のみ追加しました（上限{{max}}枚を超えた{{dropped}}枚は除外されました）。",
   "typing": "{{name}} が入力中...",
   "someoneTyping": "が入力中...",
   "status": {

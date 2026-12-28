@@ -6,6 +6,8 @@ import { Box } from '@mantine/core'
 import { act, fireEvent, render, screen, waitFor } from '@test-utils'
 import { useAuthStore } from '@/stores/authStore'
 import { websocketService, type WsConnectionStatus } from '@/services/websocket.service'
+import * as mediaUploadService from '@/services/media-upload.service'
+import { toast } from '@/lib/toast'
 import type { WsMessageBroadcastDto } from '@/types/websocket.types'
 import { queryKeys } from '@/lib/query-keys'
 import { useChatRealtimeSync, useSendMessageMutation } from '@/queries/useChatQuery'
@@ -757,6 +759,176 @@ describe('Messenger Chat Components', () => {
       const renderedRows = container.querySelectorAll('[data-message-id]')
       expect(renderedRows.length).toBeGreaterThan(0)
       expect(renderedRows.length).toBeLessThan(longMessages.length)
+    })
+  })
+
+  describe('Multi-Image Chat (Composer & MessageList)', () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('accumulates multiple image selections, removes individual thumbnails, and sends all URLs in one message', async () => {
+      const uploadSpy = vi
+        .spyOn(mediaUploadService, 'uploadMultipleMedia')
+        .mockResolvedValueOnce([
+          { url: 'https://cdn.test/img-1.png', type: 'IMAGE' },
+          { url: 'https://cdn.test/img-2.png', type: 'IMAGE' },
+        ])
+        .mockResolvedValueOnce([{ url: 'https://cdn.test/img-3.png', type: 'IMAGE' }])
+      const onSend = vi.fn().mockResolvedValue(true)
+
+      const { container } = render(
+        <ChatComposer
+          replyTo={null}
+          onClearReply={vi.fn()}
+          onSend={onSend}
+          onSendTyping={vi.fn()}
+        />
+      )
+
+      const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!
+      expect(fileInput).toHaveAttribute('multiple')
+
+      fireEvent.change(fileInput, {
+        target: {
+          files: [
+            new File(['a'], '1.png', { type: 'image/png' }),
+            new File(['b'], '2.png', { type: 'image/png' }),
+          ],
+        },
+      })
+      await waitFor(() => expect(screen.getAllByRole('button', { name: 'Xóa ảnh' })).toHaveLength(2))
+
+      fireEvent.change(fileInput, {
+        target: {
+          files: [new File(['c'], '3.png', { type: 'image/png' })],
+        },
+      })
+      await waitFor(() => expect(screen.getAllByRole('button', { name: 'Xóa ảnh' })).toHaveLength(3))
+
+      expect(uploadSpy).toHaveBeenNthCalledWith(1, expect.any(Array), 'CHAT')
+      expect(uploadSpy).toHaveBeenNthCalledWith(2, expect.any(Array), 'CHAT')
+
+      // Remove middle thumbnail
+      fireEvent.click(screen.getAllByRole('button', { name: 'Xóa ảnh' })[1])
+      expect(screen.getAllByRole('button', { name: 'Xóa ảnh' })).toHaveLength(2)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Gửi' }))
+      await waitFor(() =>
+        expect(onSend).toHaveBeenCalledWith('đã gửi một ảnh', 'IMAGE', [
+          'https://cdn.test/img-1.png',
+          'https://cdn.test/img-3.png',
+        ])
+      )
+    })
+
+    it('truncates selections above 10 images, warns user, disables upload button at limit, and blocks Enter while uploading', async () => {
+      let resolveUpload!: (items: Array<{ url: string; type: 'IMAGE' }>) => void
+      const uploadSpy = vi.spyOn(mediaUploadService, 'uploadMultipleMedia').mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolveUpload = resolve
+          })
+      )
+      const warnSpy = vi.spyOn(toast, 'warning').mockReturnValue('warn-id')
+      const onSend = vi.fn().mockResolvedValue(true)
+
+      const { container } = render(
+        <ChatComposer
+          replyTo={null}
+          onClearReply={vi.fn()}
+          onSend={onSend}
+          onSendTyping={vi.fn()}
+        />
+      )
+
+      const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!
+      const twelveFiles = Array.from(
+        { length: 12 },
+        (_, i) => new File([`img-${i}`], `${i + 1}.png`, { type: 'image/png' })
+      )
+
+      fireEvent.change(fileInput, { target: { files: twelveFiles } })
+
+      expect(warnSpy).toHaveBeenCalledWith(
+        'Chỉ thêm 10 ảnh (bỏ qua 2 ảnh vượt giới hạn 10 ảnh).'
+      )
+      expect(uploadSpy).toHaveBeenCalledTimes(1)
+      expect(uploadSpy.mock.calls[0]?.[0]).toHaveLength(10)
+
+      // Enter is blocked while upload is still in flight
+      const textarea = screen.getByPlaceholderText('Nhập tin nhắn…')
+      fireEvent.change(textarea, { target: { value: 'Đợi up ảnh' } })
+      fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false })
+      expect(onSend).not.toHaveBeenCalled()
+
+      await act(async () => {
+        resolveUpload(
+          Array.from({ length: 10 }, (_, i) => ({
+            url: `https://cdn.test/batch-${i + 1}.png`,
+            type: 'IMAGE' as const,
+          }))
+        )
+      })
+
+      await waitFor(() =>
+        expect(screen.getAllByRole('button', { name: 'Xóa ảnh' })).toHaveLength(10)
+      )
+      expect(screen.getByRole('button', { name: 'Đính kèm hình ảnh' })).toBeDisabled()
+    })
+
+    it('renders 2-column grid for multi-image messages, navigates lightbox with Prev/Next, and passes axe', async () => {
+      const urls = [
+        'https://cdn.test/m1.png',
+        'https://cdn.test/m2.png',
+        'https://cdn.test/m3.png',
+      ]
+      const { container } = render(
+        <ChatMessageList
+          allMessages={[
+            {
+              message_id: 201,
+              sender_id: 1,
+              sender_name: 'An',
+              content: 'Gửi 3 ảnh bài tập',
+              message_type: 'IMAGE',
+              media_urls: urls,
+              created_at: '2026-12-19T10:00:00Z',
+            },
+          ]}
+          currentUserId={1}
+          isLoading={false}
+          isError={false}
+          messagesEndRef={createRef()}
+          onReply={vi.fn()}
+          onRecall={vi.fn()}
+          onRetry={vi.fn()}
+        />
+      )
+
+      expect(screen.getByRole('button', { name: 'Xem ảnh 1 / 3' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Xem ảnh 2 / 3' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Xem ảnh 3 / 3' })).toBeInTheDocument()
+      expect(screen.getByText('Gửi 3 ảnh bài tập')).toBeInTheDocument()
+
+      const results = await axe(container)
+      expect(results.violations).toHaveLength(0)
+
+      // Open lightbox at 2nd image
+      fireEvent.click(screen.getByRole('button', { name: 'Xem ảnh 2 / 3' }))
+      expect(screen.getByText('2 / 3')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Tải ảnh về' })).toHaveAttribute('href', urls[1])
+
+      // Next -> 3 / 3
+      fireEvent.click(screen.getByRole('button', { name: 'Ảnh tiếp theo' }))
+      expect(screen.getByText('3 / 3')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Tải ảnh về' })).toHaveAttribute('href', urls[2])
+      expect(screen.getByRole('button', { name: 'Ảnh tiếp theo' })).toBeDisabled()
+
+      // Prev -> 2 / 3
+      fireEvent.click(screen.getByRole('button', { name: 'Ảnh trước' }))
+      expect(screen.getByText('2 / 3')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Tải ảnh về' })).toHaveAttribute('href', urls[1])
     })
   })
 })

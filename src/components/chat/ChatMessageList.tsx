@@ -23,6 +23,7 @@ import {
   Group,
   Image,
   Modal,
+  SimpleGrid,
   Skeleton,
   Stack,
   Text,
@@ -34,6 +35,8 @@ import {
   IconAlertCircle,
   IconArrowBackUp,
   IconArrowDown,
+  IconChevronLeft,
+  IconChevronRight,
   IconCopy,
   IconDownload,
   IconTrash,
@@ -97,35 +100,73 @@ const VirtualMessageSlot = memo(function VirtualMessageSlot({
   )
 })
 
+interface PreviewMediaState {
+  urls: string[]
+  index: number
+}
+
 interface ImagePreviewModalProps {
-  previewImageUrl: string | null
+  previewMedia: PreviewMediaState | null
+  onChangeIndex: (nextIndex: number) => void
   onClose: () => void
 }
 
 const ImagePreviewModal = memo(function ImagePreviewModal({
-  previewImageUrl,
+  previewMedia,
+  onChangeIndex,
   onClose,
 }: Readonly<ImagePreviewModalProps>) {
   const { t } = useTranslation('chat')
+  const currentUrl = previewMedia?.urls[previewMedia.index] ?? null
+  const total = previewMedia?.urls.length ?? 0
+  const isGallery = total > 1
+
   return (
     <Modal
-      opened={Boolean(previewImageUrl)}
+      opened={Boolean(currentUrl)}
       onClose={onClose}
       title={t('viewImage')}
       size="xl"
       centered
     >
-      {previewImageUrl ? (
+      {currentUrl && previewMedia ? (
         <Stack gap="md">
           <Image
-            src={previewImageUrl}
+            src={currentUrl}
             alt={t('imageAttachment')}
             className={classes.chatLightboxImage}
           />
-          <Group justify="flex-end">
+          <Group justify={isGallery ? 'space-between' : 'flex-end'} wrap="wrap" gap="xs">
+            {isGallery ? (
+              <Group component="nav" aria-label={t('viewImage')} gap="xs">
+                <Button
+                  variant="subtle"
+                  color="neutral"
+                  size="sm"
+                  leftSection={<IconChevronLeft size={16} />}
+                  disabled={previewMedia.index <= 0}
+                  onClick={() => onChangeIndex(previewMedia.index - 1)}
+                >
+                  {t('previousImage')}
+                </Button>
+                <Text component="output" size="sm" c="dimmed">
+                  {t('imageCounter', { current: previewMedia.index + 1, total })}
+                </Text>
+                <Button
+                  variant="subtle"
+                  color="neutral"
+                  size="sm"
+                  rightSection={<IconChevronRight size={16} />}
+                  disabled={previewMedia.index >= total - 1}
+                  onClick={() => onChangeIndex(previewMedia.index + 1)}
+                >
+                  {t('nextImage')}
+                </Button>
+              </Group>
+            ) : null}
             <Button
               component="a"
-              href={previewImageUrl}
+              href={currentUrl}
               download
               target="_blank"
               rel="noopener noreferrer"
@@ -224,7 +265,7 @@ interface MessageItemRowProps {
   onRecall: (msg: MessageDto) => void
   onCopy: (content: string) => void
   onJumpToMessage: (messageId: number) => void
-  onPreviewImage: (url: string) => void
+  onPreviewImage: (urls: string[], index: number) => void
 }
 
 interface MessageHoverActionsProps {
@@ -297,7 +338,7 @@ interface MessageBubbleContentProps {
   isOptimistic: boolean
   showTextContent: boolean
   onJumpToMessage: (messageId: number) => void
-  onPreviewImage: (url: string) => void
+  onPreviewImage: (urls: string[], index: number) => void
 }
 
 function MessageBubbleContent({
@@ -313,7 +354,7 @@ function MessageBubbleContent({
 }: Readonly<MessageBubbleContentProps>) {
   const { t } = useTranslation('chat')
   const reply = msg.reply_to_message
-  const mediaUrl = msg.media_urls?.[0]
+  const mediaUrls = (msg.media_urls ?? []).filter((url): url is string => Boolean(url))
 
   const replyQuoteNode =
     !isRevoked && reply ? (
@@ -345,7 +386,7 @@ function MessageBubbleContent({
     </Text>
   ) : null
 
-  if (!isRevoked && mediaUrl) {
+  if (!isRevoked && mediaUrls.length > 0) {
     return (
       <Box
         className={classes.chatMediaStack}
@@ -355,19 +396,40 @@ function MessageBubbleContent({
         }}
       >
         {replyQuoteNode}
-        <UnstyledButton
-          className={classes.chatMediaTrigger}
-          onClick={() => onPreviewImage(mediaUrl)}
-          aria-label={t('viewImage')}
-        >
-          <Image
-            src={mediaUrl}
-            alt={t('imageAttachment')}
-            loading="lazy"
-            decoding="async"
-            className={classes.chatMediaImage}
-          />
-        </UnstyledButton>
+        {mediaUrls.length === 1 ? (
+          <UnstyledButton
+            className={classes.chatMediaTrigger}
+            onClick={() => onPreviewImage(mediaUrls, 0)}
+            aria-label={t('viewImage')}
+          >
+            <Image
+              src={mediaUrls[0]}
+              alt={t('imageAttachment')}
+              loading="lazy"
+              decoding="async"
+              className={classes.chatMediaImage}
+            />
+          </UnstyledButton>
+        ) : (
+          <SimpleGrid cols={2} spacing="xs" className={classes.chatMediaGrid}>
+            {mediaUrls.map((url, index) => (
+              <UnstyledButton
+                key={`${url}-${index}`}
+                className={classes.chatMediaGridCell}
+                onClick={() => onPreviewImage(mediaUrls, index)}
+                aria-label={t('viewImageAt', { current: index + 1, total: mediaUrls.length })}
+              >
+                <Image
+                  src={url}
+                  alt={t('imageAttachment')}
+                  loading="lazy"
+                  decoding="async"
+                  className={classes.chatMediaGridImage}
+                />
+              </UnstyledButton>
+            ))}
+          </SimpleGrid>
+        )}
         {textNode ? (
           <Box
             className={classes.chatBubble}
@@ -425,7 +487,7 @@ const MessageItemRow = memo(function MessageItemRow({
   onPreviewImage,
 }: Readonly<MessageItemRowProps>) {
   const { t } = useTranslation('chat')
-  const hasMedia = Boolean(msg.media_urls?.[0])
+  const hasMedia = Boolean(msg.media_urls?.some(Boolean))
   const hasReply = Boolean(msg.reply_to_message)
   const isRevoked = Boolean(msg.revoked)
   const isOptimistic = msg.message_id != null && msg.message_id < 0
@@ -565,7 +627,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   const unreadDividerRef = useRef<HTMLDivElement>(null)
   const [showScrollBottom, setShowScrollBottom] = useState(false)
   const [highlightedMessageId, setHighlightedMessageId] = useState<number | null>(null)
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null)
+  const [previewMedia, setPreviewMedia] = useState<PreviewMediaState | null>(null)
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const scrollRafRef = useRef<number | null>(null)
 
@@ -777,12 +839,18 @@ export const ChatMessageList = memo(function ChatMessageList({
     [isVirtualized, messageIndexById, virtualizer]
   )
 
-  const handlePreviewImage = useCallback((url: string) => {
-    if (url) setPreviewImageUrl(url)
+  const handlePreviewImage = useCallback((urls: string[], index: number) => {
+    if (urls.length > 0) setPreviewMedia({ urls, index })
+  }, [])
+
+  const handleChangePreviewIndex = useCallback((nextIndex: number) => {
+    setPreviewMedia((prev) =>
+      prev && nextIndex >= 0 && nextIndex < prev.urls.length ? { ...prev, index: nextIndex } : prev
+    )
   }, [])
 
   const handleClosePreview = useCallback(() => {
-    setPreviewImageUrl(null)
+    setPreviewMedia(null)
   }, [])
 
   if (isLoading && allMessages.length === 0) {
@@ -973,7 +1041,11 @@ export const ChatMessageList = memo(function ChatMessageList({
         </ActionIcon>
       ) : null}
 
-      <ImagePreviewModal previewImageUrl={previewImageUrl} onClose={handleClosePreview} />
+      <ImagePreviewModal
+        previewMedia={previewMedia}
+        onChangeIndex={handleChangePreviewIndex}
+        onClose={handleClosePreview}
+      />
     </Box>
   )
 })
