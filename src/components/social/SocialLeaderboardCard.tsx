@@ -60,7 +60,7 @@ export const SocialLeaderboardCard = memo(function SocialLeaderboardCard({
   const myRankNumber = myRank?.rank ?? 0
   const hasMyRank = myRankNumber > 0
   const myName = myRank?.full_name || user?.full_name || user?.email || t('social.member')
-  const myAvatar = myRank?.avatar_url || user?.avatar_url || undefined
+  const myAvatar = myRank?.avatar_url?.trim() || user?.avatar_url?.trim() || undefined
   const myRankLabel = hasMyRank ? `#${myRankNumber}` : t('social.leaderboardWidget.unranked')
 
   return (
@@ -159,7 +159,7 @@ export const SocialLeaderboardCard = memo(function SocialLeaderboardCard({
                       className={classes.podiumAvatarWrap}
                     >
                       <Avatar
-                        src={entry.avatar_url || undefined}
+                        src={entry.avatar_url?.trim() || undefined}
                         name={name}
                         size={isFirst ? 44 : 36}
                         color={podiumColor}

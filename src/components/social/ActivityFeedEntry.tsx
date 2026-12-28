@@ -1,7 +1,18 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Box, Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import {
+  Anchor,
+  Avatar,
+  Box,
+  Button,
+  Group,
+  Paper,
+  Skeleton,
+  Stack,
+  Text,
+  UnstyledButton,
+} from '@mantine/core'
 import { usePostDetailQuery } from '@/queries/usePostsQuery'
 import { QueryFeedback } from './QueryFeedback'
 import { PostCard } from './PostCard'
@@ -121,12 +132,25 @@ export const ActivityFeedEntry = memo(function ActivityFeedEntry({
       />
     )
   if (subjectId || subjectIds || lecturers) return null
+  const actorName = item.actor?.full_name?.trim() || t('social.member')
+  const actorId = item.actor?.user_id
+  const initials = actorName.charAt(0).toUpperCase()
+  const avatar = (
+    <Avatar
+      src={item.actor?.avatar_url?.trim() || undefined}
+      alt={actorName}
+      size={36}
+      color="brand"
+    >
+      {initials}
+    </Avatar>
+  )
   const destination =
     item.target_type === 'SESSION'
       ? `/practice/${item.target_id}`
       : item.target_type === 'QUESTION'
         ? `/questions/${item.target_id}/analytics`
-        : `/profile/${item.actor?.user_id ?? 'me'}`
+        : `/profile/${actorId ?? 'me'}`
   return (
     <Paper
       component="article"
@@ -135,19 +159,40 @@ export const ActivityFeedEntry = memo(function ActivityFeedEntry({
       className={classes.postCard}
     >
       <Stack gap="xs">
-        <Group component="header" justify="space-between" gap="xs">
-          <Button
-            component={Link}
-            variant="subtle"
-            color="neutral"
-            size="compact-xs"
-            to={`/profile/${item.actor?.user_id ?? 'me'}`}
-          >
-            {item.actor?.full_name ?? t('social.member')}
-          </Button>
-          <Text component="time" size="xs" c="dimmed">
-            {formatDateTime(item.created_at)}
-          </Text>
+        <Group component="header" gap="xs" wrap="nowrap">
+          {actorId ? (
+            <UnstyledButton
+              component={Link}
+              to={`/profile/${actorId}`}
+              aria-label={actorName}
+              className={classes.avatarLink}
+            >
+              {avatar}
+            </UnstyledButton>
+          ) : (
+            avatar
+          )}
+          <Stack gap={0} miw={0} flex={1}>
+            {actorId ? (
+              <Anchor
+                component={Link}
+                to={`/profile/${actorId}`}
+                size="sm"
+                fw={700}
+                c="inherit"
+                truncate="end"
+              >
+                {actorName}
+              </Anchor>
+            ) : (
+              <Text size="sm" fw={700} lineClamp={1}>
+                {actorName}
+              </Text>
+            )}
+            <Text component="time" size="xs" c="dimmed" dateTime={item.created_at}>
+              {formatDateTime(item.created_at)}
+            </Text>
+          </Stack>
         </Group>
         <Text size="sm" lh={1.45}>
           {t(`social.activity.${item.action_type ?? 'REACHED_MILESTONE'}`)}

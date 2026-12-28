@@ -40,8 +40,8 @@ export const SocialLeftSidebar = memo(function SocialLeftSidebar({
     authUser.role
   )
   const isTeacher = isTeacherRole(effectiveRoles)
-  const displayName = user?.full_name || user?.email || t('social.member')
-  const initials = displayName.trim().charAt(0).toUpperCase()
+  const displayName = user?.full_name?.trim() || user?.email?.trim() || t('social.member')
+  const initials = displayName.charAt(0).toUpperCase()
   const studentCode = user?.student_lecturer_code || '—'
 
   return (
@@ -53,7 +53,7 @@ export const SocialLeftSidebar = memo(function SocialLeftSidebar({
           className={`${classes.profileLink} ${interactions.hoverRow}`}
         >
           <Avatar
-            src={user?.avatar_url || undefined}
+            src={user?.avatar_url?.trim() || undefined}
             alt={displayName}
             size={40}
             color="brand"

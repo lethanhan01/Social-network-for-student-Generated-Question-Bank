@@ -81,7 +81,7 @@ export function CommentForm({
     }
   }
 
-  const displayName = avatarName || t('social.member')
+  const displayName = avatarName?.trim() || t('social.member')
 
   return (
     <Box
@@ -92,7 +92,7 @@ export function CommentForm({
       <Group align="flex-start" gap="sm" wrap="nowrap">
         {avatarName || avatarUrl ? (
           <Avatar
-            src={avatarUrl || undefined}
+            src={avatarUrl?.trim() || undefined}
             alt={displayName}
             size="md"
             color="brand"

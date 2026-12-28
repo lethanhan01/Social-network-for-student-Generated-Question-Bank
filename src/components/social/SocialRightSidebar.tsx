@@ -129,8 +129,8 @@ export const SocialRightSidebar = memo(function SocialRightSidebar({
         {friends.length > 0 ? (
           <Stack component="section" aria-label={t('social.connectionsTitle')} gap={2} mt="xs">
             {friends.slice(0, 6).map((friend) => {
-              const name = friend.full_name || t('social.member')
-              const initials = name.trim().charAt(0).toUpperCase()
+              const name = friend.full_name?.trim() || t('social.member')
+              const initials = name.charAt(0).toUpperCase()
               return (
                 <UnstyledButton
                   key={friend.user_id}
@@ -138,7 +138,12 @@ export const SocialRightSidebar = memo(function SocialRightSidebar({
                   to={`/profile/${friend.user_id}`}
                   className={`${classes.friendItem} ${interactions.hoverRow}`}
                 >
-                  <Avatar src={friend.avatar_url || undefined} alt={name} size={32} color="brand">
+                  <Avatar
+                    src={friend.avatar_url?.trim() || undefined}
+                    alt={name}
+                    size={32}
+                    color="brand"
+                  >
                     {initials}
                   </Avatar>
                   <Stack gap={0} flex={1} miw={0}>
