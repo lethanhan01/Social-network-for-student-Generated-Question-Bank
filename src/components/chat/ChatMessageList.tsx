@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -128,6 +129,7 @@ const ImagePreviewModal = memo(function ImagePreviewModal({
       title={t('viewImage')}
       size="xl"
       centered
+      zIndex={250}
     >
       {currentUrl && previewMedia ? (
         <Stack gap="md">
@@ -233,6 +235,11 @@ function applyNewMessagesScroll(
   return { resetPrevHeight: false, showScrollBottom: true }
 }
 
+export interface ChatMessageListHandle {
+  jumpToMessage: (messageId: number) => void
+  previewImages: (urls: string[], index: number) => void
+}
+
 interface ChatMessageListProps {
   allMessages: MessageDto[]
   currentUserId?: number
@@ -241,6 +248,8 @@ interface ChatMessageListProps {
   activeConv?: ConversationDto
   typingNames?: string
   messagesEndRef: RefObject<HTMLDivElement | null>
+  actionsRef?: RefObject<ChatMessageListHandle | null>
+  onPreviewOpenChange?: (open: boolean) => void
   onReply: (msg: MessageDto) => void
   onRecall: (msg: MessageDto) => void
   onRetry: () => void
@@ -613,6 +622,8 @@ export const ChatMessageList = memo(function ChatMessageList({
   activeConv,
   typingNames,
   messagesEndRef,
+  actionsRef,
+  onPreviewOpenChange,
   onReply,
   onRecall,
   onRetry,
@@ -839,9 +850,24 @@ export const ChatMessageList = memo(function ChatMessageList({
     [isVirtualized, messageIndexById, virtualizer]
   )
 
-  const handlePreviewImage = useCallback((urls: string[], index: number) => {
-    if (urls.length > 0) setPreviewMedia({ urls, index })
-  }, [])
+  const handlePreviewImage = useCallback(
+    (urls: string[], index: number) => {
+      if (urls.length > 0) {
+        setPreviewMedia({ urls, index })
+        onPreviewOpenChange?.(true)
+      }
+    },
+    [onPreviewOpenChange]
+  )
+
+  useImperativeHandle(
+    actionsRef,
+    () => ({
+      jumpToMessage: handleJumpToMessage,
+      previewImages: handlePreviewImage,
+    }),
+    [handleJumpToMessage, handlePreviewImage]
+  )
 
   const handleChangePreviewIndex = useCallback((nextIndex: number) => {
     setPreviewMedia((prev) =>
@@ -851,7 +877,8 @@ export const ChatMessageList = memo(function ChatMessageList({
 
   const handleClosePreview = useCallback(() => {
     setPreviewMedia(null)
-  }, [])
+    onPreviewOpenChange?.(false)
+  }, [onPreviewOpenChange])
 
   if (isLoading && allMessages.length === 0) {
     return (
