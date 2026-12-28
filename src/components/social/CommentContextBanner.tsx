@@ -100,7 +100,7 @@ export function CommentContextBanner({
           <Stack gap="xs">
             {items.map((item, index) => {
               const isTarget = item.comment_id === commentId
-              const authorName = item.author?.full_name || t('social.member')
+              const authorName = item.author?.full_name?.trim() || t('social.member')
               return (
                 <Paper
                   key={item.comment_id ?? index}
@@ -112,11 +112,13 @@ export function CommentContextBanner({
                 >
                   <Group align="flex-start" wrap="nowrap" gap="sm">
                     <Avatar
-                      src={item.author?.avatar_url || undefined}
+                      src={item.author?.avatar_url?.trim() || undefined}
                       alt={authorName}
                       size="sm"
                       color="brand"
-                    />
+                    >
+                      {authorName.charAt(0).toUpperCase()}
+                    </Avatar>
                     <Stack gap={4} flex={1} miw={0}>
                       <Group
                         justify="space-between"

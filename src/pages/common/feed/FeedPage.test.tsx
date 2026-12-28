@@ -400,4 +400,53 @@ describe('FeedPage Component', () => {
 
     expect(await screen.findByText('Bài viết số 104')).toBeInTheDocument()
   })
+
+  it('renders avatar fallback initial for non-post activity entries without avatar_url or with whitespace URL', async () => {
+    vi.mocked(feedService.getActivityFeeds).mockResolvedValue({
+      items: [
+        {
+          feed_id: 11,
+          target_type: 'BADGE',
+          target_id: 5,
+          action_type: 'EARNED_BADGE',
+          created_at: '2026-12-28T10:33:00Z',
+          actor: {
+            user_id: 88,
+            full_name: '  Mai Tố Như',
+            avatar_url: '   ',
+          },
+        },
+        {
+          feed_id: 12,
+          target_type: 'BADGE',
+          target_id: 6,
+          action_type: 'EARNED_BADGE',
+          created_at: '2026-12-28T10:35:00Z',
+          actor: {
+            user_id: 89,
+            full_name: 'Trần Minh Quân',
+            avatar_url: 'https://cdn.example.com/quan.png',
+          },
+        },
+      ],
+      pagination: { has_next: false },
+    })
+
+    render(
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <FeedPage />
+      </BrowserRouter>
+    )
+
+    expect(await screen.findAllByText('vừa nhận được huy hiệu mới')).toHaveLength(2)
+
+    const fallbackAvatarLinks = screen.getAllByRole('link', { name: 'Mai Tố Như' })
+    expect(fallbackAvatarLinks).toHaveLength(2)
+    expect(fallbackAvatarLinks[0]).toHaveAttribute('href', '/profile/88')
+    expect(fallbackAvatarLinks[0]).toHaveTextContent('M')
+    expect(screen.queryByRole('img', { name: 'Mai Tố Như' })).not.toBeInTheDocument()
+
+    const avatarImg = screen.getByRole('img', { name: 'Trần Minh Quân' })
+    expect(avatarImg).toHaveAttribute('src', 'https://cdn.example.com/quan.png')
+  })
 })

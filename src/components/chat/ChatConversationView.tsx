@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { toast } from '@/lib/toast'
 import { getApiError } from '@/lib/api-error'
 import type { MessageDto } from '@/types'
-import { ChatMessageList } from './ChatMessageList'
+import { ChatMessageList, type ChatMessageListHandle } from './ChatMessageList'
 import { ChatConversationHeader } from './ChatConversationHeader'
 import { ChatComposer } from './ChatComposer'
 import classes from './chat.module.css'
@@ -51,6 +51,7 @@ export function ChatConversationView({
   const [replyTo, setReplyTo] = useState<MessageDto | null>(null)
   const [recallTarget, setRecallTarget] = useState<MessageDto | null>(null)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const detailsTrigger = useRef<HTMLButtonElement>(null)
   const focusDetails = useCallback((panel: HTMLElement | null) => panel?.focus(), [])
   const closeDetails = useCallback(() => {
@@ -59,6 +60,7 @@ export function ChatConversationView({
   }, [])
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messageListActionsRef = useRef<ChatMessageListHandle | null>(null)
 
   const { data: activeConv } = useConversationSummary(conversationId)
 
@@ -105,6 +107,16 @@ export function ChatConversationView({
   const handleLoadMore = useCallback(() => {
     void fetchNextPage()
   }, [fetchNextPage])
+  const handleJumpToMessage = useCallback(
+    (messageId: number) => {
+      if (!isWideDesktop) closeDetails()
+      messageListActionsRef.current?.jumpToMessage(messageId)
+    },
+    [isWideDesktop, closeDetails]
+  )
+  const handlePreviewImages = useCallback((urls: string[], index: number) => {
+    messageListActionsRef.current?.previewImages(urls, index)
+  }, [])
   const handleClearReply = useCallback(() => setReplyTo(null), [])
 
   const { mutateAsync: sendMutateAsync } = sendMessageMutation
@@ -186,6 +198,12 @@ export function ChatConversationView({
         conversationId={conversationId}
         conversation={activeConv}
         onClose={closeDetails}
+        messages={allMessages}
+        hasNextPage={Boolean(messagesQuery.hasNextPage)}
+        isFetchingNextPage={messagesQuery.isFetchingNextPage}
+        onLoadMore={handleLoadMore}
+        onJumpToMessage={handleJumpToMessage}
+        onPreviewImages={handlePreviewImages}
       />
     </Suspense>
   )
@@ -214,6 +232,8 @@ export function ChatConversationView({
           activeConv={activeConv}
           typingNames={typingNames}
           messagesEndRef={messagesEndRef}
+          actionsRef={messageListActionsRef}
+          onPreviewOpenChange={setIsPreviewOpen}
           onReply={setReplyTo}
           onRecall={setRecallTarget}
           onRetry={handleRetry}
@@ -281,6 +301,7 @@ export function ChatConversationView({
         <Drawer
           opened={isDetailsOpen}
           onClose={closeDetails}
+          closeOnEscape={!isPreviewOpen}
           position="right"
           size="sm"
           padding={0}

@@ -68,7 +68,7 @@ export const CommentItem = memo(function CommentItem({
     [expanded, replies.data?.pages]
   )
   const owner = Boolean(currentUserId && currentUserId === comment.author?.user_id)
-  const author = comment.author?.full_name ?? t('social.member')
+  const author = comment.author?.full_name?.trim() || t('social.member')
   const replyCount = comment.reply_count ?? comment.replies?.length ?? 0
 
   async function remove() {
@@ -92,7 +92,7 @@ export const CommentItem = memo(function CommentItem({
         className={classes.avatarLink}
       >
         <Avatar
-          src={comment.author?.avatar_url || undefined}
+          src={comment.author?.avatar_url?.trim() || undefined}
           alt={author}
           size="md"
           color="brand"

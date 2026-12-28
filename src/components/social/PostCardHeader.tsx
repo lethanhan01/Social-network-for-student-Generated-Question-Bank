@@ -46,13 +46,13 @@ export function PostCardHeader({
   onDelete,
 }: Readonly<PostCardHeaderProps>) {
   const { t } = useTranslation()
-  const authorName = post.author?.full_name || t('social.member')
+  const authorName = post.author?.full_name?.trim() || t('social.member')
   const authorId = post.author?.user_id
   const initials = authorName.charAt(0).toUpperCase()
 
   const avatar = (
     <Avatar
-      src={post.author?.avatar_url || undefined}
+      src={post.author?.avatar_url?.trim() || undefined}
       alt={authorName}
       size={36}
       color="brand"

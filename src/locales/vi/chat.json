@@ -30,6 +30,12 @@
   "uploadError": "Tải ảnh lên thất bại. Vui lòng thử lại.",
   "imageAttachment": "[Hình ảnh]",
   "viewImage": "Xem ảnh",
+  "viewImageAt": "Xem ảnh {{current}} / {{total}}",
+  "previousImage": "Ảnh trước",
+  "nextImage": "Ảnh tiếp theo",
+  "imageCounter": "{{current}} / {{total}}",
+  "maxImagesReached": "Chỉ có thể đính kèm tối đa {{max}} ảnh mỗi lần gửi.",
+  "maxImagesTruncated": "Chỉ thêm {{accepted}} ảnh (bỏ qua {{dropped}} ảnh vượt giới hạn {{max}} ảnh).",
   "typing": "{{name}} đang nhập...",
   "someoneTyping": "đang nhập...",
   "status": {

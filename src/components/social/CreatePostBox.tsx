@@ -32,8 +32,8 @@ export function CreatePostBox({
   onOpenCreateModal,
 }: Readonly<CreatePostBoxProps>) {
   const { t } = useTranslation()
-  const displayName = user?.full_name || t('social.member')
-  const initials = displayName.trim().charAt(0).toUpperCase()
+  const displayName = user?.full_name?.trim() || t('social.member')
+  const initials = displayName.charAt(0).toUpperCase()
 
   return (
     <Paper
@@ -44,7 +44,7 @@ export function CreatePostBox({
     >
       <Group gap="xs" wrap="nowrap">
         <Avatar
-          src={user?.avatar_url || undefined}
+          src={user?.avatar_url?.trim() || undefined}
           alt={displayName}
           size={36}
           color="brand"
