@@ -1,3 +1,4 @@
+import { DirectMessageButton } from '@/components/chat/DirectMessageButton'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -135,17 +136,7 @@ export function ConnectionCard({
                 </Button>
               </Group>
             ) : (
-              <Button
-                component={Link}
-                to={`/messages?userId=${person.user_id}`}
-                variant="light"
-                color="brand"
-                size="sm"
-                flex={1}
-                leftSection={<IconMessage size={14} />}
-              >
-                {t('profile.message_integration')}
-              </Button>
+              <DirectMessageButton userId={person.user_id} flex={1} leftSection={<IconMessage size={14} />} />
             )}
             {tab === 'FRIENDS' ? (
               <ActionIcon

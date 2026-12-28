@@ -2,13 +2,15 @@ import { test, expect } from '@playwright/test'
 
 test('Friends and all chat entry points use the restored interface', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('sqb-auth-storage', JSON.stringify({ state: {
+    sessionStorage.setItem('sqb-auth-storage', JSON.stringify({ state: {
       user: { user_id: 1, fullName: 'Nguyễn Minh Anh', roles: ['STUDENT'], role: 'STUDENT' },
       token: 'layout-test', isAuthenticated: true,
     }, version: 0 }))
     localStorage.setItem('gym-locale', 'vi')
     localStorage.setItem('rogym-theme', JSON.stringify({ state: { theme: 'dark' }, version: 0 }))
   })
+  await page.routeWebSocket('**/ws/**', socket => socket.close())
+  const targets = []
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const pagination = { has_next: false }
@@ -19,11 +21,15 @@ test('Friends and all chat entry points use the restored interface', async ({ pa
     else if (path.endsWith('/friendships/requests/received')) data = {
       items: [{ requester: { user_id: 3, full_name: 'Vũ Thị Hạnh' } }], pagination,
     }
+    else if (path.endsWith('/conversations/presence')) data = []
     else if (path.endsWith('/conversations')) data = {
       items: [{ conversation_id: 7, type: 'DIRECT', display_name: 'Trần Tuấn Anh',
         last_message: { message_id: 2, content: 'Cùng ôn tập Công nghệ Web nhé!' } }], pagination,
     }
-    else if (path.endsWith('/conversations/direct')) data = { conversation_id: 7 }
+    else if (path.endsWith('/conversations/direct')) {
+      targets.push(route.request().postDataJSON().target_user_id)
+      data = { conversation_id: 7 }
+    }
     else if (path.endsWith('/conversations/7/messages')) data = {
       conversation_id: 7, pagination,
       messages: [
@@ -44,12 +50,11 @@ test('Friends and all chat entry points use the restored interface', async ({ pa
     await page.getByRole('tab', { name: /Lời mời nhận/ }).click()
     await expect(page.getByText('Vũ Thị Hạnh')).toBeVisible()
     await page.getByRole('tab', { name: /^Bạn bè/ }).click()
-    await page.getByRole('link', { name: 'Nhắn tin' }).click()
-    await expect(page).toHaveURL(/messages\?userId=2/)
-    await page.getByRole('button', { name: 'Bắt đầu trò chuyện' }).click()
+    await page.getByRole('button', { name: 'Nhắn tin' }).click()
     await expect(page).toHaveURL(/messages\/7/)
     await expect(page.getByText('Cùng ôn tập Công nghệ Web nhé!', { exact: true }).last()).toBeVisible()
-    const composer = page.getByRole('textbox', { name: 'Nhập tin nhắn...' })
+    expect(targets.splice(0)).toEqual([2])
+    const composer = page.getByRole('textbox', { name: 'Nhập tin nhắn…' })
     await expect(composer).toBeVisible()
     const box = await composer.boundingBox()
     expect(box.y + box.height).toBeLessThanOrEqual(900)
@@ -57,9 +62,9 @@ test('Friends and all chat entry points use the restored interface', async ({ pa
     await page.screenshot({ path: test.info().outputPath(`chat-${width}.png`), fullPage: true })
 
     await page.goto('/messages?conversation=7')
-    await expect(page.getByRole('textbox', { name: 'Nhập tin nhắn...' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Nhập tin nhắn…' })).toBeVisible()
     if (width < 768) {
-      await page.getByRole('button', { name: 'Quay lại', exact: true }).click()
+      await page.getByRole('button', { name: 'Danh sách đoạn chat', exact: true }).click()
       await expect(page.getByRole('heading', { name: 'Đoạn chat', level: 1 })).toBeVisible()
     }
   }

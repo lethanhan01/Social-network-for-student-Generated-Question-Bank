@@ -136,11 +136,11 @@ test('private post create, edit and delete works through the client', async ({ p
 
 test('messaging links resolve to the messenger page', async ({ page }) => {
   await page.goto('/friends')
-  const messageLink = page.getByRole('main').getByRole('link', { name: 'Nhắn tin', exact: true }).first()
+  const messageLink = page.getByRole('main').getByRole('button', { name: 'Nhắn tin', exact: true }).first()
   await expect(messageLink).toBeVisible()
   {
     await messageLink.click()
-    await expect(page).toHaveURL(/\/messages\?userId=\d+/)
-    await expect(page.getByRole('button', { name: 'Bắt đầu trò chuyện' })).toBeVisible()
+    await expect(page).toHaveURL(/\/messages\/\d+$/)
+    await expect(page.getByRole('textbox', { name: 'Nhập tin nhắn…' })).toBeVisible()
   }
 })

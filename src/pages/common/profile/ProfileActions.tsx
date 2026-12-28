@@ -1,3 +1,4 @@
+import { DirectMessageButton } from '@/components/chat/DirectMessageButton'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -179,15 +180,7 @@ export function ProfileActions({
         </Button>
       ) : (
         <>
-          <Button
-            component={Link}
-            to={`/messages?userId=${profile.user_id}`}
-            variant="light"
-            color="brand"
-            size="sm"
-          >
-            {t('profile.message_integration')}
-          </Button>
+          <DirectMessageButton userId={profile.user_id} />
           {renderFriendAction()}
           <Button
             size="sm"

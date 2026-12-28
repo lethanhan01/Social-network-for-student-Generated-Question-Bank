@@ -109,7 +109,7 @@ test('Profile actions and conversation information fit on desktop and mobile', a
     await page.goto('/profile/2')
     await expect(page.getByRole('heading', { name: 'Trần Tuấn Anh' })).toBeVisible()
     const actions = [
-      page.getByRole('link', { name: 'Nhắn tin', exact: true }),
+      page.getByRole('button', { name: 'Nhắn tin', exact: true }),
       page.getByRole('button', { name: 'Kết bạn', exact: true }),
       page.getByRole('button', { name: 'Theo dõi', exact: true }),
       page.getByRole('button', { name: 'Tùy chọn hồ sơ' }),
